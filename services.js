@@ -367,7 +367,7 @@ const MAX_SILENT = 4;
    cancel() stops listening and throws away what was heard: onEnd is not called. */
 export function listen(lang, { onText, onEnd, onError, once = false }) {
   let r, heard = '', silent = 0, over = false, cancelled = false, told = false;
-  function begin() {
+  function begin(again) {
     const before = heard;
     let part = '';
     r = new SR();
@@ -383,20 +383,23 @@ export function listen(lang, { onText, onEnd, onError, once = false }) {
     };
     r.onerror = e => {
       const why = { 'not-allowed': 'mic.blocked', 'service-not-allowed': 'mic.blocked', 'audio-capture': 'mic.none', network: 'mic.network' }[e.error];
-      if (why && !cancelled) { told = true; onError(t(why)); }
+      if (!why || cancelled) return;
+      over = true;
+      /* A browser that refuses to start again without a tap has not lost the microphone. */
+      if (!again) { told = true; onError(t(why)); }
     };
     r.onend = () => {
       if (cancelled) return;
       silent = part ? 0 : silent + 1;
-      if (!over && !told && silent < MAX_SILENT && !(once && heard)) {
-        try { return begin(); } catch (e) { /* it cannot start again: use what was heard */ }
+      if (!over && silent < MAX_SILENT && !(once && heard)) {
+        try { return begin(true); } catch (e) { /* it cannot start again: use what was heard */ }
       }
       if (!heard && !told) onError(t('common.notCaught'));
       onEnd(heard);
     };
     r.start();
   }
-  begin();
+  begin(false);
   return {
     stop: () => { over = true; r.stop(); },
     cancel: () => { cancelled = true; try { r.abort(); } catch (e) { r.stop(); } },
