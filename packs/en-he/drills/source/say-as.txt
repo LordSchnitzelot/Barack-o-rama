@@ -90,7 +90,7 @@ OK | OK,
 okay | okay,
 opened | oapened
 oven | uvven
-owed | oh'd
+owed | oed
 pizza | peetsuh
 pleased | pleezd
 potato | putaytoh
@@ -130,4 +130,4 @@ washed | wahsht
 whole | hohl
 wind | winnd
 wolf | woollf
-wrong | wrong,
+wrong | rawng
