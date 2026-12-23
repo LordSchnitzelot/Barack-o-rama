@@ -42,7 +42,7 @@ progress. Everything is plain files with no build step, so GitHub Pages serves i
 Run all the automated tests with `node --test`.
 
 `node tools/browser-check.mjs` clicks through the whole app in a real browser, with a pretend AI,
-microphone and voice, and checks about 60 things (add `--shots` to save screenshots in
+microphone and voice, and checks about 70 things (add `--shots` to save screenshots in
 `tools/shots/`). It needs Playwright with Chromium, so it is a tool for whoever works on the code.
 
 ## The dictionary and sentences

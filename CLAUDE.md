@@ -55,6 +55,11 @@
   sentence in `sentences.txt`, or to `packs/en-he/hearing.js` if speech recognition wrote it oddly.
 - The English voice misreads some words when they stand alone ("few", "ago"). `source/say-as.txt` has
   spellings it reads right; play a dictionary word with `spokenText` or `spokenWord`, never its text.
+- Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`
+  (`tutor.js`) keeps a long conversation small, and when one model has reached its limit the next one
+  answers (`services.js`).
+- Speech recognition stops by itself after a pause; `listen` (`services.js`) starts it again until the
+  learner taps, as spec 5.5 asks.
 - English voice: Phonon (`phonon-tts`, pinned to an exact version) running in the browser.
   Hebrew voice and speech recognition: the browser's own.
 - Phonon's speaking rate (`duration_delta`) is fixed when the model loads, so changing speed

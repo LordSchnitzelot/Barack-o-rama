@@ -236,7 +236,7 @@ export function parseCheck(text, same = (a, b) => a === b) {
   const d = extractJSON(text);
   if (typeof d.same_meaning !== 'boolean' && !Array.isArray(d.mistakes)) throw new Error(uiText('ai.format'));
   const mistakes = (Array.isArray(d.mistakes) ? d.mistakes : [])
-    .map(m => ({ kind: str(m && m.kind).toLowerCase() || 'other', said: str(m && m.said), better: str(m && m.should_be) }))
+    .map(m => ({ kind: str(m && m.kind).toLowerCase() || 'other', said: str(m && m.said), better: str(m && m.should_be).replace(/\s*\([^)]*\)/g, '') })) // "laughed (or were laughing)"
     .filter(m => (m.said || m.better) && !same(m.said, m.better));
   return { correct: d.same_meaning !== false && !mistakes.length, mistakes, note: str(d.note) };
 }

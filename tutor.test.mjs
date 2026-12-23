@@ -193,6 +193,8 @@ test('Drills: any real mistake makes a sentence wrong, even when the AI says the
     { correct: false, mistakes: [{ kind: 'present', said: 'forgetting', better: 'forget' }], note: 'Use "forget".' });
   /* a missing word has nothing in "said" */
   assert.deepEqual(read({ mistakes: [{ kind: 'be', said: '', should_be: 'is' }], same_meaning: false }).mistakes, [{ kind: 'be', said: '', better: 'is' }]);
+  /* a second way in brackets is left out, so the word can be found */
+  assert.equal(read({ mistakes: [{ kind: 'word', said: 'cried', should_be: 'laughed (or were laughing)' }], same_meaning: false }).mistakes[0].better, 'laughed');
   assert.equal(read({ mistakes: [], same_meaning: true, note: '' }).correct, true);
   assert.equal(read({ mistakes: [], same_meaning: false, note: 'Another meaning.' }).correct, false);
   /* capital letters and punctuation are not mistakes */
