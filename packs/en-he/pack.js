@@ -95,10 +95,12 @@ export default {
      says and the other does not. */
   check: {
     en: [
+      'Example: for "זה יקר", the answer "It costs a lot" is right. "It expensive" and "It was expensive" are wrong.',
       'Hebrew has one present tense: "I eat" and "I am eating" are both right, unless the sentence shows which one is needed ("every day", "now").',
       'Hebrew has one past tense: "I ate" and "I have eaten" are both right when they are natural in the sentence.',
     ],
     he: [
+      'Example: for "It is expensive", the answer "זה עולה הרבה" is right. "זה היה יקר" and "הם יקרים" are wrong.',
       'English does not show whether I, you or we are men or women, so every gender is right in Hebrew. "You" may be one person or several.',
       'Everyday spoken Hebrew is right, and so is leaving out the pronoun of a past or future verb.',
     ],

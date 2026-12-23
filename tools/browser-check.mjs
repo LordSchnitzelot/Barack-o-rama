@@ -103,9 +103,17 @@ async function main() {
   });
   /* The pretend microphone and voice, installed before the app's own code runs. */
   await context.addInitScript(() => {
-    window.__say = '';
+    window.__say = ''; window.__micError = '';
+    window.__phrases = null; // a list: a browser that stops by itself after every phrase, as on Android
     class FakeRecognition {
-      start() { this.timer = setTimeout(() => this.onresult && this.onresult({ results: [Object.assign([{ transcript: window.__say }], { isFinal: true })] }), 30); }
+      start() {
+        if (window.__micError) return void setTimeout(() => { this.onerror({ error: window.__micError }); this.onend(); }, 20);
+        const phrases = window.__phrases, said = phrases ? phrases.shift() : window.__say;
+        this.timer = setTimeout(() => {
+          if (said !== undefined && this.onresult) this.onresult({ results: [Object.assign([{ transcript: said }], { isFinal: true })] });
+          if (said !== undefined && phrases) this.stop();
+        }, 30);
+      }
       stop() { clearTimeout(this.timer); setTimeout(() => this.onend && this.onend(), 10); }
       abort() { this.stop(); }
     }
@@ -417,8 +425,36 @@ async function main() {
   await page.selectOption('#dm', 'mixed');
   await page.click('#sb'); await page.fill('#rk', 'test-key'); await page.click('#save');
 
-  /* Leaving while the microphone is on: what was heard must not reach the next screen. */
+  /* Leaving at once, before the first drill is there: it must not start behind the home screen. */
+  const spokenBefore = await page.evaluate(() => { const n = window.__spoken.length + window.__tts.synth.length; document.querySelector('#dgo').click(); document.querySelector('#back').click(); return n; });
+  await page.waitForTimeout(200);
+  check('Drills: leaving while it loads starts nothing', await page.evaluate(n => document.querySelector('#drills').innerHTML === '' && window.__spoken.length + window.__tts.synth.length === n, spokenBefore));
+
+  /* The microphone is blocked, or hears nothing: the message says which. */
+  await page.click('[data-go="drills"]');
   await page.click('#dgo');
+  await page.waitForSelector('#dmic');
+  const micSays = async (error, mic) => {
+    await page.evaluate(e => { window.__micError = e; document.querySelector('#toast').textContent = ''; }, error);
+    await page.click(mic);
+    await page.waitForFunction(() => document.querySelector('#toast').textContent);
+    await page.waitForTimeout(60);
+    await page.evaluate(() => { window.__micError = ''; });
+    return text('#toast');
+  };
+  const blocked = await micSays('not-allowed', '#dmic'), silent = await micSays('no-speech', '#dmic');
+  check('Drills: a blocked microphone and an empty recording each get their own message', /Microphone blocked/.test(blocked) && /Didn't catch that/.test(silent), blocked + ' | ' + silent);
+
+  /* After a pause the browser stops listening by itself: a word is then checked, a sentence waits for the tap. */
+  const now = await drill();
+  await page.evaluate(() => { window.__phrases = ['xyz']; });
+  await page.click('#dmic');
+  await page.waitForTimeout(200);
+  check('Drills: a word ends the recording by itself, a sentence waits for the tap', await page.$eval('#dmic', b => b.classList.contains('rec')) === (now.kind === 'sentence'), now.kind);
+  await page.evaluate(() => { window.__phrases = null; });
+  await page.click('#back'); await page.click('[data-go="drills"]'); await page.click('#dgo');
+
+  /* Leaving while the microphone is on: what was heard must not reach the next screen. */
   await page.waitForSelector('#dmic');
   await page.evaluate(() => { window.__say = 'house'; });
   await page.click('#dmic');
@@ -429,6 +465,16 @@ async function main() {
   await page.click('[data-go="chat"]');
   await page.click('#go');
   await page.waitForSelector('.msg.tutor', { timeout: 5000 });
+  const chatMic = await micSays('network', '#mic');
+  check('Chat: with no internet for the microphone, the message says so', /needs an internet connection/.test(chatMic) && !(await page.$('.live')), chatMic);
+  await page.evaluate(() => { window.__phrases = ['I went', 'to the beach']; });
+  await page.click('#mic');
+  await page.waitForTimeout(250);
+  const listening = await page.$eval('#mic', b => b.classList.contains('rec'));
+  await page.click('#mic');
+  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2);
+  await page.evaluate(() => { window.__phrases = null; });
+  check('Chat: a pause does not end the recording, and the parts are joined', listening && aiCalls[aiCalls.length - 1].messages.some(m => m.content === 'I went to the beach'));
   await page.evaluate(() => { window.__say = 'this should not be sent'; });
   await page.click('#mic');
   await page.click('#back');

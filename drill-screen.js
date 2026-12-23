@@ -49,16 +49,20 @@ export function closeDrills({ save = true } = {}) {
   stopAudio(); dropRec();
   if (save && drill && drill.shown) settle(false);
   session = null; drill = null;
+  box().innerHTML = '';
 }
 /* After the interface language changes: redraws the start card (a drill in progress keeps its texts
    until the next drill). */
 export function relabelDrills() { if (!session && document.body.dataset.view === 'drills' && $('#dgo')) openDrills(); }
 
 async function start() {
+  const card = box().firstElementChild;
   await dictReady; await wordsReady;
+  const count = await store.getMeta('drills', 0);
+  if (!card.isConnected) return; // the learner left while the dictionary was loading
   if (!files.target) return toast(t('drills.noDict'));
   if (!data) data = DD.toDrillsData(files, pack.drills.hearing);
-  const profile = DD.progressFromWords(data, [...W.values()], await store.getMeta('drills', 0));
+  const profile = DD.progressFromWords(data, [...W.values()], count);
   /* Drills start at the learner's level from Settings (D.PLACEMENT): more common words are assumed known. */
   session = D.startSession(data, profile, { mode, placement: D.PLACEMENT[S.level] ?? D.PLACEMENT.intermediate });
   tally = { right: 0, total: 0, learned: 0, skipped: 0, words: new Map(), grammar: new Set() };
@@ -130,11 +134,11 @@ function showIntro() {
     <div class="center"><button class="quiet" id="dknow">${esc(t('drills.knowIt'))}</button></div></div>`;
   const say = slow => { stopAudio(); play(D.spokenText(e), 'target', slow); };
   $('#dp').onclick = () => say(false); $('#ds').onclick = () => say(true);
-  $('#dmic').onclick = () => record(pack.target, heard => {
+  $('#dmic').onclick = () => { $('#dv').textContent = ''; record(pack.target, heard => {
     const ok = A.saidEntry(data, data.target, e, heard);
     $('#dv').className = 'verdict ' + (ok ? 'ok' : 'maybe');
-    $('#dv').textContent = ok ? t('drills.good') : t('drills.heard', { t: heard || t('drills.nothing') });
-  });
+    $('#dv').textContent = ok ? t('drills.good') : t('drills.heard', { t: heard });
+  }); };
   $('#dnext').onclick = () => { if (settle(null, { learn: D.learnWord })) { tally.learned++; next(); } };
   /* The learner already knows it: no early reviews, and the next drill takes its place. */
   $('#dknow').onclick = () => { if (settle(null, { learn: (s, d) => { D.markKnown(s.profile, d.item, Date.now()); D.skipDrill(s, d); } })) next(); };
@@ -194,16 +198,16 @@ function record(lang, done) {
   if (live) { live.textContent = ''; $('#dres').innerHTML = ''; $('#dsaid').hidden = true; }
   try {
     rec = listen(lang, {
+      once: drill.type === 'word',
       onText: text => { if (live) { live.textContent = text; $('#dsaid').hidden = !text; } },
       onError: toast,
-      onEnd: heard => { stopped(); done(heard); },
+      onEnd: heard => { stopped(); if (heard) done(heard); },
     });
   } catch (e) { stopped(); toast(e.message); }
 }
 
 /* ---------- Checking (spec 6.2) ---------- */
 async function check(heard) {
-  if (!heard) return toast(t('common.notCaught'));
   if (drill.type === 'word') {
     const r = A.checkWordAnswer(data, drill.prompt, heard);
     if (r.result === 'right') return right({ matched: r.matched });

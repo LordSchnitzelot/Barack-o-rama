@@ -201,15 +201,16 @@ export function parseSummary(text) {
 export function sentenceCheckPrompt(pack, lang) {
   const own = lang === pack.native;
   const kinds = Object.entries(pack.grammar).filter(([, g]) => !own || g.heard).map(([k, g]) => `- "${k}": ` + (own ? g.heard : `${g.about}. Example: ${g.example}`));
-  return `You check a language learner's spoken translation. The learner heard a sentence and had to say the same thing in ${lang.name}. You get the sentence, the right answers, and what the learner said. In the right answers (a|b) means either one, [a] may be left out, and " / " separates whole answers.
-The learner's answer is not one of the right answers. Compare it with them word by word and list every mistake.
+  return `You check a language learner's spoken translation. The learner heard a sentence and had to say the same thing in ${lang.name}. You get the sentence, some right answers, and what the learner said. In the right answers (a|b) means either one, [a] may be left out, and " / " separates whole answers.
+The learner's answer is not on that list. The list is not complete, so the answer may be another right way to say the sentence, or it may have a mistake. Check two things:
+1. Is it correct ${lang.name}?${own ? '' : ' Every grammar mistake counts, however small, even when the meaning is clear.'}
+2. Does it say the same as the sentence? The time, the people, one or many, "the", and every piece of information must be the same.
+If both are true the answer is right, and "mistakes" is []. Words that are not on the list are not a mistake by themselves.
 Rules:
-- Another wording is right only if it is natural, correct ${lang.name} and says exactly the same as the sentence: the same people, number and time, nothing added and nothing left out.
-- ${own ? 'Every difference in meaning counts, however small: the time, who does it, one or many, and "the".' : 'Every grammar mistake counts, however small, even when the meaning is clear.'}
 - The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations and words that sound the same are never mistakes.
 ${pack.check[lang.code].map(r => '- ' + r + '\n').join('')}Kinds of mistakes:
 ${kinds.join('\n')}
-- "word": a word that is wrong, missing or extra, when no kind above fits. "should_be" is then only the word that was needed.
+- "word": a wrong, missing or extra word that changes the meaning or is not correct ${lang.name}, when no kind above fits. "should_be" is then only the word that was needed.
 - "other": any other mistake.
 Reply ONLY with JSON: {"mistakes":[{"kind":"one of the kinds above","said":"the learner's words that are wrong","should_be":"the same words, corrected"}],"same_meaning":true or false,"note":"one short, friendly sentence in simple ${pack.target.name} that explains the main mistake"}
 When there is no mistake, "mistakes" is [] and "note" is "".`;

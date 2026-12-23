@@ -140,7 +140,7 @@ function toggle(kind) {
   ui();
 }
 async function talkFlow(text, id) {
-  if (!text) { liveEl.remove(); return toast(t('common.notCaught')); }
+  if (!text) return liveEl.remove();
   liveEl.classList.remove('live');
   msgs.push({ role: 'user', content: text });
   session.turns++;
@@ -149,7 +149,7 @@ async function talkFlow(text, id) {
 }
 async function sayFlow(he, id) {
   const c = liveEl;
-  if (!he) { c.remove(); return toast(t('common.notCaught')); }
+  if (!he) return c.remove();
   c.querySelector('.note').textContent = t('talk.finding');
   let en;
   try { en = parsePhrase(await ai.complete(howDoISayPrompt(pack), [{ role: 'user', content: he }])); }

@@ -2,7 +2,7 @@
    Uses small made-up sample data in the stored file format (docs/drills-data-format.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, meaningOf, isPhrase } from './dictionary.js';
+import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, meaningOf, isPhrase, spokenWord } from './dictionary.js';
 
 const en = { groups: [
   { id: 1, pos: 'verb', verbForm: 'infinitive', words: [{ id: 'en1', text: 'to run', accepted: ['to run', 'run'] }] },
@@ -101,4 +101,17 @@ test('future and command forms ("seenAs") point at the infinitive, but are not a
     { groups: [{ id: 1, words: [{ id: 'en1', text: 'to go', accepted: ['to go'] }] }] });
   assert.deepEqual(findInText(he, 'אני אלך מחר').map(h => h.candidates[0].id), ['he1']);
   assert.equal(findEntry(ix, 'to go', 'אלך').id, 'en1'); // the meaning may be given in the future form
+});
+
+test('a word the voice misreads is sent to it in its other spelling (sayAs), only when it is that word', () => {
+  const few = { text: 'few', sayAs: 'phew' }, read = { text: 'read (past tense)', sayAs: 'red (past tense)' }, dig = { text: 'to dig', sayAs: 'to dig!' };
+  assert.equal(spokenWord('few', few), 'phew');
+  assert.equal(spokenWord('Few', few), 'phew');
+  assert.equal(spokenWord('fewer', few), 'fewer'); // another form is not respelled
+  assert.equal(spokenWord('read (past tense)', read), 'red (past tense)');
+  assert.equal(spokenWord('read', read), 'red'); // as written in a sentence, without the label
+  assert.equal(spokenWord('dig', dig), 'dig!');
+  assert.equal(spokenWord('dug', dig), 'dug');
+  assert.equal(spokenWord('big', { text: 'big' }), 'big');
+  assert.equal(spokenWord('big', undefined), 'big');
 });

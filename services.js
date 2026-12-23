@@ -5,7 +5,7 @@
    - Speak:     speech.speak(text, lang, { slow, voice }), speech.prepare(texts, lang) and
                 speech.stop(), with lang a pack language (pack.target or pack.native); the pack
                 says which voice each language uses
-   - Listen:    listen(lang, { onText, onEnd, onError }) -> { stop(), cancel() }
+   - Listen:    listen(lang, { onText, onEnd, onError, once }) -> { stop(), cancel() }
 
    To add a provider (for example a backend that holds the API key, spec 3.2), add an entry to
    AI_PROVIDERS or VOICES with the same functions; nothing else changes. */
@@ -335,31 +335,50 @@ export function createSpeech(opts) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!SR;
 
-/* Streams what the user says in lang (a pack language) until stop() is called.
-   onText(text) gets the full transcript so far; onEnd(text) gets the final one.
+/* DEFAULT: after how many silent stretches in a row a recording gives up (a stretch is 5 to 10 seconds). */
+const MAX_SILENT = 4;
+
+/* Streams what the user says in lang (a pack language) until stop() is called: a pause must not end
+   the learner's turn (spec 5.5). Browsers stop by themselves after a pause (Android after every
+   phrase), so listening then starts again and the parts are joined. once: true is for a single word:
+   it may end by itself as soon as something was heard.
+   onText(text) gets the full transcript so far; onEnd(text) gets the final one, or '' when nothing
+   was heard: onError(message) has then said why (no microphone, no internet, or no words).
    cancel() stops listening and throws away what was heard: onEnd is not called. */
-export function listen(lang, { onText, onEnd, onError }) {
-  const r = new SR();
-  let heard = '', cancelled = false;
-  r.lang = lang.speech; r.interimResults = true;
-  /* Android's recognizer misbehaves in continuous mode, so it gets one phrase at a time. */
-  r.continuous = !/Android/i.test(navigator.userAgent);
-  r.onresult = e => {
-    let fin = '', part = '';
-    for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else part = x[0].transcript; }
-    heard = (fin + part).trim();
-    if (!cancelled) onText(heard);
-  };
-  r.onerror = e => {
-    if (cancelled) return;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') onError(t('mic.blocked'));
-    else if (e.error === 'audio-capture') onError(t('mic.none'));
-    else if (e.error === 'network') onError(t('mic.network'));
-  };
-  r.onend = () => { if (!cancelled) onEnd(heard); };
-  r.start();
+export function listen(lang, { onText, onEnd, onError, once = false }) {
+  let r, heard = '', silent = 0, over = false, cancelled = false, told = false;
+  function begin() {
+    const before = heard;
+    let part = '';
+    r = new SR();
+    r.lang = lang.speech; r.interimResults = true;
+    /* Android's recognizer misbehaves in continuous mode, so it gets one phrase at a time. */
+    r.continuous = !/Android/i.test(navigator.userAgent);
+    r.onresult = e => {
+      let fin = '', live = '';
+      for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else live = x[0].transcript; }
+      part = (fin + live).trim();
+      heard = (before + ' ' + part).trim();
+      if (!cancelled) onText(heard);
+    };
+    r.onerror = e => {
+      const why = { 'not-allowed': 'mic.blocked', 'service-not-allowed': 'mic.blocked', 'audio-capture': 'mic.none', network: 'mic.network' }[e.error];
+      if (why && !cancelled) { told = true; onError(t(why)); }
+    };
+    r.onend = () => {
+      if (cancelled) return;
+      silent = part ? 0 : silent + 1;
+      if (!over && !told && silent < MAX_SILENT && !(once && heard)) {
+        try { return begin(); } catch (e) { /* it cannot start again: use what was heard */ }
+      }
+      if (!heard && !told) onError(t('common.notCaught'));
+      onEnd(heard);
+    };
+    r.start();
+  }
+  begin();
   return {
-    stop: () => r.stop(),
+    stop: () => { over = true; r.stop(); },
     cancel: () => { cancelled = true; try { r.abort(); } catch (e) { r.stop(); } },
   };
 }
