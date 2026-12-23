@@ -173,8 +173,8 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 1829: dentist = רוֹפֵא שִׁנַּיִם
 - line 1834: reservation = הַזְמָנָה
 - line 1843: fridge = מְקָרֵר
-- line 1858: can't = לֹא יָכֹל
-- line 1859: could = הָיָה יָכֹל
+- line 1858: can't = לֹא יָכוֹל
+- line 1859: could = הָיָה יָכוֹל
 - line 1861: have to = חַיָּב
 - line 1869: off = כָּבוּי
 - line 1870: out = הַחוּצָה
@@ -569,7 +569,7 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 3627: sensible = הֶגְיוֹנִי
 - line 3629: various = שׁוֹנִים
 
-## Nikkud put together word by word (28)
+## Nikkud put together word by word (26)
 
 Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example construct forms like בֵּית).
 
@@ -580,8 +580,6 @@ Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example
 - line 711: foot = כף רגל — nikkud put together word by word: כַּף רֶגֶל
 - line 924: earth = כדור הארץ — nikkud put together word by word: כַּדּוּר הָאָרֶץ
 - line 1794: someday = יום אחד — nikkud put together word by word: יוֹם אֶחָד
-- line 1858: can't = לא יכול — nikkud put together word by word: לֹא יָכֹל
-- line 1859: could = היה יכול — nikkud put together word by word: הָיָה יָכֹל
 - line 1888: whose = של מי — nikkud put together word by word: שֶׁל מִי
 - line 1923: unable = לא מסוגל — nikkud put together word by word: לֹא מְסֻגָּל
 - line 1990: even if = גם אם — nikkud put together word by word: גַּם אִם
@@ -793,7 +791,7 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3643: French = צָרְפָתִי — forms from forms.txt
 - line 3649: Arab = עֲרָבִי — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (1004)
+## Nikkud written by hand (nikkud.txt) (1007)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -1185,6 +1183,9 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 1812: recover = הֶחֱלִים / לְהַחְלִים (verbs.txt)
 - line 1827: cough = שִׁעוּל
 - line 1829: dentist = רוֹפֵא שִׁנַּיִם (for the spelling רופא שיניים, so check that it is the same word)
+- line 1857: can = יָכוֹל (written with nikkud in words.txt)
+- line 1858: can't = לֹא יָכוֹל
+- line 1859: could = הָיָה יָכוֹל
 - line 1866: into = לְתוֹךְ (written with nikkud in words.txt)
 - line 1868: over = נִגְמַר (written with nikkud in words.txt)
 - line 1869: off = כָּבוּי
@@ -1848,7 +1849,7 @@ The build picked one; check it is the right word.
 - line 3250: greeting = ברכה — chose בְּרָכָה from several spellings (בְּרֵכָה)
 - line 3270: ending = סוף — chose סוֹף from several spellings (סוּף)
 
-## Another word with the same letters (10)
+## Another word with the same letters (11)
 
 Written with nikkud in words.txt because Wiktionary's word with the same letters is a different word, so none of its forms are used. Check the nikkud, and that the forms written in words.txt are complete.
 
@@ -1858,6 +1859,7 @@ Written with nikkud in words.txt because Wiktionary's word with the same letters
 - line 114: across = מֵעֵבֶר — Wiktionary's מְעֻבָּר is another word: "pregnant"
 - line 917: inside = פְּנִים — Wiktionary's פָּנִים is another word: "face interior"
 - line 1539: asleep = יָשֵׁן — Wiktionary's יָשָׁן is another word: "old, having existed for a long time old, veteran dated, no l"
+- line 1857: can = יָכוֹל — Wiktionary's יָכֹל is another word: "can, to be able to"
 - line 1872: than = מֵאֲשֶׁר — Wiktionary's מְאֻשָּׁר is another word: "happy, content."
 - line 1909: plus = פְּלוּס — Wiktionary's פָלוּס is another word: "phallus"
 - line 2589: gene = גֵּן — Wiktionary's גֶּן is another word: "a gene"

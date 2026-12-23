@@ -41,7 +41,35 @@ export default {
       'threw through, throne thrown, tide tied, tie thai, time thyme, to too two, toe tow, told tolled, wade weighed, wait weight, ' +
       'war wore, warn worn, waste waist, way weigh, we wee, weak week, wear where, weather whether, web webb, which witch, ' +
       'whine wine, who hoo, who\'s whose, why y, woe whoa, wood would, write right, yay yea, you u, ' +
+      'seize sees seas, berry bury, gene jean, shown shone, steak stake, packed pact, coal cole, sink sync, ' +
+      'carry kerry carrie, aide aid, corps core, cereal serial, lane lain, heel heal, sunny sonny, vein vain vane, ' +
+      'cellar seller, bazaar bizarre, cane cain, profit prophet, dough doe, peer pier, fairy ferry, idol idle, ' +
+      'shoe shoo, maize maze, grown groan, capital capitol, bore boar, check cheque czech, hostile hostel, ' +
+      'reigned rained reined, mini minnie, forest forrest, overdo overdue, earn urn, ensure insure, ensured insured, ' +
+      'wrung rung, shoot chute, allowed aloud, bread bred, cast caste, versus vs, cord chord, toad towed, sore soar, ' +
+      'finish finnish, pain pane, socks sox, gauge gage, road rode rowed, very vary, beats beets, lightning lightening, ' +
+      'knit nit, horse hoarse, fur fir, faint feint, cheap cheep, birth berth, veil vale, tax tacks, sundae sunday, ' +
+      'peel peal, patience patients, muscle mussel, metal medal meddle, ladder latter, liar lyre, leak leek, jam jamb, ' +
+      'holy wholly holey, guilt gilt, freeze frees, find fined, phase faze, currant current, cite sight site, ' +
+      'cash cache, bust bussed, boulder bolder, border boarder, bite byte, bell belle, beat beet, beach beech, ' +
+      'seed cede, tense tents, taught taut, tear tier, team teem, tighten titan, traitor trader, ' +
+      'bitter bidder, bedding betting, flew flu flue, complement compliment, choose chews, carrot karat carat, ' +
+      'warrior worrier, tough tuff, sword soared, stayed staid, seam seem, rough ruff, praise prays preys, pleas please, ' +
+      'missile missal, mince mints, mall maul, load lode, earnest ernest, bad bade, ass arse, whale wail, ' +
+      'ceiling sealing, draft draught, bald bawled, symbol cymbal, instance instants, bow beau bough, ' +
       /* one word, two spellings */
+      'cause cuz, madam madame, till til, marvelous marvellous, mustache moustache, judgment judgement, rumor rumour, ' +
+      'rumors rumours, harbor harbour, counselor counsellor, inquiry enquiry, mold mould, traveler traveller, ' +
+      'phony phoney, meter metre, tire tyre, curb kerb, jail gaol, guise guys, cruise crews cruz, liter litre leader, ' +
+      'dialog dialogue, airplane aeroplane, skeptical sceptical, kilometer kilometre, odor odour, savior saviour, ' +
+      'vapor vapour, criticize criticise, criticized criticised, memorize memorise, memorized memorised, ' +
+      'summarize summarise, summarized summarised, emphasize emphasise, emphasized emphasised, symbolize symbolise, ' +
+      'utilize utilise, utilized utilised, visualize visualise, visualized visualised, publicize publicise, ' +
+      'publicized publicised, idolize idolise, idolized idolised, penalize penalise, penalized penalised, ' +
+      'minimize minimise, minimized minimised, organization organisation, civilization civilisation, ' +
+      'quarreled quarrelled, enroll enrol, offense offence, mommy mummy, favorable favourable, favored favoured, ' +
+      'colored coloured, humorous humourous, counseled counselled, dialed dialled, focused focussed, ' +
+      'benefited benefitted, worshiped worshipped, kidnapped kidnaped, mrs missus missis, ' +
       'apologize apologise, apologized apologised, behavior behaviour, canceled cancelled, center centre, color colour, ' +
       'cozy cosy, defense defence, favor favour, favorite favourite, flavor flavour, gray grey, grandad granddad, honor honour, ' +
       'humor humour, jewelry jewellery, labor labour, license licence, mom mum, neighbor neighbour, neighbors neighbours, ' +
@@ -55,7 +83,7 @@ export default {
       ive: 'i have', "let's": 'let us', lets: 'let us/lets', gonna: 'going to', wanna: 'want to', gotta: 'got to', gimme: 'give me', lemme: 'let me',
       dunno: 'do not know', kinda: 'kind of', "y'all": 'you all', "'cause": 'because', cuz: 'because', "it's": 'it is/it has/its', its: 'its/it is',
       alright: 'all right', everyday: 'every day/everyday', anymore: 'any more/anymore', awhile: 'a while', alot: 'a lot',
-      "you're": 'you are/your', your: 'your/you are', "they're": 'they are/their', "we're": 'we are/were', whats: 'what is', thats: 'that is',
+      "we'll": 'we will/wheel', "he'll": 'he will/heel', "you're": 'you are/your', your: 'your/you are', "they're": 'they are/their', "we're": 'we are/were', whats: 'what is', thats: 'that is',
     },
     /* Endings of short forms: he's -> he is, he has, or "his friend's". */
     endings: { "n't": ' not', "'re": ' are', "'ve": ' have', "'ll": ' will', "'d": ' would/ had/ did', "'s": ' is/ has/s', "'m": ' am' },
@@ -81,7 +109,9 @@ export default {
       'עובדים אובדים, ארוך ערוך, שמע שמה, אור עור, צבע צבא, קלה כלה, מסע משא, ענה אנא אנה, מערב מארב, איטי איתי אתי, עט את עת, ' +
       'אמצע אמצא, טופס תופס, סערה שערה, נשא נסע, נשאה נסעה, נשאו נסעו, נשאתי נסעתי, ניסה ניסע, ענו אנו, נעים נאים, טעים תאים, ' +
       'מצא מצה, תיק טיק, לחכות לחקות, מחכה מחקה, חיכה חיקה, חיכתה חיקתה, חכה חקה, לראות לירות, קר כר, אביב אביו, תבע טבע, שר סר, ' +
-      'שותה שוטה, שמח סמח, ' +
+      'שותה שוטה, שמח סמח, כאילו כאלו, אלה אלא, סם שם, צו צב, אלים עלים, להעיר להאיר, רקע ריקה, סמך שמח, סמכתי שמחתי, סמכה שמחה, ' +
+      'קרע קרא קרה, קרעה קראה, קרעו קראו, קרעתי קראתי, קרעת קראת, קרענו קראנו, תקרה תקרא, לח לך, לחי לכי, אדים עדים, אסר עשר, ' +
+      'בחירה בכירה, בחירות בכירות, ' +
       /* one word, two spellings */
       'אמא אימא, הכל הכול, מאוד מאד, עכשיו עכשו, אישה אשה, אשתו אישתו, אשתי אישתי, מילה מלה, מילים מלים, מיטה מטה, מוח מח, כוח כח, ' +
       'נוח נח, צהריים צהרים, שתיים שתים, שניים שנים, כיסא כסא כיסה, כיתה כתה, תוכנית תכנית, אמיתי אמתי, אמיתית אמתית, ציפור צפור, ' +

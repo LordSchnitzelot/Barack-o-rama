@@ -1708,7 +1708,7 @@ how old|q|מה הגיל, מה גילו, מה גילה, מה גיל, בני כמ�
 how often|q|כל כמה זמן, כמה פעמים, מה התדירות, באיזה תדירות, כל כמה|how frequently, at what frequency, how many times, in what frequency, at which frequency
 let's (when you suggest something)|intj|הבה, קדימה, יאללה, בואו נ, בוא נ, בואי נ|come, come on, come here
 hey|intj|הי, שלום, אהלן, הלו, תקשיב|
-hold on|intj|חכה, חכי, חכו, רגע, שנייה, שניה, חכה רגע, חכי רגע, שנייה אחת, תחזיק, להחזיק, המתן|one moment, one minute, just a moment, just a minute, wait a minute, one second, just a second, wait, a moment, one sec, wait a moment, hang on, a minute, wait a second
+hold on|intj|חכה, חכי, חכו, רגע, שנייה, שניה, חכה רגע, חכי רגע, שנייה אחת, תחזיק, המתן|one moment, one minute, just a moment, just a minute, wait a minute, one second, just a second, wait, a moment, one sec, wait a moment, hang on, a minute, wait a second
 watch out|intj|היזהר, תיזהר, תיזהרי, תיזהרו, היזהרי, היזהרו, שים לב, שימי לב|careful, caution, look out, beware, take care, carefulness
 be careful|intj|היזהר, תיזהר, תיזהרי, תיזהרו, היזהרי, היזהרו, שים לב, להיזהר, תהיה זהיר, תהיי זהירה|
 well done|intj|עבודה טובה, יפה מאוד, יפה, כל הכבוד לך, עשוי היטב, מצוין|great job, congratulations, bravo, way to go, nice job, nice work, good for you, good work, great work, kudos, nicely done, all the respect
