@@ -54,7 +54,7 @@ test('Hebrew answers: what was misunderstood', () => {
 });
 
 test('an answer in other words is not called wrong for certain', () => {
-  for (const [text, answer] of [['הוא גר שם.', "that's where he lives"], ['אני מחפש את המפתח.', "I'm trying to find the key"], ['He was very angry.', 'הוא ממש התעצבן'], ['אני צריך כסף.', "I'm in need of money"]])
+  for (const [text, answer] of [['ההורים שלי גרים בכפר.', 'my mom and dad live in a village'], ['אני מחפש את המפתח.', "I'm trying to find the key"], ['The store is closed.', 'החנות לא פתוחה'], ['תודה על העזרה.', 'I appreciate your help']])
     assert.equal(check(sentence(text), answer).sure, false, answer);
 });
 
