@@ -2,7 +2,7 @@
    Uses small made-up sample data in the stored file format (docs/drills-data-format.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, meaningOf, isPhrase, spokenWord, usedIt } from './dictionary.js';
+import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, wordsToTap, meaningOf, isPhrase, spokenWord, usedIt } from './dictionary.js';
 import pack from './packs/en-he/pack.js';
 
 const en = { groups: [
@@ -91,6 +91,15 @@ test('How do I say it saves the dictionary words inside the answer', () => {
   /* Several entries: the one whose meaning the learner said is kept; otherwise none. */
   assert.deepEqual(wordsInPhrase(index, 'I run a shop', 'אני מנהל חנות').map(e => e.text), []);
   assert.deepEqual(wordsInPhrase(index, 'I want to run', 'אני רוצה לנהל').map(e => e.text), ['to want', 'to run (a business)']);
+});
+
+test('the words of a correction can be tapped, though the tutor sent no list of them', () => {
+  const words = wordsToTap(index, 'I want a big coffee.', 'אני רוצה קפה גדול.');
+  assert.deepEqual(words.map(x => [x.w, x.d]), [['want', 'to want'], ['big', 'big'], ['coffee', 'coffee']]);
+  assert.ok(words.every(x => x.m));
+  /* a word with several entries: the translation chooses, and otherwise the tap asks */
+  assert.deepEqual(wordsToTap(index, 'I run a shop.', 'אני רוצה לנהל').map(x => x.d), ['to run']);
+  assert.deepEqual(wordsToTap(index, 'Run!', '').map(x => [x.w, x.d, x.m]), [['Run', 'run', '']]);
 });
 
 test('future and command forms ("seenAs") point at the infinitive, but are not answers', () => {

@@ -58,7 +58,9 @@ function aiReply(system, messages) {
   if (/check a language learner's spoken translation/.test(system)) return /bad grammar/.test(last)
     ? { mistakes: [{ kind: 'past', said: 'bad grammar', should_be: 'good grammar' }], same_meaning: true, note: 'Use the past tense here.' }
     : { mistakes: [], same_meaning: true, note: '' };
-  return tutorReply;
+  /* A mistake: the tutor writes the corrected sentence in "fix", and the app says it. */
+  if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', fix_he: 'הלכתי הביתה אתמול.', ...tutorReply };
+  return /"fix"/.test(system) ? { fix: '', fix_he: '', ...tutorReply } : tutorReply;
 }
 
 /* ---------- The stand-in Phonon ----------
@@ -208,6 +210,9 @@ async function main() {
   await page.click('#wd .close');
   await speak('I goed home yesterday', '#mic');
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
+  const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));
+  check('Chat: a mistake is said right first, with words to tap', fixes.length === 1 && fixes[0] === 'We say: I went home yesterday. | אומרים: הלכתי הביתה אתמול. | true | went home yesterday', fixes.join(' // '));
+  await shot('03c-correction');
   check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content.startsWith('I goed home yesterday'))));
   await speak('אני רוצה מים', '#say');
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });

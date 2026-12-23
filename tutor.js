@@ -12,9 +12,12 @@
    A tutor reply comes back as data (spec 3.2, Structured model replies). The JSON keys are the
    pack's language codes, so for English-for-Hebrew-speakers a sentence is {"en", "he", "words"}.
    parseReply turns it into the same shape for every pack:
-     { fix, sentences: [ { target, native, words: [ { w, t, d, m } ] } ], struggled: [ { w, d, m } ] }
-   fix is the learner's last sentence without its mistakes, or empty. It comes first, so that the
-   model looks for mistakes before it answers; it is asked for only when mistakes are corrected live.
+     { fix: { target, native }, sentences: [ { target, native, words: [ { w, t, d, m } ] } ],
+       struggled: [ { w, d, m } ] }
+   fix is the learner's last sentence without its mistakes, or null when it had none. The model
+   writes it first, so that it looks for mistakes before it answers, and the app says it ("We say:
+   ..."), so a correction is never forgotten (checkFix, fixSentence). It is asked for, and in the
+   reply, only when mistakes are corrected live.
    w is the word or phrase as written ("heavier"), t its translation as used in the sentence
    ("כבד יותר"), d its dictionary form ("heavy"; "to run" for "runs") and m its meaning in that same
    form ("כָּבֵד"). The app links d and m to a dictionary entry in
@@ -48,9 +51,9 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
 function replyFormat(pack, live) {
   const t = pack.target, n = pack.native;
   return `Reply ONLY with JSON, no other text:
-{${live ? `"fix":"the learner's last sentence without its mistakes, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
+{${live ? `"fix":"the learner's last sentence without its mistakes, or empty","fix_${n.code}":"its ${n.name} translation, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
 ${live ? `- Write "fix" first: check every word of the learner's last sentence for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If it is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
-` : ''}- One item in "sentences" per sentence you say, in this order: ${live ? `only when "fix" is not empty, "${pack.tutor.weSay}" and the corrected sentence; ` : ''}a short answer to what the learner said; and always, last, a question or a task that lets the learner speak again.
+` : ''}- One item in "sentences" per sentence you say: a short answer to what the learner said or asked; and always, last, a question or a task that lets the learner speak again.${live ? ' Do not repeat "fix" there: the app says it before your sentences.' : ''}
 - In "words", list every content word of the sentence (skip words like a, the, is, and, to). Write ${n.name} meanings with nikkud if the language uses it.
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
 - Dictionary form: ${pack.tutor.dictionaryForm}
@@ -98,9 +101,14 @@ export function parseReply(pack, text) {
     .map(s => ({ target: str(s && s[t]), native: str(s && s[n]), words: wordList(s && s.words) }))
     .filter(s => s.target)
     .map(s => Object.assign(s, { words: joinSplitPhrases(s.target, s.words, pack.target.particles) }));
-  if (!sentences.length) throw new Error(uiText('ai.empty'));
   const reply = { sentences, struggled: wordList(d.struggled) };
-  return typeof d.fix === 'string' ? { fix: str(d.fix), ...reply } : reply;
+  if (typeof d.fix === 'string') {
+    /* Some models write the app's "We say:" themselves. */
+    const bare = (s, lang) => str(str(s).replace(pack.tutor.weSay[lang], ''));
+    reply.fix = bare(d.fix, t) ? { target: bare(d.fix, t), native: bare(d['fix_' + n], n) } : null;
+  }
+  if (!sentences.length && !reply.fix) throw new Error(uiText('ai.empty'));
+  return reply;
 }
 
 export function parsePhrase(text) {
@@ -113,7 +121,26 @@ export function parsePhrase(text) {
 export function replyToHistory(pack, reply) {
   const t = pack.target.code, n = pack.native.code;
   const out = { sentences: reply.sentences.map(s => ({ [t]: s.target, [n]: s.native, words: s.words })), struggled: reply.struggled };
-  return JSON.stringify(typeof reply.fix === 'string' ? { fix: reply.fix, ...out } : out);
+  if (!('fix' in reply)) return JSON.stringify(out);
+  const { target, native } = reply.fix || { target: '', native: '' };
+  return JSON.stringify({ fix: target, ['fix_' + n]: native, ...out });
+}
+
+/* The correction as a sentence of the tutor: "We say: I always forget his name." */
+export const fixSentence = (pack, fix) => {
+  const say = lang => pack.tutor.weSay[lang.code] + ' ';
+  return { target: say(pack.target) + fix.target, native: fix.native && say(pack.native) + fix.native, words: [] };
+};
+/* Keeps the correction only when there was a mistake: said is what the learner said, and
+   same(a, b) says if two texts say the same (answers.js, sameText). A sentence that only repeats the
+   correction is left out, since the app says it. */
+export function checkFix(pack, reply, said, same) {
+  const { fix } = reply;
+  if (!fix) return reply;
+  const repeats = s => same(s.target, fix.target) || same(s.target, fixSentence(pack, fix).target);
+  const sentences = reply.sentences.filter(s => !repeats(s));
+  if (said && !same(fix.target, said)) return { ...reply, sentences };
+  return { ...reply, fix: null, sentences: sentences.length ? sentences : reply.sentences };
 }
 
 /* Splits a sentence into plain text and the words or phrases from its breakdown, so each can be
@@ -170,7 +197,7 @@ export const learnerSaid = msgs => msgs.filter(m => m.role === 'user' && !isOpen
 export function transcriptText(pack, msgs) {
   return msgs.map(m => {
     if (m.role === 'user') return isOpener(m) ? null : 'Learner: ' + m.content;
-    try { return 'Tutor: ' + JSON.parse(m.content).sentences.map(s => s[pack.target.code]).join(' '); }
+    try { const d = JSON.parse(m.content); return 'Tutor: ' + (d.fix ? `${pack.tutor.weSay[pack.target.code]} ${d.fix} ` : '') + d.sentences.map(s => s[pack.target.code]).join(' '); }
     catch (e) { return 'Tutor: ' + m.content; }
   }).filter(Boolean).join('\n');
 }
@@ -181,7 +208,7 @@ export function transcriptText(pack, msgs) {
 const FULL_REPLIES = 2, EARLIER = 60;
 /* With live corrections, a reminder next to the learner's last words: far from them, in the
    instructions, smaller models forget to look for mistakes. */
-const CHECK_FIRST = '(Before you answer: is a word in this sentence wrong or missing? Then write the corrected sentence in "fix".)';
+const CHECK_FIRST = '(First "fix": is a word in this sentence wrong or missing? Then answer me in "sentences".)';
 export function withReminder(msgs, settings = {}) {
   const last = msgs[msgs.length - 1];
   if (!last || last.role !== 'user' || isOpener(last) || /^(end|off)$/.test(settings.corrections)) return msgs;

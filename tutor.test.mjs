@@ -83,10 +83,31 @@ test('with live corrections the tutor writes the corrected sentence first', () =
     assert.match(T.tutorPrompt(pack, {}, {}, mode), /\{"fix":/); // the default
     for (const corrections of ['end', 'off']) assert.ok(!T.tutorPrompt(pack, {}, { corrections }, mode).includes('"fix"'));
   }
-  const r = T.parseReply(pack, '{"fix":" I went home. ","sentences":[{"en":"We say: I went home."}]}');
-  assert.equal(r.fix, 'I went home.');
-  assert.match(T.replyToHistory(pack, r), /^\{"fix":"I went home\."/); // kept in the history, still first
+  const r = T.parseReply(pack, '{"fix":" I went home. ","fix_he":"הלכתי הביתה.","sentences":[{"en":"Was it late?","he":"היה מאוחר?"}]}');
+  assert.deepEqual(r.fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  assert.match(T.replyToHistory(pack, r), /^\{"fix":"I went home\.","fix_he":"הלכתי הביתה\."/); // kept in the history, still first
+  assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
+  const none = T.parseReply(pack, '{"fix":"","fix_he":"","sentences":[{"en":"Hi."}]}');
+  assert.equal(none.fix, null);
+  assert.match(T.replyToHistory(pack, none), /^\{"fix":""/);
   assert.ok(!('fix' in T.parseReply(pack, '{"sentences":[{"en":"Hi."}]}')));
+});
+
+test('the app says the correction, only when there was a mistake, and only once', () => {
+  const letters = x => x.toLowerCase().replace(/[^a-z]/g, ''), same = (a, b) => letters(a) === letters(b);
+  const read = d => T.parseReply(pack, JSON.stringify(d)), ask = { en: 'Was it late?', he: 'היה מאוחר?' };
+  const kept = T.checkFix(pack, read({ fix: 'I went home.', fix_he: 'הלכתי הביתה.', sentences: [{ en: 'We say: I went home.', he: '' }, ask] }), 'I goed home', same);
+  assert.deepEqual(T.fixSentence(pack, kept.fix), { target: 'We say: I went home.', native: 'אומרים: הלכתי הביתה.', words: [] });
+  assert.deepEqual(kept.sentences.map(s => s.target), ['Was it late?']); // the tutor's own repeat is left out
+  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. Was it late\?$/);
+  /* the model wrote the app's words itself */
+  assert.deepEqual(read({ fix: 'We say: I went home.', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  /* the same sentence with a comma is not a correction, and neither is anything before the learner speaks */
+  assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', same).fix, null);
+  assert.equal(T.checkFix(pack, read({ fix: 'Hello!', sentences: [ask] }), undefined, same).fix, null);
+  /* a reply that is nothing but the correction still counts */
+  assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', same).fix.target, 'I went home.');
+  assert.throws(() => read({ fix: '', sentences: [] }), /empty/);
 });
 
 test('How do I say it: prompt and reply', () => {

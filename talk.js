@@ -1,9 +1,10 @@
 /* The conversation screen, shared by Chat and Guide (spec 5): tap to talk, the tutor's sentences
    with subtitles, replay and slower buttons, tap-to-flag, "How do I say it?", and the summary at
    the end of a session (spec 5.13). */
-import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid } from './tutor.js';
+import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase, spokenWord, usedIt } from './dictionary.js';
+import { phrasesInText, wordsInPhrase, wordsToTap, spokenWord, usedIt } from './dictionary.js';
+import { sameText } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -49,10 +50,10 @@ function wrap(text, words) {
     ? `<span class="w" data-w="${esc(p.text)}" data-tr="${esc(p.word.t || '')}" data-d="${esc(p.word.d)}" data-m="${esc(p.word.m)}">${esc(p.text)}</span>`
     : esc(p.text)).join('');
 }
-function addTutor(reply) {
+function addTutor(sentences) {
   const box = document.createElement('div'); box.className = 'msg tutor';
-  reply.sentences.forEach(s => {
-    const d = document.createElement('div'); d.className = 'sent'; d.dataset.target = s.target; d.dataset.native = s.native;
+  sentences.forEach(s => {
+    const d = document.createElement('div'); d.className = 'sent' + (s.fix ? ' fix' : ''); d.dataset.target = s.target; d.dataset.native = s.native;
     d.innerHTML = `<div class="line en ${S.en}" ${attrs(T)}><span class="t">${wrap(s.target, s.words)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.replay'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div>` +
       (s.native ? `<div class="line he ${S.he}" ${attrs(N)}><span class="t">${esc(s.native)}</span><button class="ic" data-a="native" aria-label="${esc(t('talk.playNative'))}">▶</button></div>` : '');
     box.appendChild(d);
@@ -106,14 +107,16 @@ async function askTutor(id) {
   setStatus(t('talk.asking', { ai: ai.name() })); const t0 = Date.now();
   const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), withReminder(recentMessages(pack, msgs), S));
   if (id !== talkId) return; // the session ended while the tutor was answering
-  const reply = parseReply(pack, text);
+  const said = learnerSaid(msgs.slice(-1));
+  const reply = checkFix(pack, parseReply(pack, text), said[0], (a, b) => sameText({ hearing: pack.drills.hearing }, T.code, a, b));
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
   msgs.push({ role: 'assistant', content: replyToHistory(pack, reply) });
-  saveUnknown(reply.struggled, learnerSaid(msgs.slice(-2)), session);
+  saveUnknown(reply.struggled, said, session);
   /* Dictionary phrases ("give up", "take care") are one tappable unit, whatever the AI listed. */
-  reply.sentences.forEach(s => { s.words = s.words.concat(phrasesInText(getDict(), s.target, s.words)); });
+  const sentences = reply.sentences.map(s => ({ ...s, words: s.words.concat(phrasesInText(getDict(), s.target, s.words)) }));
+  if (reply.fix) sentences.unshift({ ...fixSentence(pack, reply.fix), words: wordsToTap(getDict(), reply.fix.target, reply.fix.native), fix: true });
   if (!isOpen()) return;
-  addTutor(reply); playAll(reply.sentences.map(s => s.target));
+  addTutor(sentences); playAll(sentences.map(s => s.target));
 }
 /* Words the AI says the learner did not know, from the conversation or its summary. They are saved
    only when the code finds them in the dictionary, and never when the learner used them. */

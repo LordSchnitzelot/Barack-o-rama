@@ -119,16 +119,24 @@ export function phrasesInText(index, text, words = []) {
    coffee" saves "coffee" and the verb, not "I" or "a". */
 export const SKIP_IN_PHRASES = ['pronoun', 'determiner', 'preposition', 'conjunction'];
 
-/* The dictionary words inside a "How do I say it?" answer (spec 5.9), to save as "can't say yet".
-   nativeText is what the learner said in their own language; when a word has several entries,
-   the one whose meaning appears there is chosen, and otherwise the word is skipped. */
-export function wordsInPhrase(index, text, nativeText) {
+/* The dictionary words of a text and which entry each one is: [ { text, entry } ]. nativeText is the
+   same text in the learner's own language: when a word has several entries, the one whose meaning
+   appears there is chosen, and otherwise entry is null. */
+function entriesInText(index, text, nativeText) {
   const said = ' ' + normalize(nativeText || '') + ' ';
-  const out = [];
-  for (const h of findInText(index, text)) {
+  return findInText(index, text).flatMap(h => {
     const cands = h.candidates.filter(e => !SKIP_IN_PHRASES.includes(e.pos));
     const fit = cands.length > 1 ? cands.filter(e => [...(index.partners.get(e.group) || { forms: [] }).forms].some(f => said.includes(' ' + f + ' '))) : cands;
-    if (fit.length === 1 && !out.includes(fit[0])) out.push(fit[0]);
-  }
-  return out;
+    return cands.length ? [{ text: h.text, entry: fit.length === 1 ? fit[0] : null }] : [];
+  });
 }
+
+/* The dictionary words inside a "How do I say it?" answer (spec 5.9), to save as "can't say yet". */
+export const wordsInPhrase = (index, text, nativeText) =>
+  [...new Set(entriesInText(index, text, nativeText).map(x => x.entry).filter(Boolean))];
+
+/* The words of a sentence that came without the tutor's list of words (a correction), so each one can
+   be tapped: { w, d, m }. A word the code cannot tell apart has no meaning yet; the tap finds it. */
+export const wordsToTap = (index, text, nativeText) =>
+  entriesInText(index, text, nativeText).map(({ text: w, entry }) => entry
+    ? { w, d: stripLabel(entry.text), m: meaningOf(index, entry) } : { w, d: w.toLowerCase(), m: '' });
