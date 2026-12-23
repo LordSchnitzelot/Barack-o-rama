@@ -149,6 +149,19 @@ test('sentences: another spelling, also after attached letters', () => {
   assert.ok(A.checkSentenceAnswer(sample(), { lang: 'he', answers: 'I work every day, all right' }, 'I work everyday alright'));
 });
 
+test('sentences: a word for "some" that everyday Hebrew adds is not a mistake', () => {
+  const right = (answers, said) => A.checkSentenceAnswer(sample(), { lang: 'en', answers }, said);
+  assert.ok(right('ראיתי סרט טוב', 'ראיתי איזה סרט טוב'));
+  assert.ok(right('נפגשנו במסיבה', 'נפגשנו באיזו מסיבה'));
+  assert.ok(right('אני צריך משהו לאכול', 'אני צריך איזה משהו לאכול'));
+  /* "a key" is still not "the key", and a question with "which" needs its word */
+  assert.ok(!right('היא מצאה את המפתח', 'היא מצאה איזה מפתח'));
+  assert.ok(A.onlyThe(sample(), { lang: 'en', answers: 'היא מצאה את המפתח' }, 'היא מצאה איזה מפתח'));
+  assert.ok(!right('איזה ספר אתה רוצה', 'ספר אתה רוצה'));
+  assert.ok(right('איזה ספר אתה רוצה', 'איזה ספר אתה רוצה'));
+  assert.ok(A.sameText(sample(), 'he', 'איזה סרט טוב', 'סרט טוב'));
+});
+
 test('sentences: right but for "the" or "a" is wrong for certain', () => {
   const he = (answers, said) => A.onlyThe(sample(), { lang: 'en', answers }, said), en = (answers, said) => A.onlyThe(sample(), { lang: 'he', answers }, said);
   assert.ok(he('זה (הבית שלי|ביתי)', 'זה בית שלי'));
@@ -169,6 +182,15 @@ test('two texts that say the same are not a mistake', () => {
   assert.ok(same('my sun', 'my son'));
   assert.ok(!same('forgetting', 'forget'));
   assert.ok(!same('', 'is'));
+});
+
+test('words said somewhere in a longer text', () => {
+  const has = (text, part) => A.hasText(sample(), 'en', text, part);
+  assert.ok(has("yes I'm fine thank you", 'I am fine.'));
+  assert.ok(has('I went home', 'I went home.'));
+  assert.ok(!has('okay I ready', 'Okay, I am ready.'));
+  assert.ok(!has('he go to the store', 'He goes to the store.'));
+  assert.ok(!has('I am', 'I am fine'));
 });
 
 /* ---------- The real dictionary and sentences ---------- */

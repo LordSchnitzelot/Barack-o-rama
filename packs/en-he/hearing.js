@@ -13,6 +13,7 @@
      the       the word or letter for "the": a one-word answer is asked for without it
      small     the words for "a" and "the", and the word that comes with "the" (את): a sentence that is
                right but for these is wrong for certain
+     some      words for "some" that everyday speech adds to a sentence (ראיתי איזה סרט)
      pointing  words that keep their "the" in that check: "ספר זה" is another way to say "הספר הזה"
      attached  letters written together with the next word (Hebrew), to find a word inside a sentence
 
@@ -98,6 +99,7 @@ export default {
     subjects: 'אני אתה את הוא היא אנחנו אנו אתם אתן הם הן זה',
     the: 'ה',
     small: 'את',
+    some: 'איזה איזו איזשהו איזושהי',
     pointing: 'הזה הזאת הזו האלה האלו ההוא ההיא ההם ההן',
     attached: 'ו ה ב ל מ כ ש וה וב ול ומ וש שה שב של כש מה',
   },

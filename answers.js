@@ -51,7 +51,7 @@ function ear(data, lang) {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), attached: list(T.attached),
-    small: new Set(list(T.small)), pointing: new Set(list(T.pointing)),
+    small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
   };
   /* The same, for comparing two sentences without their "a" and "the" (onlyThe). */
   e.apart = { ...e, noThe: true };
@@ -91,6 +91,20 @@ function readings(E, text) {
     out = out.flatMap(r => ways.map(x => r.concat(normalize(x).split(' ').filter(Boolean)))).slice(0, MAX_READINGS);
   }
   return out.filter(r => r.length);
+}
+
+/* The ways to read a whole sentence: also without a word for "some" that everyday speech adds, as in
+   ראיתי איזה סרט טוב, נפגשנו באיזו מסיבה. A question with "which" keeps its איזה in the stored answers. */
+function sentenceReadings(E, text) {
+  return readings(E, text).flatMap(words => {
+    const out = [];
+    let before = '';
+    words.forEach((w, i) => {
+      const p = i < words.length - 1 ? ['', ...E.attached].find(x => w.startsWith(x) && E.some.has(w.slice(x.length))) : undefined;
+      if (p === undefined) { out.push(before + w); before = ''; } else before += p;
+    });
+    return out.length < words.length ? [words, out] : [words];
+  });
 }
 
 /* ---------- Stored answers ---------- */
@@ -169,7 +183,7 @@ export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / 
 export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
-  return readings(E, answer).some(words => covers(E, ways, words));
+  return sentenceReadings(E, answer).some(words => covers(E, ways, words));
 }
 
 /* Is the answer right but for "a" and "the", as זה בית שלי is for "This is my house"? The stored answers
@@ -177,7 +191,7 @@ export function checkSentenceAnswer(data, sentence, answer) {
 export function onlyThe(data, sentence, answer) {
   if (!sentence.answers || checkSentenceAnswer(data, sentence, answer)) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
-  return readings(E, answer).some(words => covers(E.apart, ways, words.filter(w => !E.small.has(w))));
+  return sentenceReadings(E, answer).some(words => covers(E.apart, ways, words.filter(w => !E.small.has(w))));
 }
 
 /* ---------- Words ---------- */
@@ -251,8 +265,14 @@ export const saidEntry = (data, lang, entry, answer) => {
 
 /* Do two texts sound the same or say the same: "I'm" and "I am", "son" and "sun"? */
 export function sameText(data, lang, a, b) {
-  const E = ear(data, lang), other = readings(E, b);
-  return readings(E, a).some(x => other.some(y => x.length === y.length && x.every((w, i) => sameWord(E, w, y[i]))));
+  const E = ear(data, lang), other = sentenceReadings(E, b);
+  return sentenceReadings(E, a).some(x => other.some(y => x.length === y.length && x.every((w, i) => sameWord(E, w, y[i]))));
+}
+
+/* Are these words said somewhere in the text, one after the other? */
+export function hasText(data, lang, text, part) {
+  const E = ear(data, lang), parts = readings(E, part);
+  return readings(E, text).some(words => parts.some(p => words.some((_, i) => p.every((w, j) => i + j < words.length && sameWord(E, w, words[i + j])))));
 }
 
 /* ---------- Which words of a sentence were missed ---------- */

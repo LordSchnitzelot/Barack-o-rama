@@ -71,7 +71,7 @@ invited | invightid
 iron | eyernn
 joked | joaked
 laugh (noun) | laf (noun)
-laughed | laffed
+laughed | lafd
 liked | liked!
 map | mapp
 me | me!
@@ -100,7 +100,7 @@ read (past tense) | red (past tense)
 said | sed
 saw | saw!
 separate | seprit
-shook | shooke
+shook | shuk
 slow | sloe
 snow | snoe
 society | so-ciety

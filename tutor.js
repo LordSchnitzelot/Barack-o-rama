@@ -14,7 +14,7 @@
    parseReply turns it into the same shape for every pack:
      { fix: { target, native }, sentences: [ { target, native, words: [ { w, t, d, m } ] } ],
        struggled: [ { w, d, m } ] }
-   fix is the learner's last sentence without its mistakes, or null when it had none. The model
+   fix is what the learner just said without its mistakes, or null when it had none. The model
    writes it first, so that it looks for mistakes before it answers, and the app says it ("We say:
    ..."), so a correction is never forgotten (checkFix, fixSentence). It is asked for, and in the
    reply, only when mistakes are corrected live.
@@ -51,8 +51,8 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
 function replyFormat(pack, live) {
   const t = pack.target, n = pack.native;
   return `Reply ONLY with JSON, no other text:
-{${live ? `"fix":"the learner's last sentence without its mistakes, or empty","fix_${n.code}":"its ${n.name} translation, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
-${live ? `- Write "fix" first: check every word of the learner's last sentence for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If it is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
+{${live ? `"fix":"the learner's sentence without its mistakes, or empty","fix_${n.code}":"its ${n.name} translation, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
+${live ? `- Write "fix" first: check every word the learner just said for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If they said several sentences, it is only the one with the mistake. If all is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
 ` : ''}- One item in "sentences" per sentence you say: a short answer to what the learner said or asked; and always, last, a question or a task that lets the learner speak again.${live ? ' Do not repeat "fix" there: the app says it before your sentences.' : ''}
 - In "words", list every content word of the sentence (skip words like a, the, is, and, to). Write ${n.name} meanings with nikkud if the language uses it.
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
@@ -131,16 +131,16 @@ export const fixSentence = (pack, fix) => {
   const say = lang => pack.tutor.weSay[lang.code] + ' ';
   return { target: say(pack.target) + fix.target, native: fix.native && say(pack.native) + fix.native, words: [] };
 };
-/* Keeps the correction only when there was a mistake: said is what the learner said, and
-   same(a, b) says if two texts say the same (answers.js, sameText). A sentence that only repeats the
-   correction is left out, since the app says it. */
-export function checkFix(pack, reply, said, same) {
+/* Keeps the correction only when there was a mistake. said is what the learner said, and has(text,
+   part) says if a text has these words in it (answers.js, hasText): when the learner said the
+   "correction" themselves, nothing was wrong. A sentence that only repeats the correction ("You can
+   say: I went home.") is left out, since the app says it. */
+export function checkFix(pack, reply, said, has) {
   const { fix } = reply;
   if (!fix) return reply;
-  const repeats = s => same(s.target, fix.target) || same(s.target, fixSentence(pack, fix).target);
-  const sentences = reply.sentences.filter(s => !repeats(s));
-  if (said && !same(fix.target, said)) return { ...reply, sentences };
-  return { ...reply, fix: null, sentences: sentences.length ? sentences : reply.sentences };
+  if (!said || has(said, fix.target)) return { ...reply, fix: null };
+  const repeats = s => { const x = s.target.split(':').pop(); return has(x, fix.target) && has(fix.target, x); };
+  return { ...reply, sentences: reply.sentences.filter(s => !repeats(s)) };
 }
 
 /* Splits a sentence into plain text and the words or phrases from its breakdown, so each can be

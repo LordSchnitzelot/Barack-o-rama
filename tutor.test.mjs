@@ -94,19 +94,20 @@ test('with live corrections the tutor writes the corrected sentence first', () =
 });
 
 test('the app says the correction, only when there was a mistake, and only once', () => {
-  const letters = x => x.toLowerCase().replace(/[^a-z]/g, ''), same = (a, b) => letters(a) === letters(b);
+  const letters = x => x.toLowerCase().replace(/[^a-z]/g, ''), has = (a, b) => letters(a).includes(letters(b));
   const read = d => T.parseReply(pack, JSON.stringify(d)), ask = { en: 'Was it late?', he: 'היה מאוחר?' };
-  const kept = T.checkFix(pack, read({ fix: 'I went home.', fix_he: 'הלכתי הביתה.', sentences: [{ en: 'We say: I went home.', he: '' }, ask] }), 'I goed home', same);
+  const kept = T.checkFix(pack, read({ fix: 'I went home.', fix_he: 'הלכתי הביתה.', sentences: [{ en: 'We say: I went home.', he: '' }, { en: 'I went home, too.', he: '' }, ask] }), 'I goed home', has);
   assert.deepEqual(T.fixSentence(pack, kept.fix), { target: 'We say: I went home.', native: 'אומרים: הלכתי הביתה.', words: [] });
-  assert.deepEqual(kept.sentences.map(s => s.target), ['Was it late?']); // the tutor's own repeat is left out
-  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. Was it late\?$/);
+  assert.deepEqual(kept.sentences.map(s => s.target), ['I went home, too.', 'Was it late?']); // the tutor's own repeat is left out
+  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. I went home, too\. Was it late\?$/);
   /* the model wrote the app's words itself */
   assert.deepEqual(read({ fix: 'We say: I went home.', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
   /* the same sentence with a comma is not a correction, and neither is anything before the learner speaks */
-  assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', same).fix, null);
-  assert.equal(T.checkFix(pack, read({ fix: 'Hello!', sentences: [ask] }), undefined, same).fix, null);
+  assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', has).fix, null);
+  assert.equal(T.checkFix(pack, read({ fix: 'I like it.', sentences: [ask] }), 'yes I like it it is good', has).fix, null); // only a part of it
+  assert.equal(T.checkFix(pack, read({ fix: 'Hello!', sentences: [ask] }), undefined, has).fix, null);
   /* a reply that is nothing but the correction still counts */
-  assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', same).fix.target, 'I went home.');
+  assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', has).fix.target, 'I went home.');
   assert.throws(() => read({ fix: '', sentences: [] }), /empty/);
 });
 

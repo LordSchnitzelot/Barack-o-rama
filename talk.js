@@ -4,7 +4,7 @@
 import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid } from './tutor.js';
 import { listen, canListen } from './services.js';
 import { phrasesInText, wordsInPhrase, wordsToTap, spokenWord, usedIt } from './dictionary.js';
-import { sameText } from './answers.js';
+import { hasText } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -108,7 +108,7 @@ async function askTutor(id) {
   const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), withReminder(recentMessages(pack, msgs), S));
   if (id !== talkId) return; // the session ended while the tutor was answering
   const said = learnerSaid(msgs.slice(-1));
-  const reply = checkFix(pack, parseReply(pack, text), said[0], (a, b) => sameText({ hearing: pack.drills.hearing }, T.code, a, b));
+  const reply = checkFix(pack, parseReply(pack, text), said[0], (words, part) => hasText({ hearing: pack.drills.hearing }, T.code, words, part));
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
   msgs.push({ role: 'assistant', content: replyToHistory(pack, reply) });
   saveUnknown(reply.struggled, said, session);
