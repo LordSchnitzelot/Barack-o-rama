@@ -1,5 +1,5 @@
 /* Checking what the learner said in Drills, in code (spec 3.3, Word answers; 6.2). Plain code with
-   no AI and no screen, tested by answers.test.mjs.
+   no AI and no screen, tested by answers.test.mjs. What is wrong in a wrong sentence: mistakes.js.
 
    What was said arrives as text from speech recognition, which may write it in several ways ("I'm",
    "3", "sun" for "son"). The language pack lists those ways (packs/.../hearing.js); here they are
@@ -37,7 +37,7 @@ export const stripLabel = text => String(text).replace(/\s*\([^)]*\)/g, '').trim
 const list = s => (s || '').split(' ').filter(Boolean);
 /* One language's table from the pack, prepared for quick lookups. */
 const ears = new WeakMap();
-function ear(data, lang) {
+export function ear(data, lang) {
   const H = (data.hearing && data.hearing[lang]) || data;
   let e = ears.get(H);
   if (e) return e;
@@ -51,7 +51,7 @@ function ear(data, lang) {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), attached: list(T.attached),
-    small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
+    grown: list(T.grown), small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
   };
   /* The same, for comparing two sentences without their "a" and "the" (onlyThe). */
   e.apart = { ...e, noThe: true };
@@ -62,7 +62,7 @@ function ear(data, lang) {
 /* The same word to the ear, or in another spelling (מעניין, מענין), also after the same attached
    letters (השירותים, השרותים). */
 const single = w => w.replace(/יי/g, 'י').replace(/וו/g, 'ו');
-function sameWord(E, a, b) {
+export function sameWord(E, a, b) {
   if (E.noThe) { a = withoutThe(E, a); b = withoutThe(E, b); }
   if (a === b) return true;
   const twins = (x, y) => { const t = E.twins.get(x); return !!t && t.has(y); };
@@ -95,7 +95,7 @@ function readings(E, text) {
 
 /* The ways to read a whole sentence: also without a word for "some" that everyday speech adds, as in
    ראיתי איזה סרט טוב, נפגשנו באיזו מסיבה. A question with "which" keeps its איזה in the stored answers. */
-function sentenceReadings(E, text) {
+export function sentenceReadings(E, text) {
   return readings(E, text).flatMap(words => {
     const out = [];
     let before = '';
@@ -111,7 +111,7 @@ function sentenceReadings(E, text) {
 
 /* A pattern as a tree: a list of ways, each a list of parts: { word, text }, or { ways, optional }. */
 const parsed = new Map();
-function parse(pattern) {
+export function parse(pattern) {
   let tree = parsed.get(pattern);
   if (tree) return tree;
   const tokens = pattern.match(/[()[\]|/]|[^\s()[\]|/]+/g) || [];
@@ -187,7 +187,7 @@ export function checkSentenceAnswer(data, sentence, answer) {
 }
 
 /* Is the answer right but for "a" and "the", as זה בית שלי is for "This is my house"? The stored answers
-   have "the" wherever it may be, so such an answer is wrong for certain, and the AI is not asked. */
+   have "the" wherever it may be, so such an answer is wrong for certain. */
 export function onlyThe(data, sentence, answer) {
   if (!sentence.answers || checkSentenceAnswer(data, sentence, answer)) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
@@ -201,7 +201,7 @@ export const otherLang = (data, lang) => lang === data.target ? data.native : da
 /* Every answer accepted for one entry, read the same way as what the learner says ("you're welcome"
    is "you are welcome"): the word without its label, plus its listed forms. An English infinitive
    "to go" also accepts "go" (spec 3.3, Verbs). */
-function acceptedForms(E, entry, lang) {
+export function acceptedForms(E, entry, lang) {
   const out = new Set();
   for (const f of [stripLabel(entry.text), ...(entry.forms || [])]) {
     for (const n of [normalize(f), ...readings(E, f).map(w => w.join(' '))]) {
@@ -262,12 +262,6 @@ export const saidEntry = (data, lang, entry, answer) => {
   return readings(E, answer).some(w => madeOf(E, forms, w));
 };
 
-/* Do two texts sound the same or say the same: "I'm" and "I am", "son" and "sun"? */
-export function sameText(data, lang, a, b) {
-  const E = ear(data, lang), other = sentenceReadings(E, b);
-  return sentenceReadings(E, a).some(x => other.some(y => x.length === y.length && x.every((w, i) => sameWord(E, w, y[i]))));
-}
-
 /* Are these words said somewhere in the text, one after the other? */
 export function hasText(data, lang, text, part) {
   const E = ear(data, lang), parts = readings(E, part);
@@ -286,16 +280,13 @@ function holds(E, words, form) {
   }
   return false;
 }
-/* DEFAULT: a correction longer than this many words is about the sentence, not about one word. */
-const MAX_NAMED = 3;
-
-/* The sentence's words the learner did not know: the ones the AI named as wrong or missing (named:
-   what should have been said, in the answer's language), when none of the word's translations is in
-   the answer. A mistake in grammar, or a word that was in fact said, never blames a word (spec 6.7).
-   Returns the sentence's tags. */
+/* The sentence's words the learner did not know: the ones that were missing or said wrong (named: the
+   words that were needed, in the answer's language; mistakes.js), when none of the word's translations
+   is in the answer. A mistake in grammar, or a word that was in fact said, never blames a word (spec
+   6.7). Returns the sentence's tags. */
 export function missedTags(data, sentence, answer, named) {
   const lang = otherLang(data, sentence.lang), E = ear(data, lang);
-  const said = readings(E, answer), should = named.flatMap(n => readings(E, n)).filter(w => w.length <= MAX_NAMED);
+  const said = readings(E, answer), should = named.flatMap(n => readings(E, n));
   return sentence.tags.filter(tag => {
     const group = data.dicts[lang][tag.group] || [], asked = (data.dicts[sentence.lang][tag.group] || [])[tag.word] || {};
     const other = group[0] && group[0].otherForm !== undefined ? data.dicts[lang][group[0].otherForm] || [] : [];

@@ -17,7 +17,7 @@ export const FIXED_AFTER = 3;
 export const isOpen = note => !note.grammar || note.right < FIXED_AFTER;
 
 /* After a sentence answered wrong: the records to save.
-   notes: all saved notes. mistakes: [ { kind } ] from the AI's check (tutor.js, parseCheck).
+   notes: all saved notes. mistakes: [ { kind } ] that the app found (mistakes.js).
    drill = { side, prompt, said, better }: side is 'speaking' when the answer was in the language
    being learned, and 'understanding' when it was in the learner's own; prompt is the sentence that
    was asked. A mistake in the learner's own language shows a weak spot only for grammar that can be

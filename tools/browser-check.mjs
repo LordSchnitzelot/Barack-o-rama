@@ -17,7 +17,11 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
 import { extname, join, normalize as normPath } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plainAnswer } from '../answers.js';
+import { plainAnswer, checkSentenceAnswer } from '../answers.js';
+import { findMistakes } from '../mistakes.js';
+import { toDrillsData } from '../drill-data.js';
+import { t as uiText } from '../strings.js';
+import pack from '../packs/en-he/pack.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -55,9 +59,6 @@ function aiReply(system, messages) {
   if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }, { said: 'I have a big home', better: 'I have a big house' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', d: 'house', m: 'בַּיִת' }, { w: 'plan', d: 'plan', m: 'תָּכְנִית' }] };
   if (/"phrase"/.test(system)) return { phrase: 'I want water' };
   if (/Pick the dictionary entry/.test(system)) return { choice: 1 };
-  if (/check a language learner's spoken translation/.test(system)) return /bad grammar/.test(last)
-    ? { mistakes: [{ kind: 'past', said: 'bad grammar', should_be: 'good grammar' }], same_meaning: true, note: 'Use the past tense here.' }
-    : { mistakes: [], same_meaning: true, note: '' };
   /* A mistake: the tutor writes the corrected sentence in "fix", and the app says it. */
   if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', fix_he: 'הלכתי הביתה אתמול.', ...tutorReply };
   return /"fix"/.test(system) ? { fix: '', fix_he: '', ...tutorReply } : tutorReply;
@@ -269,9 +270,21 @@ async function main() {
   const answer = async said => { await speak(said, '#dmic'); await page.waitForSelector('#dres .verdict', { timeout: 5000 }); };
   const weakWords = async () => (await saved('words')).filter(w => [w.understand, w.say].some(r => r && r.weak)).map(w => w.text).sort().join();
   const settled = () => page.waitForTimeout(120); // the time to save a drill
+  /* The right answer with one word left out, when that is one certain mistake in the grammar:
+     { said, kind }, or undefined. */
+  const drillsData = toDrillsData({ target: dicts.en, native: dicts.he, sentences: { sentences } }, pack.drills.hearing);
+  const spoil = d => {
+    const s = drillsData.sentences.find(x => x.text === d.text), words = rightAnswer(d).split(' ');
+    return words.map((_, i) => words.filter((_, j) => j !== i).join(' ')).map(said => ({ said, found: findMistakes(drillsData, pack, s, said) }))
+      .filter(x => !checkSentenceAnswer(drillsData, s, x.said) && x.found.sure && x.found.mistakes.length === 1 && (d.lang === 'he' || pack.grammar[x.found.mistakes[0].kind].heard))
+      .map(x => ({ said: x.said, kind: x.found.mistakes[0].kind }))[0];
+  };
+  let spoiled = null; // the mistake that was made, for the checks after Drills
+  const callsBefore = aiCalls.length;
 
   /* What to try, one thing for each drill of its kind; every other drill is answered right. Each one
-     ends by leaving the drill, and returns 'skipped' or 'known' when the drill was not tested. */
+     ends by leaving the drill, and returns 'skipped' or 'known' when the drill was not tested. fits:
+     which drills it can be tried on. */
   const todo = {
     new: [
       async d => {
@@ -335,33 +348,29 @@ async function main() {
       },
     ],
     sentence: [
-      async d => {
-        const before = await weakWords(), calls = aiCalls.length;
+      Object.assign(async d => {
+        const before = await weakWords(), label = uiText('grammar.' + (spoiled = spoil(d)).kind);
         await shot('19-drill-sentence');
-        await answer('bad grammar');
+        await answer(spoiled.said);
         const card = await text('#drills .card');
-        check('Drills, sentence: the AI checks an answer that is not a stored one', aiCalls.length === calls + 1 && aiCalls[calls].messages[0].content.includes(d.text));
-        check('Drills, sentence: a grammar mistake makes it wrong, and nothing is given away yet', /Not quite/.test(card) && !card.includes('Use the past tense') && !card.includes(rightAnswer(d)));
+        check('Drills, sentence: a grammar mistake makes it wrong, and nothing is given away yet', /Not quite/.test(card) && !card.includes(rightAnswer(d)) && !card.includes(label), `${d.text} <- ${spoiled.said}`);
         await page.click('#dshow');
         await shot('19b-drill-sentence-shown');
         const shown = await text('#dres');
-        check('Drills, sentence: then the answer, the explanation and what to practice are shown', shown.toLowerCase().includes(rightAnswer(d).toLowerCase()) && shown.includes('Use the past tense here.') && shown.includes('the past (I went)'));
+        check('Drills, sentence: then the answer and what to practice are shown', shown.toLowerCase().includes(rightAnswer(d).toLowerCase()) && shown.includes(label), label);
         await page.click('#dnext'); await settled();
-        const spot = (await saved('notes')).find(n => n.grammar === 'past');
-        check('Drills, sentence: the grammar is saved as a weak spot, and no word is blamed', !!spot && spot.said === 'bad grammar' && (await weakWords()) === before);
+        const spot = (await saved('notes')).find(n => n.grammar === spoiled.kind);
+        check('Drills, sentence: the grammar is saved as a weak spot, and no word is blamed', !!spot && spot.said === spoiled.said && (await weakWords()) === before);
         return 'wrong';
-      },
-      async d => {
-        const calls = aiCalls.length;
-        await answer(rightAnswer(d));
-        check('Drills, sentence: a stored right answer needs no AI', !!(await page.$('#dres .verdict.ok')) && aiCalls.length === calls);
-        await page.click('#dnext');
-      },
-      async d => {
+      }, { fits: d => !!spoil(d) }),
+      async () => {
+        const before = await weakWords(), notes = JSON.stringify(await saved('notes'));
         await answer('another way to say it');
-        check('Drills, sentence: another right way is accepted, and the usual one is shown', !!(await page.$('#dres .verdict.ok')) && (await text('#dres')).toLowerCase().includes(rightAnswer(d).toLowerCase()));
+        const card = await text('#dres');
+        check('Drills, sentence: an answer in other words is not called wrong', /not the answer I have/.test(card) && !/Not quite/.test(card));
         await shot('19c-drill-sentence-other');
-        await page.click('#dnext');
+        await page.click('#dshow'); await page.click('#dright'); await settled();
+        check('Drills, sentence: "I said it right" counts as right, and saves no weak spot', (await weakWords()).split(',').every(w => before.split(',').includes(w)) && JSON.parse(notes).length === (await saved('notes')).length);
       },
       async d => {
         await page.click('#drills .tok');
@@ -383,7 +392,7 @@ async function main() {
     const count = { right: 0, wrong: 0, skipped: 0 };
     let d, length = 0;
     while ((d = await drill()) && length < 30) {
-      const step = todo[d.kind].shift();
+      const at = todo[d.kind].findIndex(x => !x.fits || x.fits(d)), step = at < 0 ? null : todo[d.kind].splice(at, 1)[0];
       let done = step ? await step(d) : null;
       if (!step) {
         if (d.kind !== 'new') { await answer(rightAnswer(d)); if (!(await page.$('#dres .verdict.ok'))) check('Drills: a right answer is marked right', false, `${d.text}: ${rightAnswer(d)}`); tested++; }
@@ -405,17 +414,17 @@ async function main() {
   }
   check('Drills: a session has 10 drills', firstLength === 10, String(firstLength));
   check('Drills: everything was tried, and right answers are marked right', Object.values(todo).every(list => !list.length), `${sessions} sessions, ${tested} more answers`);
+  check('Drills: the AI was never asked', aiCalls.length === callsBefore, `${sessions} sessions`);
   check('Drills: the drill count is saved', (await saved('meta')).some(m => m.id === 'drills' && m.value > 0));
   await page.click('#back');
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const mine = await text('#wl');
   check('My words: Drills fill the score dots', mine.includes('●'));
-  check('My words: shows the grammar to work on', mine.includes('the past (I went)') && mine.includes("The tutor's notes"));
+  check('My words: shows the grammar to work on', mine.includes(uiText('grammar.' + spoiled.kind)) && mine.includes("The tutor's notes"));
   await shot('06b-mywords-grammar');
   await page.click('#wl .close');
 
-  /* With no API key, a sentence can still be right (a stored answer), and any other answer is not
-     called wrong. */
+  /* Drills need no API key. */
   await page.click('#sb'); await page.fill('#rk', ''); await page.click('#save');
   await page.click('[data-go="drills"]');
   await page.selectOption('#dm', 'sentences');
@@ -423,7 +432,7 @@ async function main() {
   for (let d, tries = 0; (d = await drill()) && tries < 12; tries++) {
     if (d.kind !== 'sentence') { if (d.kind === 'word') await answer(rightAnswer(d)); await page.click('#dnext'); continue; }
     await answer('something else');
-    check('Drills, no key: an answer that is not stored is not called wrong', /not the answer I have/.test(await text('#dres')), (await text('#dres')).slice(0, 60));
+    check('Drills, no key: an answer in other words is not called wrong', /not the answer I have/.test(await text('#dres')), (await text('#dres')).slice(0, 60));
     await shot('19d-drill-no-key');
     await answer(rightAnswer(d));
     check('Drills, no key: a stored answer is right', !!(await page.$('#dres .verdict.ok')));
@@ -500,7 +509,7 @@ async function main() {
   await page.click('#back');
   await page.waitForTimeout(300);
   if (await page.$eval('#sum', d => d.open)) await page.click('#sum .close');
-  check('Chat: the tutor is told about the grammar weak spot from Drills', /past tense missing or built wrong|a past sentence understood/.test(aiCalls[before].system));
+  check('Chat: the tutor is told about the grammar weak spot from Drills', [pack.grammar[spoiled.kind].about, pack.grammar[spoiled.kind].heard].some(x => x && aiCalls[before].system.includes(x)));
   check('Chat: leaving while recording sends nothing to the tutor', !aiCalls.slice(before).some(c => c.messages.some(m => m.content === 'this should not be sent')));
 
   /* Settings: the voice list, and the interface in Hebrew (spec 9). */

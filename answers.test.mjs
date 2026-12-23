@@ -159,7 +159,6 @@ test('sentences: a word for "some" that everyday Hebrew adds is not a mistake', 
   assert.ok(A.onlyThe(sample(), { lang: 'en', answers: 'היא מצאה את המפתח' }, 'היא מצאה איזה מפתח'));
   assert.ok(!right('איזה ספר אתה רוצה', 'ספר אתה רוצה'));
   assert.ok(right('איזה ספר אתה רוצה', 'איזה ספר אתה רוצה'));
-  assert.ok(A.sameText(sample(), 'he', 'איזה סרט טוב', 'סרט טוב'));
 });
 
 test('sentences: right but for "the" or "a" is wrong for certain', () => {
@@ -169,19 +168,11 @@ test('sentences: right but for "the" or "a" is wrong for certain', () => {
   assert.ok(he('אני אוהב קפה', 'אני אוהב את הקפה'));
   assert.ok(!he('זה (הבית שלי|ביתי)', 'זה הבית שלי')); // right
   assert.ok(!he('זה (הבית שלי|ביתי)', 'זה הבית שלו')); // another mistake
-  assert.ok(!he('הספר הזה טוב', 'ספר זה טוב')); // another way to say it: for the AI
+  assert.ok(!he('הספר הזה טוב', 'ספר זה טוב')); // another way to say it
   assert.ok(en('my son is a baby', 'my son is baby'));
   assert.ok(en('life is good', 'the life is good'));
-  assert.ok(!en('my son is a baby', 'my son baby')); // "is" is missing too: for the AI, which says what is wrong
+  assert.ok(!en('my son is a baby', 'my son baby')); // "is" is missing too
   assert.ok(!en('my son is a baby', 'my son is a baby'));
-});
-
-test('two texts that say the same are not a mistake', () => {
-  const same = (a, b) => A.sameText(sample(), 'en', a, b);
-  assert.ok(same("I'm tired", 'I am tired.'));
-  assert.ok(same('my sun', 'my son'));
-  assert.ok(!same('forgetting', 'forget'));
-  assert.ok(!same('', 'is'));
 });
 
 test('words said somewhere in a longer text', () => {
@@ -235,12 +226,11 @@ test('the problems the owner found while trying the app', () => {
   assert.equal(c(question('en', 'to go back'), 'לחזור'), 'right');
 });
 
-test('a mistake in the grammar blames no word; a word the AI names as wrong is blamed only if it was not said', () => {
+test('a mistake in the grammar blames no word; a word named as wrong is blamed only if it was not said', () => {
   const missed = (text, answer, ...named) => A.missedTags(real, sentence(text), answer, named).map(t => t.text);
   assert.deepEqual(missed('הבן שלי תינוק.', 'my son baby', 'is'), []);
   assert.deepEqual(missed('הבן שלי תינוק.', 'my son is a boy', 'baby'), ['תינוק']);
   assert.deepEqual(missed('הבן שלי תינוק.', 'my sun is a baby', 'son'), []); // it was said, only written differently
-  assert.deepEqual(missed('הבן שלי תינוק.', 'my son is a boy', 'My son is a baby.'), []); // a whole sentence names no word
   assert.deepEqual(missed('My father works in an office.', 'אבא שלי עובד בבית', 'משרד'), ['office']);
   assert.deepEqual(missed('My father works in an office.', 'אבא שלי במשרד', 'עובד'), ['works']);
 });

@@ -17,7 +17,7 @@ const WAIT = 4000;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'app.js', 'shell.js', 'strings.js', 'talk.js', 'drill-screen.js', 'drills.js', 'drill-data.js',
-  'answers.js', 'weak-spots.js',
+  'answers.js', 'mistakes.js', 'weak-spots.js',
   'services.js', 'tutor.js', 'words.js', 'dictionary.js', 'store.js', 'backup.js',
   'packs/en-he/pack.js', 'packs/en-he/hearing.js', 'packs/en-he/drills/dictionary-en.json', 'packs/en-he/drills/dictionary-he.json',
   'packs/en-he/drills/sentences.json',

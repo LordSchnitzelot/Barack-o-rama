@@ -1,6 +1,6 @@
 /* The Drills screen (spec 6): spoken translation drills for words and sentences, both ways.
-   drills.js chooses the drills and keeps the scores. answers.js checks the answers in code; only a
-   sentence answer that is not one of the stored right answers goes to the AI (tutor.js). Progress is
+   drills.js chooses the drills and keeps the scores. Everything is checked in code, with no AI:
+   answers.js says if an answer is right, and mistakes.js what is wrong in a sentence. Progress is
    saved in My words (drill-data.js), and grammar mistakes as weak spots (weak-spots.js).
 
    One drill: the learner answers by voice. A wrong answer is only called wrong, so they can say it
@@ -10,19 +10,15 @@ import * as D from './drills.js';
 import * as DD from './drill-data.js';
 import * as A from './answers.js';
 import { addMistakes, addRight } from './weak-spots.js';
-import { sentenceCheckPrompt, sentenceCheckMessage, parseCheck } from './tutor.js';
+import { findMistakes } from './mistakes.js';
 import { listen, canListen } from './services.js';
-import { pack, langOf, $, esc, attrs, S, saveSettings, toast, ai, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
+import { pack, langOf, $, esc, attrs, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
 import { t, langName } from './strings.js';
 import * as store from './store.js';
 
-/* With a shown answer, the AI also explains the mistake in one sentence. To remove these
-   explanations, change true to false; nothing else depends on them. */
-const SHOW_AI_NOTE = true;
-
 let data = null, session = null, rec = null;
-/* The drill on screen: the words tapped for a hint, and the last wrong answer:
-   { heard, mistakes, note, unsure } (unsure: the AI could not check it). */
+/* The drill on screen: the words tapped for a hint, and the last answer that was not right:
+   { heard, mistakes } (mistakes.js). */
 let drill = null, hinted = [], last = null;
 /* The session so far, for its last card. */
 let tally = null;
@@ -207,31 +203,16 @@ function record(lang, done) {
 }
 
 /* ---------- Checking (spec 6.2) ---------- */
-async function check(heard) {
+function check(heard) {
   if (drill.type === 'word') {
     const r = A.checkWordAnswer(data, drill.prompt, heard);
     if (r.result === 'right') return right({ matched: r.matched });
     return wrong({ heard, mistakes: [] }, r.result === 'form' ? t('drills.formTitle') : '', r.want ? formHint(r.want) : '');
   }
   if (A.checkSentenceAnswer(data, drill.sentence, heard)) return right();
-  if (A.onlyThe(data, drill.sentence, heard)) return wrong({ heard, mistakes: [{ kind: 'articles', said: '', better: '' }] });
-  if (!ai.hasKey()) return wrong({ heard, mistakes: [], unsure: true }, t('drills.unsure'), t('drills.needAi'));
-  const asked = drill, lang = langOf(answerLang());
-  waiting(true);
-  let c = null;
-  try {
-    c = parseCheck(await ai.complete(sentenceCheckPrompt(pack, lang), [{ role: 'user', content: sentenceCheckMessage(pack, drill.sentence, heard, lang) }]),
-      (a, b) => A.sameText(data, lang.code, a, b));
-  } catch (e) { if (asked === drill) toast(e.message); }
-  if (asked !== drill) return; // skipped, or left, while the answer was checked
-  waiting(false);
-  if (!c) return wrong({ heard, mistakes: [], unsure: true }, t('drills.unsure'), t('drills.notChecked'));
-  c.correct ? right({ otherWay: true }) : wrong({ heard, mistakes: c.mistakes, note: c.note });
-}
-/* While the AI checks an answer only Skip works. */
-function waiting(on) {
-  $('#dmic').disabled = $('#dshow').disabled = on;
-  $('#dres').innerHTML = on ? `<p class="note">${esc(t('drills.checking'))}</p>` : '';
+  const { sure, mistakes } = findMistakes(data, pack, drill.sentence, heard);
+  /* When other words were used, it may be one more right way to say it, so it is not called wrong. */
+  sure ? wrong({ heard, mistakes }) : wrong({ heard, mistakes }, t('drills.unsure'), t('drills.sayOther'));
 }
 /* What to change in "the right word, in another form" (answers.js, checkWordAnswer). */
 function formHint(want) {
@@ -256,10 +237,9 @@ function answers() {
 function right(info = {}) {
   const list = answers(), lang = answerLang();
   settle(true, info);
-  /* A sentence said in another right way also shows the usual one. */
-  const show = drill.type === 'word' ? list.map(x => x.text).join(', ') : info.otherWay ? list[0].text : '';
+  const show = drill.type === 'word' ? list.map(x => x.text).join(', ') : '';
   card(`<p class="verdict ok">${esc(t('drills.right'))}</p>
-    ${show ? `${info.otherWay ? `<p class="note">${esc(t('drills.usual'))}</p>` : ''}<p class="note answer" ${attrs(lang)}>${esc(show)}</p>` : ''}
+    ${show ? `<p class="note answer" ${attrs(lang)}>${esc(show)}</p>` : ''}
     <button class="main" id="dnext">${esc(t('drills.next'))}</button>`);
   $('#dnext').onclick = next;
 }
@@ -272,7 +252,6 @@ function reveal() {
   const words = practice.words.map(r => `<span ${attrs(data.target)}>${esc(DD.entryAt(data, r).text)}</span>`).concat(practice.grammar.map(k => esc(t('grammar.' + k))));
   card(`<p class="note">${esc(t('drills.answerIs'))}</p>
     <div class="line"><p class="prompt t" ${attrs(lang)}>${esc(list.map(x => x.text).join(', '))}</p><button class="ic" id="dpc" aria-label="${esc(t('drills.playRight'))}">▶</button></div>
-    ${SHOW_AI_NOTE && last && last.note ? `<p class="note" ${attrs(data.target)}>${esc(last.note)}</p>` : ''}
     ${drill.type === 'sentence' && words.length ? `<p class="note">${esc(t('drills.toPractice'))} ${words.join(', ')}</p>` : ''}
     ${drill.type === 'sentence' ? `<p class="note">${esc(t('drills.tapWords'))}</p>` : ''}
     <button class="main" id="dnext">${esc(t('drills.next'))}</button>
@@ -291,8 +270,8 @@ function card(html) {
 }
 
 /* ---------- Saving ---------- */
-/* What a wrong sentence shows the learner has to practice: the words the AI found wrong or missing,
-   and the kinds of grammar mistakes. A word is never blamed for a mistake in the grammar. */
+/* What a wrong sentence shows the learner has to practice: the words that were wrong or missing, and
+   the kinds of grammar mistakes. A word is never blamed for a mistake in the grammar. */
 function toPractice() {
   if (drill.type === 'word' || !last) return { tags: [], words: [], grammar: [] };
   const named = last.mistakes.filter(m => m.kind === 'word').map(m => m.better).filter(Boolean);

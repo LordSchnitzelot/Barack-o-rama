@@ -16,6 +16,7 @@
      some      words for "some" that everyday speech adds to a sentence (ראיתי איזה סרט)
      pointing  words that keep their "the" in that check: "ספר זה" is another way to say "הספר הזה"
      attached  letters written together with the next word (Hebrew), to find a word inside a sentence
+     grown     endings of a word's forms, to know a form that is not in the dictionary ("goed")
 
    The "same" groups were made from pronunciation lists (CMUdict, and Wiktionary's nikkud), then
    chosen by hand. */
@@ -69,6 +70,7 @@ export default {
     articles: 'a an',
     the: 'the',
     small: 'a an the',
+    grown: 'ing ed d es s er est',
   },
   he: {
     same: 'לא לו, אני עני, אתה עתה, על אל, עליי עלי אליי אלי, עליו אליו, עליה אליה, עליך אליך, עלינו אלינו, עליהם אליהם, כן קן, ' +

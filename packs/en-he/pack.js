@@ -66,45 +66,39 @@ export default {
     forms: { infinitive: { en: 'to eat', he: 'לֶאֱכֹל' }, past: { en: 'ate', he: 'אָכַל' } },
   },
 
-  /* The kinds of grammar mistakes the AI looks for in a Drills sentence, and the app remembers as
+  /* The kinds of grammar mistakes the app finds in a Drills sentence (mistakes.js) and remembers as
      weak spots (spec 8; weak-spots.js).
-       about    what it is, for the AI and for the tutor
-       example  a mistake and its correction, for the AI
+       about    what it is, for the tutor
        uses     how to see that an English sentence uses this grammar: a pattern, or one of the
                 tenses stored with the sentence
        heard    what it is in a Hebrew answer, for grammar that can also be misunderstood
+       words    the small words of this kind, by the language of the answer
+       form     how to see one form of a verb, by the language of the answer
+       before, otherwise   the kind holds only before such a word, or only in a question; otherwise
+                the mistake is of the other kind: "to" in "to eat" and in "to school"
      Their names for the learner are in strings.js ("grammar.be"). */
   grammar: {
-    be: { about: 'a form of "to be" (am, is, are, was, were) that is missing, extra or wrong', example: '"she tired" -> "she is tired"', uses: /\b(am|is|are|was|were|be)\b/i },
-    present: { about: 'the present simple and the present continuous mixed up, or a present form built wrong', example: '"I working every day" -> "I work every day"', uses: 'present', heard: 'a present sentence understood as another time' },
-    past: { about: 'the past tense missing or built wrong', example: '"yesterday I go" -> "yesterday I went"', uses: 'past', heard: 'a past sentence understood as another time' },
-    future: { about: 'the future missing or built wrong', example: '"I will to come" -> "I will come"', uses: 'future', heard: 'a future sentence understood as another time' },
-    agreement: { about: 'a verb that does not fit its subject', example: '"he want" -> "he wants"', uses: /\b(he|she|it|nobody|someone|(my|the) (?!children|parents)\w+) (never |always |really )?(?!is\b|was\b)\w+s\b/i },
-    articles: { about: '"a", "an" or "the" missing, extra or mixed up', example: '"he is teacher" -> "he is a teacher"', uses: /\b(an?|the)\b/i },
-    prepositions: { about: 'a preposition missing, extra or wrong', example: '"listen me" -> "listen to me"', uses: /\b(in|on|at|to (?=the|my|me|you|a)|for|from|of|with|about|after|by)\b/i },
-    order: { about: 'words in the wrong order', example: '"I like very much coffee" -> "I like coffee very much"', uses: /(\S+ ){4,}/ },
-    questions: { about: 'a question built wrong', example: '"where you live?" -> "where do you live?"', uses: /\?\s*$/, heard: 'a question understood as a statement, or a statement as a question' },
-    negatives: { about: 'a negative missing or built wrong', example: '"I no understand" -> "I do not understand"', uses: /\b(not|never|nobody)\b/i, heard: '"not" missed or added' },
-    plurals: { about: 'one and many mixed up', example: '"two child" -> "two children"', uses: /\b(children|people|parents|we are|they are)\b/i, heard: 'one understood as many, or many as one' },
-    pronouns: { about: 'the wrong pronoun or possessive', example: '"I know he" -> "I know him"', uses: /\b(me|my|you|your|him|his|her|us|our|them|their)\b/i, heard: 'the wrong person understood, such as "he" for "she" or "my" for "your"' },
-    infinitives: { about: '"to" and the "-ing" ending after another verb missing or mixed up', example: '"I want go" -> "I want to go"', uses: /\b(want|need|like|love|try|have|going|something) to \w+/i },
-    comparison: { about: 'a comparison built wrong', example: '"more better" -> "better"', uses: /\b(better|best|more|most|\w+er than)\b/i },
-  },
-
-  /* Rules for the AI that checks a Drills sentence, by the language of the answer: what one language
-     says and the other does not. */
-  check: {
-    en: [
-      'Example: for "זה יקר", the answer "It costs a lot" is right. "It expensive" and "It was expensive" are wrong.',
-      'Hebrew has one present tense: "I eat" and "I am eating" are both right, unless the sentence shows which one is needed ("every day", "now").',
-      'Hebrew has one past tense: "I ate" and "I have eaten" are both right when they are natural in the sentence.',
-    ],
-    he: [
-      'Example: for "It is expensive", the answer "זה עולה הרבה" is right. "זה היה יקר" and "הם יקרים" are wrong.',
-      'Hebrew has no word for "a", and "the" is ה: "קניתי ספר" means "I bought a book" and is wrong for "I bought the book".',
-      'English does not show whether I, you or we are men or women, so every gender is right in Hebrew. "You" may be one person or several.',
-      'The learner grew up with Hebrew, so everyday spoken Hebrew is right, also with small words that add nothing (איזה, פשוט, ככה), another word order, or no pronoun before a past or future verb.',
-    ],
+    be: { about: 'a form of "to be" (am, is, are, was, were) that is missing, extra or wrong', uses: /\b(am|is|are|was|were|be)\b/i, words: { en: 'am is are was were be been being' } },
+    present: { about: 'the present simple and the present continuous mixed up, or a present form built wrong', uses: 'present', heard: 'a present sentence understood as another time', form: { en: /ing$/ } },
+    past: { about: 'the past tense missing or built wrong', uses: 'past', heard: 'a past sentence understood as another time', words: { he: 'היה הייתה היו הייתי היית היינו הייתם הייתן' } },
+    future: { about: 'the future missing or built wrong', uses: 'future', heard: 'a future sentence understood as another time', words: { en: 'will would', he: 'יהיה תהיה יהיו אהיה נהיה תהיו תהיי' }, form: { he: /^[אתינ]/ } },
+    agreement: { about: 'a verb that does not fit its subject', uses: /\b(he|she|it|nobody|someone|(my|the) (?!children|parents)\w+) (never |always |really )?(?!is\b|was\b)\w+s\b/i },
+    articles: { about: '"a", "an" or "the" missing, extra or mixed up', uses: /\b(an?|the)\b/i, words: { en: 'a an the' } },
+    prepositions: { about: 'a preposition missing, extra or wrong', uses: /\b(in|on|at|to (?=the|my|me|you|a)|for|from|of|with|about|after|by)\b/i, words: { en: 'in on at for from of with about by into onto', he: 'של עם על אל את' } },
+    order: { about: 'words in the wrong order', uses: /(\S+ ){4,}/ },
+    questions: { about: 'a question built wrong', uses: /\?\s*$/, heard: 'a question understood as a statement, or a statement as a question', words: { en: 'do does did', he: 'האם' }, otherwise: 'negatives' },
+    negatives: { about: 'a negative missing or built wrong', uses: /\b(not|never|nobody)\b/i, heard: '"not" missed or added', words: { en: 'not no never nobody nothing none', he: 'לא אין אף שום' } },
+    plurals: { about: 'one and many mixed up', uses: /\b(children|people|parents|we are|they are)\b/i, heard: 'one understood as many, or many as one', form: { he: /(ים|ות)$/ } },
+    pronouns: {
+      about: 'the wrong pronoun or possessive', uses: /\b(me|my|you|your|him|his|her|us|our|them|their)\b/i, heard: 'the wrong person understood, such as "he" for "she" or "my" for "your"',
+      words: {
+        en: 'i me my mine myself you your yours he him his she her hers it its we us our ours they them their theirs',
+        he: 'אני אתה הוא היא אנחנו אנו אתם אתן הם הן שלי שלך שלו שלה שלנו שלכם שלכן שלהם שלהן אותי אותך אותו אותה אותנו אתכם אותם אותן ' +
+          'לי לך לו לה לנו לכם להם להן איתי איתך איתו איתה איתנו איתכם איתם אליי אליך אליו אליה אלינו אליהם עליי עליך עליו עליה עלינו עליהם',
+      },
+    },
+    infinitives: { about: '"to" and the "-ing" ending after another verb missing or mixed up', uses: /\b(want|need|like|love|try|have|going|something) to \w+/i, words: { en: 'to' }, form: { he: /^ל/ }, before: 'verb', otherwise: 'prepositions' },
+    comparison: { about: 'a comparison built wrong', uses: /\b(better|best|more|most|\w+er than)\b/i, words: { en: 'more most better best than' } },
   },
 
   /* The tutor (spec 5.11). Each line is one instruction; tutor.js adds the learner profile,
