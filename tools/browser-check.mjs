@@ -208,7 +208,7 @@ async function main() {
   await page.click('#wd .close');
   await speak('I goed home yesterday', '#mic');
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
-  check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content === 'I goed home yesterday')));
+  check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content.startsWith('I goed home yesterday'))));
   await speak('אני רוצה מים', '#say');
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });
   check('Chat: How do I say it? shows the English phrase', (await page.textContent('.msg.say .big')) === 'I want water');
@@ -488,7 +488,7 @@ async function main() {
   await page.click('#mic');
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 3);
   await page.evaluate(() => { window.__phrases = null; });
-  check('Chat: a pause does not end the recording, and the parts are joined', listening && aiCalls[aiCalls.length - 1].messages.some(m => m.content === 'I went to the beach'));
+  check('Chat: a pause does not end the recording, and the parts are joined', listening && aiCalls[aiCalls.length - 1].messages.some(m => m.content.startsWith('I went to the beach\n')));
   await page.evaluate(() => { window.__say = 'this should not be sent'; });
   await page.click('#mic');
   await page.click('#back');

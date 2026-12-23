@@ -50,7 +50,7 @@ function replyFormat(pack, live) {
   return `Reply ONLY with JSON, no other text:
 {${live ? `"fix":"the learner's last sentence without its mistakes, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
 ${live ? `- Write "fix" first: check every word of the learner's last sentence for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If it is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
-` : ''}- One item in "sentences" per sentence you say, in this order: ${live ? 'the better way to say it, only when "fix" is not empty; ' : ''}a short answer to what the learner said; and always, last, a question or a task that lets the learner speak again.
+` : ''}- One item in "sentences" per sentence you say, in this order: ${live ? `only when "fix" is not empty, "${pack.tutor.weSay}" and the corrected sentence; ` : ''}a short answer to what the learner said; and always, last, a question or a task that lets the learner speak again.
 - In "words", list every content word of the sentence (skip words like a, the, is, and, to). Write ${n.name} meanings with nikkud if the language uses it.
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
 - Dictionary form: ${pack.tutor.dictionaryForm}
@@ -179,6 +179,14 @@ export function transcriptText(pack, msgs) {
    so it keeps the format, and before them this many messages as plain text. The replies hold every
    word's translation, and a free AI may read only so much per minute (Groq: 8,000 tokens). */
 const FULL_REPLIES = 2, EARLIER = 60;
+/* With live corrections, a reminder next to the learner's last words: far from them, in the
+   instructions, smaller models forget to look for mistakes. */
+const CHECK_FIRST = '(Before you answer: is a word in this sentence wrong or missing? Then write the corrected sentence in "fix".)';
+export function withReminder(msgs, settings = {}) {
+  const last = msgs[msgs.length - 1];
+  if (!last || last.role !== 'user' || isOpener(last) || /^(end|off)$/.test(settings.corrections)) return msgs;
+  return [...msgs.slice(0, -1), { role: 'user', content: last.content + '\n' + CHECK_FIRST }];
+}
 export function recentMessages(pack, msgs) {
   const replies = msgs.flatMap((m, i) => m.role === 'assistant' ? [i] : []);
   if (replies.length <= FULL_REPLIES) return msgs;

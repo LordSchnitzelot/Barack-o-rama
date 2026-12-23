@@ -67,6 +67,16 @@ test('a reply survives the round trip into the conversation history', () => {
   assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
 });
 
+test('with live corrections a reminder to look for mistakes stands next to the learner\'s words', () => {
+  const opener = { role: 'user', content: '(The learner has just opened the app in the evening and is waiting for you.) Start.' };
+  const said = [opener, { role: 'assistant', content: '{}' }, { role: 'user', content: 'okay I ready' }];
+  const sent = T.withReminder(said, { corrections: 'live' });
+  assert.match(sent[2].content, /^okay I ready\n\(.*"fix"/);
+  assert.equal(said[2].content, 'okay I ready'); // the conversation itself stays as it was
+  assert.deepEqual(T.withReminder(said, { corrections: 'end' }), said);
+  assert.deepEqual(T.withReminder([opener], { corrections: 'live' }), [opener]); // nothing said yet
+});
+
 test('with live corrections the tutor writes the corrected sentence first', () => {
   for (const mode of ['chat', 'guide']) {
     assert.match(T.tutorPrompt(pack, {}, { corrections: 'live' }, mode), /\{"fix":/);

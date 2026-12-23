@@ -129,10 +129,12 @@ export default {
       advanced: 'The learner is advanced: natural native-speed English, idioms and phrasal verbs, and more complex sentences.',
     },
     corrections: {
-      live: 'When the learner makes a grammar or word mistake, say the better way in one short, friendly sentence, such as "We say: I always forget his name.", then carry on. A wrong tense, a missing "is", a missing word, a wrong word and wrong word order always count, even when you understood. If there are several mistakes, pick the most important one.',
+      live: 'When the learner makes a grammar or word mistake, say the better way in one short, friendly sentence, starting with "We say:", such as "We say: I always forget his name.", then carry on. A wrong tense, a missing "is", a missing word, a wrong word and wrong word order always count, even when you understood. If there are several mistakes, pick the most important one.',
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
+    /* How a correction starts. */
+    weSay: 'We say:',
     /* How it sounds when the learner asks about a word ("what means borrow?") instead of using it.
        Compared without capital letters and apostrophes. */
     asking: /\b(mean|means|meaning|what is|whats|what are|the word|explain|how (do|can|to) (i |you )?say|(dont|do not|didnt|did not) (know|understand|remember))\b/,
