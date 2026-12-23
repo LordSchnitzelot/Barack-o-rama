@@ -8,7 +8,8 @@
 #
 # How they were chosen: every entry was spoken by the default voice and checked by a program that
 # writes down the sounds it hears. For the ones that came out wrong, several spellings were tried
-# with the default voice at all three speeds and with three other voices (Harper, Easton, Maeve).
+# with the default voice at all three speeds and with three other voices (Harper, Easton, Maeve), and
+# the chosen ones were checked again with a second program, which writes down the words it hears.
 # A mark at the end, as in "trap!" or "us,", is sometimes all the voice needs.
 # To fix another word, add a line here and run tools/build-dictionary.py.
 across | across,
@@ -46,13 +47,12 @@ easily | easilee
 employee | employ-ee
 end | end!
 everybody | every-body
-eye | aye
 favorite | fayvrut
 fell | fel
 fever | fever,
 few | phew
 figured out | figgered out
-for | fore
+for | forr
 forgave | fergayv
 fought | fought,
 garage | guhrazh
@@ -89,7 +89,7 @@ often | awften
 OK | OK,
 okay | okay,
 opened | oapened
-oven | ovun
+oven | uvven
 owed | oh'd
 pizza | peetsuh
 pleased | pleezd
@@ -120,7 +120,6 @@ to mean | to meen
 to pull | to pulle
 to want | to wannt
 to yell | to yell,
-took | toock
 took care of | took care of!
 tool | toole
 towel | towel!
@@ -131,4 +130,4 @@ washed | wahsht
 whole | hohl
 wind | winnd
 wolf | woollf
-wrong | wrong!
+wrong | wrong,
