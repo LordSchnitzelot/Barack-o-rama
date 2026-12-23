@@ -2,7 +2,8 @@
    Uses small made-up sample data in the stored file format (docs/drills-data-format.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, meaningOf, isPhrase, spokenWord } from './dictionary.js';
+import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, meaningOf, isPhrase, spokenWord, usedIt } from './dictionary.js';
+import pack from './packs/en-he/pack.js';
 
 const en = { groups: [
   { id: 1, pos: 'verb', verbForm: 'infinitive', words: [{ id: 'en1', text: 'to run', accepted: ['to run', 'run'] }] },
@@ -114,4 +115,22 @@ test('a word the voice misreads is sent to it in its other spelling (sayAs), onl
   assert.equal(spokenWord('dug', dig), 'dug');
   assert.equal(spokenWord('big', { text: 'big' }), 'big');
   assert.equal(spokenWord('big', undefined), 'big');
+});
+
+test('a word the learner used is not a word they did not know, unless they asked about it', () => {
+  const verbs = buildIndex({ groups: [
+    { id: 1, pos: 'verb', verbForm: 'infinitive', otherForm: 2, words: [{ id: 'en1', text: 'to go', accepted: ['to go', 'go'], seenAs: ['goes', 'going', 'gone'] }] },
+    { id: 2, pos: 'verb', verbForm: 'past', otherForm: 1, words: [{ id: 'en2', text: 'went', accepted: ['went'] }] },
+    { id: 3, pos: 'verb', verbForm: 'infinitive', words: [{ id: 'en3', text: 'to borrow', accepted: ['to borrow', 'borrow'], seenAs: ['borrowing'] }] },
+  ] }, { groups: [] });
+  const e = id => verbs.byId.get(id), used = (id, w, ...said) => usedIt(verbs, e(id), w, said, pack.tutor.asking);
+  assert.equal(used('en1', 'goed', 'I goed home yesterday'), true); // the wrong form, as the AI wrote it
+  assert.equal(used('en1', 'to go', 'she always going home'), true); // another form of the word
+  assert.equal(used('en2', 'went', 'yesterday I go home'), true); // the past was needed: grammar
+  assert.equal(used('en3', 'borrow', 'I need to lend money from my brother'), false); // the word they needed
+  assert.equal(used('en3', 'borrowing', 'What means borrowing?'), false);
+  assert.equal(used('en3', 'borrow', 'I don’t know borrow'), false);
+  assert.equal(used('en3', 'borrow', 'what is borrow', 'I borrow a book'), false); // asked once, used later
+  assert.equal(used('en3', 'borrow', 'I want to borrow a book', 'thank you'), true);
+  assert.equal(used('en3', 'borrow'), false);
 });

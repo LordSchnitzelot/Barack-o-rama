@@ -132,6 +132,9 @@ export default {
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
+    /* How it sounds when the learner asks about a word ("what means borrow?") instead of using it.
+       Compared without capital letters and apostrophes. */
+    asking: /\b(mean|means|meaning|what is|whats|what are|the word|explain|how (do|can|to) (i |you )?say|(dont|do not|didnt|did not) (know|understand|remember))\b/,
     /* How words are written in the "d" field of a reply, so the app can find them in the
        dictionary (spec 3.3: Dictionary forms, Phrases, Verbs). */
     dictionaryForm: 'nouns singular ("cigarette"); adjectives and adverbs plain ("last"), also when the sentence compares ("heavier", "heaviest" and "more expensive" become "heavy" and "expensive"; never add "to be" to an adjective); a verb in the simple past stays in the simple past ("gave", "gave up"); every other verb form becomes "to" + the base form ("runs", "running" and "run" all become "to run"; "giving up" becomes "to give up"). ' +

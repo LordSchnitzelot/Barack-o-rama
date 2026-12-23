@@ -1,9 +1,9 @@
 /* The conversation screen, shared by Chat and Guide (spec 5): tap to talk, the tutor's sentences
    with subtitles, replay and slower buttons, tap-to-flag, "How do I say it?", and the summary at
    the end of a session (spec 5.13). */
-import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, markWords, summaryPrompt, parseSummary, transcriptText } from './tutor.js';
+import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase, spokenWord } from './dictionary.js';
+import { phrasesInText, wordsInPhrase, spokenWord, usedIt } from './dictionary.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -109,12 +109,20 @@ async function askTutor(id) {
   const reply = parseReply(pack, text);
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
   msgs.push({ role: 'assistant', content: replyToHistory(pack, reply) });
-  /* Words the tutor saw the learner struggle with are saved only when the code finds them. */
-  reply.struggled.forEach(x => { const e = link(x.d, x.m); if (e) { flag(e, { meaning: meaning(e), source: 'model-detected' }); session.flagged.set(e.id, e); } });
+  saveUnknown(reply.struggled, learnerSaid(msgs.slice(-2)), session);
   /* Dictionary phrases ("give up", "take care") are one tappable unit, whatever the AI listed. */
   reply.sentences.forEach(s => { s.words = s.words.concat(phrasesInText(getDict(), s.target, s.words)); });
   if (!isOpen()) return;
   addTutor(reply); playAll(reply.sentences.map(s => s.target));
+}
+/* Words the AI says the learner did not know, from the conversation or its summary. They are saved
+   only when the code finds them in the dictionary, and never when the learner used them. */
+function saveUnknown(words, said, s) {
+  if (said.length) words.forEach(x => {
+    const e = link(x.d, x.m);
+    if (!e || usedIt(getDict(), e, x.w, said, pack.tutor.asking)) return;
+    flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e);
+  });
 }
 function toggle(kind) {
   if (isBusy()) return;
@@ -170,7 +178,9 @@ function start() {
   if (!ai.hasKey()) return needKey();
   stopAudio();
   const id = talkId;
-  msgs.push({ role: 'user', content: '(The learner has just opened the app and is waiting for you.) ' + (mode === 'guide' ? pack.guide.opener : pack.tutor.opener) });
+  /* With the time of day, so the tutor does not say "Good morning" at night. */
+  const h = new Date().getHours(), when = h >= 5 && h < 12 ? 'in the morning' : h >= 12 && h < 18 ? 'in the afternoon' : h >= 18 && h < 22 ? 'in the evening' : 'late in the evening';
+  msgs.push({ role: 'user', content: `(The learner has just opened the app ${when} and is waiting for you.) ` + (mode === 'guide' ? pack.guide.opener : pack.tutor.opener) });
   run(async () => { try { await askTutor(id); } catch (e) { if (id === talkId) msgs.pop(); throw e; } });
 }
 $('#mic').onclick = () => toggle('talk');
@@ -200,8 +210,7 @@ export function endTalk(goHome) {
       const now = Date.now();
       await store.putNotes(sum.weakSpots.map(w => ({ id: 'n' + now + Math.random().toString(36).slice(2, 6), note: w.note, kind: w.kind, created: now, modified: now })));
       await store.trimNotes(MAX_NOTES);
-      /* Words the summary names are saved too, when the code finds them in the dictionary. */
-      for (const x of sum.words) { const e = link(x.d, x.m); if (e) { flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e); } }
+      saveUnknown(sum.words, learnerSaid(history), s);
       if (stillHere() || document.body.dataset.view === 'home') { showSummary(sum, [...s.flagged.values()]); setStatus(t('talk.ended')); }
     } catch (e) {
       if (stillHere()) { toast(e.message); setStatus(t('talk.stopped', { e: e.message })); }

@@ -67,6 +67,18 @@ test('a reply survives the round trip into the conversation history', () => {
   assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
 });
 
+test('with live corrections the tutor writes the corrected sentence first', () => {
+  for (const mode of ['chat', 'guide']) {
+    assert.match(T.tutorPrompt(pack, {}, { corrections: 'live' }, mode), /\{"fix":/);
+    assert.match(T.tutorPrompt(pack, {}, {}, mode), /\{"fix":/); // the default
+    for (const corrections of ['end', 'off']) assert.ok(!T.tutorPrompt(pack, {}, { corrections }, mode).includes('"fix"'));
+  }
+  const r = T.parseReply(pack, '{"fix":" I went home. ","sentences":[{"en":"We say: I went home."}]}');
+  assert.equal(r.fix, 'I went home.');
+  assert.match(T.replyToHistory(pack, r), /^\{"fix":"I went home\."/); // kept in the history, still first
+  assert.ok(!('fix' in T.parseReply(pack, '{"sentences":[{"en":"Hi."}]}')));
+});
+
 test('How do I say it: prompt and reply', () => {
   assert.ok(T.howDoISayPrompt(pack).includes('"phrase"'));
   assert.equal(T.parsePhrase('{"phrase":" I would like a coffee "}'), 'I would like a coffee');

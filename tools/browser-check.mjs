@@ -47,7 +47,8 @@ const tutorReply = {
     /* "to be heavy" is the mistake a real model made for "heavier": the code must still find "heavy". */
     { en: 'Your bag is heavier now.', he: 'התיק שלך כבד יותר עכשיו.', words: [{ w: 'bag', t: 'התיק', d: 'bag', m: 'תִּיק' }, { w: 'heavier', t: 'כבד יותר', d: 'to be heavy', m: 'כבד' }, { w: 'now', d: 'now', m: 'עַכְשָׁו' }] },
   ],
-  struggled: [{ w: 'water', d: 'water', m: 'מַיִם' }],
+  /* "goed" is a grammar mistake: the app must not save "to go" as a word the learner did not know. */
+  struggled: [{ w: 'water', d: 'water', m: 'מַיִם' }, { w: 'goed', d: 'to go', m: 'לָלֶכֶת' }],
 };
 function aiReply(system, messages) {
   const last = messages[messages.length - 1].content;
@@ -223,6 +224,7 @@ async function main() {
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const listed = await page.$$eval('#wl .row b', bs => bs.map(b => b.textContent));
   check('My words lists the saved words', listed.includes('coffee') && listed.length >= 3, listed.join(', '));
+  check('My words does not blame a word for a grammar mistake ("goed")', listed.includes('water') && !listed.includes('to go'));
   await shot('06-mywords');
   await page.click('#wl .close');
 

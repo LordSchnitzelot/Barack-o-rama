@@ -12,7 +12,9 @@
    A tutor reply comes back as data (spec 3.2, Structured model replies). The JSON keys are the
    pack's language codes, so for English-for-Hebrew-speakers a sentence is {"en", "he", "words"}.
    parseReply turns it into the same shape for every pack:
-     { sentences: [ { target, native, words: [ { w, t, d, m } ] } ], struggled: [ { w, d, m } ] }
+     { fix, sentences: [ { target, native, words: [ { w, t, d, m } ] } ], struggled: [ { w, d, m } ] }
+   fix is the learner's last sentence without its mistakes, or empty. It comes first, so that the
+   model looks for mistakes before it answers; it is asked for only when mistakes are corrected live.
    w is the word or phrase as written ("heavier"), t its translation as used in the sentence
    ("כבד יותר"), d its dictionary form ("heavy"; "to run" for "runs") and m its meaning in that same
    form ("כָּבֵד"). The app links d and m to a dictionary entry in
@@ -39,15 +41,16 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
     words.map(x => x.m ? `${x.w} (${x.m})` : x.w).join(', ') + '.');
   if (spots.length) lines.push('- Weak spots to work on: ' + spots.join('; ') + '.');
   if (!words.length && !spots.length) lines.push('- Nothing is known yet about their weak spots. Find out by talking.');
-  lines.push('', replyFormat(pack));
+  lines.push('', replyFormat(pack, corrections === T.corrections.live));
   return lines.join('\n');
 }
 
-function replyFormat(pack) {
+function replyFormat(pack, live) {
   const t = pack.target, n = pack.native;
   return `Reply ONLY with JSON, no other text:
-{"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
-- One item in "sentences" per sentence you say.
+{${live ? `"fix":"the learner's last sentence without its mistakes, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
+${live ? `- Write "fix" first: check every word of the learner's last sentence for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If it is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
+` : ''}- One item in "sentences" per sentence you say, in this order: ${live ? 'the better way to say it, only when "fix" is not empty; ' : ''}a short answer to what the learner said; and always, last, a question or a task that lets the learner speak again.
 - In "words", list every content word of the sentence (skip words like a, the, is, and, to). Write ${n.name} meanings with nikkud if the language uses it.
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
 - Dictionary form: ${pack.tutor.dictionaryForm}
@@ -96,7 +99,8 @@ export function parseReply(pack, text) {
     .filter(s => s.target)
     .map(s => Object.assign(s, { words: joinSplitPhrases(s.target, s.words, pack.target.particles) }));
   if (!sentences.length) throw new Error(uiText('ai.empty'));
-  return { sentences, struggled: wordList(d.struggled) };
+  const reply = { sentences, struggled: wordList(d.struggled) };
+  return typeof d.fix === 'string' ? { fix: str(d.fix), ...reply } : reply;
 }
 
 export function parsePhrase(text) {
@@ -108,7 +112,8 @@ export function parsePhrase(text) {
 /* Turns a parsed reply back into the model's own JSON, to keep in the conversation history. */
 export function replyToHistory(pack, reply) {
   const t = pack.target.code, n = pack.native.code;
-  return JSON.stringify({ sentences: reply.sentences.map(s => ({ [t]: s.target, [n]: s.native, words: s.words })), struggled: reply.struggled });
+  const out = { sentences: reply.sentences.map(s => ({ [t]: s.target, [n]: s.native, words: s.words })), struggled: reply.struggled };
+  return JSON.stringify(typeof reply.fix === 'string' ? { fix: reply.fix, ...out } : out);
 }
 
 /* Splits a sentence into plain text and the words or phrases from its breakdown, so each can be
@@ -157,10 +162,14 @@ export function joinSplitPhrases(text, words, particles = []) {
 
 /* ---------- End of session (spec 5.13) ---------- */
 
+/* What the learner said, without the message that asks the tutor to open the conversation. */
+const isOpener = m => /^\(The learner has just opened/.test(m.content);
+export const learnerSaid = msgs => msgs.filter(m => m.role === 'user' && !isOpener(m)).map(m => m.content);
+
 /* The conversation as plain text, for the summary. Tutor turns are stored as JSON. */
 export function transcriptText(pack, msgs) {
   return msgs.map(m => {
-    if (m.role === 'user') return /^\(The learner has just opened/.test(m.content) ? null : 'Learner: ' + m.content;
+    if (m.role === 'user') return isOpener(m) ? null : 'Learner: ' + m.content;
     try { return 'Tutor: ' + JSON.parse(m.content).sentences.map(s => s[pack.target.code]).join(' '); }
     catch (e) { return 'Tutor: ' + m.content; }
   }).filter(Boolean).join('\n');
@@ -216,7 +225,7 @@ export function sentenceCheckPrompt(pack, lang) {
   return `You check a language learner's spoken translation. The learner heard a sentence and had to say the same thing in ${lang.name}. You get the sentence, some right answers, and what the learner said. In the right answers (a|b) means either one, [a] may be left out, and " / " separates whole answers.
 The learner's answer is not on that list. The list is not complete, so the answer may be another right way to say the sentence, or it may have a mistake. Check two things:
 1. Is it correct ${lang.name}?${own ? '' : ' Every grammar mistake counts, however small, even when the meaning is clear.'}
-2. Does it say the same as the sentence? The time, the people, one or many, "the", and every piece of information must be the same.
+2. Does it say the same as the sentence? ${own ? `First write in "means" exactly what the learner's words say. Then compare it with the sentence: the` : 'The'} time, the people, one or many, "the", and every piece of information must be the same.
 If both are true the answer is right, and "mistakes" is []. Words that are not on the list are not a mistake by themselves.
 Rules:
 - The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations, a word said twice and words that sound the same are never mistakes.
@@ -224,7 +233,7 @@ ${pack.check[lang.code].map(r => '- ' + r + '\n').join('')}Kinds of mistakes:
 ${kinds.join('\n')}
 - "word": a wrong, missing or extra word that changes the meaning or is not correct ${lang.name}, when no kind above fits. "should_be" is then only the word that was needed.
 - "other": any other mistake.
-Reply ONLY with JSON: {"mistakes":[{"kind":"one of the kinds above","said":"the learner's words that are wrong","should_be":"the same words, corrected"}],"same_meaning":true or false,"note":"one short, friendly sentence in simple ${pack.target.name} that explains the main mistake"}
+Reply ONLY with JSON: {${own ? `"means":"the learner's words in ${pack.target.name}, word for word, with their exact tense, person and number, and with \\"the\\" only where the learner said it",` : ''}"mistakes":[{"kind":"one of the kinds above","said":"the learner's words that are wrong","should_be":"the same words, corrected"}],"same_meaning":true or false,"note":"one short, friendly sentence in simple ${pack.target.name} that explains the main mistake"}
 When there is no mistake, "mistakes" is [] and "note" is "".`;
 }
 /* sentence = { lang, text, answers } as stored; lang: the pack language of the answer. */

@@ -14,7 +14,7 @@ export function buildIndex(target, native) {
   let longest = 1;
   for (const g of target.groups)
     for (const w of g.words) {
-      const entry = Object.assign({ id: w.id, text: w.text, group: g.id, pos: g.pos }, w.sayAs ? { sayAs: w.sayAs } : {});
+      const entry = Object.assign({ id: w.id, text: w.text, group: g.id, pos: g.pos }, g.otherForm ? { otherForm: g.otherForm } : {}, w.sayAs ? { sayAs: w.sayAs } : {});
       byId.set(w.id, entry);
       for (const f of new Set([stripLabel(w.text), ...(w.accepted || []), ...(w.seenAs || [])].map(normalize))) {
         if (!f) continue;
@@ -83,6 +83,18 @@ export function findInText(index, text) {
     i += hit.n;
   }
   return out;
+}
+
+/* Did the learner use this word themselves, without asking about it? Then it is not a word they did
+   not know, whatever the AI says: "I goed home" and "she always forgetting" are grammar mistakes, and
+   grammar is a weak spot, not a word to practice (spec 8). word is the word as the AI wrote it,
+   messages what the learner said, and asking a pattern for a question about a word. */
+export function usedIt(index, entry, word, messages, asking) {
+  const w = ' ' + normalize(word || '') + ' ';
+  const says = text => (w.trim() && (' ' + normalize(text) + ' ').includes(w)) ||
+    findInText(index, text).some(h => h.candidates.some(c => c.id === entry.id || c.group === entry.otherForm));
+  const using = messages.filter(says);
+  return using.length > 0 && !using.some(text => asking.test(normalize(text)));
 }
 
 /* A dictionary entry made of several words ("give up", "take care"), not counting the "to" of
