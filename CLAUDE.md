@@ -58,6 +58,9 @@
 - Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`
   (`tutor.js`) keeps a long conversation small, and when one model has reached its limit the next one
   answers (`services.js`).
+- In Chat and Guide with live corrections, the AI writes the learner's sentence without its mistakes in
+  "fix" before it answers, and the app shows and says it ("We say: ..."; `checkFix`, `tutor.js`). Left to
+  the AI alone, corrections were often forgotten.
 - Speech recognition stops by itself after a pause; `listen` (`services.js`) starts it again until the
   learner taps, as spec 5.5 asks.
 - English voice: Phonon (`phonon-tts`, pinned to an exact version) running in the browser.
