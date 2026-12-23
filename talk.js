@@ -1,10 +1,10 @@
 /* The conversation screen, shared by Chat and Guide (spec 5): tap to talk, the tutor's sentences
    with subtitles, replay and slower buttons, tap-to-flag, "How do I say it?", and the summary at
    the end of a session (spec 5.13). */
-import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid } from './tutor.js';
+import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid, askedAndFixed } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase, wordsToTap, spokenWord, usedIt } from './dictionary.js';
-import { hasText } from './answers.js';
+import { phrasesInText, wordsInPhrase, wordsToTap, spokenWord, notKnown } from './dictionary.js';
+import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -111,7 +111,7 @@ async function askTutor(id) {
   const reply = checkFix(pack, parseReply(pack, text), said[0], (words, part) => hasText({ hearing: pack.drills.hearing }, T.code, words, part));
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
   msgs.push({ role: 'assistant', content: replyToHistory(pack, reply) });
-  saveUnknown(reply.struggled, said, session);
+  saveUnknown(reply.struggled, askedAndFixed(pack, msgs.slice(-2)), session);
   /* Dictionary phrases ("give up", "take care") are one tappable unit, whatever the AI listed. */
   const sentences = reply.sentences.map(s => ({ ...s, words: s.words.concat(phrasesInText(getDict(), s.target, s.words)) }));
   if (reply.fix) sentences.unshift({ ...fixSentence(pack, reply.fix), words: wordsToTap(getDict(), reply.fix.target, reply.fix.native), fix: true });
@@ -119,11 +119,11 @@ async function askTutor(id) {
   addTutor(sentences); playAll(sentences.map(s => s.target));
 }
 /* Words the AI says the learner did not know, from the conversation or its summary. They are saved
-   only when the code finds them in the dictionary, and never when the learner used them. */
-function saveUnknown(words, said, s) {
-  if (said.length) words.forEach(x => {
+   only when the code finds them in the dictionary, and finds the reason in what was said. */
+function saveUnknown(words, reasons, s) {
+  words.forEach(x => {
     const e = link(x.d, x.m);
-    if (!e || usedIt(getDict(), e, x.w, said, pack.tutor.asking)) return;
+    if (!e || (e.pos === 'verb' && pack.tutor.helpers.test(stripLabel(e.text))) || !notKnown(getDict(), e, x.w, reasons)) return;
     flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e);
   });
 }
@@ -213,7 +213,8 @@ export function endTalk(goHome) {
       const now = Date.now();
       await store.putNotes(sum.weakSpots.map(w => ({ id: 'n' + now + Math.random().toString(36).slice(2, 6), note: w.note, kind: w.kind, created: now, modified: now })));
       await store.trimNotes(MAX_NOTES);
-      saveUnknown(sum.words, learnerSaid(history), s);
+      const { asked, fixed } = askedAndFixed(pack, history);
+      saveUnknown(sum.words, { asked, fixed: fixed.concat(sum.corrections) }, s);
       if (stillHere() || document.body.dataset.view === 'home') { showSummary(sum, [...s.flagged.values()]); setStatus(t('talk.ended')); }
     } catch (e) {
       if (stillHere()) { toast(e.message); setStatus(t('talk.stopped', { e: e.message })); }

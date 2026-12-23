@@ -85,16 +85,17 @@ export function findInText(index, text) {
   return out;
 }
 
-/* Did the learner use this word themselves, without asking about it? Then it is not a word they did
-   not know, whatever the AI says: "I goed home" and "she always forgetting" are grammar mistakes, and
-   grammar is a weak spot, not a word to practice (spec 8). word is the word as the AI wrote it,
-   messages what the learner said, and asking a pattern for a question about a word. */
-export function usedIt(index, entry, word, messages, asking) {
+/* Is there a reason to think the learner did not know this word? The AI lists words too easily, so
+   its word is saved only when the learner asked about it, or said another word in its place ("I need
+   to lend money from him" for "borrow"). "I goed home" and "she always forgetting" are grammar
+   mistakes, and grammar is a weak spot, not a word to practice (spec 8).
+   word is the word as the AI wrote it; asked: texts with the words the learner asked about; fixed:
+   their corrected sentences, [ { said, better } ] (both from tutor.js, askedAndFixed). */
+export function notKnown(index, entry, word, { asked, fixed }) {
   const w = ' ' + normalize(word || '') + ' ';
-  const says = text => (w.trim() && (' ' + normalize(text) + ' ').includes(w)) ||
+  const has = text => (w.trim() && (' ' + normalize(text) + ' ').includes(w)) ||
     findInText(index, text).some(h => h.candidates.some(c => c.id === entry.id || c.group === entry.otherForm));
-  const using = messages.filter(says);
-  return using.length > 0 && !using.some(text => asking.test(normalize(text)));
+  return !SKIP_IN_PHRASES.includes(entry.pos) && (asked.some(has) || fixed.some(f => has(f.better) && !has(f.said)));
 }
 
 /* A dictionary entry made of several words ("give up", "take care"), not counting the "to" of

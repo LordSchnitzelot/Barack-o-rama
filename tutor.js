@@ -23,6 +23,7 @@
    form ("כָּבֵד"). The app links d and m to a dictionary entry in
    code (spec 3.2, Linking chat words to the dictionary; see dictionary.js). */
 import { t as uiText } from './strings.js';
+import { normalize } from './answers.js';
 
 /* DEFAULT: how many flagged words and weak spots the tutor is told about; the newest are kept. */
 export const MAX_PROFILE_WORDS = 20, MAX_WEAK_SPOTS = 8;
@@ -103,9 +104,9 @@ export function parseReply(pack, text) {
     .map(s => Object.assign(s, { words: joinSplitPhrases(s.target, s.words, pack.target.particles) }));
   const reply = { sentences, struggled: wordList(d.struggled) };
   if (typeof d.fix === 'string') {
-    /* Some models write the app's "We say:" themselves. */
-    const bare = (s, lang) => str(str(s).replace(pack.tutor.weSay[lang], ''));
-    reply.fix = bare(d.fix, t) ? { target: bare(d.fix, t), native: bare(d['fix_' + n], n) } : null;
+    /* Some models write the app's "We say:" themselves, or leave out the full stop. */
+    const tidy = (s, lang) => str(str(s).replace(pack.tutor.weSay[lang], '')).replace(/[^.?!]$/, '$&.');
+    reply.fix = tidy(d.fix, t) ? { target: tidy(d.fix, t), native: tidy(d['fix_' + n], n) } : null;
   }
   if (!sentences.length && !reply.fix) throw new Error(uiText('ai.empty'));
   return reply;
@@ -193,6 +194,22 @@ export function joinSplitPhrases(text, words, particles = []) {
 const isOpener = m => /^\(The learner has just opened/.test(m.content);
 export const learnerSaid = msgs => msgs.filter(m => m.role === 'user' && !isOpener(m)).map(m => m.content);
 
+/* What shows which words the learner did not know (dictionary.js, notKnown): their questions about a
+   word, or the tutor's answer when they asked for one, and their corrected sentences. */
+export function askedAndFixed(pack, msgs) {
+  const asked = [], fixed = [], { about, wanted } = pack.tutor.asking;
+  msgs.forEach((m, i) => {
+    if (m.role !== 'user' || isOpener(m)) return;
+    let d = {};
+    try { d = JSON.parse(msgs[i + 1].content); } catch (e) { /* no answer yet */ }
+    const text = normalize(m.content);
+    if (about.test(text)) asked.push(m.content);
+    if (wanted.test(text)) asked.push((d.sentences || []).map(s => s[pack.target.code]).join(' '));
+    if (d.fix) fixed.push({ said: m.content, better: d.fix });
+  });
+  return { asked, fixed };
+}
+
 /* The conversation as plain text, for the summary. Tutor turns are stored as JSON. */
 export function transcriptText(pack, msgs) {
   return msgs.map(m => {
@@ -233,7 +250,7 @@ export function summaryPrompt(pack, settings = {}) {
 Reply ONLY with JSON: {"summary":"one or two encouraging sentences in ${t.name}, simple words","corrections":[{"said":"what the learner said","better":"a better way to say it"}],"weakSpots":[{"note":"a short note for the tutor's next session, such as a grammar pattern, a missing word or a topic to avoid","kind":"understanding or speaking"}],"words":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"its ${n.name} meaning, in dictionary form"}]}
 - ${fix}
 - "weakSpots": 0 to 3 notes about real, repeated problems. "kind" is "understanding" when the learner did not understand the tutor, and "speaking" when they could not say something.
-- "words": up to 5 ${t.name} words or phrases the learner needed and did not know, not words they only made a grammar mistake with. Dictionary form: ${pack.tutor.dictionaryForm}`;
+- "words": up to 5 ${t.name} words or phrases the learner did not know: they asked about it, or used a wrong word instead of it. Not words they only made a grammar mistake with, and not words that only the tutor used. Often empty. Dictionary form: ${pack.tutor.dictionaryForm}`;
 }
 
 export function parseSummary(text) {

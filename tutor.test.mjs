@@ -101,7 +101,7 @@ test('the app says the correction, only when there was a mistake, and only once'
   assert.deepEqual(kept.sentences.map(s => s.target), ['I went home, too.', 'Was it late?']); // the tutor's own repeat is left out
   assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. I went home, too\. Was it late\?$/);
   /* the model wrote the app's words itself */
-  assert.deepEqual(read({ fix: 'We say: I went home.', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  assert.deepEqual(read({ fix: 'We say: I went home', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
   /* the same sentence with a comma is not a correction, and neither is anything before the learner speaks */
   assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', has).fix, null);
   assert.equal(T.checkFix(pack, read({ fix: 'I like it.', sentences: [ask] }), 'yes I like it it is good', has).fix, null); // only a part of it
@@ -109,6 +109,21 @@ test('the app says the correction, only when there was a mistake, and only once'
   /* a reply that is nothing but the correction still counts */
   assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', has).fix.target, 'I went home.');
   assert.throws(() => read({ fix: '', sentences: [] }), /empty/);
+});
+
+test('what shows which words the learner did not know', () => {
+  const reply = d => ({ role: 'assistant', content: T.replyToHistory(pack, T.parseReply(pack, JSON.stringify(d))) }), said = content => ({ role: 'user', content });
+  const { asked, fixed } = T.askedAndFixed(pack, [
+    said('(The learner has just opened the app.) Start.'), reply({ fix: '', sentences: [{ en: 'Hello! What is new?' }] }),
+    said('What means borrow'), reply({ fix: 'What does borrow mean?', sentences: [{ en: 'To take something for a short time.' }] }),
+    said('how do you say the thing for the rain'), reply({ fix: '', sentences: [{ en: 'It is an umbrella.' }] }),
+    said('I goed home'), reply({ fix: 'I went home.', sentences: [{ en: 'When?' }] }),
+    said('at five'), reply({ sentences: [{ en: 'Good.' }] }),
+  ]);
+  assert.deepEqual(asked, ['What means borrow', 'It is an umbrella.']); // a word asked for is in the answer
+  assert.deepEqual(fixed, [{ said: 'What means borrow', better: 'What does borrow mean?' }, { said: 'I goed home', better: 'I went home.' }]);
+  for (const v of ['to be', 'was', 'could']) assert.match(v, pack.tutor.helpers);
+  for (const v of ['to borrow', 'to believe', 'handle']) assert.doesNotMatch(v, pack.tutor.helpers);
 });
 
 test('How do I say it: prompt and reply', () => {

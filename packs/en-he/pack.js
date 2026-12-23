@@ -135,9 +135,15 @@ export default {
     },
     /* How the app starts a correction (tutor.js, fixSentence). */
     weSay: { en: 'We say:', he: 'אומרים:' },
-    /* How it sounds when the learner asks about a word ("what means borrow?") instead of using it.
-       Compared without capital letters and apostrophes. */
-    asking: /\b(mean|means|meaning|what is|whats|what are|the word|explain|how (do|can|to) (i |you )?say|(dont|do not|didnt|did not) (know|understand|remember))\b/,
+    /* How it sounds when the learner asks about a word. about: the word is in the question ("what
+       means borrow?"); wanted: it is in the tutor's answer ("how do you say..."). Compared without
+       capital letters and apostrophes. */
+    asking: {
+      about: /\b(mean|means|meaning|what is|whats|what are|explain|(dont|do not|didnt|did not) (know|understand|remember))\b/,
+      wanted: /\b(how (do|can|to) (i |you |we )?(say|call)|(the|a|another) word (for|that)|what do (you|we) call)\b/,
+    },
+    /* Helper verbs: leaving one out ("I ready") is a grammar mistake, not a word to practice. */
+    helpers: /^(to )?(be|am|is|are|was|were|do|does|did|have|has|had|will|would|can|could|should|may|might|must)$/,
     /* How words are written in the "d" field of a reply, so the app can find them in the
        dictionary (spec 3.3: Dictionary forms, Phrases, Verbs). */
     dictionaryForm: 'nouns singular ("cigarette"); adjectives and adverbs plain ("last"), also when the sentence compares ("heavier", "heaviest" and "more expensive" become "heavy" and "expensive"; never add "to be" to an adjective); a verb in the simple past stays in the simple past ("gave", "gave up"); every other verb form becomes "to" + the base form ("runs", "running" and "run" all become "to run"; "giving up" becomes "to give up"). ' +

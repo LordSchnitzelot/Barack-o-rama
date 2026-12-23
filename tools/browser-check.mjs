@@ -52,7 +52,7 @@ const tutorReply = {
 };
 function aiReply(system, messages) {
   const last = messages[messages.length - 1].content;
-  if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', d: 'house', m: 'בַּיִת' }] };
+  if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }, { said: 'I have a big home', better: 'I have a big house' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', d: 'house', m: 'בַּיִת' }, { w: 'plan', d: 'plan', m: 'תָּכְנִית' }] };
   if (/"phrase"/.test(system)) return { phrase: 'I want water' };
   if (/Pick the dictionary entry/.test(system)) return { choice: 1 };
   if (/check a language learner's spoken translation/.test(system)) return /bad grammar/.test(last)
@@ -230,6 +230,7 @@ async function main() {
   const listed = await page.$$eval('#wl .row b', bs => bs.map(b => b.textContent));
   check('My words lists the saved words', listed.includes('coffee') && listed.length >= 3, listed.join(', '));
   check('My words does not blame a word for a grammar mistake ("goed")', listed.includes('water') && !listed.includes('to go'));
+  check('My words gets a word from the summary only when there is a reason', listed.includes('house') && !listed.some(w => /plan/.test(w)));
   await shot('06-mywords');
   await page.click('#wl .close');
 
