@@ -90,15 +90,16 @@ async function main() {
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', acceptDownloads: true });
-  const aiCalls = [];
+  const aiCalls = [], busy = new Set(); // busy: the models that have reached their free limit
   await context.route('https://cdn.jsdelivr.net/npm/phonon-tts@0.5.0/+esm', r => r.fulfill({ body: FAKE_PHONON, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
   await context.route('https://huggingface.co/**', r => r.abort());
   await context.route('https://api.groq.com/**', async r => {
     const url = r.request().url();
-    if (url.endsWith('/models')) return r.fulfill({ json: { data: [{ id: 'llama-3.3-70b-versatile' }] } });
+    if (url.endsWith('/models')) return r.fulfill({ json: { data: ['whisper-large-v3', 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b'].map(id => ({ id })) } });
     const body = JSON.parse(r.request().postData());
+    if (busy.has(body.model)) return r.fulfill({ status: 429, json: { error: { message: 'Rate limit reached for model ' + body.model + ' on tokens per minute (TPM): Limit 8000. Please try again in 1m7.5s.' } } });
     const system = body.messages[0].content, messages = body.messages.slice(1);
-    aiCalls.push({ system, messages });
+    aiCalls.push({ system, messages, model: body.model });
     return r.fulfill({ json: { choices: [{ message: { content: JSON.stringify(aiReply(system, messages)) } }] } });
   });
   /* The pretend microphone and voice, installed before the app's own code runs. */
@@ -465,6 +466,17 @@ async function main() {
   await page.click('[data-go="chat"]');
   await page.click('#go');
   await page.waitForSelector('.msg.tutor', { timeout: 5000 });
+  /* The free limit of one AI model is reached: the next one answers. When all are, the message says how long to wait. */
+  const used = () => aiCalls[aiCalls.length - 1].model, first = used();
+  busy.add('openai/gpt-oss-120b');
+  await speak('hello again', '#mic');
+  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2);
+  check('Chat: when an AI model reaches its free limit, the next one answers', /gpt-oss-120b/.test(first) && /llama-3.3/.test(used()), first + ' | ' + used());
+  busy.add('llama-3.3-70b-versatile');
+  await speak('are you there', '#mic');
+  await page.waitForFunction(() => /limit/.test(document.querySelector('#toast').textContent));
+  check('Chat: when every model has, the message says how long to wait', /Try again in 68 seconds/.test(await text('#toast')), await text('#toast'));
+  busy.clear();
   const chatMic = await micSays('network', '#mic');
   check('Chat: with no internet for the microphone, the message says so', /needs an internet connection/.test(chatMic) && !(await page.$('.live')), chatMic);
   await page.evaluate(() => { window.__phrases = ['I went', 'to the beach']; });
@@ -472,7 +484,7 @@ async function main() {
   await page.waitForTimeout(250);
   const listening = await page.$eval('#mic', b => b.classList.contains('rec'));
   await page.click('#mic');
-  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2);
+  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 3);
   await page.evaluate(() => { window.__phrases = null; });
   check('Chat: a pause does not end the recording, and the parts are joined', listening && aiCalls[aiCalls.length - 1].messages.some(m => m.content === 'I went to the beach'));
   await page.evaluate(() => { window.__say = 'this should not be sent'; });

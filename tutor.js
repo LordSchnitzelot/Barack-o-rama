@@ -166,6 +166,18 @@ export function transcriptText(pack, msgs) {
   }).filter(Boolean).join('\n');
 }
 
+/* DEFAULT: how much of the conversation the AI gets with every turn: the tutor's last replies in full,
+   so it keeps the format, and before them this many messages as plain text. The replies hold every
+   word's translation, and a free AI may read only so much per minute (Groq: 8,000 tokens). */
+const FULL_REPLIES = 2, EARLIER = 60;
+export function recentMessages(pack, msgs) {
+  const replies = msgs.flatMap((m, i) => m.role === 'assistant' ? [i] : []);
+  if (replies.length <= FULL_REPLIES) return msgs;
+  const from = replies[replies.length - FULL_REPLIES - 1] + 1, now = msgs[from];
+  const earlier = transcriptText(pack, msgs.slice(0, from).slice(-EARLIER));
+  return [{ role: now.role, content: `(Earlier in this conversation:\n${earlier}\nThen the learner said:)\n${now.content}` }, ...msgs.slice(from + 1)];
+}
+
 /* settings.corrections: with 'end' the summary lists the learner's mistakes; with 'off' it does not
    (spec 5.10). */
 export function summaryPrompt(pack, settings = {}) {
@@ -207,7 +219,7 @@ The learner's answer is not on that list. The list is not complete, so the answe
 2. Does it say the same as the sentence? The time, the people, one or many, "the", and every piece of information must be the same.
 If both are true the answer is right, and "mistakes" is []. Words that are not on the list are not a mistake by themselves.
 Rules:
-- The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations and words that sound the same are never mistakes.
+- The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations, a word said twice and words that sound the same are never mistakes.
 ${pack.check[lang.code].map(r => '- ' + r + '\n').join('')}Kinds of mistakes:
 ${kinds.join('\n')}
 - "word": a wrong, missing or extra word that changes the meaning or is not correct ${lang.name}, when no kind above fits. "should_be" is then only the word that was needed.

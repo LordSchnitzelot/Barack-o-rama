@@ -1,7 +1,7 @@
 /* The conversation screen, shared by Chat and Guide (spec 5): tap to talk, the tutor's sentences
    with subtitles, replay and slower buttons, tap-to-flag, "How do I say it?", and the summary at
    the end of a session (spec 5.13). */
-import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, markWords, summaryPrompt, parseSummary, transcriptText } from './tutor.js';
+import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, markWords, summaryPrompt, parseSummary, transcriptText } from './tutor.js';
 import { listen, canListen } from './services.js';
 import { phrasesInText, wordsInPhrase, spokenWord } from './dictionary.js';
 import { t } from './strings.js';
@@ -104,7 +104,7 @@ async function run(task, id = talkId) {
 /* Sends the conversation to the tutor, then shows and speaks its reply. */
 async function askTutor(id) {
   setStatus(t('talk.asking', { ai: ai.name() })); const t0 = Date.now();
-  const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), msgs);
+  const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), recentMessages(pack, msgs));
   if (id !== talkId) return; // the session ended while the tutor was answering
   const reply = parseReply(pack, text);
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));

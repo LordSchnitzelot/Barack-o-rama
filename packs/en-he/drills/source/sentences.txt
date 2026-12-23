@@ -105,7 +105,7 @@ en | present | 1 | I am sorry.
 en | present | 1 | Everything is fine.
   = הכל (בסדר|טוב|בסדר גמור)
 en | present | 1 | Nobody knows{a fact} the answer{answer (noun)}.
-  = (אף אחד|איש|אף אדם|שום אדם) (לא|אינו) יודע את התשובה
+  = (אף אחד|איש|אף אדם|שום אדם) (לא|אינו) יודע את התשובה / אין (אף אחד|איש|אף אדם|מישהו|מי) שיודע את התשובה
 en | present | 1 | I want a new phone.
   = אני רוצה (טלפון|פלאפון|נייד|טלפון נייד|סמארטפון) חדש
 en | present | 1 | How much is this shirt?

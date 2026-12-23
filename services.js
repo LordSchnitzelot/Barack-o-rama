@@ -14,13 +14,15 @@ import { t, langName } from './strings.js';
 /* ---------- AI model ---------- */
 
 const TIMEOUT = 40000;
+/* DEFAULT: how many of Groq's models are tried when the best ones have reached their free limit. */
+const MODELS = 4;
 
 async function post(url, headers, body, who) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
     const r = await fetch(url, { signal: ctl.signal, method: body ? 'POST' : 'GET', headers: Object.assign({ 'content-type': 'application/json' }, headers), body: body && JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j.error && j.error.message) || t('ai.error', { who, status: r.status }));
+    if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || t('ai.error', { who, status: r.status })), { status: r.status });
     return j;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error(t('ai.timeout'));
@@ -29,34 +31,49 @@ async function post(url, headers, body, who) {
   } finally { clearTimeout(tm); }
 }
 
+/* The service cannot answer now: the text is too long for its free plan (413), the limit for this
+   minute or day was reached (429), or it is overloaded (503). */
+const BUSY = [413, 429, 503];
+/* The learner's message for that, with the time the service says to wait ("try again in 1m7.5s"). */
+function busyError(e) {
+  const [, h = 0, m = 0, s = 0] = /(?:try again|retry) in (?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)s)?/i.exec(e.message) || [];
+  const wait = Math.ceil(h * 3600 + m * 60 + +s);
+  return new Error(!wait ? t('ai.limit') : wait < 100 ? t('ai.limitSeconds', { n: wait }) : t('ai.limitMinutes', { n: Math.ceil(wait / 60) }));
+}
+
 /* Each provider: name, hasKey(settings), complete(settings, system, messages) -> text, and
    label(settings) for the status line. messages are [{ role: 'user' | 'assistant', content }]. */
 export const AI_PROVIDERS = {
   groq: {
     name: 'Groq',
     hasKey: S => !!S.rk,
-    picked: null,
-    async model(S) {
-      if (S.gm) return S.gm;
-      if (this.picked && this.picked.key === S.rk) return this.picked.id;
+    picked: null, used: '',
+    /* The model from Settings, or the best ones this account has, best first. */
+    async models(S) {
+      if (S.gm) return [S.gm];
+      if (this.picked && this.picked.key === S.rk) return this.picked.ids;
       const j = await post('https://api.groq.com/openai/v1/models', { Authorization: 'Bearer ' + S.rk }, null, 'Groq');
       const ids = (j.data || []).map(m => m.id).filter(id => !/whisper|tts|guard|orpheus|embed|compound/i.test(id));
       const pref = [/gpt-oss-120b/, /qwen.*(3\.6|27b|32b)/, /gpt-oss-20b/, /llama-3\.3-70b/, /llama-4/, /llama/, /qwen/];
-      let id = null;
-      for (const x of pref) { id = ids.find(i => x.test(i)); if (id) break; }
-      id = id || ids[0];
-      if (!id) throw new Error(t('ai.noModels'));
-      this.picked = { key: S.rk, id };
-      return id;
+      if (!ids.length) throw new Error(t('ai.noModels'));
+      const good = [...new Set(pref.flatMap(x => ids.filter(i => x.test(i))))].slice(0, MODELS);
+      this.picked = { key: S.rk, ids: good.length ? good : ids.slice(0, 1) };
+      return this.picked.ids;
     },
     async complete(S, system, messages) {
-      const model = await this.model(S);
-      const body = { model, messages: [{ role: 'system', content: system }].concat(messages) };
-      if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
-      const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + S.rk }, body, 'Groq');
-      return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      let busy;
+      for (const model of await this.models(S)) {
+        const body = { model, messages: [{ role: 'system', content: system }].concat(messages) };
+        if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+        try {
+          const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + S.rk }, body, 'Groq');
+          this.used = model;
+          return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+        } catch (e) { if (!BUSY.includes(e.status)) throw e; busy = busy || e; } // every model has its own limit, so the next one can answer
+      }
+      throw busy;
     },
-    label(S) { return 'Groq' + (S.gm || (this.picked && this.picked.id) ? ' (' + (S.gm || this.picked.id) + ')' : ''); },
+    label(S) { const model = this.used || S.gm; return 'Groq' + (model ? ' (' + model + ')' : ''); },
   },
   gemini: {
     name: 'Gemini',
@@ -80,7 +97,10 @@ export function createAI(settings) {
     name: () => P().name,
     hasKey: () => P().hasKey(settings()),
     label: () => P().label(settings()),
-    complete: (system, messages) => P().complete(settings(), system, messages),
+    async complete(system, messages) {
+      try { return await P().complete(settings(), system, messages); }
+      catch (e) { throw BUSY.includes(e.status) ? busyError(e) : e; }
+    },
   };
 }
 

@@ -135,6 +135,12 @@ test('sentences: short forms, digits and words that sound the same', () => {
   assert.ok(says('en', 'הוא בא עם אמא')('הוא בא אם אימא'));
 });
 
+test('sentences: a word said twice, a sound while thinking, or the whole sentence twice', () => {
+  const ok = says('he', 'My son is a baby');
+  for (const a of ['um my son is a a baby', 'my my son is a baby', 'My son is a baby. My son is a baby.']) assert.ok(ok(a), a);
+  for (const a of ['my son a a baby', 'my son is a baby my son', 'my son my son']) assert.ok(!ok(a), a);
+});
+
 test('two texts that say the same are not a mistake', () => {
   const same = (a, b) => A.sameText(sample(), 'en', a, b);
   assert.ok(same("I'm tired", 'I am tired.'));

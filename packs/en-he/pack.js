@@ -102,7 +102,7 @@ export default {
     he: [
       'Example: for "It is expensive", the answer "זה עולה הרבה" is right. "זה היה יקר" and "הם יקרים" are wrong.',
       'English does not show whether I, you or we are men or women, so every gender is right in Hebrew. "You" may be one person or several.',
-      'Everyday spoken Hebrew is right, and so is leaving out the pronoun of a past or future verb.',
+      'The learner grew up with Hebrew, so everyday spoken Hebrew is right, also with small words that add nothing (איזה, פשוט, ככה), another word order, or no pronoun before a past or future verb.',
     ],
   },
 

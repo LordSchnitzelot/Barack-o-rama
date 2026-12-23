@@ -122,13 +122,30 @@ function endsOf(E, ways, words, from) {
       const next = new Set(p.optional ? at : []);
       for (const i of at) {
         if (p.ways) for (const e of endsOf(E, p.ways, words, i)) next.add(e);
-        else if (i < words.length && sameWord(E, p.word, words[i])) next.add(i + 1);
+        else if (i < words.length && sameWord(E, p.word, words[i])) {
+          let e = i + 1;
+          next.add(e);
+          while (words[e] === words[i]) next.add(++e); // a word said twice: "is a, a baby"
+        }
       }
       at = next;
     }
     for (const e of at) out.add(e);
   }
   return out;
+}
+
+/* Do the words hold nothing but these ways, one of them or several ("big, large"; the same sentence
+   said twice)? */
+function covers(E, ways, words) {
+  const seen = new Set(), todo = [0];
+  while (todo.length) {
+    for (const e of endsOf(E, ways, words, todo.pop())) {
+      if (e === words.length) return true;
+      if (!seen.has(e)) { seen.add(e); todo.push(e); }
+    }
+  }
+  return false;
 }
 
 /* The first way to say a stored answer, for showing and speaking: "הלכתי לבית הספר". */
@@ -143,7 +160,7 @@ export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / 
 export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
-  return readings(E, answer).some(words => endsOf(E, ways, words, 0).has(words.length));
+  return readings(E, answer).some(words => covers(E, ways, words));
 }
 
 /* ---------- Words ---------- */
@@ -165,21 +182,12 @@ function acceptedForms(E, entry, lang) {
   return [...out];
 }
 
-/* Is the whole answer made of these forms: one of them, said once or more ("big, large")? Written
-   as one word or two is the same ("good bye"). */
+/* Is the whole answer made of these forms? Written as one word or two is the same ("good bye"). */
 function madeOf(E, forms, words) {
   const ways = [...forms].map(f => f.split(' ').map(word => ({ word })));
   if (!ways.length) return false;
   const joined = words.join('');
-  if ([...forms].some(f => f.split(' ').join('') === joined)) return true;
-  const seen = new Set(), todo = [0];
-  while (todo.length) {
-    for (const e of endsOf(E, ways, words, todo.pop())) {
-      if (e === words.length) return true;
-      if (!seen.has(e)) { seen.add(e); todo.push(e); }
-    }
-  }
-  return false;
+  return [...forms].some(f => f.split(' ').join('') === joined) || covers(E, ways, words);
 }
 
 /* Checks a spoken word answer by code (spec 6.2). prompt = { lang, group, word }: the entry that

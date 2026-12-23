@@ -134,6 +134,22 @@ test('Guide mode adds the teacher instructions and exercise types', () => {
   for (const x of pack.guide.exercises) assert.ok(guide.includes(x.name));
 });
 
+test('a long conversation: the last replies are sent in full, and what came before as short text', () => {
+  const reply = n => T.replyToHistory(pack, { sentences: [{ target: `Reply ${n}.`, native: 'שלום', words: [{ w: 'reply', d: 'reply', m: 'תְּשׁוּבָה' }] }], struggled: [] });
+  const msgs = [{ role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' }];
+  for (let n = 1; n <= 40; n++) {
+    msgs.push({ role: 'assistant', content: reply(n) }, { role: 'user', content: `Answer ${n}` });
+    const sent = T.recentMessages(pack, msgs);
+    if (n <= 2) { assert.deepEqual(sent, msgs); continue; }
+    assert.equal(sent.length, 5);
+    assert.deepEqual(sent.slice(1), msgs.slice(-4)); // the last two replies, and the answers to them
+    assert.match(sent[0].content, new RegExp(`Tutor: Reply ${n - 2}\\.\\nThen the learner said:\\)\\nAnswer ${n - 2}$`));
+    assert.equal(sent[0].content.includes('Learner: Answer 1\n'), n > 3 && n <= 33); // very old messages are left out
+    assert.ok(!sent[0].content.includes('just opened'));
+  }
+  assert.ok(JSON.stringify(T.recentMessages(pack, msgs)).length < 3000);
+});
+
 test('the end-of-session summary: transcript, prompt and reply', () => {
   const msgs = [
     { role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' },
