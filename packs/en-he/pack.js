@@ -101,6 +101,7 @@ export default {
     ],
     he: [
       'Example: for "It is expensive", the answer "זה עולה הרבה" is right. "זה היה יקר" and "הם יקרים" are wrong.',
+      'Hebrew has no word for "a", and "the" is ה: "קניתי ספר" means "I bought a book" and is wrong for "I bought the book".',
       'English does not show whether I, you or we are men or women, so every gender is right in Hebrew. "You" may be one person or several.',
       'The learner grew up with Hebrew, so everyday spoken Hebrew is right, also with small words that add nothing (איזה, פשוט, ככה), another word order, or no pronoun before a past or future verb.',
     ],

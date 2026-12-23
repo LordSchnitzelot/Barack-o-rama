@@ -199,7 +199,7 @@ test('Drills: the instructions for checking a sentence', () => {
 });
 
 test('Drills: any real mistake makes a sentence wrong, even when the AI says the meaning is the same', () => {
-  const same = (a, b) => a.toLowerCase().replace(/\W/g, '') === b.toLowerCase().replace(/\W/g, '');
+  const letters = x => x.toLowerCase().replace(/[^\p{L}]/gu, ''), same = (a, b) => letters(a) === letters(b);
   const read = d => T.parseCheck(JSON.stringify(d), same);
   assert.deepEqual(read({ mistakes: [{ kind: 'present', said: 'forgetting', should_be: 'forget' }], same_meaning: true, note: ' Use "forget". ' }),
     { correct: false, mistakes: [{ kind: 'present', said: 'forgetting', better: 'forget' }], note: 'Use "forget".' });
@@ -209,6 +209,12 @@ test('Drills: any real mistake makes a sentence wrong, even when the AI says the
   assert.equal(read({ mistakes: [{ kind: 'word', said: 'cried', should_be: 'laughed (or were laughing)' }], same_meaning: false }).mistakes[0].better, 'laughed');
   assert.equal(read({ mistakes: [], same_meaning: true, note: '' }).correct, true);
   assert.equal(read({ mistakes: [], same_meaning: false, note: 'Another meaning.' }).correct, false);
+  /* an answer in the learner's own language is about the meaning, not about the choice of words */
+  const word = { kind: 'word', said: 'אתן לך צלצול', should_be: 'אתקשר' }, past = { kind: 'past', said: 'התקשרתי', should_be: 'אתקשר' };
+  assert.equal(read({ means: 'I will give you a call', mistakes: [word], same_meaning: true }).correct, true);
+  assert.equal(read({ means: 'I will give you a call', mistakes: [word], same_meaning: false }).correct, false);
+  assert.equal(read({ means: 'I called you', mistakes: [past], same_meaning: true }).correct, false);
+  assert.equal(read({ mistakes: [word], same_meaning: true }).correct, false); // in the language being learned the words count
   /* capital letters and punctuation are not mistakes */
   assert.deepEqual(read({ mistakes: [{ kind: 'other', said: 'how are you', should_be: 'How are you?' }], same_meaning: true }), { correct: true, mistakes: [], note: '' });
 });

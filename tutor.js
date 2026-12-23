@@ -223,15 +223,16 @@ export function sentenceCheckPrompt(pack, lang) {
   const own = lang === pack.native;
   const kinds = Object.entries(pack.grammar).filter(([, g]) => !own || g.heard).map(([k, g]) => `- "${k}": ` + (own ? g.heard : `${g.about}. Example: ${g.example}`));
   return `You check a language learner's spoken translation. The learner heard a sentence and had to say the same thing in ${lang.name}. You get the sentence, some right answers, and what the learner said. In the right answers (a|b) means either one, [a] may be left out, and " / " separates whole answers.
-The learner's answer is not on that list. The list is not complete, so the answer may be another right way to say the sentence, or it may have a mistake. Check two things:
-1. Is it correct ${lang.name}?${own ? '' : ' Every grammar mistake counts, however small, even when the meaning is clear.'}
-2. Does it say the same as the sentence? ${own ? `First write in "means" exactly what the learner's words say. Then compare it with the sentence: the` : 'The'} time, the people, one or many, "the", and every piece of information must be the same.
-If both are true the answer is right, and "mistakes" is []. Words that are not on the list are not a mistake by themselves.
+The learner's answer is not on that list. The list is not complete, so the answer may be another right way to say the sentence, or it may have a mistake. ${own ? `You do not check their ${lang.name}, only whether they understood the sentence. First write in "means" exactly what the learner's words say. Then compare it with the sentence: the time, the people, one or many, "the", and every piece of information must be the same.
+If they are, the answer is right, and "mistakes" is [].` : `Check two things:
+1. Is it correct ${lang.name}? Every grammar mistake counts, however small, even when the meaning is clear.
+2. Does it say the same as the sentence? The time, the people, one or many, "the", and every piece of information must be the same.
+If both are true the answer is right, and "mistakes" is [].`} Words that are not on the list are not a mistake by themselves.
 Rules:
 - The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations, a word said twice and words that sound the same are never mistakes.
 ${pack.check[lang.code].map(r => '- ' + r + '\n').join('')}Kinds of mistakes:
 ${kinds.join('\n')}
-- "word": a wrong, missing or extra word that changes the meaning or is not correct ${lang.name}, when no kind above fits. "should_be" is then only the word that was needed.
+- "word": a wrong, missing or extra word that changes the meaning${own ? '' : ` or is not correct ${lang.name}`}, when no kind above fits. "should_be" is then only the word that was needed.
 - "other": any other mistake.
 Reply ONLY with JSON: {${own ? `"means":"the learner's words in ${pack.target.name}, word for word, with their exact tense, person and number, and with \\"the\\" only where the learner said it",` : ''}"mistakes":[{"kind":"one of the kinds above","said":"the learner's words that are wrong","should_be":"the same words, corrected"}],"same_meaning":true or false,"note":"one short, friendly sentence in simple ${pack.target.name} that explains the main mistake"}
 When there is no mistake, "mistakes" is [] and "note" is "".`;
@@ -244,8 +245,11 @@ export const sentenceCheckMessage = (pack, sentence, answer, lang) =>
 export function parseCheck(text, same = (a, b) => a === b) {
   const d = extractJSON(text);
   if (typeof d.same_meaning !== 'boolean' && !Array.isArray(d.mistakes)) throw new Error(uiText('ai.format'));
+  /* "means" is asked for only with an answer in the learner's own language. When it says the same, a
+     word that the AI would have chosen differently is not a mistake. */
+  const understood = typeof d.means === 'string' && d.same_meaning === true;
   const mistakes = (Array.isArray(d.mistakes) ? d.mistakes : [])
     .map(m => ({ kind: str(m && m.kind).toLowerCase() || 'other', said: str(m && m.said), better: str(m && m.should_be).replace(/\s*\([^)]*\)/g, '') })) // "laughed (or were laughing)"
-    .filter(m => (m.said || m.better) && !same(m.said, m.better));
+    .filter(m => (m.said || m.better) && !same(m.said, m.better) && !(understood && /^(word|other)$/.test(m.kind)));
   return { correct: d.same_meaning !== false && !mistakes.length, mistakes, note: str(d.note) };
 }
