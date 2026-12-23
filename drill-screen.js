@@ -214,6 +214,7 @@ async function check(heard) {
     return wrong({ heard, mistakes: [] }, r.result === 'form' ? t('drills.formTitle') : '', r.want ? formHint(r.want) : '');
   }
   if (A.checkSentenceAnswer(data, drill.sentence, heard)) return right();
+  if (A.onlyThe(data, drill.sentence, heard)) return wrong({ heard, mistakes: [{ kind: 'articles', said: '', better: '' }] });
   if (!ai.hasKey()) return wrong({ heard, mistakes: [], unsure: true }, t('drills.unsure'), t('drills.needAi'));
   const asked = drill, lang = langOf(answerLang());
   waiting(true);

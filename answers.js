@@ -51,18 +51,27 @@ function ear(data, lang) {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), attached: list(T.attached),
+    small: new Set(list(T.small)), pointing: new Set(list(T.pointing)),
   };
+  /* The same, for comparing two sentences without their "a" and "the" (onlyThe). */
+  e.apart = { ...e, noThe: true };
   ears.set(H, e);
   return e;
 }
 
-/* The same word to the ear, or in another spelling (מעניין, מענין). */
+/* The same word to the ear, or in another spelling (מעניין, מענין), also after the same attached
+   letters (השירותים, השרותים). */
 const single = w => w.replace(/יי/g, 'י').replace(/וו/g, 'ו');
 function sameWord(E, a, b) {
+  if (E.noThe) { a = withoutThe(E, a); b = withoutThe(E, b); }
   if (a === b) return true;
-  const t = E.twins.get(a);
-  return !!(t && t.has(b)) || single(a) === single(b);
+  const twins = (x, y) => { const t = E.twins.get(x); return !!t && t.has(y); };
+  return twins(a, b) || single(a) === single(b) ||
+    E.attached.some(p => a.startsWith(p) && b.startsWith(p) && twins(a.slice(p.length), b.slice(p.length)));
 }
+
+/* הבית -> בית, where "the" is a letter of the word itself. */
+const withoutThe = (E, w) => E.pointing.has(w) || w.length < 3 ? w : w.slice(([...E.the].find(x => E.attached.includes(x) && w.startsWith(x)) || '').length);
 
 /* DEFAULT: how many ways to read one answer are tried ("he's" is "he is" or "he has"). */
 const MAX_READINGS = 64;
@@ -118,7 +127,7 @@ function endsOf(E, ways, words, from) {
   for (const parts of ways) {
     let at = new Set([from]);
     for (const p of parts) {
-      if (p.word === '') continue; // punctuation on its own
+      if (p.word === '' || (E.noThe && E.small.has(p.word))) continue; // punctuation on its own
       const next = new Set(p.optional ? at : []);
       for (const i of at) {
         if (p.ways) for (const e of endsOf(E, p.ways, words, i)) next.add(e);
@@ -161,6 +170,14 @@ export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
   return readings(E, answer).some(words => covers(E, ways, words));
+}
+
+/* Is the answer right but for "a" and "the", as זה בית שלי is for "This is my house"? The stored answers
+   have "the" wherever it may be, so such an answer is wrong for certain, and the AI is not asked. */
+export function onlyThe(data, sentence, answer) {
+  if (!sentence.answers || checkSentenceAnswer(data, sentence, answer)) return false;
+  const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
+  return readings(E, answer).some(words => covers(E.apart, ways, words.filter(w => !E.small.has(w))));
 }
 
 /* ---------- Words ---------- */

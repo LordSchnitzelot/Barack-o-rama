@@ -11,6 +11,9 @@
      subjects  words that may stand before a past verb: "he went" for הָלַךְ
      articles  words ignored at the start of a one-word answer: "a dog" for כֶּלֶב
      the       the word or letter for "the": a one-word answer is asked for without it
+     small     the words for "a" and "the", and the word that comes with "the" (את): a sentence that is
+               right but for these is wrong for certain
+     pointing  words that keep their "the" in that check: "ספר זה" is another way to say "הספר הזה"
      attached  letters written together with the next word (Hebrew), to find a word inside a sentence
 
    The "same" groups were made from pronunciation lists (CMUdict, and Wiktionary's nikkud), then
@@ -48,6 +51,7 @@ export default {
       doesnt: 'does not', didnt: 'did not', isnt: 'is not', arent: 'are not', wasnt: 'was not', werent: 'were not', "ain't": 'is not/am not',
       ive: 'i have', "let's": 'let us', lets: 'let us/lets', gonna: 'going to', wanna: 'want to', gotta: 'got to', gimme: 'give me', lemme: 'let me',
       dunno: 'do not know', kinda: 'kind of', "y'all": 'you all', "'cause": 'because', cuz: 'because', "it's": 'it is/it has/its', its: 'its/it is',
+      alright: 'all right', everyday: 'every day/everyday', anymore: 'any more/anymore', awhile: 'a while', alot: 'a lot',
       "you're": 'you are/your', your: 'your/you are', "they're": 'they are/their', "we're": 'we are/were', whats: 'what is', thats: 'that is',
     },
     /* Endings of short forms: he's -> he is, he has, or "his friend's". */
@@ -63,6 +67,7 @@ export default {
     subjects: 'i you he she it we they',
     articles: 'a an',
     the: 'the',
+    small: 'a an the',
   },
   he: {
     same: 'לא לו, אני עני, אתה עתה, על אל, עליי עלי אליי אלי, עליו אליו, עליה אליה, עליך אליך, עלינו אלינו, עליהם אליהם, כן קן, ' +
@@ -78,7 +83,11 @@ export default {
       'מוזיקה מוסיקה, תיאטרון תאטרון, תיאוריה תאוריה, דוגמה דוגמא, סבא סבה, סבתא סבתה, אכפת איכפת, תכף תיכף, שירותים שרותים, ' +
       'שיעור שעור, ניקיון נקיון, ניסיון נסיון, זיכרון זכרון, ביטחון בטחון, איתנו אתנו, איתך אתך, איתו אתו, איתם אתם, חוכמה חכמה, ' +
       'תיכנס תכנס, תיכנסי תכנסי, תיכנסו תכנסו, תישאר תשאר, תישארי תשארי, תישארו תשארו, ניפגש נפגש, להיכנס להכנס, עיפרון עפרון, ' +
-      'קיבלתי קבלתי, איבדתי אבדתי, סיפרה ספרה, כולם כלם, חיה חייה, אוקיי אוקי, טלפון טלפן, מזוודה מזודה, מטריה מטרייה, גלידה גלידא',
+      'קיבלתי קבלתי, איבדתי אבדתי, סיפרה ספרה, כולם כלם, חיה חייה, אוקיי אוקי, טלפון טלפן, מזוודה מזודה, מטריה מטרייה, גלידה גלידא, ' +
+      'אימי אמי, אפילו אפלו, פתאום פתאם, עיתון עתון, מיליון מליון, פתרון פיתרון, רצפה ריצפה, הנה הינה, יחדיו יחדו, ניצחה נצחה, ' +
+      'תכנן תיכנן, שכנע שיכנע, פספס פיספס, בזבז ביזבז, גלגל גילגל, זעזע זיעזע, צלצל צילצל, לבוא לבא, תבוא תבא, לאכול לאכל, ' +
+      'להיכנע להכנע, תהיה תיהיה, תראה תיראה, תראי תיראי, תראו תיראו, תשמע תישמע, תשמעי תישמעי, תשמעו תישמעו, תפתח תיפתח, ' +
+      'תפתחי תיפתחי, תפתחו תיפתחו',
     write: { 'או קיי': 'אוקיי', 'או קי': 'אוקיי', ok: 'אוקיי', okay: 'אוקיי' },
     numbers: {
       0: 'אפס', 1: 'אחת/אחד', 2: 'שתיים/שניים/שני/שתי', 3: 'שלוש/שלושה', 4: 'ארבע/ארבעה', 5: 'חמש/חמישה', 6: 'שש/שישה', 7: 'שבע/שבעה', 8: 'שמונה', 9: 'תשע/תשעה',
@@ -88,6 +97,8 @@ export default {
     fillers: 'אממ אהה אמממ',
     subjects: 'אני אתה את הוא היא אנחנו אנו אתם אתן הם הן זה',
     the: 'ה',
+    small: 'את',
+    pointing: 'הזה הזאת הזו האלה האלו ההוא ההיא ההם ההן',
     attached: 'ו ה ב ל מ כ ש וה וב ול ומ וש שה שב של כש מה',
   },
 };

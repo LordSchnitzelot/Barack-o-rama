@@ -109,7 +109,7 @@ apart: שָׁם (there), שָׂם (put) and שֵׁם (name).
  "tags": [{"text": "I", "word": "en6"}, {"text": "want", "word": "en94"},
           {"text": "to go", "word": "en31"}, {"text": "home", "word": "en225"}],
  "tenses": ["present"], "clauses": 1, "difficulty": 2,
- "answers": "אני רוצה (ללכת|לחזור|לנסוע|לשוב) הביתה"}
+ "answers": "אני רוצה (ללכת|לחזור|לנסוע|לשוב|) הביתה"}
 ```
 
 | Field | Meaning |
@@ -121,7 +121,7 @@ apart: שָׁם (there), שָׂם (put) and שֵׁם (name).
 | `tenses` | One or more of `present`, `past`, `future`, `imperative`. |
 | `clauses` | How many clauses the sentence has ("I think this is a good idea" has 2). |
 | `difficulty` | 1 (easiest) to 5. Calculated from the rarest word's rank, the number of words, the tenses and the clauses (see below). |
-| `answers` | The right ways to say the sentence in the other language, as one pattern: `(a\|b)` means either one, `[a]` may be left out, and ` / ` separates whole answers. The first way is the one shown to the learner. The code checks an answer against it first; the AI is asked only about an answer that is not there. |
+| `answers` | The right ways to say the sentence in the other language, as one pattern: `(a\|b)` means either one, `[a]` may be left out, and ` / ` separates whole answers. The first way is the one shown to the learner. The code checks an answer against it first; the AI is asked only about an answer that is not there. An answer that is right but for "a" or "the" (ה, את) is wrong for certain, so the pattern has "the" as optional wherever both are right.  |
 
 Every word in a sentence must have a tag, except small grammar words that have no dictionary entry.
 Those are listed once at the top of the file, in `untaggedWords`: for English "the", "a", "an",

@@ -141,6 +141,28 @@ test('sentences: a word said twice, a sound while thinking, or the whole sentenc
   for (const a of ['my son a a baby', 'my son is a baby my son', 'my son my son']) assert.ok(!ok(a), a);
 });
 
+test('sentences: another spelling, also after attached letters', () => {
+  const right = (answers, said) => A.checkSentenceAnswer(sample(), { lang: 'en', answers }, said);
+  assert.ok(right('איפה השירותים', 'איפה השרותים'));
+  assert.ok(right('אימי מורה', 'אמי מורה'));
+  assert.ok(!right('הוא דיבר', 'הוא דובר'));
+  assert.ok(A.checkSentenceAnswer(sample(), { lang: 'he', answers: 'I work every day, all right' }, 'I work everyday alright'));
+});
+
+test('sentences: right but for "the" or "a" is wrong for certain', () => {
+  const he = (answers, said) => A.onlyThe(sample(), { lang: 'en', answers }, said), en = (answers, said) => A.onlyThe(sample(), { lang: 'he', answers }, said);
+  assert.ok(he('זה (הבית שלי|ביתי)', 'זה בית שלי'));
+  assert.ok(he('היא מצאה את המפתח', 'היא מצאה מפתח'));
+  assert.ok(he('אני אוהב קפה', 'אני אוהב את הקפה'));
+  assert.ok(!he('זה (הבית שלי|ביתי)', 'זה הבית שלי')); // right
+  assert.ok(!he('זה (הבית שלי|ביתי)', 'זה הבית שלו')); // another mistake
+  assert.ok(!he('הספר הזה טוב', 'ספר זה טוב')); // another way to say it: for the AI
+  assert.ok(en('my son is a baby', 'my son is baby'));
+  assert.ok(en('life is good', 'the life is good'));
+  assert.ok(!en('my son is a baby', 'my son baby')); // "is" is missing too: for the AI, which says what is wrong
+  assert.ok(!en('my son is a baby', 'my son is a baby'));
+});
+
 test('two texts that say the same are not a mistake', () => {
   const same = (a, b) => A.sameText(sample(), 'en', a, b);
   assert.ok(same("I'm tired", 'I am tired.'));

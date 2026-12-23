@@ -6,7 +6,9 @@
 #
 # - right answers: every right way to say the sentence in the other language. The app checks an answer
 #   against them first, and asks the AI only about an answer that is not here. Tense, number and
-#   "the" must match the sentence: "This is my house" is זה הבית שלי, not זה בית שלי.
+#   "the" must match the sentence: "This is my house" is זה הבית שלי, not זה בית שלי. An answer that is
+#   right but for "a" or "the" (ה, את) is marked wrong without asking the AI, so write both where both
+#   are right: "in (a|the) park" for בפארק.
 #     (a|b)  one of these      [a]  may be left out      " / "  between whole answers
 #   The first way is the one shown to the learner: (היא|) may also be left out, but is shown.
 #   English is written out in full ("I do not", "it is"); short forms, digits, and words that sound
@@ -17,7 +19,7 @@
 
 # ---------- English ----------
 en | present | 1 | I want to go home.
-  = אני רוצה (ללכת|לחזור|לנסוע|לשוב) הביתה
+  = אני רוצה (ללכת|לחזור|לנסוע|לשוב|) הביתה
 en | present | 1 | I want water.
   = אני רוצה מים
 en | present | 1 | She is my friend.
@@ -229,7 +231,7 @@ he | present | 1 | אני רעב.
 he | present | 1 | היום קר מאוד.
   = It is (very|really) cold today / Today it is (very|really) cold / Today is (very|really) cold
 he | present | 1 | הילדים משחקים{לְשַׂחֵק} בפארק.
-  = The (children|kids) (are playing|play) (in|at) the park
+  = The (children|kids) (are playing|play) (in|at) (the|a) park
 he | present | 1 | אבא שלי עובד{לַעֲבֹד} במשרד.
   = My (father|dad) (works|is working) (in|at) (an|the) office
 he | present | 1 | אני גר{לָגוּר} בדירה קטנה.
@@ -456,7 +458,7 @@ he | present | 1 | אולי מחר.
 he | future | 1 | נדבר אחרי העבודה.
   = We (will|are going to) (talk|speak) after work / After work we (will|are going to) (talk|speak) / Let us (talk|speak) after work
 he | past | 1 | היא ניצחה במשחק{מִשְׂחָק}.
-  = She [has] won the (game|match)
+  = She [has] won (the|a) (game|match)
 he | past | 1 | חשבתי על{נושא} זה.
   = I (thought|was thinking|have thought) (about|of) (it|this|that)
 he | present | 1 | הוא מורה נהדר.
@@ -598,7 +600,7 @@ he | present | 1 | מה אתה עושה?
 he | present | 1 | אנחנו מדברים{לְדַבֵּר} אנגלית.
   = We (speak|are speaking) [in] English / We are talking in English
 he | past | 2 | כשהייתי ילד, גרתי בכפר.
-  = When I was a (child|kid|boy), I (lived|was living|used to live) in a village / I (lived|used to live) in a village when I was a (child|kid|boy) / As a (child|kid|boy) I (lived|used to live) in a village
+  = When I was a (child|kid|boy), I (lived|was living|used to live) in (a|the) village / I (lived|used to live) in (a|the) village when I was a (child|kid|boy) / As a (child|kid|boy) I (lived|used to live) in (a|the) village
 he | present | 1 | אתם צריכים עזרה{עֶזְרָה}?
   = Do you [guys|all] need [any|some] (help|assistance)
 he | present | 1 | מישהו מכיר אותה{אוֹתָהּ}?
