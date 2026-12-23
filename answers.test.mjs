@@ -20,6 +20,8 @@ const sample = () => ({
       7: [{ text: 'son', pos: 'noun', seenAs: ['sons'], alsoRight: ['ילד'] }],
       8: [{ text: 'goodbye', pos: 'interjection' }],
       9: [{ text: 'three', pos: 'number' }],
+      10: [{ text: 'work (noun)', pos: 'noun', otherKind: ['לעבוד'] }],
+      11: [{ text: 'to work', pos: 'verb', verbForm: 'infinitive', otherKind: ['עבודה'] }],
     },
     he: {
       1: [{ text: 'כֶּלֶב', pos: 'noun', forms: ['כלב'], seenAs: ['כלבים'] }],
@@ -31,6 +33,8 @@ const sample = () => ({
       7: [{ text: 'בֵּן', pos: 'noun', forms: ['בן'] }],
       8: [{ text: 'לְהִתְרָאוֹת', pos: 'interjection', forms: ['להתראות'] }],
       9: [{ text: 'שָׁלוֹשׁ', pos: 'number', forms: ['שלוש', 'שלושה'] }],
+      10: [{ text: 'עֲבוֹדָה', pos: 'noun', forms: ['עבודה'] }],
+      11: [{ text: 'לַעֲבֹד', pos: 'verb', verbForm: 'infinitive', forms: ['לעבוד'] }],
     },
   },
 });
@@ -84,6 +88,16 @@ test('words: the right word in another form is not accepted, and says what to ch
   assert.equal(c(en(5), 'אני הלכתי'), 'right');
   assert.equal(c(he(1), 'dogs'), 'form:singular');
   assert.equal(c(he(2), 'bigger'), 'form:basic');
+});
+
+test('words: a verb for a noun, or a noun for a verb, is the right word in another form', () => {
+  const c = checker(sample());
+  assert.equal(c(en(10), 'לעבוד'), 'form:notVerb');
+  assert.equal(c(en(11), 'עבודה'), 'form:infinitive');
+  assert.equal(c(he(10), 'to work'), 'form:notVerb');
+  assert.equal(c(he(10), 'work'), 'right');
+  assert.equal(c(he(11), 'work'), 'right');
+  assert.equal(c(en(10), 'ללכת'), 'wrong');
 });
 
 test('words: "a book" is fine, "the book" is another word', () => {

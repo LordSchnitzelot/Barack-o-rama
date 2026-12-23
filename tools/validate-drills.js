@@ -17,7 +17,7 @@
   const TENSES = ['present', 'past', 'future', 'imperative'];
 
   const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'words'];
-  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs', 'alsoRight'];
+  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs', 'alsoRight', 'otherKind'];
   const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty', 'answers'];
 
   // Hebrew points (nikkud), cantillation marks and Hebrew punctuation.
@@ -186,7 +186,8 @@
             for (const p of parts) {
               if (!ENGLISH_WORD.test(p)) err(W, '"' + p + '" must be English letters only');
             }
-            if (/^(the|a|an) /i.test(bare)) err(W, 'entries are in dictionary form, without "the", "a" or "an"');
+            // "a few" and "the day after tomorrow" are fixed expressions; a noun is stored without its article.
+            if (g.pos === 'noun' && /^(the|a|an) /i.test(bare)) err(W, 'nouns are in dictionary form, without "the", "a" or "an"');
           }
 
           // Frequency rank.
@@ -245,6 +246,16 @@
               else if (!LETTERS[other] ? false : !LETTERS[other].test(a)) err(W, 'also-right answer "' + a + '" must be in the other language ("' + other + '")');
             }
             if (Array.isArray(w.alsoRight) && new Set(w.alsoRight).size !== w.alsoRight.length) err(W, 'an also-right answer is listed twice');
+          }
+
+          // Optional "other kind": answers for the same spelling as another kind of word (לעבוד for
+          // "work (noun)"): the right word in another form, never a right answer.
+          if (w.otherKind !== undefined) {
+            if (!Array.isArray(w.otherKind) || !w.otherKind.length) err(W, '"otherKind" must be a list with at least one answer');
+            else for (const a of w.otherKind) {
+              if (typeof a !== 'string' || a === '' || normalize(a) !== a) err(W, 'other-kind answer "' + a + '" must be stored normalized');
+              else if ((w.alsoRight || []).includes(a)) err(W, 'other-kind answer "' + a + '" is also listed as right');
+            }
           }
 
           // Optional "say as".
@@ -318,6 +329,8 @@
             const known = new Set((to.words || []).flatMap(w => (w && w.accepted) || []));
             for (const w of from.words || []) for (const x of (w && Array.isArray(w.alsoRight) && w.alsoRight) || [])
               if (known.has(x)) err(G, 'the also-right answer "' + x + '" of "' + w.text + '" is already accepted by its partner group');
+            for (const w of from.words || []) for (const x of (w && Array.isArray(w.otherKind) && w.otherKind) || [])
+              if (known.has(x)) err(G, 'the other-kind answer "' + x + '" of "' + w.text + '" is accepted by its partner group');
           }
           if (g.pos !== partner.pos) warn(G, 'part of speech "' + g.pos + '" differs from its partner\'s "' + partner.pos + '"');
         }

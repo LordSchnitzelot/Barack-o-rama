@@ -52,6 +52,7 @@ const tests = [
   ['an also-right answer that is not normalized', d => { word(d, 'en', 'money').w.alsoRight = ['מָמוֹן']; }, 'must be stored normalized'],
   ['an also-right answer in the question\'s own language', d => { word(d, 'en', 'money').w.alsoRight = ['cash']; }, 'must be in the other language'],
   ['an also-right answer the partner group already accepts', d => { word(d, 'en', 'money').w.alsoRight = ['כסף']; }, 'already accepted by its partner group'],
+  ['an other-kind answer that the partner group accepts', d => { word(d, 'en', 'money').w.otherKind = ['כסף']; }, 'is accepted by its partner group'],
   ['a sentence with no right answers', d => { delete d.sentences.sentences[0].answers; }, '"answers" must be non-empty'],
   ['right answers with a bracket left open', d => { d.sentences.sentences[0].answers = 'אני רוצה (ללכת הביתה'; }, 'bracket that is not closed'],
   ['right answers with brackets that cross', d => { d.sentences.sentences[0].answers = 'אני (רוצה [ללכת) הביתה]'; }, 'bracket that does not match'],

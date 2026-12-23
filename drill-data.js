@@ -14,7 +14,7 @@ export function toDrillsData(files, hearing = {}) {
     for (const g of file.groups) {
       dicts[lang][g.id] = g.words.map((w, i) => {
         where[w.id] = { group: String(g.id), word: i };
-        return { id: w.id, text: w.text, rank: w.rank, forms: w.accepted, seenAs: w.seenAs, alsoRight: w.alsoRight, sayAs: w.sayAs, pos: g.pos, verbForm: g.verbForm, otherForm: g.otherForm };
+        return { id: w.id, text: w.text, rank: w.rank, forms: w.accepted, seenAs: w.seenAs, alsoRight: w.alsoRight, otherKind: w.otherKind, sayAs: w.sayAs, pos: g.pos, verbForm: g.verbForm, otherForm: g.otherForm };
       });
     }
   }

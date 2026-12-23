@@ -11,6 +11,7 @@
      subjects  words that may stand before a past verb: "he went" for הָלַךְ
      articles  words ignored at the start of a one-word answer: "a dog" for כֶּלֶב
      the       the word or letter for "the": a one-word answer is asked for without it
+     infinitive  the word before a verb: "to help" is the verb, not the noun "help"
      small     the words for "a" and "the", and the word that comes with "the" (את): a sentence that is
                right but for these is wrong for certain
      some      words for "some" that everyday speech adds to a sentence (ראיתי איזה סרט)
@@ -63,12 +64,13 @@ export default {
       13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty', 30: 'thirty', 40: 'forty',
       50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety', 100: 'hundred/one hundred/a hundred', 1000: 'thousand/one thousand/a thousand',
       1000000: 'million/one million/a million', 1000000000: 'billion/one billion/a billion', '1st': 'first', '2nd': 'second', '3rd': 'third', '4th': 'fourth',
-      '5th': 'fifth', '1/2': 'half/a half/one half', '½': 'half/a half/one half', '%': 'percent', $: 'dollar',
+      '5th': 'fifth', '6th': 'sixth', '7th': 'seventh', '8th': 'eighth', '9th': 'ninth', '10th': 'tenth', '1/2': 'half/a half/one half', '½': 'half/a half/one half', '%': 'percent', $: 'dollar',
     },
     fillers: 'um uh umm uhm erm hmm mm mhm',
     subjects: 'i you he she it we they',
     articles: 'a an',
     the: 'the',
+    infinitive: 'to',
     small: 'a an the',
     grown: 'ing ed d es s er est',
   },
@@ -94,7 +96,9 @@ export default {
     write: { 'או קיי': 'אוקיי', 'או קי': 'אוקיי', ok: 'אוקיי', okay: 'אוקיי' },
     numbers: {
       0: 'אפס', 1: 'אחת/אחד', 2: 'שתיים/שניים/שני/שתי', 3: 'שלוש/שלושה', 4: 'ארבע/ארבעה', 5: 'חמש/חמישה', 6: 'שש/שישה', 7: 'שבע/שבעה', 8: 'שמונה', 9: 'תשע/תשעה',
-      10: 'עשר/עשרה', 11: 'אחת עשרה/אחד עשר', 12: 'שתים עשרה/שנים עשר', 20: 'עשרים', 30: 'שלושים', 40: 'ארבעים', 50: 'חמישים', 60: 'שישים', 70: 'שבעים',
+      10: 'עשר/עשרה', 11: 'אחת עשרה/אחד עשר', 12: 'שתים עשרה/שנים עשר',
+      13: 'שלוש עשרה/שלושה עשר', 14: 'ארבע עשרה/ארבעה עשר', 15: 'חמש עשרה/חמישה עשר', 16: 'שש עשרה/שישה עשר', 17: 'שבע עשרה/שבעה עשר',
+      18: 'שמונה עשרה/שמונה עשר', 19: 'תשע עשרה/תשעה עשר', 20: 'עשרים', 30: 'שלושים', 40: 'ארבעים', 50: 'חמישים', 60: 'שישים', 70: 'שבעים',
       80: 'שמונים', 90: 'תשעים', 100: 'מאה', 1000: 'אלף', 1000000: 'מיליון', 1000000000: 'מיליארד', '½': 'חצי', '1/2': 'חצי', '%': 'אחוז', $: 'דולר',
     },
     fillers: 'אממ אהה אמממ',

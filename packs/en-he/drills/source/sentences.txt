@@ -20,7 +20,7 @@
 # ---------- English ----------
 en | present | 1 | I want to go home.
   = אני רוצה (ללכת|לחזור|לנסוע|לשוב|) הביתה
-en | present | 1 | I want water.
+en | present | 1 | I want water{noun}.
   = אני רוצה מים
 en | present | 1 | She is my friend.
   = היא (חברה|החברה|ידידה|הידידה) שלי / היא (חברתי|ידידתי)
@@ -44,7 +44,7 @@ en | present | 1 | Where is the bathroom?
   = (איפה|היכן) [נמצאים|נמצאת|נמצא] (השירותים|האמבטיה|חדר האמבטיה|חדר השירותים|בית השימוש) / (איפה|היכן) (השירותים|האמבטיה|חדר האמבטיה|חדר השירותים|בית השימוש) (נמצאים|נמצאת|נמצא)
 en | present | 1 | What is your{one person} name?
   = (מה|מהו) (השם שלך|שמך|השם שלכם) / איך קוראים (לך|לכם|לכן)
-en | present | 1 | How old{not young} are you{one person}?
+en | present | 1 | How old are you{one person}?
   = (בן כמה אתה|בת כמה את|בני כמה אתם|בנות כמה אתן) / (מה|מהו) (הגיל שלך|גילך)
 en | present | 1 | I need help{help (noun)}.
   = אני (צריך|צריכה) (עזרה|סיוע) / אני (זקוק|זקוקה) (לעזרה|לסיוע)
@@ -70,7 +70,7 @@ en | present | 1 | It is very cold{cold (adjective)} today.
   = (קר מאוד|מאוד קר|ממש קר) היום / היום (קר מאוד|מאוד קר|ממש קר)
 en | present | 1 | It is hot outside.
   = חם בחוץ / בחוץ חם
-en | present | 1 | The children play in the park.
+en | present | 1 | The children play in the park{noun}.
   = הילדים (משחקים|משתעשעים) (בפארק|בגן|בגן הציבורי)
 en | present | 1 | My father works{to work} in an office.
   = (אבא שלי|האבא שלי|אבי) עובד במשרד
@@ -104,7 +104,7 @@ en | present | 1 | Thank you very much.
   = תודה רבה [לך|לכם|לכן] / תודה רבה מאוד / המון תודה / רב תודות / אני מודה (לך|לכם|לכן) מאוד
 en | present | 1 | I am sorry.
   = (אני|) (מצטער|מצטערת|מתנצל|מתנצלת) / סליחה / אני (מבקש|מבקשת) סליחה
-en | present | 1 | Everything is fine.
+en | present | 1 | Everything is fine{okay}.
   = הכל (בסדר|טוב|בסדר גמור)
 en | present | 1 | Nobody knows{a fact} the answer{answer (noun)}.
   = (אף אחד|איש|אף אדם|שום אדם) (לא|אינו) יודע את התשובה / אין (אף אחד|איש|אף אדם|מישהו|מי) שיודע את התשובה
@@ -168,7 +168,7 @@ en | future | 1 | I will help{to help} you{one person}.
   = [אני] אעזור (לך|לכם|לכן)
 en | present | 2 | I think that you{one person} are right{correct, of a person}.
   = אני (חושב|חושבת|סבור|סבורה) (שאתה צודק|שאת צודקת|שאתם צודקים|שאתן צודקות)
-en | present | 2 | I hope{to hope} that everything is fine.
+en | present | 2 | I hope{to hope} that everything is fine{okay}.
   = (אני|) מקווה (שהכל|שהכול) (בסדר|טוב|בסדר גמור)
 en | present | 2 | I know{a fact} where he lives{have a home}.
   = אני (יודע|יודעת) (איפה|היכן) הוא (גר|חי|מתגורר)
@@ -226,7 +226,7 @@ he | present | 1 | האוכל{אֹכֶל} טוב{תואר}.
   = The food is good
 he | present | 1 | אני עייף.
   = I am tired
-he | present | 1 | אני רעב.
+he | present | 1 | אני רעב{רָעֵב}.
   = I am hungry
 he | present | 1 | היום קר מאוד.
   = It is (very|really) cold today / Today it is (very|really) cold / Today is (very|really) cold
@@ -248,7 +248,7 @@ he | past | 1 | הלכתי לבית ספר.
   = I (went|walked) to [a] school
 he | past | 1 | אכלנו פיצה אתמול.
   = We (ate|had) [a] pizza yesterday / Yesterday we (ate|had) [a] pizza
-he | past | 1 | הוא היה כועס מאוד.
+he | past | 1 | הוא היה כועס{כּוֹעֵס} מאוד.
   = He was (very|really) (angry|mad)
 he | past | 1 | ראיתי סרט{קולנוע} טוב{תואר}.
   = I (saw|watched) a good (movie|film)
@@ -256,7 +256,7 @@ he | past | 1 | איבדתי את הארנק שלי.
   = I [have] lost my (wallet|purse)
 he | past | 1 | היא מצאה את המפתח{מַפְתֵּחַ}.
   = She [has] found the key
-he | past | 1 | שכחתי את השם{שֵׁם} שלו.
+he | past | 1 | שכחתי את השם{שֵׁם} שלו{שֶׁלּוֹ}.
   = I (forgot|have forgotten) his name
 he | past | 1 | ישנתי טוב{תואר הפועל} מאוד.
   = I slept (very|really) well
@@ -270,7 +270,7 @@ he | present | 1 | מה שלומך?
   = How are you [doing] / How is it going / How have you been
 he | imperative | 1 | תפתח{לִפְתֹּחַ} את הדלת, בבקשה{בְּבַקָּשָׁה}.
   = Open the door, please / Please open the door
-he | imperative | 1 | בוא לכאן.
+he | imperative | 1 | בוא{לָבוֹא} לכאן.
   = Come [over] here
 he | future | 1 | אני אתקשר מחר.
   = I (will|am going to) (call|phone) tomorrow / Tomorrow I (will|am going to) (call|phone)
@@ -383,7 +383,7 @@ en | present | 1 | We go to the same{the same one} school.
   = (אנחנו|אנו) (הולכים|הולכות) לאותו (בית ספר|בית הספר) / (אנחנו|אנו) (לומדים|לומדות) באותו (בית ספר|בית הספר)
 en | imperative | 1 | Hold my hand.
   = (תחזיק|תחזיקי|תחזיקו|החזק|החזיקי|החזיקו) (את היד שלי|לי את היד|לי ביד|ביד שלי|את ידי|בידי)
-en | imperative | 1 | Bring me some water.
+en | imperative | 1 | Bring me some water{noun}.
   = (תביא|תביאי|תביאו|הבא|הביאי|הביאו) לי [קצת|מעט] מים
 en | present | 1 | This is the best day of my life.
   = (זה|זהו) היום (הכי טוב|הטוב ביותר) (בחיים שלי|בחיי|של החיים שלי|של חיי)
@@ -419,7 +419,7 @@ he | present | 1 | אני קם מוקדם{תואר הפועל}.
   = I (get|wake) up early
 he | imperative | 1 | תיכנס, בבקשה{בְּבַקָּשָׁה}.
   = (Come in|Come on in|Come inside|Enter|Go in|Get in), please / Please (come in|come on in|come inside|enter|go in|get in)
-he | present | 1 | אני בכלל לא{שלילה} רעב.
+he | present | 1 | אני בכלל לא{שלילה} רעב{רָעֵב}.
   = I am not hungry at all / I am not at all hungry / I am not even hungry
 he | present | 1 | מי האיש הזה?
   = Who is (this|that) (man|guy|person)
@@ -455,7 +455,7 @@ he | present | 1 | אני רוצה לנסות שוב.
   = I want to try [it] (again|once more|one more time)
 he | present | 1 | אולי מחר.
   = (Maybe|Perhaps) tomorrow
-he | future | 1 | נדבר אחרי העבודה.
+he | future | 1 | נדבר אחרי{אַחֲרֵי} העבודה.
   = We (will|are going to) (talk|speak) after work / After work we (will|are going to) (talk|speak) / Let us (talk|speak) after work
 he | past | 1 | היא ניצחה במשחק{מִשְׂחָק}.
   = She [has] won (the|a) (game|match)
@@ -467,7 +467,7 @@ he | past | 1 | זאת הייתה הפעם האחרונה.
   = (That|This|It) was the last time
 he | present | 1 | היא מרגישה טוב יותר עכשיו.
   = She (feels|is feeling) better now / Now she (feels|is feeling) better
-he | present | 1 | אני תמיד שוכח את השם{שֵׁם} שלו.
+he | present | 1 | אני תמיד שוכח את השם{שֵׁם} שלו{שֶׁלּוֹ}.
   = I always forget his name / I am always forgetting his name
 he | future | 1 | אנחנו נתחתן בשנה{שָׁנָה} הבאה.
   = We (will|are going to) (get married|marry) next year / We are getting married next year / Next year we (will|are going to) (get married|marry)
@@ -551,7 +551,7 @@ he | present | 1 | גם אני.
   = Me too / Me as well / I (do|am) too / So (do|am) I / I too / Same here
 he | present | 1 | אני רוצה עוד.
   = I want [some] more
-he | present | 1 | אגב, אני רעב.
+he | present | 1 | אגב, אני רעב{רָעֵב}.
   = By the way, I am hungry / I am hungry by the way
 he | present | 1 | אני לא{שלילה} מוותר.
   = I (am not giving|do not give|will not give) up / I am not quitting

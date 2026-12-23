@@ -50,7 +50,7 @@ export function ear(data, lang) {
   e = {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
-    articles: new Set(list(T.articles)), the: new Set(list(T.the)), attached: list(T.attached),
+    articles: new Set(list(T.articles)), the: new Set(list(T.the)), infinitive: T.infinitive, attached: list(T.attached),
     grown: list(T.grown), small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
   };
   /* The same, for comparing two sentences without their "a" and "the" (onlyThe). */
@@ -226,7 +226,8 @@ function madeOf(E, forms, words) {
      right   it is an accepted answer of the paired group, or one of the entry's other right
              answers (alsoRight). matched: the { group, word } that was said, when it is in the group.
      form    the right word in another form: want says which one is asked for ('infinitive', 'past',
-             'singular', 'basic', or 'noThe' for a word said with "the").
+             'singular', 'basic', 'notVerb' for a verb where another kind of word was asked (לעבוד for
+             "work (noun)"), or 'noThe' for a word said with "the").
      wrong   anything else.
    "a" and "an" are ignored ("a book" is סֵפֶר); "the" is another form, since "the book" is הַסֵּפֶר.
    The same goes for ה in Hebrew. No AI is asked about a word. */
@@ -253,6 +254,10 @@ export function checkWordAnswer(data, prompt, answer) {
   const other = otherForm === undefined ? [] : data.dicts[lang][otherForm] || [];
   const near = new Set(group.flatMap(e => e.seenAs || []).concat(other.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
   if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(verbForm || (pos === 'noun' ? 'singular' : 'basic'));
+  /* The same English word as another kind of word: לעבוד for "work (noun)", עבודה for "to work",
+     "to help" for עֶזְרָה. */
+  if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(verbForm || 'notVerb');
+  if (!verbForm && after(new Set([E.infinitive])).some(w => madeOf(E, right, w))) return form('notVerb');
   return { result: 'wrong', matched: null, want: null };
 }
 
