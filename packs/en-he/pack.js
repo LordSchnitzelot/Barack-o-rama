@@ -5,6 +5,8 @@
 
    "target" is the language being learned, "native" is the learner's own (spec section 2). */
 
+import hearing from './hearing.js';
+
 export default {
   id: 'en-he',
   target: {
@@ -58,6 +60,48 @@ export default {
   drills: {
     dictionaries: { en: 'packs/en-he/drills/dictionary-en.json', he: 'packs/en-he/drills/dictionary-he.json' },
     sentences: 'packs/en-he/drills/sentences.json',
+    /* How speech recognition may write an answer: short forms, digits, words that sound the same. */
+    hearing,
+    /* An example of each verb form, for the hint "right verb, wrong form", in both languages. */
+    forms: { infinitive: { en: 'to eat', he: 'לֶאֱכֹל' }, past: { en: 'ate', he: 'אָכַל' } },
+  },
+
+  /* The kinds of grammar mistakes the AI looks for in a Drills sentence, and the app remembers as
+     weak spots (spec 8; weak-spots.js).
+       about    what it is, for the AI and for the tutor
+       example  a mistake and its correction, for the AI
+       uses     how to see that an English sentence uses this grammar: a pattern, or one of the
+                tenses stored with the sentence
+       heard    what it is in a Hebrew answer, for grammar that can also be misunderstood
+     Their names for the learner are in strings.js ("grammar.be"). */
+  grammar: {
+    be: { about: 'a form of "to be" (am, is, are, was, were) that is missing, extra or wrong', example: '"she tired" -> "she is tired"', uses: /\b(am|is|are|was|were|be)\b/i },
+    present: { about: 'the present simple and the present continuous mixed up, or a present form built wrong', example: '"I working every day" -> "I work every day"', uses: 'present', heard: 'a present sentence understood as another time' },
+    past: { about: 'the past tense missing or built wrong', example: '"yesterday I go" -> "yesterday I went"', uses: 'past', heard: 'a past sentence understood as another time' },
+    future: { about: 'the future missing or built wrong', example: '"I will to come" -> "I will come"', uses: 'future', heard: 'a future sentence understood as another time' },
+    agreement: { about: 'a verb that does not fit its subject', example: '"he want" -> "he wants"', uses: /\b(he|she|it|nobody|someone|(my|the) (?!children|parents)\w+) (never |always |really )?(?!is\b|was\b)\w+s\b/i },
+    articles: { about: '"a", "an" or "the" missing, extra or mixed up', example: '"he is teacher" -> "he is a teacher"', uses: /\b(an?|the)\b/i },
+    prepositions: { about: 'a preposition missing, extra or wrong', example: '"listen me" -> "listen to me"', uses: /\b(in|on|at|to (?=the|my|me|you|a)|for|from|of|with|about|after|by)\b/i },
+    order: { about: 'words in the wrong order', example: '"I like very much coffee" -> "I like coffee very much"', uses: /(\S+ ){4,}/ },
+    questions: { about: 'a question built wrong', example: '"where you live?" -> "where do you live?"', uses: /\?\s*$/, heard: 'a question understood as a statement, or a statement as a question' },
+    negatives: { about: 'a negative missing or built wrong', example: '"I no understand" -> "I do not understand"', uses: /\b(not|never|nobody)\b/i, heard: '"not" missed or added' },
+    plurals: { about: 'one and many mixed up', example: '"two child" -> "two children"', uses: /\b(children|people|parents|we are|they are)\b/i, heard: 'one understood as many, or many as one' },
+    pronouns: { about: 'the wrong pronoun or possessive', example: '"I know he" -> "I know him"', uses: /\b(me|my|you|your|him|his|her|us|our|them|their)\b/i, heard: 'the wrong person understood, such as "he" for "she" or "my" for "your"' },
+    infinitives: { about: '"to" and the "-ing" ending after another verb missing or mixed up', example: '"I want go" -> "I want to go"', uses: /\b(want|need|like|love|try|have|going|something) to \w+/i },
+    comparison: { about: 'a comparison built wrong', example: '"more better" -> "better"', uses: /\b(better|best|more|most|\w+er than)\b/i },
+  },
+
+  /* Rules for the AI that checks a Drills sentence, by the language of the answer: what one language
+     says and the other does not. */
+  check: {
+    en: [
+      'Hebrew has one present tense: "I eat" and "I am eating" are both right, unless the sentence shows which one is needed ("every day", "now").',
+      'Hebrew has one past tense: "I ate" and "I have eaten" are both right when they are natural in the sentence.',
+    ],
+    he: [
+      'English does not show whether I, you or we are men or women, so every gender is right in Hebrew. "You" may be one person or several.',
+      'Everyday spoken Hebrew is right, and so is leaving out the pronoun of a past or future verb.',
+    ],
   },
 
   /* The tutor (spec 5.11). Each line is one instruction; tutor.js adds the learner profile,
@@ -72,7 +116,7 @@ export default {
       'If the learner seems to struggle (very short answers, confusion, many mistakes, asking what something means), simplify your English, but stay in English.',
       'Steer the conversation, naturally and without announcing it, toward situations where the learner needs their weak words and weak spots.',
       'Now and then check understanding (for example ask them to explain something back) or ask for their opinion.',
-      'The learner\'s words come from speech recognition and may contain errors (for example "sheep" for "ship"). Silently read through obvious ones. If a mistake is plausible and changes the meaning, ask "Did you mean ...?".',
+      'The learner\'s words come from speech recognition and may contain errors (for example "sheep" for "ship"). Silently read through obvious ones. If a mistake is plausible and changes the meaning, ask "Did you mean ...?". It writes no punctuation, so never comment on punctuation, capital letters or spelling.',
       'Write for the ear: no lists, no emoji, no markdown, no stage directions, no abbreviations a voice would misread.',
       'Be encouraging but not gushing. Do not praise every answer.',
     ],
@@ -82,7 +126,7 @@ export default {
       advanced: 'The learner is advanced: natural native-speed English, idioms and phrasal verbs, and more complex sentences.',
     },
     corrections: {
-      live: 'When the learner makes a grammar or word mistake, first use the correct form naturally in your reply. If the mistake matters, also add one short, friendly sentence that points out the better way to say it, then carry on.',
+      live: 'When the learner makes a grammar or word mistake, say the better way in one short, friendly sentence, such as "We say: I always forget his name.", then carry on. A wrong tense, a missing "is", a missing word, a wrong word and wrong word order always count, even when you understood. If there are several mistakes, pick the most important one.',
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
@@ -125,6 +169,7 @@ export default {
     rules: [
       'One exercise step per reply: give the task or the question, then stop and let the learner answer.',
       'Use each exercise type at most twice in a row, then switch.',
+      'When a question has a right answer and the learner gets it wrong, say so kindly and let them try once more before you tell them. Never call a wrong answer right.',
     ],
     opener: 'Start the Guide lesson: greet the learner in one short sentence, name today\'s subject, and begin the first exercise.',
   },

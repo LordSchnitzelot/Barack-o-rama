@@ -5,7 +5,7 @@
    profile = {
      level: 'beginner' | 'intermediate' | 'advanced',
      words: [ { w: 'ship', m: 'אוֹנִיָּה' } ],      // flagged and weak words, newest last
-     weakSpots: [ 'past tense of irregular verbs' ], // notes from earlier sessions (build step 5)
+     weakSpots: [ 'past tense of irregular verbs' ], // from earlier sessions and Drills, newest last
    }
    settings = { corrections: 'live' | 'end' | 'off' }
 
@@ -19,8 +19,8 @@
    code (spec 3.2, Linking chat words to the dictionary; see dictionary.js). */
 import { t as uiText } from './strings.js';
 
-/* How many flagged words the tutor is told about; the newest ones are kept. */
-export const MAX_PROFILE_WORDS = 20;
+/* DEFAULT: how many flagged words and weak spots the tutor is told about; the newest are kept. */
+export const MAX_PROFILE_WORDS = 20, MAX_WEAK_SPOTS = 8;
 
 /* mode: 'chat' (free conversation) or 'guide' (teacher-style lesson with exercises, spec 5.1). */
 export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
@@ -28,7 +28,7 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
   const level = T.levels[profile.level] || T.levels.intermediate;
   const corrections = T.corrections[settings.corrections] || T.corrections.live;
   const words = (profile.words || []).slice(-MAX_PROFILE_WORDS);
-  const spots = profile.weakSpots || [];
+  const spots = (profile.weakSpots || []).slice(-MAX_WEAK_SPOTS);
   const lines = [T.role, '', 'How to teach:', ...T.rules.map(r => '- ' + r), '- ' + corrections];
   if (mode === 'guide') {
     const G = pack.guide;
@@ -52,7 +52,7 @@ function replyFormat(pack) {
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
 - Dictionary form: ${pack.tutor.dictionaryForm}
 - Example of one sentence: ${JSON.stringify(pack.tutor.example)}
-- In "struggled", list ${t.name} words or phrases the learner just tried to say but got wrong, avoided, or asked about. Usually empty.`;
+- In "struggled", list only ${t.name} words or phrases the learner did not know: they asked about it, or used a wrong word instead of it. Never list a word because of a grammar mistake or a wrong ending, or when speech recognition may have misheard it. Usually empty.`;
 }
 
 export function howDoISayPrompt(pack) {
@@ -171,12 +171,13 @@ export function transcriptText(pack, msgs) {
 export function summaryPrompt(pack, settings = {}) {
   const t = pack.target, n = pack.native;
   const fix = settings.corrections === 'off' ? 'Leave "corrections" empty.'
-    : 'In "corrections", list up to 5 of the learner\'s mistakes that matter most, each with what they said and a better way to say it.';
+    : 'In "corrections", list up to 5 of the learner\'s mistakes that matter most, each with what they said and a better way to say it. ' +
+      'Speech recognition wrote down what they said: ignore punctuation, capital letters and spelling, and words it probably misheard.';
   return `You are an ${t.name} tutor. Below is a spoken conversation with a ${n.name}-speaking learner. Write a short end-of-session summary for the learner.
 Reply ONLY with JSON: {"summary":"one or two encouraging sentences in ${t.name}, simple words","corrections":[{"said":"what the learner said","better":"a better way to say it"}],"weakSpots":[{"note":"a short note for the tutor's next session, such as a grammar pattern, a missing word or a topic to avoid","kind":"understanding or speaking"}],"words":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"its ${n.name} meaning, in dictionary form"}]}
 - ${fix}
 - "weakSpots": 0 to 3 notes about real, repeated problems. "kind" is "understanding" when the learner did not understand the tutor, and "speaking" when they could not say something.
-- "words": up to 5 ${t.name} words or phrases the learner needed and did not know. Dictionary form: ${pack.tutor.dictionaryForm}`;
+- "words": up to 5 ${t.name} words or phrases the learner needed and did not know, not words they only made a grammar mistake with. Dictionary form: ${pack.tutor.dictionaryForm}`;
 }
 
 export function parseSummary(text) {
@@ -190,16 +191,39 @@ export function parseSummary(text) {
   };
 }
 
-/* ---------- Drills: checking a spoken sentence by meaning (spec 6.2) ---------- */
+/* ---------- Drills: checking a spoken sentence (spec 6.2) ----------
+   Only for an answer that is not one of the sentence's stored right answers (answers.js). The AI
+   lists the mistakes it finds, and the code decides: any real mistake makes the answer wrong, so a
+   mistake in grammar cannot pass because the meaning is clear. */
 
-export function sentenceCheckPrompt(pack) {
-  return `You check a language learner's spoken translation. The learner heard a sentence and said it in the other language (${pack.target.name} or ${pack.native.name}). Their answer comes from speech recognition, so ignore spelling, punctuation and small recognition errors, and judge only the meaning.
-Reply ONLY with JSON: {"correct": true or false, "better": "one natural, correct translation of the sentence, in the answer's language", "note": "if not correct, one short sentence in ${pack.target.name} saying what was wrong; otherwise empty"}
-- "correct" is true when the answer means the same as the sentence, even if worded differently.`;
+/* lang: the pack language of the answer. In the learner's own language only the grammar that can be
+   misheard is looked for, such as the tense. */
+export function sentenceCheckPrompt(pack, lang) {
+  const own = lang === pack.native;
+  const kinds = Object.entries(pack.grammar).filter(([, g]) => !own || g.heard).map(([k, g]) => `- "${k}": ` + (own ? g.heard : `${g.about}. Example: ${g.example}`));
+  return `You check a language learner's spoken translation. The learner heard a sentence and had to say the same thing in ${lang.name}. You get the sentence, the right answers, and what the learner said. In the right answers (a|b) means either one, [a] may be left out, and " / " separates whole answers.
+The learner's answer is not one of the right answers. Compare it with them word by word and list every mistake.
+Rules:
+- Another wording is right only if it is natural, correct ${lang.name} and says exactly the same as the sentence: the same people, number and time, nothing added and nothing left out.
+- ${own ? 'Every difference in meaning counts, however small: the time, who does it, one or many, and "the".' : 'Every grammar mistake counts, however small, even when the meaning is clear.'}
+- The answer was written down by speech recognition: punctuation, capital letters, spelling, short forms, hesitations and words that sound the same are never mistakes.
+${pack.check[lang.code].map(r => '- ' + r + '\n').join('')}Kinds of mistakes:
+${kinds.join('\n')}
+- "word": a word that is wrong, missing or extra, when no kind above fits. "should_be" is then only the word that was needed.
+- "other": any other mistake.
+Reply ONLY with JSON: {"mistakes":[{"kind":"one of the kinds above","said":"the learner's words that are wrong","should_be":"the same words, corrected"}],"same_meaning":true or false,"note":"one short, friendly sentence in simple ${pack.target.name} that explains the main mistake"}
+When there is no mistake, "mistakes" is [] and "note" is "".`;
 }
-export const sentenceCheckMessage = (sentence, answer, answerLang) =>
-  `Sentence: "${sentence}"\nThe learner's answer (in ${answerLang}): "${answer}"`;
-export function parseCheck(text) {
+/* sentence = { lang, text, answers } as stored; lang: the pack language of the answer. */
+export const sentenceCheckMessage = (pack, sentence, answer, lang) =>
+  `Sentence (${(lang === pack.target ? pack.native : pack.target).name}): ${sentence.text}\nRight answers (${lang.name}): ${sentence.answers}\nThe learner said (${lang.name}): ${answer}`;
+/* Reads the AI's check: { correct, mistakes: [ { kind, said, better } ], note }. same(a, b) says if
+   two texts sound the same or say the same (answers.js, sameText): then it is not a mistake. */
+export function parseCheck(text, same = (a, b) => a === b) {
   const d = extractJSON(text);
-  return { correct: d.correct === true, better: str(d.better), note: str(d.note) };
+  if (typeof d.same_meaning !== 'boolean' && !Array.isArray(d.mistakes)) throw new Error(uiText('ai.format'));
+  const mistakes = (Array.isArray(d.mistakes) ? d.mistakes : [])
+    .map(m => ({ kind: str(m && m.kind).toLowerCase() || 'other', said: str(m && m.said), better: str(m && m.should_be) }))
+    .filter(m => (m.said || m.better) && !same(m.said, m.better));
+  return { correct: d.same_meaning !== false && !mistakes.length, mistakes, note: str(d.note) };
 }

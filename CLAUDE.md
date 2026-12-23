@@ -44,11 +44,17 @@
 - `node tools/browser-check.mjs` clicks through the whole app with a pretend AI, microphone and
   voice (it needs Playwright). Run it after changing a screen or `services.js`.
 - `drills.js` is the Drills logic; `drill-screen.js` is its screen and `drill-data.js` connects it to
-  the dictionary files and My words. `drills.test.mjs` tests it. Run `node --test`
+  the dictionary files and My words. `answers.js` checks the answers in code (words, and sentences
+  against their stored right answers); only another wording of a sentence goes to the AI (`tutor.js`,
+  `sentenceCheckPrompt`). `weak-spots.js` keeps the grammar missed in sentences. Run `node --test`
   after any change to it or to any other file with a `.test.mjs` partner. Choices for the spec's open questions are marked `DEFAULT (open question)`.
 - The dictionary and sentences are built from `packs/en-he/drills/source/` by
   `tools/build-dictionary.py` and `tools/build-sentences.py` (see `docs/drills-data-format.md`).
   Edit the source files, not the JSON, then run both scripts and `node tools/validate-drills.js`.
+  A right answer that is marked wrong: add it to `answers.txt` (words) or to the `=` line of the
+  sentence in `sentences.txt`, or to `packs/en-he/hearing.js` if speech recognition wrote it oddly.
+- The English voice misreads some words when they stand alone ("few", "ago"). `source/say-as.txt` has
+  spellings it reads right; play a dictionary word with `spokenText` or `spokenWord`, never its text.
 - English voice: Phonon (`phonon-tts`, pinned to an exact version) running in the browser.
   Hebrew voice and speech recognition: the browser's own.
 - Phonon's speaking rate (`duration_delta`) is fixed when the model loads, so changing speed

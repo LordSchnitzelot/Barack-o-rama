@@ -17,8 +17,8 @@
   const TENSES = ['present', 'past', 'future', 'imperative'];
 
   const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'words'];
-  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs'];
-  const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty'];
+  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs', 'alsoRight'];
+  const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty', 'answers'];
 
   // Hebrew points (nikkud), cantillation marks and Hebrew punctuation.
   const HEBREW_MARKS = /[֑-ׇ]/g;
@@ -44,6 +44,23 @@
   function splitLabel(text) {
     const m = /^(.*?) \(([^()]*)\)$/.exec(text);
     return m ? { bare: m[1], label: m[2] } : { bare: text, label: null };
+  }
+
+  // Letters of each language, to catch an answer stored in the wrong one.
+  const LETTERS = { en: /[a-z]/i, he: /[\u05d0-\u05ea]/ };
+
+  // The right answers of a sentence: "(a|b) c [d] / e". Returns what is wrong, or null.
+  function answersProblem(text, lang) {
+    if (typeof text !== 'string' || text.trim() === '') return 'must be non-empty text';
+    const open = [];
+    for (const c of text) {
+      if (c === '(' || c === '[') open.push(c);
+      else if ((c === ')' && open.pop() !== '(') || (c === ']' && open.pop() !== '[')) return 'has a bracket that does not match';
+    }
+    if (open.length) return 'has a bracket that is not closed';
+    if (text.split(' / ').some(a => normalize(a) === '')) return 'has an empty answer';
+    for (const l of Object.keys(LETTERS)) if (l !== lang && LETTERS[l].test(text)) return 'must be in the other language ("' + lang + '")';
+    return null;
   }
 
   // A sentence split into normalized words.
@@ -210,13 +227,24 @@
           }
 
           // Optional "seen as": spellings that point at this entry in sentences and in the chat
-          // (Hebrew future and command forms) but are not accepted as answers.
+          // (other forms of the word: "going", "books", the Hebrew future) but are not right answers.
           if (w.seenAs !== undefined) {
             if (!Array.isArray(w.seenAs)) err(W, '"seenAs" must be a list');
             else for (const a of w.seenAs) {
               if (typeof a !== 'string' || normalize(a) !== a) err(W, 'seen-as form "' + a + '" must be stored normalized');
               else if ((w.accepted || []).includes(a)) err(W, 'seen-as form "' + a + '" is already an accepted answer');
             }
+          }
+
+          // Optional "also right": answers in the other language that are right when this entry is
+          // the question, besides the words of its partner group.
+          if (w.alsoRight !== undefined) {
+            if (!Array.isArray(w.alsoRight) || !w.alsoRight.length) err(W, '"alsoRight" must be a list with at least one answer');
+            else for (const a of w.alsoRight) {
+              if (typeof a !== 'string' || a === '' || normalize(a) !== a) err(W, 'also-right answer "' + a + '" must be stored normalized');
+              else if (!LETTERS[other] ? false : !LETTERS[other].test(a)) err(W, 'also-right answer "' + a + '" must be in the other language ("' + other + '")');
+            }
+            if (Array.isArray(w.alsoRight) && new Set(w.alsoRight).size !== w.alsoRight.length) err(W, 'an also-right answer is listed twice');
           }
 
           // Optional "say as".
@@ -286,6 +314,11 @@
           if (g.pos === 'verb' && partner.pos === 'verb' && g.otherForm !== partner.otherForm) {
             err(G, 'its other verb form is group ' + g.otherForm + ' but in ' + y + ' it is group ' + partner.otherForm + '; they must match');
           }
+          for (const [from, to] of [[g, partner], [partner, g]]) {
+            const known = new Set((to.words || []).flatMap(w => (w && w.accepted) || []));
+            for (const w of from.words || []) for (const x of (w && Array.isArray(w.alsoRight) && w.alsoRight) || [])
+              if (known.has(x)) err(G, 'the also-right answer "' + x + '" of "' + w.text + '" is already accepted by its partner group');
+          }
           if (g.pos !== partner.pos) warn(G, 'part of speech "' + g.pos + '" differs from its partner\'s "' + partner.pos + '"');
         }
       }
@@ -323,6 +356,9 @@
         if (typeof s.text !== 'string' || s.text.trim() === '') { err(W, '"text" must be non-empty'); return; }
         if (s.language === 'he' && /[a-z]/i.test(s.text)) err(W, 'a Hebrew sentence must not contain English letters');
         if (s.language !== 'he' && /[֐-׿]/.test(s.text)) err(W, 'an English sentence must not contain Hebrew');
+
+        const wrong = answersProblem(s.answers, langs.find(l => l !== s.language));
+        if (wrong) err(W, '"answers" ' + wrong);
 
         const words = tokens(s.text);
         let maxRank = 0;

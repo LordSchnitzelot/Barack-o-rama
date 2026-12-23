@@ -3,10 +3,11 @@
 import pack from './packs/en-he/pack.js';
 import { choosePrompt, chooseMessage, parseChoice } from './tutor.js';
 import { createAI, createSpeech } from './services.js';
-import { buildIndex, lookup, meaningOf } from './dictionary.js';
+import { buildIndex, lookup, meaningOf, spokenWord } from './dictionary.js';
 import * as Words from './words.js';
 import * as store from './store.js';
 import { isListed } from './drill-data.js';
+import { isOpen } from './weak-spots.js';
 import { t, setUiLang, setLanguages, applyStrings } from './strings.js';
 
 export { pack };
@@ -83,6 +84,8 @@ export const dictReady = Promise.all([
   .catch(e => { console.warn('Dictionary not loaded', e); toast(t('store.noDict')); });
 export const link = (form, meaning) => lookup(dict, form, meaning).entry;
 export const meaning = entry => meaningOf(dict, entry);
+/* Plays a saved word (a My words record). */
+export const playWord = r => { stopAudio(); play(spokenWord(r.text, dict && dict.byId.get(r.entry)), 'target'); };
 
 /* ---------- My words: saved on the device with scores (spec 8) ----------
    Only dictionary entries are saved (spec 3.2); anything else is shown in the chat only. */
@@ -118,7 +121,6 @@ export async function flag(entry, info) {
   await saveWords([r]);
   return r;
 }
-/* Saves a record changed elsewhere (Drills scores). */
 /* Saves My words records, in one database write (for example the words of a sentence drill). */
 export async function saveWords(rs) {
   if (!rs.length) return;
@@ -155,15 +157,15 @@ async function reveal(info, onFlag) {
   let found = lookup(dict, info.form || info.text, info.meaning);
   /* The AI's dictionary form may be wrong ("to be heavy" for "heavier"): then the word as written. */
   if (!found.entry && !found.candidates.length && info.form && info.form !== info.text) found = lookup(dict, info.text, info.meaning);
-  const show = (dictLine, note) => {
+  const show = (dictLine, note, entry) => {
     box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p ${attrs(pack.native)} class="mean">${esc(info.inContext || info.meaning)}</p>` +
       (dictLine ? `<p class="note">${esc(t('word.inDict'))} ${dictLine}</p>` : '') +
       `<button class="pill" id="wp" style="margin-top:10px">${t('common.hear')}</button><p class="note" id="wn" style="margin-top:12px">${esc(note)}</p><button class="close" onclick="this.closest('dialog').close()">${t('common.close')}</button>`;
-    $('#wp').onclick = () => { stopAudio(); play(info.text, 'target'); };
+    $('#wp').onclick = () => { stopAudio(); play(spokenWord(info.text, entry), 'target'); };
   };
   const save = entry => {
     /* The dictionary's translations: every word of the partner group ("ללכת" for "will go"). */
-    show(`<b ${attrs(pack.target)}>${esc(entry.text)}</b> = <span ${attrs(pack.native)}>${esc(meaningOf(dict, entry))}</span>`, t('word.saved'));
+    show(`<b ${attrs(pack.target)}>${esc(entry.text)}</b> = <span ${attrs(pack.native)}>${esc(meaningOf(dict, entry))}</span>`, t('word.saved'), entry);
     flag(entry, { meaning: meaningOf(dict, entry), example: info.example, source: 'tapped' });
     if (onFlag) onFlag(entry);
   };
@@ -179,5 +181,7 @@ async function reveal(info, onFlag) {
   } catch (e) { if (box.open) $('#wn').textContent = t('word.checkFailed', { e: e.message }); }
 }
 
-/* ---------- Weak spots (spec 8): notes the tutor writes after each session ---------- */
-export async function weakSpots() { return (await store.allNotes()).sort((a, b) => a.created - b.created); }
+/* ---------- Weak spots (spec 8), oldest first ----------
+   The notes the tutor writes after each session, and the grammar missed in Drills (weak-spots.js)
+   until it is fixed. */
+export async function weakSpots() { return (await store.allNotes()).filter(isOpen).sort((a, b) => a.modified - b.modified); }

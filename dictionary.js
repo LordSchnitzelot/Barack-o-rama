@@ -2,7 +2,7 @@
    dictionary). Reads the dictionary files as they are stored (docs/drills-data-format.md).
    Plain code with no screen, tested by dictionary.test.mjs. Only words found here are saved to
    My words; anything else is shown in the chat and not saved. */
-import { normalize, stripLabel } from './drills.js';
+import { normalize, stripLabel } from './answers.js';
 
 const dropArticle = t => t.replace(/^(a|an|the) /, '');
 const unique = list => [...new Map(list.map(e => [e.id, e])).values()];
@@ -10,11 +10,12 @@ const unique = list => [...new Map(list.map(e => [e.id, e])).values()];
 /* target and native are the parsed dictionary files, such as dictionary-en.json and
    dictionary-he.json. */
 export function buildIndex(target, native) {
-  const byForm = new Map(), partners = new Map();
+  const byForm = new Map(), partners = new Map(), byId = new Map();
   let longest = 1;
   for (const g of target.groups)
     for (const w of g.words) {
-      const entry = { id: w.id, text: w.text, group: g.id, pos: g.pos };
+      const entry = Object.assign({ id: w.id, text: w.text, group: g.id, pos: g.pos }, w.sayAs ? { sayAs: w.sayAs } : {});
+      byId.set(w.id, entry);
       for (const f of new Set([stripLabel(w.text), ...(w.accepted || []), ...(w.seenAs || [])].map(normalize))) {
         if (!f) continue;
         if (!byForm.has(f)) byForm.set(f, []);
@@ -27,7 +28,17 @@ export function buildIndex(target, native) {
       text: g.words.map(w => w.text).join(', '),
       forms: new Set(g.words.flatMap(w => [stripLabel(w.text), ...(w.accepted || []), ...(w.seenAs || [])]).map(normalize)),
     });
-  return { byForm, partners, longest };
+  return { byForm, partners, byId, longest };
+}
+
+/* What to send to the voice for a word on its own (spec 3.3, "say as"): the voice misreads some
+   words when they stand alone, and those entries have a respelling. text is the word as shown, which
+   may be the entry itself ("to read (a book)"), or the same word in a sentence ("read"). */
+export function spokenWord(text, entry) {
+  if (!entry || !entry.sayAs) return text;
+  if (text === entry.text) return entry.sayAs;
+  const bare = s => stripLabel(s).replace(/^to /i, '');
+  return normalize(bare(text)) === normalize(bare(entry.text)) ? bare(entry.sayAs) : text;
 }
 
 /* The meaning of an entry, from its partner group: "לְנַהֵל" for "to run (a business)". */

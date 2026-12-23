@@ -3,7 +3,7 @@
    the end of a session (spec 5.13). */
 import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, markWords, summaryPrompt, parseSummary, transcriptText } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase } from './dictionary.js';
+import { phrasesInText, wordsInPhrase, spokenWord } from './dictionary.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -63,8 +63,8 @@ $('#chat').addEventListener('click', e => {
   const b = e.target.closest('.ic');
   if (b) {
     const s = b.closest('.sent'); stopAudio();
-    if (b.dataset.a === 'slow') play(s.dataset.target, 'target', true);
-    else play(s.dataset[b.dataset.a], b.dataset.a);
+    if (b.dataset.a === 'native') play(s.dataset.native, 'native');
+    else play(s.dataset.say || s.dataset.target, 'target', b.dataset.a === 'slow');
     return;
   }
   const l = e.target.closest('.line');
@@ -158,9 +158,11 @@ async function sayFlow(he, id) {
   /* The dictionary words inside the answer are saved as "can't say yet" (spec 5.9). */
   const found = wordsInPhrase(getDict(), en, he);
   found.forEach(e => { flag(e, { meaning: meaning(e), example: en, source: 'how-do-I-say-it' }); session.flagged.set(e.id, e); });
+  /* An answer that is one word on its own may need a respelling for the voice. */
+  const say = spokenWord(en, link(en, he));
   const note = found.length ? t('talk.savedList', { list: found.map(e => e.text).join(', ') }) : t('talk.nothingSaved');
-  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
-  $('#chat').scrollTop = 1e9; play(en, 'target');
+  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
+  $('#chat').scrollTop = 1e9; play(say, 'target');
 }
 /* Starting a session (spec 5.3): the tutor opens, using the learner profile. */
 function start() {

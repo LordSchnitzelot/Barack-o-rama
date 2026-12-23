@@ -1,0 +1,262 @@
+/* Checking what the learner said in Drills, in code (spec 3.3, Word answers; 6.2). Plain code with
+   no AI and no screen, tested by answers.test.mjs.
+
+   What was said arrives as text from speech recognition, which may write it in several ways ("I'm",
+   "3", "sun" for "son"). The language pack lists those ways (packs/.../hearing.js); here they are
+   all read as the same answer.
+
+   A stored answer to a sentence is a pattern that covers every right way to say it:
+     (a|b)   one of these        [a]   may be left out        " / "   between whole answers
+     "[אני] הלכתי (לבית הספר|לבית ספר)"
+   Its first way is the one shown to the learner. */
+
+/* Hebrew vowel points and cantillation marks. Leaves out the Hebrew punctuation in the same
+   Unicode block (maqaf, paseq, sof pasuq, nun hafukha), which is handled as punctuation. */
+const NIKKUD = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
+
+/* Lowercase, remove punctuation and nikkud, and tidy spaces. Apostrophes and Hebrew
+   geresh/gershayim are dropped without a space ("don't" -> "dont", צה״ל -> צהל); other
+   punctuation, including hyphens and the maqaf, becomes a space. */
+export function normalize(text) {
+  return String(text)
+    .normalize('NFD') // splits ready-made pointed letters (such as שׁ) into letter + point
+    .replace(NIKKUD, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/['’‘`׳״"]/g, '')
+    .replace(/[\p{P}\p{S}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* "bat (sports)" -> "bat". Labels are shown and spoken, but never part of an answer. */
+export const stripLabel = text => String(text).replace(/\s*\([^)]*\)/g, '').trim();
+
+/* ---------- Reading what speech recognition wrote ---------- */
+
+const list = s => (s || '').split(' ').filter(Boolean);
+/* One language's table from the pack, prepared for quick lookups. */
+const ears = new WeakMap();
+function ear(data, lang) {
+  const H = (data.hearing && data.hearing[lang]) || data;
+  let e = ears.get(H);
+  if (e) return e;
+  const T = H === data ? {} : H, twins = new Map();
+  for (const g of (T.same || '').split(',')) {
+    const words = list(g.trim()).map(normalize);
+    for (const w of words) twins.set(w, new Set([...(twins.get(w) || []), ...words]));
+  }
+  const phrases = Object.keys(T.write || {}).filter(k => k.includes(' '));
+  e = {
+    twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
+    fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
+    articles: new Set(list(T.articles)), the: new Set(list(T.the)), attached: list(T.attached),
+  };
+  ears.set(H, e);
+  return e;
+}
+
+/* The same word to the ear, or in another spelling (מעניין, מענין). */
+const single = w => w.replace(/יי/g, 'י').replace(/וו/g, 'ו');
+function sameWord(E, a, b) {
+  if (a === b) return true;
+  const t = E.twins.get(a);
+  return !!(t && t.has(b)) || single(a) === single(b);
+}
+
+/* DEFAULT: how many ways to read one answer are tried ("he's" is "he is" or "he has"). */
+const MAX_READINGS = 64;
+/* Every way to read the text, each a list of words: "He's 3" -> [he is three], [he has three]... */
+function readings(E, text) {
+  let s = String(text).normalize('NFD').replace(NIKKUD, '').normalize('NFC').toLowerCase().replace(/[’‘`׳]/g, "'").replace(/[״"]/g, '');
+  for (const p of E.phrases) s = s.split(p).join(E.write[p]);
+  const parts = s.match(/1\/2|\d+(?:[.,]\d{3})*(?:st|nd|rd|th)?|[½%$]|[\p{L}\p{M}']+/gu) || [];
+  let out = [[]];
+  for (const raw of parts) {
+    const w = raw.replace(/^'+(?!cause$)|'+$/g, '').replace(/(\d)[.,](?=\d{3})/g, '$1');
+    if (!w || E.fillers.has(normalize(w))) continue;
+    const ending = E.endings.find(([x]) => w.length > x.length && w.endsWith(x));
+    const ways = Object.hasOwn(E.write, w) ? E.write[w].split('/')
+      : Object.hasOwn(E.numbers, w) ? [w, ...E.numbers[w].split('/')]
+        : ending ? ending[1].split('/').map(x => w.slice(0, -ending[0].length) + x) : [w];
+    out = out.flatMap(r => ways.map(x => r.concat(normalize(x).split(' ').filter(Boolean)))).slice(0, MAX_READINGS);
+  }
+  return out.filter(r => r.length);
+}
+
+/* ---------- Stored answers ---------- */
+
+/* A pattern as a tree: a list of ways, each a list of parts: { word, text }, or { ways, optional }. */
+const parsed = new Map();
+function parse(pattern) {
+  let tree = parsed.get(pattern);
+  if (tree) return tree;
+  const tokens = pattern.match(/[()[\]|/]|[^\s()[\]|/]+/g) || [];
+  let i = 0;
+  const readWays = close => {
+    const ways = [[]];
+    while (i < tokens.length) {
+      const tk = tokens[i++];
+      if (tk === close) return ways;
+      if (tk === '|' || tk === '/') ways.push([]);
+      else if (tk === '(') ways[ways.length - 1].push({ ways: readWays(')') });
+      else if (tk === '[') ways[ways.length - 1].push({ ways: readWays(']'), optional: true });
+      else if (tk === ')' || tk === ']') throw new Error('Unmatched ' + tk + ' in: ' + pattern);
+      else ways[ways.length - 1].push({ word: normalize(tk), text: tk });
+    }
+    if (close) throw new Error('Missing ' + close + ' in: ' + pattern);
+    return ways;
+  };
+  tree = readWays(null);
+  parsed.set(pattern, tree);
+  return tree;
+}
+
+/* The positions in words where a match that starts at from can end. */
+function endsOf(E, ways, words, from) {
+  const out = new Set();
+  for (const parts of ways) {
+    let at = new Set([from]);
+    for (const p of parts) {
+      if (p.word === '') continue; // punctuation on its own
+      const next = new Set(p.optional ? at : []);
+      for (const i of at) {
+        if (p.ways) for (const e of endsOf(E, p.ways, words, i)) next.add(e);
+        else if (i < words.length && sameWord(E, p.word, words[i])) next.add(i + 1);
+      }
+      at = next;
+    }
+    for (const e of at) out.add(e);
+  }
+  return out;
+}
+
+/* The first way to say a stored answer, for showing and speaking: "הלכתי לבית הספר". */
+export function plainAnswer(pattern) {
+  const first = ways => ways[0].filter(p => !p.optional).map(p => p.ways ? first(p.ways) : p.text).filter(Boolean).join(' ');
+  return first(parse(pattern)).replace(/ ([,.!?])/g, '$1');
+}
+/* The first way of each whole answer in the pattern ("... / ..."), at most max of them. */
+export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / ').map(plainAnswer))].slice(0, max);
+
+/* Does the answer to a sentence match its stored answers? sentence = { lang, answers }. */
+export function checkSentenceAnswer(data, sentence, answer) {
+  if (!sentence.answers) return false;
+  const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
+  return readings(E, answer).some(words => endsOf(E, ways, words, 0).has(words.length));
+}
+
+/* ---------- Words ---------- */
+
+export const otherLang = (data, lang) => lang === data.target ? data.native : data.target;
+
+/* Every answer accepted for one entry, read the same way as what the learner says ("you're welcome"
+   is "you are welcome"): the word without its label, plus its listed forms. An English infinitive
+   "to go" also accepts "go" (spec 3.3, Verbs). */
+function acceptedForms(E, entry, lang) {
+  const out = new Set();
+  for (const f of [stripLabel(entry.text), ...(entry.forms || [])]) {
+    for (const n of [normalize(f), ...readings(E, f).map(w => w.join(' '))]) {
+      if (!n) continue;
+      out.add(n);
+      if (lang === 'en' && n.startsWith('to ')) out.add(n.slice(3));
+    }
+  }
+  return [...out];
+}
+
+/* Is the whole answer made of these forms: one of them, said once or more ("big, large")? Written
+   as one word or two is the same ("good bye"). */
+function madeOf(E, forms, words) {
+  const ways = [...forms].map(f => f.split(' ').map(word => ({ word })));
+  if (!ways.length) return false;
+  const joined = words.join('');
+  if ([...forms].some(f => f.split(' ').join('') === joined)) return true;
+  const seen = new Set(), todo = [0];
+  while (todo.length) {
+    for (const e of endsOf(E, ways, words, todo.pop())) {
+      if (e === words.length) return true;
+      if (!seen.has(e)) { seen.add(e); todo.push(e); }
+    }
+  }
+  return false;
+}
+
+/* Checks a spoken word answer by code (spec 6.2). prompt = { lang, group, word }: the entry that
+   was asked. Returns { result, matched, want }:
+     right   it is an accepted answer of the paired group, or one of the entry's other right
+             answers (alsoRight). matched: the { group, word } that was said, when it is in the group.
+     form    the right word in another form: want says which one is asked for ('infinitive', 'past',
+             'singular', 'basic', or 'noThe' for a word said with "the").
+     wrong   anything else.
+   DEFAULT (open question: articles in answers): "a" and "an" are ignored ("a book" is סֵפֶר); "the"
+   is another form, since "the book" is הַסֵּפֶר. The same goes for ה in Hebrew.
+   DEFAULT (open question: no match in the stored list): no AI for words. */
+export function checkWordAnswer(data, prompt, answer) {
+  const lang = otherLang(data, prompt.lang), E = ear(data, lang);
+  const group = data.dicts[lang][prompt.group] || [];
+  const asked = (data.dicts[prompt.lang][prompt.group] || [])[prompt.word] || {};
+  const { pos, verbForm, otherForm } = group[0] || {};
+  const said = readings(E, answer);
+  /* What was said without its first word, when that is one of these words. */
+  const after = first => said.filter(w => w.length > 1 && first.has(w[0])).map(w => w.slice(1));
+  /* "a book", and "he went" for a past verb. */
+  const plain = said.concat(after(E.articles), verbForm === 'past' ? after(E.subjects) : []);
+  const forms = group.map(e => acceptedForms(E, e, lang));
+  for (let word = 0; word < group.length; word++)
+    if (plain.some(w => madeOf(E, forms[word], w))) return { result: 'right', matched: { group: prompt.group, word }, want: null };
+  const right = new Set(forms.flat().concat(asked.alsoRight || []));
+  if (plain.some(w => madeOf(E, right, w))) return { result: 'right', matched: null, want: null };
+
+  const form = want => ({ result: 'form', matched: null, want });
+  /* "the book", and הספר, where "the" is a letter of the word itself. */
+  const withThe = after(E.the).concat(said.flatMap(w => [...E.the].filter(x => E.attached.includes(x) && w[0].startsWith(x)).map(x => [w[0].slice(x.length), ...w.slice(1)])));
+  if (withThe.some(w => w[0] && madeOf(E, right, w))) return form('noThe');
+  const other = otherForm === undefined ? [] : data.dicts[lang][otherForm] || [];
+  const near = new Set(group.flatMap(e => e.seenAs || []).concat(other.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
+  if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(verbForm || (pos === 'noun' ? 'singular' : 'basic'));
+  return { result: 'wrong', matched: null, want: null };
+}
+
+/* Was this very entry said? For repeating a new word, where a synonym is not what was asked. */
+export const saidEntry = (data, lang, entry, answer) => {
+  const E = ear(data, lang), forms = new Set(acceptedForms(E, entry, lang));
+  return readings(E, answer).some(w => madeOf(E, forms, w));
+};
+
+/* Do two texts sound the same or say the same: "I'm" and "I am", "son" and "sun"? */
+export function sameText(data, lang, a, b) {
+  const E = ear(data, lang), other = readings(E, b);
+  return readings(E, a).some(x => other.some(y => x.length === y.length && x.every((w, i) => sameWord(E, w, y[i]))));
+}
+
+/* ---------- Which words of a sentence were missed ---------- */
+
+/* Do these words hold the form somewhere, also with attached letters (לבית for בית)? */
+function holds(E, words, form) {
+  const f = form.split(' ');
+  for (let i = 0; i + f.length <= words.length; i++) {
+    if (!f.slice(1).every((x, j) => sameWord(E, x, words[i + 1 + j]))) continue;
+    const w = words[i];
+    if (sameWord(E, f[0], w) || E.attached.some(p => w.startsWith(p) && sameWord(E, f[0], w.slice(p.length)))) return true;
+  }
+  return false;
+}
+/* DEFAULT: a correction longer than this many words is about the sentence, not about one word. */
+const MAX_NAMED = 3;
+
+/* The sentence's words the learner did not know: the ones the AI named as wrong or missing (named:
+   what should have been said, in the answer's language), when none of the word's translations is in
+   the answer. A mistake in grammar, or a word that was in fact said, never blames a word (spec 6.7).
+   Returns the sentence's tags. */
+export function missedTags(data, sentence, answer, named) {
+  const lang = otherLang(data, sentence.lang), E = ear(data, lang);
+  const said = readings(E, answer), should = named.flatMap(n => readings(E, n)).filter(w => w.length <= MAX_NAMED);
+  return sentence.tags.filter(tag => {
+    const group = data.dicts[lang][tag.group] || [], asked = (data.dicts[sentence.lang][tag.group] || [])[tag.word] || {};
+    const other = group[0] && group[0].otherForm !== undefined ? data.dicts[lang][group[0].otherForm] || [] : [];
+    const forms = [...new Set(group.concat(other).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || [])).concat(asked.alsoRight || []))].filter(Boolean);
+    const inside = lists => lists.some(w => forms.some(f => holds(E, w, f)));
+    return inside(should) && !inside(said);
+  });
+}

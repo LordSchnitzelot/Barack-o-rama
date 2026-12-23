@@ -3,17 +3,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as DD from './drill-data.js';
 import * as D from './drills.js';
+import { checkWordAnswer, checkSentenceAnswer } from './answers.js';
 
 const files = {
   target: { language: 'en', groups: [
-    { id: 1, pos: 'adjective', words: [{ id: 'en1', text: 'big', rank: 5, accepted: ['big'] }, { id: 'en2', text: 'large', rank: 50, accepted: ['large'] }] },
+    { id: 1, pos: 'adjective', words: [{ id: 'en1', text: 'big', rank: 5, accepted: ['big'], seenAs: ['bigger'], sayAs: 'bigg', alsoRight: ['ענק'] }, { id: 'en2', text: 'large', rank: 50, accepted: ['large'] }] },
     { id: 2, pos: 'noun', words: [{ id: 'en3', text: 'dog', rank: 2, accepted: ['dog', 'dogs'] }] },
   ] },
   native: { language: 'he', groups: [
     { id: 1, pos: 'adjective', words: [{ id: 'he1', text: 'גָּדוֹל', rank: 4, accepted: ['גדול', 'גדולה'] }] },
     { id: 2, pos: 'noun', words: [{ id: 'he2', text: 'כֶּלֶב', rank: 3, accepted: ['כלב'] }] },
   ] },
-  sentences: { sentences: [{ id: 'en-s1', language: 'en', text: 'The dog is big.', difficulty: 1, tags: [{ text: 'dog', word: 'en3' }, { text: 'big', word: 'en1' }] }] },
+  sentences: { sentences: [{ id: 'en-s1', language: 'en', text: 'The dog is big.', difficulty: 1, tags: [{ text: 'dog', word: 'en3' }, { text: 'big', word: 'en1' }], tenses: ['present'], answers: 'הכלב גדול' }] },
 };
 
 test('the stored files become drills.js data', () => {
@@ -23,8 +24,13 @@ test('the stored files become drills.js data', () => {
   assert.deepEqual(data.dicts.he[2][0].forms, ['כלב']);
   assert.deepEqual(data.sentences[0].tags.map(t => [t.group, t.word]), [['2', 0], ['1', 0]]);
   assert.deepEqual(data.where.en2, { group: '1', word: 1 });
-  /* drills.js can check answers on it */
-  assert.equal(D.checkWordAnswer(data, { lang: 'en', group: '1', word: 1 }, 'גדולה').result, 'right');
+  /* answers.js can check answers on it */
+  assert.equal(checkWordAnswer(data, { lang: 'en', group: '1', word: 1 }, 'גדולה').result, 'right');
+  assert.equal(checkWordAnswer(data, { lang: 'en', group: '1', word: 0 }, 'ענק').result, 'right');
+  assert.equal(checkWordAnswer(data, { lang: 'he', group: '1', word: 0 }, 'bigger').result, 'form');
+  assert.equal(checkSentenceAnswer(data, data.sentences[0], 'הכלב גדול'), true);
+  assert.equal(D.spokenText(data.dicts.en[1][0]), 'bigg');
+  assert.deepEqual(data.sentences[0].tenses, ['present']);
 });
 
 test('My words records become Drills progress, and back', () => {

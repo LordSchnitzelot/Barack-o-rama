@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from './drills.js';
+import { checkWordAnswer } from './answers.js';
 
 /* A fixed random number generator, so every run picks the same drills. */
 function seeded(seed = 1) {
@@ -51,63 +52,9 @@ const sample = () => ({
 const fresh = () => ({ progress: {} });
 const ref = (group, word = 0) => ({ group: String(group), word });
 
-/* ---------- Normalization ---------- */
-
-test('normalize: lowercase, punctuation and nikkud removed', () => {
-  assert.equal(D.normalize('Big!'), 'big');
-  assert.equal(D.normalize('  Hello,   WORLD?? '), 'hello world');
-  assert.equal(D.normalize("Don't."), 'dont');
-  assert.equal(D.normalize('הָלַךְ'), 'הלך');
-  assert.equal(D.normalize('עֲטַלֵּף'), 'עטלף');
-  assert.equal(D.normalize('בֵּית־סֵפֶר'), 'בית ספר'); // maqaf becomes a space
-  assert.equal(D.normalize('שׁלוֹם'), 'שלום'); // ready-made pointed shin
-  assert.equal(D.normalize('צה״ל'), 'צהל');
-  assert.equal(D.normalize('ice-cream'), 'ice cream');
-});
-
-test('stripLabel and spokenText', () => {
-  assert.equal(D.stripLabel('bat (sports)'), 'bat');
-  assert.equal(D.stripLabel('know (a person)'), 'know');
+test('spokenText: the "say as" spelling for the voice', () => {
   assert.equal(D.spokenText({ text: 'read (past tense)', sayAs: 'red' }), 'red');
   assert.equal(D.spokenText({ text: 'bat (sports)' }), 'bat (sports)'); // labels are spoken as written
-});
-
-/* ---------- Word answers ---------- */
-
-test('word answers: labels, synonyms, accepted forms', () => {
-  const d = sample();
-  const en = (g, w = 0) => ({ lang: 'en', group: String(g), word: w });
-  const he = (g, w = 0) => ({ lang: 'he', group: String(g), word: w });
-  assert.equal(D.checkWordAnswer(d, en(4), 'אלה').result, 'right');
-  assert.equal(D.checkWordAnswer(d, en(4), 'עטלף').result, 'wrong'); // the other "bat"
-  assert.equal(D.checkWordAnswer(d, en(3), 'עֲטַלֵּף').result, 'right');
-  assert.equal(D.checkWordAnswer(d, he(4), 'bat').result, 'right'); // label not needed
-  assert.deepEqual(D.checkWordAnswer(d, he(2), 'Large.').matched, ref(2, 1));
-  assert.equal(D.checkWordAnswer(d, en(2, 1), 'גדולות').result, 'right'); // any gender and number
-  assert.equal(D.checkWordAnswer(d, en(5), 'הלכתי').result, 'right'); // any person
-});
-
-test('word answers: the two verb forms are separate', () => {
-  const d = sample();
-  const he = g => ({ lang: 'he', group: String(g), word: 0 });
-  assert.equal(D.checkWordAnswer(d, he(5), 'went').result, 'right');
-  assert.equal(D.checkWordAnswer(d, he(5), 'go').result, 'wrong');
-  assert.equal(D.checkWordAnswer(d, he(5), 'to go').result, 'wrong');
-  assert.equal(D.checkWordAnswer(d, he(6), 'to go').result, 'right');
-  assert.equal(D.checkWordAnswer(d, he(6), 'go').result, 'right');
-});
-
-test('word answers: articles (default choice) and near misses', () => {
-  const d = sample();
-  const he = g => ({ lang: 'he', group: String(g), word: 0 });
-  assert.equal(D.checkWordAnswer(d, he(7), 'the book').result, 'right');
-  assert.equal(D.checkWordAnswer(d, he(7), 'a book').result, 'right');
-  assert.equal(D.checkWordAnswer(d, { lang: 'en', group: '7', word: 0 }, 'הספר').result, 'maybe'); // ה not removed: one letter off
-  const near = D.checkWordAnswer(d, he(1), 'dag');
-  assert.equal(near.result, 'maybe');
-  assert.equal(near.closest, 'dog');
-  assert.equal(D.checkWordAnswer(d, he(1), 'elephant').result, 'wrong');
-  assert.equal(D.checkWordAnswer(d, he(1), '').result, 'wrong');
 });
 
 /* ---------- Spaced repetition ---------- */
@@ -357,6 +304,49 @@ test('speaking prompt uses the "say as" text only for the voice', () => {
   assert.equal(dr.prompt.speak, 'red');
 });
 
+test('a new word passed with Next is learned, and is tested a few drills later', () => {
+  const d = sample(), p = fresh();
+  const s = D.startSession(d, p, { mode: 'comprehension', rng: always(0.9), now: clock() });
+  const dr = D.nextDrill(s);
+  assert.equal(dr.intro, true);
+  D.learnWord(s, dr);
+  assert.equal(p.count, 1);
+  const { understand, say } = p.progress[D.wordKey(dr.item)];
+  assert.deepEqual([understand.level, understand.due, understand.right, understand.weak], [1, 1 + D.INTERVALS[1], 0, false]);
+  assert.deepEqual([say.level, say.due], [1, 1 + D.INTERVALS[2]]); // the other direction waits longer
+  assert.equal(D.isReady(p, dr.item), false); // shown, but not yet answered: no sentences with it
+  const later = [];
+  let x;
+  while ((x = D.nextDrill(s))) { later.push(x); x.intro ? D.learnWord(s, x) : D.recordAnswer(s, x, { correct: true }); }
+  const at = later.findIndex(y => D.wordKey(y.item) === D.wordKey(dr.item));
+  assert.ok(at >= D.REPEAT_GAP - 1, 'tested ' + (at + 1) + ' drills later');
+  assert.equal(later[at].intro, false);
+  assert.equal(D.isReady(p, dr.item), true);
+});
+
+test('spare places in a session go to reviews before more new words', () => {
+  const { d, p, now } = bigSetup();
+  for (const k of Object.keys(p.progress)) for (const r of Object.values(p.progress[k])) r.weak = false; // nothing is weak
+  for (let seed = 1; seed <= 10; seed++) {
+    const s = D.startSession(d, structuredClone(p), { mode: 'words', rng: seeded(seed), now });
+    let dr, intros = 0;
+    while ((dr = D.nextDrill(s))) if (dr.intro) intros++;
+    assert.equal(intros, 4, 'seed ' + seed);
+  }
+});
+
+test('Skip saves nothing, uses one place, and does not ask the word again this session', () => {
+  const { d, p, now } = bigSetup();
+  const before = structuredClone(p);
+  const s = D.startSession(d, p, { mode: 'words', rng: seeded(3), now });
+  const asked = [];
+  let dr;
+  while ((dr = D.nextDrill(s))) { asked.push(D.wordKey(dr.item)); D.passDrill(s, dr); }
+  assert.equal(asked.length, 10);
+  assert.equal(new Set(asked).size, 10);
+  assert.deepEqual(p, before);
+});
+
 /* ---------- Progression from words to sentences ---------- */
 
 test('progression: a new word is tested alone first', () => {
@@ -397,18 +387,46 @@ test('progression: a right sentence credits every word in it; a hint does not', 
   for (const k of rest) assert.equal(p.progress[k].understand.level, 2);
 });
 
-test('progression: a wrong sentence only counts against the drilled word', () => {
+/* A session of one comprehension sentence, "The dog is big.", with "dog" and "big" at level 1. */
+function dogIsBig(answer) {
   const d = sample(), p = fresh(), now = clock();
   p.count = 5;
   for (const k of ['1:0', '2:0']) p.progress[k] = { understand: D.review(D.newRecord(0), true, 0) };
   const s = D.startSession(d, p, { mode: 'sentences', size: 1, rng: always(0.1), now });
   const dr = D.nextDrill(s);
   assert.equal(dr.sentence.id, 'en1');
-  D.recordAnswer(s, dr, { correct: false });
-  const other = dr.item.group === '1' ? '2:0' : '1:0';
-  assert.equal(D.getRecord(p, dr.item, 'understand').weak, true);
-  assert.equal(p.progress[other].understand.weak, false);
-  assert.equal(p.progress[other].understand.level, 1);
+  D.recordAnswer(s, dr, answer(dr.sentence.tags));
+  return { p, item: D.wordKey(dr.item), dog: p.progress['1:0'].understand, big: p.progress['2:0'].understand };
+}
+
+test('a wrong sentence blames no word when the mistake is in the grammar', () => {
+  const { p, item, dog, big } = dogIsBig(() => ({ correct: false }));
+  for (const r of [dog, big]) { assert.equal(r.weak, false); assert.equal(r.level, 1); assert.equal(r.wrong, 0); }
+  assert.equal(p.progress[item].understand.due, p.count + D.INTERVALS[1]); // it comes back later
+});
+
+test('a wrong sentence counts only against the words that were missed', () => {
+  const { dog, big } = dogIsBig(tags => ({ correct: false, missed: [tags[1]] }));
+  assert.equal(big.weak, true);
+  assert.equal(big.level, 0);
+  assert.equal(dog.weak, false);
+  assert.equal(dog.level, 1);
+});
+
+test('a word that needed a hint is marked in a wrong sentence too', () => {
+  const { dog, big } = dogIsBig(tags => ({ correct: false, hinted: [tags[0]] }));
+  assert.equal(dog.weak, true);
+  assert.equal(big.weak, false);
+});
+
+test('a missed word of a Hebrew sentence marks the English word already started, or the most common one', () => {
+  const d = sample(), p = fresh();
+  const s = D.startSession(d, p, { now: clock() });
+  const drill = { type: 'sentence', dir: 'say', bucket: 'known', item: ref(1), sentence: d.sentences[1] };
+  const texts = () => D.wordsToMark(s, drill, drill.sentence.tags[1]).map(r => d.dicts.en[r.group][r.word].text);
+  assert.deepEqual(texts(), ['big']);
+  p.progress['2:1'] = { say: D.newRecord(0) };
+  assert.deepEqual(texts(), ['large']);
 });
 
 test('progression: a Hebrew sentence credits the English words already started', () => {
@@ -431,7 +449,7 @@ test('word drill: saying a synonym also credits the synonym', () => {
   p.progress['2:0'] = { say: { ...D.newRecord(0), right: 1, level: 1 } };
   const s = D.startSession(d, p, { mode: 'speaking', size: 1, rng: always(0.9), now });
   const dr = { type: 'word', dir: 'say', bucket: 'known', item: ref(2, 0), prompt: { lang: 'he', group: '2', word: 0 } };
-  const c = D.checkWordAnswer(d, dr.prompt, 'large');
+  const c = checkWordAnswer(d, dr.prompt, 'large');
   D.recordAnswer(s, dr, { correct: c.result === 'right', matched: c.matched });
   assert.equal(p.progress['2:0'].say.level, 2);
   assert.equal(p.progress['2:1'].say.level, 1);

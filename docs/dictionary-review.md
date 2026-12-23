@@ -14,7 +14,7 @@ These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dic
 - line 1493: doubt = פקפק / לפקפק — Wiktionary has no nikkud or past forms for it, so it was left out
 - line 1812: recover = החלים / להחלים — Wiktionary has no nikkud or past forms for it, so it was left out
 
-## Translation not confirmed by Wiktionary (161)
+## Translation not confirmed by Wiktionary (158)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -28,13 +28,13 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 51: these = אֵלֶּה
 - line 52: those = הָהֵם
 - line 74: both = שְׁנֵיהֶם
-- line 79: own = עַצְמִי
+- line 79: own = שֶׁל עַצְמוֹ
 - line 80: same = זֵהֶה
 - line 115: toward = לְכִוּוּן
-- line 162: away = מִשָּׁם
+- line 162: away = רָחוֹק
 - line 163: back = בַּחֲזָרָה
 - line 168: everywhere = בְּכָל מָקוֹם
-- line 170: anywhere = בְּשׁוּם מָקוֹם
+- line 170: anywhere = בְּכָל מָקוֹם
 - line 173: rather = דַּי
 - line 182: once = פַּעַם אַחַת
 - line 188: certainly = בֶּטַח
@@ -97,7 +97,7 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 918: edge = קָצֶה
 - line 928: space = מָקוֹם
 - line 970: sheep = כִּבְשָׂה
-- line 985: afternoon = צׇהֳרַיִם
+- line 985: afternoon = אַחַר הַצָּהֳרַיִם
 - line 1011: fall = סְתָו
 - line 1034: stuff = דְּבָרִים
 - line 1062: hate = שִׂנְאָה
@@ -137,15 +137,12 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 1471: worst = הֲכִי גָּרוּעַ
 - line 1474: else = אַחֵר
 - line 1498: issue = סוּגְיָה
-- line 1500: trick = תַּרְגִּיל
 - line 1503: spot = נְקֻדָּה
 - line 1519: crowd = קָהָל
 - line 1521: apart = בְּנִפְרָד
 - line 1558: clearly = בְּבֵרוּר
 - line 1565: possibly = אוּלַי
 - line 1566: crash = הִתְרַסְּקוּת
-- line 1569: female = נִקְבִּי
-- line 1574: male = זִכְרִי
 - line 1581: effect = הַשְׁפָּעָה
 - line 1582: fantastic = פַנְטַסְטִי
 - line 1587: pretend = הֶעֱמִיד פָּנִים
@@ -197,10 +194,11 @@ Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example
 Left out until their forms are added. Add them after the Hebrew in words.txt, separated by commas: "lazy | adj | עצלן, עצלנית, עצלנים, עצלניות".
 
 
-## Adjective forms written by hand (9)
+## Adjective forms written by hand (10)
 
 Check these extra forms and spellings.
 
+- line 79: own = של עצמו — other forms or spellings written by hand in words.txt: של עצמי, של עצמך, של עצמה, של עצמנו, של עצמכם, של עצמם, של עצמן
 - line 1278: wrong = לא נכון — other forms or spellings written by hand in words.txt: שגוי
 - line 1293: same = אותו — other forms or spellings written by hand in words.txt: אותה, אותם, אותן
 - line 1295: normal = נורמלי — other forms or spellings written by hand in words.txt: רגיל
@@ -211,7 +209,7 @@ Check these extra forms and spellings.
 - line 1370: innocent = חף מפשע — other forms or spellings written by hand in words.txt: חפה מפשע, חפים מפשע, חפות מפשע
 - line 1539: asleep = יָשֵׁן — other forms or spellings written by hand in words.txt: ישנה, ישנים, ישנות
 
-## Adjective forms from forms.txt (55)
+## Adjective forms from forms.txt (54)
 
 Feminine and plural forms given by the owner; the masculine plurals there were added by Claude.
 
@@ -254,7 +252,6 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 1469: best = הֲכִי טוֹב — forms from forms.txt
 - line 1470: worse = גָּרוּעַ יוֹתֵר — forms from forms.txt
 - line 1471: worst = הֲכִי גָּרוּעַ — forms from forms.txt
-- line 1569: female = נִקְבִּי — forms from forms.txt
 - line 1582: fantastic = פַנְטַסְטִי — forms from forms.txt
 - line 1590: dumb = טִפֵּשׁ — forms from forms.txt
 - line 1621: brilliant = מַבְרִיק — forms from forms.txt
@@ -271,7 +268,7 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 1781: desperate = נוֹאָשׁ — forms from forms.txt
 - line 1798: precious = יְקַר עֵרֶךְ — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (382)
+## Nikkud written by hand (nikkud.txt) (384)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -289,13 +286,13 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 64: each other = זֶה אֶת זֶה (written with nikkud in words.txt)
 - line 69: each = כׇּל אֶחָד (written with nikkud in words.txt)
 - line 74: both = שְׁנֵיהֶם
+- line 79: own = שֶׁל עַצְמוֹ
 - line 95: from = מִן (written with nikkud in words.txt)
 - line 114: across = מֵעֵבֶר (written with nikkud in words.txt)
 - line 115: toward = לְכִוּוּן
-- line 162: away = מִשָּׁם
 - line 163: back = בַּחֲזָרָה
 - line 168: everywhere = בְּכָל מָקוֹם
-- line 170: anywhere = בְּשׁוּם מָקוֹם
+- line 170: anywhere = בְּכָל מָקוֹם
 - line 182: once = פַּעַם אַחַת
 - line 201: hi = הַיי
 - line 208: wow = וָאוּ
@@ -546,6 +543,7 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 917: inside = פְּנִים (written with nikkud in words.txt)
 - line 929: sky = שָׁמַיִם
 - line 970: sheep = כִּבְשָׂה
+- line 985: afternoon = אַחַר הַצָּהֳרַיִם
 - line 1019: January = יָנוּאָר
 - line 1020: February = פֶבְּרוּאָר
 - line 1022: April = אַפְּרִיל
@@ -598,6 +596,7 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 1486: force = לְהַכְרִיחַ
 - line 1488: dare = לְהָעֵז
 - line 1498: issue = סוּגְיָה
+- line 1500: trick = טְרִיק
 - line 1521: apart = בְּנִפְרָד
 - line 1528: fan = מַעֲרִיץ
 - line 1539: asleep = יָשֵׁן (written with nikkud in words.txt)
@@ -718,6 +717,11 @@ Wiktionary has these letters only as another part of speech, so the nikkud comes
 - line 572: pay attention = לֵב — Wiktionary has it as a noun: "heart (a muscular organ that pumps blood through the body, traditional"
 - line 1587: pretend = פָּנִים — Wiktionary has it as a noun: "face interior"
 - line 1710: eventually = בְּסוֹפוֹ שֶׁל דָּבָר — Wiktionary has it as a prep_phrase: "in the end, ultimately"
+
+## Extra answers with no past form (0)
+
+The build found no past forms for these verbs of answers.txt, so they count only for the infinitive.
+
 
 ## Labels to improve (0)
 

@@ -111,6 +111,16 @@ dialog li{margin:6px 0}
 .progress{font-size:13px;color:var(--soft);text-align:center}
 .tok{border-bottom:1px dotted var(--soft);cursor:pointer}
 .tok.hinted{background:#fff5d6}
+/* The one button that moves on (Next), and the small ones that are only sometimes needed. */
+.main{width:100%;border:0;border-radius:14px;padding:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:600}
+.quiet{border:0;background:none;color:var(--soft);font-size:14px;padding:8px;text-decoration:underline;text-underline-offset:3px}
+.btns.ends{justify-content:space-between;align-items:center;margin-top:0}
+/* Repeating a new word is less important than Next, so its button is lighter. */
+.mic.soft:not(.rec){background:#eef1fb;color:var(--blue)}
+.answer{font-size:18px}
+#dres{display:flex;flex-direction:column;gap:12px}
+#dres:empty{display:none}
+#dres p,#dsaid p,.card p{margin:0}
 </style>
 </head>
 <body data-view="home">

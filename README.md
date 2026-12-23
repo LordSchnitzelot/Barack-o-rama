@@ -27,25 +27,28 @@ progress. Everything is plain files with no build step, so GitHub Pages serves i
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installing to the home screen and opening offline; tested by `pwa.test.mjs` |
 | `talk.js` | The Chat and Guide screen, with the end-of-session summary |
 | `drill-screen.js` | The Drills screen |
-| `drills.js` | The Drills logic: choosing the next drill, checking word answers, spaced repetition; tested by `drills.test.mjs` |
+| `drills.js` | The Drills logic: choosing the next drill, spaced repetition; tested by `drills.test.mjs` |
+| `answers.js` | Checks the answers in Drills: words, and sentences against their stored right answers; tested by `answers.test.mjs` |
+| `weak-spots.js` | Remembers the grammar the learner gets wrong in Drills sentences; tested by `weak-spots.test.mjs` |
 | `drill-data.js` | Connects Drills to the dictionary files and to My words; tested by `drill-data.test.mjs` |
 | `services.js` | The swappable services: AI model (Groq or Gemini), speaking (Phonon, with a choice of 25 voices, or the browser voice), listening (browser speech recognition) |
-| `tutor.js` | The tutor's instructions, the summary and the sentence check, and reading the AI's replies; tested by `tutor.test.mjs` |
+| `tutor.js` | The tutor's instructions, the summary, the AI's check of a Drills sentence, and reading the AI's replies; tested by `tutor.test.mjs` |
 | `words.js` | My words records and their two scores; tested by `words.test.mjs` |
 | `dictionary.js` | Links words in the chat to dictionary entries, in code; tested by `dictionary.test.mjs` |
 | `store.js` | Saves My words and weak-spot notes on the device (IndexedDB) |
-| `packs/en-he/pack.js` | The English-for-Hebrew-speakers language pack: languages, voices, tutor and Guide instructions, Drills files |
+| `packs/en-he/pack.js` | The English-for-Hebrew-speakers language pack: languages, voices, tutor and Guide instructions, kinds of grammar mistakes, Drills files |
+| `packs/en-he/hearing.js` | How speech recognition may write an answer ("3", "I'm", "sun" for "son"), so it is not marked wrong for that |
 
 Run all the automated tests with `node --test`.
 
 `node tools/browser-check.mjs` clicks through the whole app in a real browser, with a pretend AI,
-microphone and voice, and checks about 40 things (add `--shots` to save screenshots in
+microphone and voice, and checks about 60 things (add `--shots` to save screenshots in
 `tools/shots/`). It needs Playwright with Chromium, so it is a tool for whoever works on the code.
 
 ## The dictionary and sentences
 
-`packs/en-he/drills/` holds the Drills content: about 2,140 English entries in 1,863 meaning groups,
-and 288 tagged sentences (148 English, 140 Hebrew). They are built from the readable files in `packs/en-he/drills/source/` by
+`packs/en-he/drills/` holds the Drills content: about 2,140 English entries in 1,898 meaning groups,
+and 288 tagged sentences (148 English, 140 Hebrew) with their right answers. They are built from the readable files in `packs/en-he/drills/source/` by
 `tools/build-dictionary.py` and `tools/build-sentences.py`; see
 [docs/drills-data-format.md](docs/drills-data-format.md). Entries a person should check are listed in
 [docs/dictionary-review.md](docs/dictionary-review.md).

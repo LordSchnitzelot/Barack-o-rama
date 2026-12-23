@@ -76,7 +76,7 @@ enough | det | מספיק
 more | det | יותר
 less | det | פחות
 most | det | רוב
-own | adj | עצמי | belonging to
+own | adj | של עצמו, של עצמי, של עצמך, של עצמה, של עצמנו, של עצמכם, של עצמם, של עצמן | belonging to
 same | adj | זהה
 
 # ---------- Question words ----------
@@ -159,7 +159,7 @@ almost | adv | כמעט
 even | adv | אפילו
 together | adv | ביחד, יחד
 alone | adv | לבד
-away | adv | משם | at a distance
+away | adv | רחוק | at a distance
 back | adv | בחזרה
 up | adv | למעלה
 down | adv | למטה
@@ -167,7 +167,7 @@ upstairs | adv | למעלה | on the floor above
 downstairs | adv | למטה | on the floor below
 everywhere | adv | בכל מקום
 somewhere | adv | איפשהו
-anywhere | adv | בשום מקום, בכל מקום
+anywhere | adv | בכל מקום
 far | adv | רחוק
 quite | adv | די
 rather | adv | די | fairly
@@ -982,7 +982,7 @@ time | n | פעם | occasion
 day | n | יום
 night | n | לילה
 morning | n | בוקר
-afternoon | n | צהריים, אחר הצהריים
+afternoon | n | אחר הצהריים, אחרי הצהריים
 evening | n | ערב
 week | n | שבוע
 weekend | n | סוף שבוע
@@ -1497,7 +1497,7 @@ risk | n | סיכון
 track | n | מסלול
 issue | n | סוגיה
 hole | n | חור
-trick | n | תרגיל
+trick | n | טריק
 support | n | תמיכה
 support | v | תמך / לתמוך
 spot | n | נקודה
@@ -1566,12 +1566,12 @@ possibly | adv | אולי | perhaps
 crash | n | התרסקות
 opinion | n | דעה
 realize | v | הבין / להבין
-female | adj | נקבי
+female | n | נקבה
 freedom | n | חופש
 powerful | adj | חזק
 suggest | v | הציע / להציע
 natural | adj | טבעי
-male | adj | זכרי
+male | n | זכר
 operation | n | ניתוח
 painting | n | ציור
 wound | n | פצע

@@ -1,7 +1,7 @@
 /* The app's entry: the home screen with its three modes (spec 4), Settings (spec 9) and My words.
    The screens live in talk.js (Chat and Guide) and drill-screen.js (Drills); what they share
    lives in shell.js. */
-import { $, esc, attrs, S, saveSettings, speech, stopAudio, play, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus } from './shell.js';
+import { $, esc, attrs, S, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
 import { t } from './strings.js';
 import * as Words from './words.js';
 import * as Backup from './backup.js';
@@ -32,12 +32,18 @@ const scoreHtml = rec => `<span aria-label="${esc(t('words.of', { n: Words.score
 $('#wb').onclick = async () => {
   await wordsReady;
   const list = byNewest();
-  $('#wl').innerHTML = `<h3>${esc(t('words.title'))}</h3>` + (list.length
+  /* Weak spots (spec 6, 8): the grammar missed in Drills, and the tutor's notes, newest first. */
+  const spots = (await weakSpots().catch(() => [])).reverse(), grammar = spots.filter(n => n.grammar), notes = spots.filter(n => !n.grammar);
+  const both = g => g.kind === 'speaking' ? `<br><small ${attrs(T)}><s>${esc(g.said)}</s> → ${esc(g.better)}</small>` : '';
+  const section = (title, help, items) => items.length ? `<h3>${esc(title)}</h3>${help ? `<p class="note">${esc(help)}</p>` : ''}<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  $('#wl').innerHTML = section(t('words.grammar'), t('words.grammarHelp'), grammar.map(g => `${esc(t('grammar.' + g.grammar))} <small class="sc">(${esc(t(g.kind === 'speaking' ? 'sum.speaking' : 'sum.understanding'))})</small>${both(g)}`)) +
+    section(t('words.notes'), '', notes.map(n => `<span ${attrs(T)}>${esc(n.note)}</span>`)) +
+    `<h3>${esc(t('words.title'))}</h3>` + (list.length
     ? `<p class="note">${esc(t('words.help'))}</p>` +
       list.map(x => `<div class="row"><span><b ${attrs(T)}>${esc(x.text)}</b><br><small ${attrs(N)}>${esc(x.meaning)}</small><br><small class="sc">${esc(t('words.understands'))} ${scoreHtml(x.understand)} · ${esc(t('words.canSay'))} ${scoreHtml(x.say)}</small></span><button class="ic" data-id="${esc(x.id)}" aria-label="${esc(t('words.hear', { w: x.text }))}">▶</button></div>`).join('')
     : `<p class="note">${esc(t('words.empty'))}</p>`) +
     `<button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`;
-  $('#wl').querySelectorAll('.ic').forEach(b => b.onclick = () => { stopAudio(); play(W.get(b.dataset.id).text, 'target'); });
+  $('#wl').querySelectorAll('.ic').forEach(b => b.onclick = () => playWord(W.get(b.dataset.id)));
   $('#wl').showModal();
 };
 
@@ -135,7 +141,7 @@ $('#bfile').onchange = async e => {
     applySettings(validSettings(b.settings)); fillStats();
     /* An open Drills session would write its older progress back over the restored one, so it
        starts again from the Drills start card. */
-    if (document.body.dataset.view === 'drills') { closeDrills(); openDrills(); }
+    if (document.body.dataset.view === 'drills') { closeDrills({ save: false }); openDrills(); }
     toast(words.length || notes.length ? t('backup.restored', { words: words.length, notes: notes.length }) : t('backup.nothingNew'), { good: true });
   } catch (err) {
     if (!(err instanceof Backup.BackupError)) console.error(err);

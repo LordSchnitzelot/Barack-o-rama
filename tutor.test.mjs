@@ -151,9 +151,40 @@ test('the end-of-session summary: transcript, prompt and reply', () => {
   });
 });
 
-test('Drills: checking a sentence by meaning', () => {
-  assert.ok(T.sentenceCheckPrompt(pack).includes('"correct"'));
-  assert.ok(T.sentenceCheckMessage('I want water.', 'אני רוצה מים', 'Hebrew').includes('אני רוצה מים'));
-  assert.deepEqual(T.parseCheck('{"correct":true,"better":"אני רוצה מים","note":""}'), { correct: true, better: 'אני רוצה מים', note: '' });
-  assert.equal(T.parseCheck('{"correct":"yes"}').correct, false);
+test('only the newest weak spots are given to the tutor', () => {
+  const p = T.tutorPrompt(pack, { weakSpots: Array.from({ length: 12 }, (_, i) => `spot${i};`) });
+  assert.ok(p.includes('spot11;') && p.includes('spot4;'));
+  assert.ok(!p.includes('spot3;'));
+});
+
+test('Drills: the instructions for checking a sentence', () => {
+  const en = T.sentenceCheckPrompt(pack, pack.target), he = T.sentenceCheckPrompt(pack, pack.native);
+  for (const [kind, g] of Object.entries(pack.grammar)) {
+    assert.ok(en.includes(`"${kind}": ${g.about}`), kind);
+    assert.equal(he.includes(`"${kind}":`), !!g.heard, kind + ' in a Hebrew answer');
+  }
+  for (const p of [en, he]) assert.ok(p.includes('"mistakes"') && p.includes('"same_meaning"') && p.includes('"word"'));
+  assert.ok(en.includes(pack.check.en[0]) && !en.includes(pack.check.he[0]));
+  assert.ok(he.includes(pack.check.he[0]) && !he.includes(pack.check.en[0]));
+  const m = T.sentenceCheckMessage(pack, { lang: 'he', text: 'הבן שלי תינוק.', answers: 'My son is a baby' }, 'my son baby', pack.target);
+  assert.equal(m, 'Sentence (Hebrew): הבן שלי תינוק.\nRight answers (English): My son is a baby\nThe learner said (English): my son baby');
+});
+
+test('Drills: any real mistake makes a sentence wrong, even when the AI says the meaning is the same', () => {
+  const same = (a, b) => a.toLowerCase().replace(/\W/g, '') === b.toLowerCase().replace(/\W/g, '');
+  const read = d => T.parseCheck(JSON.stringify(d), same);
+  assert.deepEqual(read({ mistakes: [{ kind: 'present', said: 'forgetting', should_be: 'forget' }], same_meaning: true, note: ' Use "forget". ' }),
+    { correct: false, mistakes: [{ kind: 'present', said: 'forgetting', better: 'forget' }], note: 'Use "forget".' });
+  /* a missing word has nothing in "said" */
+  assert.deepEqual(read({ mistakes: [{ kind: 'be', said: '', should_be: 'is' }], same_meaning: false }).mistakes, [{ kind: 'be', said: '', better: 'is' }]);
+  assert.equal(read({ mistakes: [], same_meaning: true, note: '' }).correct, true);
+  assert.equal(read({ mistakes: [], same_meaning: false, note: 'Another meaning.' }).correct, false);
+  /* capital letters and punctuation are not mistakes */
+  assert.deepEqual(read({ mistakes: [{ kind: 'other', said: 'how are you', should_be: 'How are you?' }], same_meaning: true }), { correct: true, mistakes: [], note: '' });
+});
+
+test('Drills: a check that cannot be read is an error, not a right or wrong answer', () => {
+  assert.throws(() => T.parseCheck('Looks good to me!'), /expected format/);
+  assert.throws(() => T.parseCheck('{"answer":"yes"}'), /expected format/);
+  assert.equal(T.parseCheck('{"mistakes":[{"kind":"word"},null,"bad"],"same_meaning":true}').correct, true); // empty items say nothing
 });

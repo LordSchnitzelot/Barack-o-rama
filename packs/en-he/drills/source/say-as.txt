@@ -1,0 +1,134 @@
+# How to spell a word for the English voice (spec 3.3, "say as").
+#
+#   the entry as it is shown | how to spell it for the voice
+#
+# The voice (Phonon) reads sentences well, but it misreads some words when they stand alone, as they
+# do in Drills: "few" came out as "fewa" and "ago" as "uggo". Here are spellings it reads right. They
+# are only sent to the voice, never shown. A label in brackets is spoken too, so it stays.
+#
+# How they were chosen: every entry was spoken by the default voice and checked by a program that
+# writes down the sounds it hears. For the ones that came out wrong, several spellings were tried
+# with the default voice at all three speeds and with three other voices (Harper, Easton, Maeve).
+# A mark at the end, as in "trap!" or "us,", is sometimes all the voice needs.
+# To fix another word, add a line here and run tools/build-dictionary.py.
+across | across,
+afforded | a forded
+ago | a go
+all | aull
+appointment | a pointment
+ashamed | a shamed
+at all | at awl
+ate | eight
+bag | bagg
+beer | beerr
+blessed | blest
+boy | boyy
+breathed | breethed
+broke | broke,
+brought | brawt
+busy | bizzy
+changed | changed,
+cheated | cheeted
+clothes | cloze
+congratulations | kengrachelayshenz
+cooked | cookd
+copied | coppeed
+couch | couch!
+date (day of the month) | dait (day of the month)
+dawn | dawn!
+dealt | delt
+dear | dihr
+debt | dett
+drawer | draur
+dress | drehss
+dry | dry!
+easily | easilee
+employee | employ-ee
+end | end!
+everybody | every-body
+eye | aye
+favorite | fayvrut
+fell | fel
+fever | fever,
+few | phew
+figured out | figgered out
+for | fore
+forgave | fergayv
+fought | fought,
+garage | guhrazh
+goodbye | good bye
+grandson | grandsun
+guest | gest
+headache | head-ake
+heard | herd
+hid | hidd!
+hoped | hoapt
+hot | hott
+hundred | hundrid
+ill | il,
+illness | ilness
+invited | invightid
+iron | eyernn
+joked | joaked
+laugh (noun) | laf (noun)
+laughed | laffed
+liked | liked!
+map | mapp
+me | me!
+meal | miel
+meant | ment
+meeting (noun) | meeting. noun
+mind | mined
+mine | myne
+month | munth
+nobody | no-body
+ocean | ocean,
+odd | awd
+offered | awferd
+often | awften
+OK | OK,
+okay | okay,
+opened | oapened
+oven | ovun
+owed | oh'd
+pizza | peetsuh
+pleased | pleezd
+potato | putaytoh
+prayer | prair
+pulled | pulled,
+read (past tense) | red (past tense)
+said | sed
+saw | saw!
+separate | seprit
+shook | shooke
+slow | sloe
+snow | snoe
+society | so-ciety
+sold | soald
+somebody | some body
+soul | sole!
+stuck | stucke
+sugar | shuugar
+synagogue | sinagog
+tall | tawle
+taught | taught!
+threat | thrett
+threatened | threttend
+to cook | to cook,
+to dig | to dig!
+to mean | to meen
+to pull | to pulle
+to want | to wannt
+to yell | to yell,
+took | toock
+took care of | took care of!
+tool | toole
+towel | towel!
+trap | trap!
+us | us,
+wall | walll
+washed | wahsht
+whole | hohl
+wind | winnd
+wolf | woollf
+wrong | wrong!

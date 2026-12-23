@@ -1,0 +1,196 @@
+/* Automated tests for answers.js, the answer checking of Drills. Run with:  node --test
+   The first part uses small made-up data; the second part uses the real dictionary and sentences. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as A from './answers.js';
+import { toDrillsData } from './drill-data.js';
+import pack from './packs/en-he/pack.js';
+
+const sample = () => ({
+  target: 'en', native: 'he', hearing: pack.drills.hearing,
+  dicts: {
+    en: {
+      1: [{ text: 'dog', pos: 'noun', seenAs: ['dogs'] }],
+      2: [{ text: 'big', pos: 'adjective', seenAs: ['bigger'] }, { text: 'large', pos: 'adjective' }],
+      3: [{ text: 'bat (animal)', pos: 'noun' }],
+      4: [{ text: 'bat (sports)', pos: 'noun' }],
+      5: [{ text: 'went', pos: 'verb', verbForm: 'past', otherForm: 6 }],
+      6: [{ text: 'to go', pos: 'verb', verbForm: 'infinitive', otherForm: 5, seenAs: ['goes', 'going'] }],
+      7: [{ text: 'son', pos: 'noun', seenAs: ['sons'], alsoRight: ['ילד'] }],
+      8: [{ text: 'goodbye', pos: 'interjection' }],
+      9: [{ text: 'three', pos: 'number' }],
+    },
+    he: {
+      1: [{ text: 'כֶּלֶב', pos: 'noun', forms: ['כלב'], seenAs: ['כלבים'] }],
+      2: [{ text: 'גָּדוֹל', pos: 'adjective', forms: ['גדול', 'גדולה', 'גדולים', 'גדולות'], alsoRight: ['great'] }],
+      3: [{ text: 'עֲטַלֵּף', pos: 'noun', forms: ['עטלף'] }],
+      4: [{ text: 'אַלָּה', pos: 'noun', forms: ['אלה'] }],
+      5: [{ text: 'הָלַךְ', pos: 'verb', verbForm: 'past', otherForm: 6, forms: ['הלך', 'הלכה', 'הלכתי', 'הלכנו'] }],
+      6: [{ text: 'לָלֶכֶת', pos: 'verb', verbForm: 'infinitive', otherForm: 5, forms: ['ללכת'], seenAs: ['הולך', 'הולכת', 'ילך'] }],
+      7: [{ text: 'בֵּן', pos: 'noun', forms: ['בן'] }],
+      8: [{ text: 'לְהִתְרָאוֹת', pos: 'interjection', forms: ['להתראות'] }],
+      9: [{ text: 'שָׁלוֹשׁ', pos: 'number', forms: ['שלוש', 'שלושה'] }],
+    },
+  },
+});
+const en = (group, word = 0) => ({ lang: 'en', group: String(group), word });
+const he = (group, word = 0) => ({ lang: 'he', group: String(group), word });
+/* 'right', 'wrong' or 'form:past' */
+const checker = d => (prompt, answer) => { const r = A.checkWordAnswer(d, prompt, answer); return r.result + (r.want ? ':' + r.want : ''); };
+
+test('normalize: lowercase, punctuation and nikkud removed', () => {
+  assert.equal(A.normalize('Big!'), 'big');
+  assert.equal(A.normalize('  Hello,   WORLD?? '), 'hello world');
+  assert.equal(A.normalize("Don't."), 'dont');
+  assert.equal(A.normalize('הָלַךְ'), 'הלך');
+  assert.equal(A.normalize('בֵּית־סֵפֶר'), 'בית ספר'); // maqaf becomes a space
+  assert.equal(A.normalize('שׁלוֹם'), 'שלום'); // ready-made pointed shin
+  assert.equal(A.normalize('צה״ל'), 'צהל');
+  assert.equal(A.normalize('ice-cream'), 'ice cream');
+  assert.equal(A.stripLabel('bat (sports)'), 'bat');
+});
+
+test('words: labels, synonyms and accepted forms', () => {
+  const c = checker(sample());
+  assert.equal(c(en(4), 'אלה'), 'right');
+  assert.equal(c(en(4), 'עטלף'), 'wrong'); // the other "bat"
+  assert.equal(c(he(4), 'bat'), 'right'); // the label is not needed
+  assert.equal(c(en(2, 1), 'גדולות'), 'right'); // any gender and number
+  assert.equal(c(en(5), 'הלכתי'), 'right'); // any person
+  assert.deepEqual(A.checkWordAnswer(sample(), he(2), 'Large.').matched, { group: '2', word: 1 });
+  assert.equal(c(he(2), 'big, large'), 'right'); // both answers in one breath
+  assert.equal(c(he(2), ''), 'wrong');
+  assert.equal(c(he(1), 'elephant'), 'wrong');
+});
+
+test('words: an answer that is right only for this question', () => {
+  const c = checker(sample());
+  assert.equal(c(he(2), 'great'), 'right');
+  assert.equal(c(en(7), 'ילד'), 'right');
+  assert.equal(A.checkWordAnswer(sample(), he(2), 'great').matched, null);
+});
+
+test('words: the right word in another form is not accepted, and says what to change', () => {
+  const c = checker(sample());
+  assert.equal(c(en(6), 'הולך'), 'form:infinitive'); // "to go" is not חוזר / הולך
+  assert.equal(c(en(6), 'הלכתי'), 'form:infinitive');
+  assert.equal(c(he(6), 'going'), 'form:infinitive');
+  assert.equal(c(he(6), 'went'), 'form:infinitive');
+  assert.equal(c(he(6), 'go'), 'right');
+  assert.equal(c(he(5), 'to go'), 'form:past');
+  assert.equal(c(en(5), 'ללכת'), 'form:past');
+  assert.equal(c(he(5), 'he went'), 'right');
+  assert.equal(c(en(5), 'אני הלכתי'), 'right');
+  assert.equal(c(he(1), 'dogs'), 'form:singular');
+  assert.equal(c(he(2), 'bigger'), 'form:basic');
+});
+
+test('words: "a book" is fine, "the book" is another word', () => {
+  const c = checker(sample());
+  assert.equal(c(he(1), 'a dog'), 'right');
+  assert.equal(c(he(1), 'the dog'), 'form:noThe');
+  assert.equal(c(en(1), 'הכלב'), 'form:noThe');
+  assert.equal(c(en(5), 'הלך'), 'right'); // this ה is part of the word
+});
+
+test('words: the way speech recognition writes things', () => {
+  const c = checker(sample());
+  assert.equal(c(he(7), 'sun'), 'right'); // sounds the same as "son"
+  assert.equal(c(he(9), '3'), 'right');
+  assert.equal(c(en(9), '3'), 'right');
+  assert.equal(c(he(8), 'good bye'), 'right');
+  assert.equal(c(he(8), 'um, goodbye'), 'right');
+  assert.equal(c(he(9), 'tree'), 'wrong'); // close, but another word
+});
+
+test('repeating a new word: only that word counts', () => {
+  const d = sample();
+  assert.equal(A.saidEntry(d, 'en', d.dicts.en[2][0], 'Big'), true);
+  assert.equal(A.saidEntry(d, 'en', d.dicts.en[2][0], 'large'), false);
+  assert.equal(A.saidEntry(d, 'en', d.dicts.en[7][0], 'sun'), true);
+});
+
+/* ---------- Sentences ---------- */
+
+const says = (lang, answers) => a => A.checkSentenceAnswer(sample(), { lang, answers }, a);
+
+test('sentences: one of these, may be left out, and whole answers', () => {
+  const ok = says('en', '(אני|) (הלכתי|חזרתי) [כבר] (הביתה|לבית) / הלכתי לי הביתה');
+  for (const a of ['אני הלכתי הביתה', 'הלכתי הביתה', 'חזרתי כבר לבית', 'הלכתי לי הביתה.']) assert.ok(ok(a), a);
+  for (const a of ['אני הלכתי', 'הביתה הלכתי', 'אתה הלכתי הביתה', 'הלכתי הביתה כבר', '']) assert.ok(!ok(a), a);
+  assert.equal(A.plainAnswer('(אני|) (הלכתי|חזרתי) [כבר] (הביתה|לבית) / הלכתי לי הביתה'), 'אני הלכתי הביתה');
+  assert.equal(A.plainAnswer('(Yes|Yeah), I [really] know'), 'Yes, I know');
+  assert.throws(() => A.plainAnswer('(a|b'), /Missing/);
+  assert.throws(() => A.plainAnswer('a) b'), /Unmatched/);
+});
+
+test('sentences: short forms, digits and words that sound the same', () => {
+  const ok = says('he', '(It is|That is) not my son / I (would like|had) (two|three) coffees');
+  for (const a of ["It's not my son", "It isn't my son", "That's not my sun", 'its not my son', "I'd like 2 coffees", 'I would like to coffees', 'I had 3 coffees']) assert.ok(ok(a), a);
+  for (const a of ['It not my son', "It's my son", 'I like two coffees']) assert.ok(!ok(a), a);
+  assert.ok(says('he', 'I am going to go')("I'm gonna go"));
+  assert.ok(says('he', 'I do not know')('I dunno'));
+  assert.ok(says('he', 'My friend is here')("My friend's here"));
+  assert.ok(says('en', 'הוא בא עם אמא')('הוא בא אם אימא'));
+});
+
+test('two texts that say the same are not a mistake', () => {
+  const same = (a, b) => A.sameText(sample(), 'en', a, b);
+  assert.ok(same("I'm tired", 'I am tired.'));
+  assert.ok(same('my sun', 'my son'));
+  assert.ok(!same('forgetting', 'forget'));
+  assert.ok(!same('', 'is'));
+});
+
+/* ---------- The real dictionary and sentences ---------- */
+
+const read = f => JSON.parse(readFileSync('packs/en-he/drills/' + f, 'utf8'));
+const real = toDrillsData({ target: read('dictionary-en.json'), native: read('dictionary-he.json'), sentences: read('sentences.json') }, pack.drills.hearing);
+/* The question for an English entry, asked in English or in Hebrew. */
+function question(lang, text) {
+  for (const [group, words] of Object.entries(real.dicts.en)) {
+    const word = words.findIndex(w => w.text === text);
+    if (word >= 0) return { lang, group, word: lang === 'en' ? word : 0 };
+  }
+  throw new Error('not in the dictionary: ' + text);
+}
+const sentence = text => real.sentences.find(s => s.text === text) || assert.fail('no such sentence: ' + text);
+const right = (text, answer) => A.checkSentenceAnswer(real, sentence(text), answer);
+
+test('every shown answer of every sentence is accepted', () => {
+  for (const s of real.sentences) for (const a of A.plainAnswers(s.answers, 50)) assert.ok(A.checkSentenceAnswer(real, s, a), `${s.text}: ${a}`);
+});
+
+test('every word of the dictionary is a right answer to its partners', () => {
+  const bad = [];
+  for (const lang of ['en', 'he']) for (const [group, words] of Object.entries(real.dicts[lang]))
+    words.forEach((w, word) => {
+      for (const p of real.dicts[lang === 'en' ? 'he' : 'en'][group])
+        for (const a of [p.text, ...(p.forms || [])]) if (A.checkWordAnswer(real, { lang, group, word }, A.stripLabel(a)).result !== 'right') bad.push(`${w.text} = ${a}`);
+    });
+  assert.deepEqual(bad, []);
+});
+
+test('the problems the owner found while trying the app', () => {
+  assert.ok(right('This is my house.', 'זה הבית שלי'));
+  assert.ok(!right('This is my house.', 'זה בית שלי'));
+  assert.ok(right('הבן שלי תינוק.', 'my son is a baby'));
+  assert.ok(right('הבן שלי תינוק.', "My son's a baby"));
+  assert.ok(!right('הבן שלי תינוק.', 'my son baby'));
+  assert.ok(right('אני תמיד שוכח את השם שלו.', 'I always forget his name'));
+  assert.ok(!right('אני תמיד שוכח את השם שלו.', 'I always forgetting his name'));
+  const c = checker(real);
+  assert.equal(c(question('en', 'to go back'), 'חוזר'), 'form:infinitive');
+  assert.equal(c(question('en', 'to go back'), 'לחזור'), 'right');
+});
+
+test('a mistake in the grammar blames no word; a word the AI names as wrong is blamed only if it was not said', () => {
+  const missed = (text, answer, ...named) => A.missedTags(real, sentence(text), answer, named).map(t => t.text);
+  assert.deepEqual(missed('הבן שלי תינוק.', 'my son baby', 'is'), []);
+  assert.deepEqual(missed('הבן שלי תינוק.', 'my son is a boy', 'baby'), ['תינוק']);
+  assert.deepEqual(missed('הבן שלי תינוק.', 'my sun is a baby', 'son'), []); // it was said, only written differently
+  assert.deepEqual(missed('הבן שלי תינוק.', 'my son is a boy', 'My son is a baby.'), []); // a whole sentence names no word
+  assert.deepEqual(missed('My father works in an office.', 'אבא שלי עובד בבית', 'משרד'), ['office']);
+  assert.deepEqual(missed('My father works in an office.', 'אבא שלי במשרד', 'עובד'), ['works']);
+});

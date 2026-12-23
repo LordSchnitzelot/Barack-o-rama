@@ -4,6 +4,7 @@ Sentences and Sentence tags). Every word is tagged with its exact dictionary ent
 the longest run of words that an entry accepts, left to right. Hebrew words may carry attached
 letters (ו, ה, ב, ל, מ, כ, ש), which are stripped to find the entry ("בבית ספר" -> בֵּית סֵפֶר).
 A word with several entries needs its label in curly brackets in sentences.txt: "know{a person}".
+The line under each sentence, starting with =, holds its right answers in the other language.
 Difficulty is calculated as in docs/drills-data-format.md.
 
 Usage:  python3 tools/build-sentences.py      then   node tools/validate-drills.js
@@ -84,12 +85,31 @@ def tag(lang, text, hints, by_form, tenses):
         i += n
     return tags, len(toks)
 
+def answers_problem(text, lang):
+    """What is wrong with a line of right answers, or None. Its brackets must pair up, and it must be
+    in the language the sentence is answered in."""
+    open_, pair = [], {')': '(', ']': '['}
+    for c in text:
+        if c in '([': open_.append(c)
+        elif c in ')]' and (not open_ or open_.pop() != pair[c]): return 'a bracket that does not match'
+    if open_: return 'a bracket that is not closed'
+    if re.search('[א-ת]' if lang == 'en' else '[A-Za-z]', text): return 'letters of the wrong language'
+    if not text or any(not part.strip() for part in text.split(' / ')): return 'an empty answer'
+    return None
+
 def build():
     dicts = {lang: load_dict(lang) for lang in ('en', 'he')}
     out, problems, count = [], [], {'en': 0, 'he': 0}
     for n, line in enumerate(open(os.path.join(DRILLS, 'source', 'sentences.txt'), encoding='utf-8'), 1):
         line = line.split('#')[0].strip()
         if not line: continue
+        if line.startswith('='):
+            text = re.sub(r'\s+', ' ', line[1:]).strip()
+            if not out or 'answers' in out[-1]: problems.append('line %d: right answers without a sentence above them' % n); continue
+            wrong = answers_problem(text, 'he' if out[-1]['language'] == 'en' else 'en')
+            if wrong: problems.append('line %d (%s): %s' % (n, out[-1]['text'], wrong))
+            out[-1]['answers'] = text
+            continue
         lang, tenses, clauses, sentence = [x.strip() for x in line.split('|', 3)]
         # Hints: "know{a person}" -> word index 1 gets the label "a person".
         hints, clean, words_before = {}, '', 0
@@ -108,6 +128,7 @@ def build():
         max_rank = max([dicts[lang][1][t['word']] for t in tags] or [0])
         out.append({'id': '%s-s%d' % (lang, count[lang]), 'language': lang, 'text': clean, 'tags': tags,
                     'tenses': tl, 'clauses': int(clauses), 'difficulty': difficulty(wc, max_rank, tl, int(clauses))})
+    problems += ['"%s" has no right answers: add them on the next line, after =' % s['text'] for s in out if 'answers' not in s]
     if problems:
         print('\n'.join(problems)); sys.exit('%d sentence(s) could not be tagged' % len(problems))
     with open(os.path.join(DRILLS, 'sentences.json'), 'w', encoding='utf-8') as f:

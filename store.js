@@ -45,13 +45,15 @@ export const allWords = () => getAll(WORDS);
 export const putWords = ws => putAll(WORDS, ws);
 export const deleteWords = ids => deleteAll(WORDS, ids);
 
-/* Weak-spot notes (spec 8): { id, note, kind: 'understanding' | 'speaking', created, modified }. */
+/* Weak-spot notes (spec 8): { id, note, kind: 'understanding' | 'speaking', created, modified }.
+   The grammar missed in Drills is kept here too, with more fields (weak-spots.js). */
 export const allNotes = () => getAll(NOTES);
 export const putNote = n => putAll(NOTES, [n]);
 export const putNotes = ns => putAll(NOTES, ns);
-/* Keeps only the newest max notes. */
+/* Keeps only the newest max of the tutor's own notes. The grammar records stay: there is at most one
+   for each kind of mistake. */
 export async function trimNotes(max) {
-  const old = (await allNotes()).sort((a, b) => b.created - a.created).slice(max).map(n => n.id);
+  const old = (await allNotes()).filter(n => !n.grammar).sort((a, b) => b.created - a.created).slice(max).map(n => n.id);
   if (old.length) await deleteAll(NOTES, old);
 }
 
