@@ -228,9 +228,8 @@ function madeOf(E, forms, words) {
      form    the right word in another form: want says which one is asked for ('infinitive', 'past',
              'singular', 'basic', or 'noThe' for a word said with "the").
      wrong   anything else.
-   DEFAULT (open question: articles in answers): "a" and "an" are ignored ("a book" is סֵפֶר); "the"
-   is another form, since "the book" is הַסֵּפֶר. The same goes for ה in Hebrew.
-   DEFAULT (open question: no match in the stored list): no AI for words. */
+   "a" and "an" are ignored ("a book" is סֵפֶר); "the" is another form, since "the book" is הַסֵּפֶר.
+   The same goes for ה in Hebrew. No AI is asked about a word. */
 export function checkWordAnswer(data, prompt, answer) {
   const lang = otherLang(data, prompt.lang), E = ear(data, lang);
   const group = data.dicts[lang][prompt.group] || [];

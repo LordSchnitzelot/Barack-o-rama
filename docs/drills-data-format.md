@@ -222,7 +222,5 @@ The first command downloads the sources once (it reads about 3.5 GB and keeps ab
 Some choices made by the build (not decided by the spec):
 
 - A noun is asked for in the singular: "books" and ספרים are in `seenAs`.
-- A verb is asked for in the infinitive or in the past: "runs", "running" and "given", and in Hebrew
-  the present, future and command forms, are in `seenAs`.
 - A phrase's frequency is that of its rarest word.
 - Hebrew is accepted in both spellings: with and without the vowel letters ו and י (דיבר and דבר).
