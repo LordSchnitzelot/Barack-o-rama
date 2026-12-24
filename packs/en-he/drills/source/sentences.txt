@@ -1386,7 +1386,7 @@ he | past | 1 | הכלב נשך אותו{כינוי גוף}.
   = The dog (bit|has bitten) (him|it)
 he | past | 1 | חיכיתי שבוע שלם{שָׁלֵם}.
   = I (waited|was waiting|have waited|have been waiting) [for] (a whole|an entire|a full|one whole) week
-he | present | 2 | היא שרה בזמן{בְּמַהֲלַךְ} שהיא עובדת.
+he | present | 2 | היא שרה בזמן שהיא עובדת.
   = She (sings|is singing) (while|when|as) she (works|is working) / She (sings|is singing) while working
 he | present | 1 | נתראה מחרתיים.
   = (See you|I will see you|We will see each other|We will meet) the day after tomorrow
@@ -1456,7 +1456,7 @@ he | present | 1 | בית הספר{סֵפֶר} לא{שלילה} רחוק{תוא�
   = (The|) school is not (far|far away|far from here)
 he | present | 1 | עד עכשיו הכל{הַכֹּל} בסדר.
   = (So far|Until now|Up to now|Up until now|Till now) everything is (okay|fine|all right|good|well) / Everything is (okay|fine|all right|good|well) (so far|until now|up to now|up until now|till now) / So far, so good
-he | imperative | 1 | תחתוך את הלחם, בבקשה{בְּבַקָּשָׁה}.
+he | imperative | 1 | תחתוך את הלחם{לֶחֶם}, בבקשה{בְּבַקָּשָׁה}.
   = (Cut|Slice) the bread, please / Please (cut|slice) the bread
 he | present | 1 | זה קל{לא קשה} לי.
   = (It|This|That) is (easy|simple) for me
@@ -1493,8 +1493,8 @@ he | present | 1 | זה מאוד חשוב{חָשׁוּב}.
 he | past | 1 | לפחות ניסינו.
   = At least we (tried|gave it a try) / We tried, at least
 he | past | 1 | אף אחד לא{שלילה} נפצע.
-  = (Nobody|No one) (got|gets|was|is|has been) (hurt|injured|wounded)
-he | past | 1 | עמדנו בתור.
+  = (Nobody|No one) (got|gets|was|is|is getting|has been) (hurt|injured|wounded)
+he | past | 1 | עמדנו בתור{המתנה}.
   = We (stood|were standing|waited) in (line|a line|the line|a queue|the queue|queue)
 he | present | 1 | אתה נשוי?
   = Are you married
@@ -1730,7 +1730,7 @@ he | past | 1 | הייתה לנו שיחה ארוכה.
   = We had a (long|lengthy) (conversation|talk|chat)
 he | present | 1 | הטיסה שלנו בעשר.
   = Our flight is at ten [o'clock]
-he | future | 1 | מה תעשה בסוף השבוע?
+he | future | 1 | מה תעשה בסוף השבוע{סוֹף שָׁבוּעַ}?
   = What (will you do|are you going to do|will you be doing|are you doing) (on the|at the|over the|this) weekend
 he | future | 1 | אני לעולם לא{שלילה} אשכח אותך.
   = I (will|shall) never [ever] forget you / I will not ever forget you / I am never [ever] going to forget you
@@ -1738,7 +1738,7 @@ he | future | 1 | הם יחזרו{למקום} מחר.
   = They (will|are going to) (come back|return|be back|go back|get back) tomorrow / They are (coming back|returning) tomorrow / Tomorrow they (will|are going to) (come back|return|be back|go back)
 he | future | 1 | הכל{הַכֹּל} יהיה בסדר.
   = (Everything|It|It all|All) (will|is going to) be (okay|fine|all right|good|well)
-he | future | 1 | אני אהיה מוכן{ערוך} בעוד חמש דקות.
+he | future | 1 | אני אהיה מוכן{ערוך} בעוד{-} חמש דקות.
   = I (will|am going to) be ready (in [another]|within) five minutes / In five minutes I (will|am going to) be ready
 he | future | 1 | תעזור לי?
   = (Will|Would|Could|Can) you help me [out] / Are you going to help me
@@ -2236,7 +2236,7 @@ he | imperative | 1 | תסתלק!
   = Go away / Get (out|out of here|lost|away) / Beat it / Leave
 he | present | 1 | כל אחד יכול לטעות.
   = (Everyone|Everybody|Anyone|Anybody) can (be wrong|be mistaken|make a mistake|make mistakes)
-he | present | 1 | הגב שלי כואב.
+he | present | 1 | הגב{גַּב} שלי כואב.
   = My back (hurts|is hurting|aches|is aching|is sore)
 he | present | 1 | אני רוצה את הכסף{תשלום} שלי בחזרה.
   = I (want|would like) (my money back|to get my money back) / I want back my money
@@ -2416,7 +2416,7 @@ he | imperative | 1 | חכה עד{עַד} מחר.
   = Wait (until|till|for) tomorrow
 he | past | 1 | הלכנו לאיבוד בעיר.
   = We (got|were|became|have got|have gotten) lost in (the city|the town|town)
-he | present | 1 | זה החלק הקשה.
+he | present | 1 | זה החלק{חֵלֶק} הקשה.
   = (This|That|It) is the (hard|difficult|tough) part
 he | present | 1 | מה הצליל הזה?
   = What is (this|that) (sound|tone|noise)
@@ -2484,7 +2484,7 @@ he | past | 1 | היא סגרה את החלון.
   = She (closed|shut|has closed|has shut) the window
 he | past | 1 | הוא הכה אותי.
   = He (hit|struck|beat|punched|has hit|was hitting|was beating) me
-he | present | 1 | אני מצפה לסוף השבוע.
+he | present | 1 | אני מצפה לסוף השבוע{סוֹף שָׁבוּעַ}.
   = I am (looking forward to|waiting for|excited for|excited about) the weekend / I look forward to the weekend / I can't wait for the weekend
 he | imperative | 1 | תבקש משאלה.
   = (Make|Ask for) a wish
@@ -2500,7 +2500,7 @@ he | past | 1 | היא שאלה{שאלה} אותי שאלה{שְׁאֵלָה}.
   = She (asked|has asked) me a question
 he | present | 1 | יש לו אקדח.
   = He (has|has got) a (gun|pistol|handgun)
-he | present | 1 | אני רוצה להפוך לרופא.
+he | present | 1 | אני רוצה להפוך{-} לרופא.
   = I (want|would like) to (become|be|turn into) a doctor
 he | present | 1 | אני בצד{צַד} שלך.
   = I am on your side
@@ -3080,7 +3080,7 @@ he | present | 1 | אתה חייב להתמודד עם האמת.
   = You (have to|must|need to|have got to) (face|face up to|deal with|cope with|confront|handle) the truth
 he | imperative | 1 | בפעם הבאה, תתקשר אליי.
   = [The] next time, ((call|phone|ring) me|give me a (call|ring)) / ((Call|Phone|Ring) me|Give me a (call|ring)) next time
-he | past | 2 | התברר שהוא צדק.
+he | past | 2 | התברר שהוא צדק{-}.
   = ([It] turned out|It turns out|Turns out) [that] he was (right|correct) / He turned out to be (right|correct) / It (became clear|became apparent|was revealed) that he was (right|correct) / As it (turned|turns) out, he was (right|correct)
 he | present | 1 | האוכל{אֹכֶל} עדיין לא מוכן{ערוך}.
   = The food is (not (ready|done) yet|not yet (ready|done)|still not (ready|done)|not (ready|done) still) / The food still is not (ready|done)
@@ -3180,13 +3180,13 @@ he | present | 1 | העיתונות מחכה בחוץ.
   = The (press|media) (is|are) waiting outside / The (press|media) (waits|wait) outside
 he | past | 1 | לא{שלילה} הייתי מוכן{ערוך} לזה.
   = I was not (ready|prepared) for (it|this|that)
-he | present | 1 | אני רוצה את החלק שלי.
+he | present | 1 | אני רוצה את החלק{חֵלֶק} שלי.
   = I (want|would like) my (share|part|piece|portion|cut)
 he | present | 1 | ההצבעה מחר.
   = The (vote|voting|ballot|poll) is [being held|taking place|happening] tomorrow / Tomorrow is the (vote|voting) / The (vote|voting) will be tomorrow
 he | past | 1 | זה היה ביקור קצר.
   = (It|This|That) was a (short|brief|quick) visit
-he | present | 1 | אני יכול לשלם בצ'ק?
+he | present | 1 | אני יכול לשלם בצ'ק{צֶ׳ק}?
   = (Can|Could|May) I pay (by|with a|with) check / Am I able to pay (by|with a) check
 he | present | 1 | הם רוצים לשחרר את החיות{חַיָּה}.
   = They want to (free|release|let out|liberate|set free|let go) the animals / They want to (set the animals (free|loose)|let the animals (go|out|loose|free))
@@ -3318,7 +3318,7 @@ he | imperative | 1 | תבחר קלף{קְלָף}.
   = (Pick|Pick out|Choose|Select) a [playing] card
 he | imperative | 1 | תצייר קו ישר{קו}.
   = Draw a straight line
-he | past | 1 | אכלתי את השאר.
+he | past | 1 | אכלתי את השאר{שְׁאָר}.
   = I (ate|have eaten) (the rest [of it|of them]|the remainder|what was left|the others)
 he | present | 1 | אין לו מקום{פנוי} פה{כָּאן}.
   = There is (no|not any) (room|space|place) for him here / He has no (place|room|space) here / He does not have [a|any] (place|room|space) here / He does not belong here
@@ -3334,3 +3334,342 @@ he | present | 1 | אני שונא להפסיד.
   = I hate (to lose|losing)
 he | present | 1 | אני משלם שכר דירה כל חודש.
   = I (pay|am paying) [my] rent (every|each) month / (Every|Each) month, I pay [my] rent / I pay (monthly rent|rent monthly)
+# ---------- Easy sentences for beginners: only the most common words ----------
+en | imperative | 1 | Come with me.
+  = (בוא|בואי|בואו|תבוא|תבואי|תבואו) איתי
+en | present | 1 | Who is she?
+  = מי (היא|זאת|זו)
+en | present | 1 | Where are they?
+  = (איפה|היכן) (הם|הן) [נמצאים|נמצאות]
+en | present | 1 | I want to see him.
+  = (אני|) רוצה לראות אותו / בא לי לראות אותו
+en | present | 1 | What do you{one person} want?
+  = מה (אתה רוצה|את רוצה|אתם רוצים|אתן רוצות)
+en | past | 1 | It was good.
+  = (זה היה|היה) טוב
+en | past | 1 | He was here.
+  = (הוא|) היה (כאן|פה)
+en | imperative | 1 | Tell me why.
+  = (תגיד|תגידי|תגידו|תאמר|תאמרי|תאמרו|תספר|תספרי|תספרו|ספר|ספרי|ספרו|אמור|אמרי|אמרו) לי (למה|מדוע)
+en | present | 1 | Where do you{one person} want to go?
+  = (לאן|לאיפה) (אתה רוצה|את רוצה|אתם רוצים|אתן רוצות) (ללכת|לנסוע)
+en | present | 1 | When can you{one person} come?
+  = מתי (אתה יכול|את יכולה|אתם יכולים|אתן יכולות|תוכל|תוכלי|תוכלו) (לבוא|להגיע)
+en | present | 1 | How do you{one person} know{a fact}?
+  = (איך|מאיפה|כיצד|מניין|מנין) (אתה יודע|את יודעת|אתם יודעים|אתן יודעות) [את זה|זאת]
+en | present | 1 | I do not want to go there.
+  = (אני|) לא רוצה (ללכת|לנסוע) לשם / לא בא לי (ללכת|לנסוע) לשם
+en | present | 1 | This is not for me.
+  = זה לא (בשבילי|עבורי|לי)
+en | present | 1 | What is that?
+  = (מה|מהו) זה / מה זאת / מה ההוא
+en | present | 1 | Why not?
+  = (למה|מדוע) לא
+en | present | 2 | I know{a fact} what you{one person} want.
+  = (אני|) (יודע|יודעת) מה (שאתה|אתה|את|שאת) רוצה / (אני|) (יודע|יודעת) מה (אתם|שאתם) רוצים / (אני|) (יודע|יודעת) מה (אתן|שאתן) רוצות
+en | present | 2 | Do you{one person} know{a fact} who he is?
+  = [האם] (אתה יודע|את יודעת|אתם יודעים|אתן יודעות) מי (הוא|זה)
+en | present | 1 | It is time{time (duration)} to go.
+  = (הגיע|זה|זהו|בא) הזמן (ללכת|לזוז|לצאת) / הגיעה השעה (ללכת|לזוז|לצאת)
+en | present | 1 | We need{modal} more time{time (duration)}.
+  = (אנחנו|אנו|) (צריכים|צריכות) (עוד|יותר) זמן / (אנחנו|אנו|) (צריכים|צריכות) (זמן נוסף|עוד קצת זמן) / (אנחנו|אנו|) (זקוקים|זקוקות) (לעוד|ליותר) זמן
+en | imperative | 1 | Look{at something} at me.
+  = (תסתכל|תסתכלי|תסתכלו|הסתכל|הסתכלי|הסתכלו|תביט|תביטי|תביטו|הבט|הביטי|הביטו) (עליי|אליי|בי)
+en | imperative | 1 | Say something.
+  = (תגיד|תגידי|תגידו|אמור|אמרי|אמרו|תאמר|תאמרי|תאמרו) משהו
+en | present | 1 | What does{-} it mean{to mean}?
+  = מה זה אומר / מה (המשמעות|הפירוש) [של זה] / מה (פירוש|משמעות) הדבר / מה הכוונה
+en | imperative | 1 | Give it to her{object}.
+  = (תן|תני|תנו|תיתן|תיתני|תיתנו|תביא|תביאי|תביאו) (לה את זה|את זה לה|אותו לה|אותה לה|לה אותו|לה אותה)
+en | present | 1 | I really want to come.
+  = (אני|) (ממש|באמת|מאוד|נורא) רוצה (לבוא|להגיע) / (אני|) רוצה (מאוד|ממש|נורא) (לבוא|להגיע)
+en | present | 1 | I am with him.
+  = אני איתו
+en | present | 1 | Who are you{one person}?
+  = מי (אתה|את|אתם|אתן)
+en | past | 1 | Who was that?
+  = מי זה היה / מי זאת הייתה / מי זו הייתה / מי היה זה / מי (היה|הייתה) (ההוא|ההיא)
+en | present | 1 | What can I do?
+  = מה (אני|) (יכול|יכולה) לעשות / מה (אפשר|ניתן|אוכל) לעשות
+en | present | 1 | I like{to like} him.
+  = (אני|) (אוהב|אוהבת|מחבב|מחבבת) אותו / הוא מוצא חן בעיניי
+en | present | 1 | They do not know{a person} me.
+  = (הם|) לא מכירים אותי / (הן|) לא מכירות אותי
+en | present | 1 | Why are you{one person} here?
+  = (למה|מדוע) (אתה|את|אתם|אתן) (כאן|פה)
+en | present | 1 | We can go now.
+  = (אנחנו|אנו|) (יכולים|יכולות) (ללכת|לצאת|לזוז) (עכשיו|כעת) / (אפשר|ניתן) (ללכת|לצאת|לזוז) (עכשיו|כעת) / עכשיו (אנחנו|אנו) (יכולים|יכולות) (ללכת|לצאת|לזוז)
+en | past | 1 | I was with them.
+  = [אני] הייתי (איתם|איתן)
+en | present | 1 | You{one person} have to see this.
+  = (אתה חייב|את חייבת|אתם חייבים|אתן חייבות|אתה צריך|את צריכה|אתם צריכים|אתן צריכות|אתה מוכרח|את מוכרחה) לראות (את זה|זאת)
+en | present | 1 | You{one person} are a good person.
+  = (אתה|את) (אדם|בן אדם) טוב / (אתה איש טוב|את אישה טובה)
+en | past | 1 | I could not come.
+  = [אני] לא יכולתי (לבוא|להגיע) / לא הייתי (יכול|יכולה) (לבוא|להגיע) / לא הצלחתי (לבוא|להגיע)
+en | present | 1 | I need{modal} you{one person}.
+  = (אני|) (צריך|צריכה) (אותך|אתכם|אתכן) / (אני|) (זקוק|זקוקה) (לך|לכם|לכן)
+en | present | 1 | He is with us now.
+  = הוא [נמצא] איתנו (עכשיו|כעת) / הוא [נמצא] (עכשיו|כעת) איתנו / (עכשיו|כעת) הוא [נמצא] איתנו
+en | imperative | 1 | Do not tell them.
+  = אל (תגיד|תגידי|תגידו|תספר|תספרי|תספרו|תאמר|תאמרי|תאמרו) (להם|להן)
+en | present | 1 | She has something for you{one person}.
+  = יש לה משהו (בשבילך|עבורך|לך|בשבילכם|עבורכם)
+en | imperative | 1 | Please wait here.
+  = (תחכה|תחכי|תחכו|חכה|חכי|חכו|תמתין|תמתיני|תמתינו|המתן|המתיני|המתינו) (כאן|פה), (בבקשה|אנא) / (בבקשה|אנא|נא) (תחכה|תחכי|תחכו|חכה|חכי|חכו|תמתין|תמתיני|תמתינו|המתן|המתיני|המתינו|לחכות|להמתין) (כאן|פה) / (תחכה|תחכי|תחכו|חכה|חכי|חכו|תמתין|תמתיני|תמתינו|המתן|המתיני|המתינו) (בבקשה|נא) (כאן|פה) / (לחכות|להמתין) (כאן|פה), בבקשה
+en | past | 1 | He never said that.
+  = (הוא|) (אף פעם|מעולם|בחיים) לא אמר (את זה|זאת|דבר כזה|כזה דבר) / (הוא|) לא אמר (את זה|זאת) (אף פעם|מעולם)
+en | past | 1 | He said no.
+  = (הוא|) אמר (לא|שלא)
+en | present | 1 | I can help{to help} you{one person}.
+  = (אני|) (יכול|יכולה) (לעזור|לסייע) (לך|לכם|לכן) / אוכל (לעזור|לסייע) (לך|לכם|לכן)
+en | imperative | 1 | Call{phone} me, please.
+  = (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|התקשרו|תצלצל|תצלצלי|תצלצלו|תטלפן|תטלפני|תטלפנו) (אליי|לי), (בבקשה|אנא) / (בבקשה|אנא|נא) (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|התקשרו|תצלצל|תצלצלי|תצלצלו|תטלפן|תטלפני|תטלפנו|להתקשר|לצלצל|לטלפן) (אליי|לי) / (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|התקשרו|תצלצל|תצלצלי|תצלצלו|תטלפן|תטלפני|תטלפנו) (בבקשה|נא) (אליי|לי)
+en | present | 1 | I feel good.
+  = (אני|) (מרגיש|מרגישה) טוב
+en | present | 1 | I am still here.
+  = אני (עדיין|עוד) [נמצא|נמצאת] (כאן|פה) / אני (כאן|פה) עדיין
+en | present | 1 | We have to find him.
+  = (אנחנו|אנו|) (חייבים|חייבות|צריכים|צריכות|מוכרחים|מוכרחות) למצוא אותו
+en | present | 1 | I should call{phone} her{object}.
+  = (אני|) (צריך|צריכה|אמור|אמורה) (להתקשר|לצלצל|לטלפן) (אליה|לה) / כדאי (שאתקשר|שאצלצל|שאטלפן) (אליה|לה) / כדאי לי (להתקשר|לצלצל|לטלפן) (אליה|לה)
+en | present | 1 | He works{to work} here.
+  = הוא עובד (כאן|פה)
+en | present | 1 | These people{people (noun)} are good.
+  = האנשים (האלה|האלו|הללו) [הם] טובים
+en | present | 1 | You{one person} should talk{to talk} to him.
+  = (אתה צריך|את צריכה|אתם צריכים|אתן צריכות) לדבר (איתו|אליו) / כדאי (לך|לכם|לכן) לדבר איתו / כדאי (שתדבר|שתדברי|שתדברו) איתו
+en | imperative | 1 | Let him talk{to talk}.
+  = (תן|תני|תנו|תיתן|תיתני|תיתנו|תניח|תניחי|תניחו|הנח|הניחי|הניחו) לו לדבר
+en | present | 1 | It is my first day here.
+  = (זה|זהו) היום הראשון שלי (כאן|פה) / היום (זה|הוא|) היום הראשון שלי (כאן|פה)
+en | present | 1 | I love{to love} my life.
+  = (אני|) (אוהב|אוהבת) את (החיים [שלי]|חיי)
+en | present | 1 | We only{only (just)} want to help.
+  = (אנחנו|אנו|) רק (רוצים|רוצות) (לעזור|לסייע) / כל מה (שאנחנו|שאנו) (רוצים|רוצות) (זה|הוא|) לעזור / (אנחנו|אנו) (רוצים|רוצות) רק (לעזור|לסייע)
+en | past | 1 | He said something to me.
+  = (הוא|) אמר (לי משהו|משהו לי)
+en | present | 1 | I work{to work} with her{object}.
+  = (אני|) (עובד|עובדת) (איתה|ביחד איתה|יחד איתה)
+en | present | 1 | I do not feel good.
+  = (אני|) לא (מרגיש|מרגישה) טוב
+en | imperative | 1 | Say it again.
+  = (תגיד|תגידי|תגידו|אמור|אמרי|אמרו|תאמר|תאמרי|תאמרו) (את זה|זאת) (שוב|עוד פעם|פעם נוספת|שנית|שוב פעם) / (תגיד|תגידי|תגידו|אמור|אמרי|אמרו|תאמר|תאמרי|תאמרו) (שוב|עוד פעם|שוב פעם) (את זה|זאת)
+en | present | 1 | Maybe he knows{a fact}.
+  = אולי הוא יודע / (ייתכן|יכול להיות) שהוא יודע / הוא אולי יודע
+en | present | 1 | This is my new house.
+  = (זה|זהו) (הבית החדש שלי|ביתי החדש)
+en | present | 1 | They live{have a home} in a big house.
+  = (הם (גרים|מתגוררים|חיים)|הן (גרות|מתגוררות|חיות)) בבית גדול
+en | present | 1 | What is her{possessive} name?
+  = (מה|מהו) (השם שלה|שמה) / (איך|כיצד) קוראים לה
+en | past | 1 | She told me everything.
+  = (היא|) (סיפרה|אמרה) לי (הכל|את הכל)
+en | past | 1 | It was a good day.
+  = (זה היה|היה|היה זה) יום טוב
+en | past | 1 | It was a long day.
+  = (זה היה|היה|היה זה) יום ארוך
+en | present | 1 | Can I ask{a question} you{one person} something?
+  = (אפשר|אני יכול|אני יכולה|האם אפשר|האם אני יכול|האם אני יכולה|אוכל) לשאול (אותך|אתכם|אתכן) משהו / [האם] (אפשר|אני יכול|אני יכולה) לשאול משהו (אותך|אתכם)
+en | present | 1 | My friend lives{have a home} here.
+  = (החבר|חבר|הידיד) שלי (גר|מתגורר) (כאן|פה) / (החברה|חברה|הידידה) שלי (גרה|מתגוררת) (כאן|פה) / (חברי גר|חברתי גרה) (כאן|פה)
+en | present | 1 | She is a great mother.
+  = היא (אמא|אם) (נהדרת|מצוינת|נפלאה|מעולה|אדירה)
+en | past | 1 | We wanted to stay.
+  = [אנחנו|אנו] רצינו להישאר
+en | present | 1 | I understand you{one person}.
+  = (אני|) (מבין|מבינה) (אותך|אתכם|אתכן)
+en | past | 1 | He came with his father.
+  = (הוא|) (בא|הגיע) (עם|יחד עם|ביחד עם) (אבא שלו|האבא שלו|אביו)
+en | past | 1 | He told me about{a topic} you{one person}.
+  = (הוא|) סיפר לי (עליך|עלייך|עליכם|עליכן|אודותיך)
+en | past | 1 | She came to my house.
+  = (היא|) (באה|הגיעה) (לבית שלי|לביתי|אליי הביתה|אל הבית שלי|אליי)
+en | present | 1 | I do not believe him.
+  = (אני|) לא (מאמין|מאמינה) לו
+en | past | 1 | You{one person} left{go away from} me.
+  = (אתה|את|) (עזבת|נטשת) אותי / (אתם|) (עזבתם|נטשתם) אותי / (אתן|) עזבתן אותי
+en | present | 1 | I have enough{determiner} money.
+  = יש לי (מספיק|די) כסף / יש לי כסף (מספיק|בכמות מספקת) / יש לי די והותר כסף
+en | past | 1 | He left{go away from} his family.
+  = (הוא|) (עזב|נטש) את (המשפחה שלו|משפחתו)
+en | present | 1 | Is there anything I can do?
+  = [האם] יש משהו (שאני יכול|שאני יכולה|שאוכל) לעשות / [האם] אני (יכול|יכולה) לעשות משהו
+en | present | 1 | I do not have a lot of time{time (duration)}.
+  = אין לי הרבה זמן
+en | present | 1 | Someone is here.
+  = (מישהו|מישהי) [נמצא|נמצאת] (כאן|פה) / יש (כאן|פה) (מישהו|מישהי) / יש (מישהו|מישהי) (כאן|פה)
+en | past | 1 | They were not here.
+  = (הם|הן|) לא היו (כאן|פה)
+en | present | 1 | You{one person} never listen.
+  = אתה (אף פעם|לעולם|בחיים) לא (מקשיב|שומע) / את (אף פעם|לעולם|בחיים) לא (מקשיבה|שומעת) / אתם (אף פעם|לעולם|בחיים) לא (מקשיבים|שומעים) / אתן (אף פעם|לעולם|בחיים) לא (מקשיבות|שומעות)
+he | imperative | 1 | בוא{לָבוֹא} איתי.
+  = Come [along] with me
+he | present | 1 | מי את?
+  = Who are you
+he | present | 1 | איפה הוא?
+  = Where is he
+he | present | 1 | אני רוצה לראות אותה{אוֹתָהּ}.
+  = I (want|would like) to see (her|it)
+he | present | 1 | מה הם רוצים?
+  = What do they want
+he | imperative | 1 | תן{נתינה} לי את זה.
+  = Give (it|this|that) to me / Give me (it|this|that)
+he | past | 1 | היא הייתה שם{שָׁם}.
+  = She was [over] there / She has been there
+he | past | 1 | זה היה טוב{תואר} מאוד.
+  = (It|That|This) was (very|really) good
+he | present | 1 | הם לא{שלילה} מכירים אותנו.
+  = They do not know us
+he | present | 1 | אתה יכול לבוא איתי?
+  = (Can|Could) you come [along] with me / Are you able to come with me
+he | imperative | 2 | תגיד לי מה אתה רוצה.
+  = Tell me what you want
+he | present | 1 | למה היא כאן?
+  = Why is she here / What is she here for
+he | present | 1 | אני איתך.
+  = I am with you
+he | present | 1 | זה לא{שלילה} בשבילך.
+  = (This|It|That) is not (for|meant for) you
+he | present | 1 | אני לא{שלילה} רוצה לדעת.
+  = I do not (want|wish) to know
+he | present | 2 | אני יודע מי אתה.
+  = I know who you are
+he | present | 1 | איך אתה יודע?
+  = How do you know [(it|that|this)]
+he | present | 1 | אתה צריך לראות את זה.
+  = You (need to|should|have to|must|have got to) (see|watch) (it|this|that)
+he | present | 1 | אנחנו יכולים לעשות את זה.
+  = We (can|are able to) (do|make) (it|this|that)
+he | present | 1 | מתי{מָתַי} אתה בא?
+  = When (are you|will you be) (coming|coming over) / When do you come
+he | present | 1 | מאיפה אתה?
+  = Where are you from / Where do you come from
+he | imperative | 1 | תסתכל עליי.
+  = Look at me
+he | present | 1 | אני חושב עליך.
+  = I am thinking (about|of) you / I think (about|of) you
+he | present | 1 | הם רוצים עוד.
+  = They want [some] more
+he | past | 1 | לא{שלילה} יכולתי לבוא.
+  = I could not (come|make it) / I was (not able|unable) to (come|make it)
+he | present | 1 | מה אני יכול לעשות?
+  = What can I do / What am I able to do
+he | present | 1 | אני רוצה לתת{נתינה} לך משהו.
+  = I (want|would like) to give you something / I (want|would like) to give something to you
+he | present | 1 | גם היא רוצה לבוא.
+  = She (wants|would like) to come (too|also|as well) / She also (wants|would like) to come / She too (wants|would like) to come
+he | imperative | 1 | קח את זה.
+  = Take (it|this|that)
+he | past | 1 | הכל{הַכֹּל} היה בסדר.
+  = (Everything|It|It all|All) was (okay|fine|all right|good|well) / It was all (okay|fine|all right|good)
+he | present | 1 | אני עושה את זה בשבילך.
+  = I am doing (it|this|that) for you / I do (it|this|that) for you
+he | present | 1 | יש לי משהו בשבילך.
+  = I (have|have got) something for you
+he | present | 1 | אנחנו צריכים אותך.
+  = We need you
+he | present | 1 | הם איתנו.
+  = They are with us
+he | present | 1 | אין להם זמן.
+  = They (do not have|have not got) [any|the] time / They (have|have got) no time
+he | present | 1 | אתה אדם טוב{תואר}.
+  = You are a good (person|man|guy|human being|human)
+he | present | 1 | היא לא{שלילה} רוצה לראות אותי.
+  = She does not (want|wish) to see me
+he | present | 1 | אתה מכיר אותם{אוֹתָם}?
+  = Do you know them / Are you familiar with them
+he | present | 1 | אני צריך ללכת.
+  = I (need to|have to|must|should|have got to) (go|leave)
+he | present | 1 | אני יכול לעזור לך.
+  = I (can|am able to) help you [out]
+he | imperative | 1 | תחכה לי כאן.
+  = Wait [right] here for me / Wait for me [right] here
+he | present | 1 | אני אוהב אותה{אוֹתָהּ}.
+  = I (love|like) (her|it)
+he | past | 1 | הוא אמר לא{תשובה}.
+  = He [has] said no
+he | present | 1 | הם עדיין כאן.
+  = They are still here
+he | present | 1 | היא עובדת איתי.
+  = She (works|is working) with me
+he | imperative | 1 | בבקשה{בְּבַקָּשָׁה}, תעזור לי.
+  = Please, help me [out] / Help me [out], please
+he | present | 1 | אנחנו חייבים למצוא אותה{אוֹתָהּ}.
+  = We (have to|must|need to|have got to) find (her|it)
+he | present | 1 | אלה{אֵלֶּה} האנשים{אֲנָשִׁים} שלי.
+  = (These|Those|They) are my people
+he | present | 1 | אני רק רוצה לעזור.
+  = I (just|only) (want|would like) to help [out]
+he | present | 1 | זה היום{יוֹם} הראשון שלי.
+  = (It|This|That) is my first day
+he | imperative | 1 | תתקשר אליי.
+  = (Call|Phone) me / Give me a (call|ring)
+he | past | 1 | הוא לא{שלילה} אמר כלום.
+  = He (did not say|has not said) (anything|a thing) / He [has] said nothing
+he | present | 1 | אתה צריך לנסות.
+  = You (should|need to|have to|must|ought to) (try|give it a try) [it]
+he | present | 1 | אני לא{שלילה} מרגיש טוב{תואר}.
+  = I do not feel [so|too|very] (well|good) / I am not feeling [so|too|very] (well|good) / I feel unwell
+he | present | 2 | אני בטוח{ודאי} שהוא כאן.
+  = I am (sure|certain) [that] he is here
+he | imperative | 1 | תגיד את זה שוב.
+  = Say (it|that|this) (again|once more|one more time|once again) / Repeat (it|that|this)
+he | present | 1 | אולי היא יודעת.
+  = (Maybe|Perhaps) she knows / She (might|may) know
+he | present | 1 | זה הבית החדש שלנו.
+  = (This|It|That) is our new (house|home)
+he | present | 1 | איך קוראים{בקול} לו?
+  = What is (his name|he called) / What do (they|you) call him
+he | past | 1 | הוא סיפר לי הכל{הַכֹּל}.
+  = He [has] told me (everything|it all|all of it)
+he | present | 1 | אני תמיד כאן.
+  = I am always [around|right] here
+he | past | 1 | זה היה יום טוב{תואר}.
+  = (It|That|This) was a (good|nice) day
+he | past | 1 | זה היה יום ארוך.
+  = (It|That|This) was a long day / (It|This) has been a long day
+he | present | 1 | אני יכול לשאול{שאלה} אותך משהו?
+  = (Can|May|Could) I ask you something
+he | present | 1 | היא אמא נהדרת.
+  = She is (a (great|wonderful|terrific|fantastic|lovely)|an (amazing|excellent|awesome)) (mother|mom|mum)
+he | past | 1 | רצינו לעזור.
+  = We wanted to help [out]
+he | present | 1 | אני מבין אותה{אוֹתָהּ}.
+  = I (understand|get) (her|it)
+he | past | 1 | הוא בא עם חבר{ידיד}.
+  = He (came|has come|comes|is coming) [here|over] with a friend [of his]
+he | present | 1 | אני לא{שלילה} מאמין לך.
+  = I do not believe you
+he | present | 1 | יש לנו מספיק{כמת} זמן.
+  = We (have|have got) (enough|sufficient|plenty of) time
+he | present | 1 | הם גרים שם{שָׁם}.
+  = They (live|are living|reside) [over] there
+he | past | 1 | היא עזבה אותו{כינוי גוף}.
+  = She [has] left him
+he | present | 1 | אני שומע אותך.
+  = I (hear|can hear) you
+he | present | 1 | הוא גר עם אבא שלו{שֶׁלּוֹ}.
+  = He (lives|is living|lived|was living) with his (father|dad)
+he | present | 1 | אני רוצה להישאר כאן.
+  = I (want|would like) to (stay|remain) [right] here
+he | present | 1 | אני צריך עוד כסף{תשלום}.
+  = I need [some] more money / I need (additional|extra) money
+he | present | 1 | היא ילדה טובה{תואר}.
+  = She is a good (girl|kid|child)
+he | past | 1 | שום דבר לא{שלילה} קרה{קָרָה}.
+  = Nothing [has] happened
+he | present | 1 | אני לא{שלילה} שומע כלום.
+  = I (do not|can't) hear (anything|a thing) / I hear nothing / I can hear nothing
+he | present | 1 | זה המקום{אתר}.
+  = This is the place / (That|It) is the place
+he | present | 1 | אני יודע את השם{שֵׁם} שלך.
+  = I know your name
+he | present | 1 | אנחנו אוהבים את הבית החדש.
+  = We (love|like) the new (house|home)
+he | past | 1 | הם היו איתי.
+  = They were with me / They have been with me
+he | present | 1 | הוא תמיד אומר את זה.
+  = He always says (that|this|it) / He is always saying (that|this|it)
+he | past | 1 | לא{שלילה} רציתי לבוא.
+  = I did not (want|wish) to come

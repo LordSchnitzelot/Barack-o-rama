@@ -23,7 +23,7 @@ normalize = B.normalize
 UNTAGGED = {'en': ['the', 'a', 'an', 'is', 'am', 'are', 'it', 'and', 'in', 'at', 'will', 'do', 'does', 'to', 'of',
                    'have', 'has', 'had', 'did', 'there'],
             'he': ['את', 'של', 'אל', 'יש', 'אין', 'לי', 'לך', 'לו', 'לה', 'לנו', 'לכם', 'להם', 'בי', 'בך', 'בה', 'אליי', 'אליך',
-                   'עליי', 'עליך', 'על']}
+                   'עליי', 'עליך', 'על', 'להפוך', 'צדק', 'בעוד']}
 PREFIXES = ['ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש', 'וה', 'וב', 'ול', 'ומ', 'וכ', 'וש', 'שה', 'שב', 'של', 'כש', 'מה', 'לה', 'בה', 'כה']
 MAX_WORDS = 4
 
@@ -62,6 +62,13 @@ def tag(lang, text, hints, by_form, tenses):
         for n in range(min(MAX_WORDS, len(toks) - i), 0, -1):
             forms = [' '.join(toks[i:i + n])]
             if lang == 'he': forms += [p_strip for p in PREFIXES if forms[0].startswith(p) for p_strip in [forms[0][len(p):]] if p_strip]
+            # "While" is בזמן ש, and the ש is written together with the next word: בזמן שהיא.
+            if lang == 'he' and i + n < len(toks) and toks[i + n].startswith('ש'):
+                forms = [f + ' ש' for f in forms if f + ' ש' in by_form] or forms
+            # הַשָּׁבוּעַ in סוף השבוע ("the weekend"): only where the label names the entry, because
+            # היום הראשון ("the first day") is not יום ראשון ("Sunday").
+            if lang == 'he' and n > 1 and toks[i + n - 1].startswith('ה') and i + n - 1 in hints:
+                forms += [' '.join(f.split(' ')[:-1] + [f.split(' ')[-1][1:]]) for f in forms]
             found = [c for c in (list({w['id']: w for w in by_form.get(f, [])}.values()) for f in forms) if c]
             if found:
                 # The word as written comes first. A label picks the entries it names, also from a
@@ -79,8 +86,10 @@ def tag(lang, text, hints, by_form, tenses):
             if toks[i] in UNTAGGED[lang]: i += 1; continue
             raise ValueError('"%s" is not in the dictionary' % raw[i])
         n, cands = hit
-        if toks[i] in UNTAGGED[lang] and n == 1 and len(cands) > 0 and lang == 'en' and toks[i] in ('do', 'does', 'will', 'is', 'am', 'are'):
-            i += 1; continue   # helper verbs stay untagged
+        # Helper verbs stay untagged, and so do לך "to you" and בי "in me", which are not "go!" and "bye"
+        # unless a label says so.
+        if n == 1 and i not in hints and toks[i] in {'en': ('do', 'does', 'will', 'is', 'am', 'are'), 'he': ('לך', 'בי')}[lang]:
+            i += 1; continue
         # The same spelling as a past form and as another verb form (צחקו): the sentence's tense decides.
         if len(cands) > 1 and all(w['verbForm'] for w in cands):
             want = 'past' if 'past' in tenses else 'infinitive'

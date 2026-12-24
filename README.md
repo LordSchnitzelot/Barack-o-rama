@@ -49,7 +49,7 @@ microphone and voice, and checks about 70 things (add `--shots` to save screensh
 ## The dictionary and sentences
 
 `packs/en-he/drills/` holds the Drills content: 4,595 English entries in 3,858 meaning groups, and
-1,642 tagged sentences (823 English, 819 Hebrew) with their right answers. Drills need nothing else:
+1,811 tagged sentences (907 English, 904 Hebrew) with their right answers. Drills need nothing else:
 no AI and no API key. The content is built from the readable files in `packs/en-he/drills/source/` by
 `tools/build-dictionary.py` and `tools/build-sentences.py`; see
 [docs/drills-data-format.md](docs/drills-data-format.md). Entries a person should check are listed in
@@ -64,7 +64,7 @@ no AI and no API key. The content is built from the readable files in `packs/en-
 | 3. Chat mode | Done: Show/Hide subtitles, replay and slower buttons, corrections setting, "Show translation?" |
 | 4. Profile on the device | Done: My words with scores in IndexedDB |
 | 5. Session summary and weak spots | Done |
-| 6. Drills content | Done: a dictionary of about 3,900 meaning groups and 1,642 sentences |
+| 6. Drills content | Done: a dictionary of about 3,900 meaning groups and 1,811 sentences |
 | 7. Drills mode | Done |
 | 8. Settings, backup, PWA, Hebrew UI | Done: Hebrew interface, tutor voice choice, backup export and import, home-screen install |
 | 9. Levantine Arabic | Not yet (needs a listening test by a person first) |

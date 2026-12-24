@@ -333,9 +333,11 @@ function checkWord(data, prompt, answer) {
   if (plain.some(w => madeOf(E, right, w))) return { result: 'right', matched: null, want: null };
 
   const form = want => ({ result: 'form', matched: null, want });
-  /* "the book", and הספר, where "the" is a letter of the word itself. */
-  const withThe = after(E.the).concat(said.flatMap(w => [...E.the].filter(x => E.attached.includes(x) && w[0].startsWith(x)).map(x => [w[0].slice(x.length), ...w.slice(1)])));
-  if (withThe.some(w => w[0] && madeOf(E, right, w))) return form('noThe');
+  /* "the book", and הספר, where "the" is a letter of the word itself. It may also be in a later word:
+     בית הספר, הטלפון הנייד. */
+  const letters = [...E.the].filter(x => E.attached.includes(x));
+  const without = words => words.reduce((ways, w) => ways.flatMap(way => [w, ...letters.filter(x => w.startsWith(x) && w !== x).map(x => w.slice(x.length))].map(x => [...way, x])), [[]]).slice(1);
+  if (after(E.the).concat(said.flatMap(w => w.length > 4 ? [] : without(w))).some(w => madeOf(E, right, w))) return form('noThe');
   const other = otherForm === undefined ? [] : data.dicts[lang][otherForm] || [];
   const near = new Set(group.flatMap(e => e.seenAs || []).concat(other.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
   if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(verbForm || (pos === 'noun' ? 'singular' : 'basic'));

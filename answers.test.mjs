@@ -108,6 +108,19 @@ test('words: "a book" is fine, "the book" is another word', () => {
   assert.equal(c(en(5), 'הלך'), 'right'); // this ה is part of the word
 });
 
+test('words: a Hebrew "the" in the second word (בית הספר) is asked for without it too', () => {
+  const d = sample();
+  d.dicts.en[90] = [{ text: 'school', pos: 'noun' }];
+  d.dicts.he[90] = [{ text: 'בֵּית סֵפֶר', pos: 'noun', forms: ['בית ספר'] }];
+  d.dicts.en[91] = [{ text: 'cell phone', pos: 'noun' }];
+  d.dicts.he[91] = [{ text: 'טֵלֵפוֹן נַיָּד', pos: 'noun', forms: ['טלפון נייד'] }];
+  const c = checker(d);
+  assert.equal(c(en(90), 'בית ספר'), 'right');
+  assert.equal(c(en(90), 'בית הספר'), 'form:noThe');
+  assert.equal(c(en(91), 'הטלפון הנייד'), 'form:noThe');
+  assert.equal(c(en(90), 'בית החולים'), 'wrong');
+});
+
 test('words: the way speech recognition writes things', () => {
   const c = checker(sample());
   assert.equal(c(he(7), 'sun'), 'right'); // sounds the same as "son"

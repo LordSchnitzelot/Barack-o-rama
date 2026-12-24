@@ -137,6 +137,8 @@ top of the file, in `untaggedWords`: for English "the", "a", "is", "it", "and", 
 a few more; for Hebrew את, של, יש, אין, לי, על and a few more. Some of them are only sometimes a grammar
 word: "did" is the verb "to do" in "I did it", and only a helper in "Did you sleep?". In
 `sentences.txt` such a word gets the label `{-}` where it needs no tag: `Did{-} you sleep?`.
+The Hebrew לך ("to you") and בי ("in me") never get a tag without a label, because without one they
+would be taken for "go!" and "bye".
 
 **Difficulty** starts at 1 and adds points: rarest word rank over 100 (+1), over 300 (+2), over
 1000 (+3); more than 5 words (+1), more than 8 (+2), more than 12 (+3); any tense other than present
@@ -228,7 +230,7 @@ need a person's judgment live in plain text files that anyone can read and corre
 | `packs/en-he/drills/source/phrase-counts.txt` | How often each English phrase is said in one million subtitle lines. Written by `tools/count-phrases.py`, not by hand. |
 | `packs/en-he/drills/source/rarer-meanings.txt` | Meanings that a common spelling has only part of the time ("fine", the money you pay: 1%), so they do not come too early. |
 | `packs/en-he/drills/source/say-as.txt` | Spellings for the voice (`sayAs`), for words it misreads when they stand alone. |
-| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. New sentences go at the end of the file. |
+| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. After two words it can name the pair without its "the": `בסוף השבוע{סוֹף שָׁבוּעַ}` is "weekend". A pair that ends in ש (`בזמן ש`, "while") is found by itself in `בזמן שהיא`. New sentences go at the end of the file. |
 
 `tools/build-dictionary.py` fills in everything else from the sources in spec 3.3: the nikkud, every
 Hebrew past form, the infinitive, present and future forms, feminine and plural forms (English
