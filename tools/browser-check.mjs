@@ -314,8 +314,12 @@ async function main() {
   check('Chat: every sentence plays to the end, in order', audio.played.join() === 'play,end,play,end,play,end', audio.played.join(', '));
   check('Chat: the later sentences are prepared while the first plays', audio.synth.map(x => x.text).join('|') === tutorReply.sentences.map(x => x.en).join('|') && audio.synth[2].at - audio.synth[0].at < 600);
   /* Stopping: the mic stops the tutor, and a sentence still being made is not played afterwards. */
-  await page.evaluate(() => { window.__audio.length = 0; });
-  await page.click('.sent .ic[data-a="target"]');
+  /* The page itself makes the second tap, soon after the first: two clicks from here can be far apart on a busy computer. */
+  await page.evaluate(() => {
+    const play = document.querySelector('.sent .ic[data-a="target"]');
+    window.__audio.length = 0;
+    play.addEventListener('click', () => setTimeout(() => play.click(), 120), { once: true });
+  });
   await page.click('.sent .ic[data-a="target"]');
   await page.waitForFunction(() => window.__audio.includes('end'), null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(500);

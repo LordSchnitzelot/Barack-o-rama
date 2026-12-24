@@ -45,7 +45,8 @@
   in all four, in both interface languages and on a small phone (360×640). A look never needs its own code in the
   screens: it follows what happens through attributes on `<body>` such as `data-mic` (the list is in `looks.js`).
 - The owner's wishes for the looks: no pencil in Scrapbook; the lights of Aurora are slow and soft and never
-  flicker, also while someone speaks; no retro-futurism.
+  flicker, also while someone speaks; no retro-futurism; "Not quite" in Drills never comes in like the learner's
+  words (written, in Scrapbook), so it stands out from them.
 - The learner's words come in one by one while they speak, each look in its own way (`showHeard` in `shell.js`,
   `.heard` in `looks/<look>.css`). The tutor's words do not light up while they are read aloud: Phonon does not
   tell when each word starts, so it would be a guess (the owner asked for the learner's words only).
