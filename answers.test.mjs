@@ -58,7 +58,7 @@ test('normalize: lowercase, punctuation and nikkud removed', () => {
 test('words: labels, synonyms and accepted forms', () => {
   const c = checker(sample());
   assert.equal(c(en(4), 'אלה'), 'right');
-  assert.equal(c(en(4), 'עטלף'), 'wrong'); // the other "bat"
+  assert.equal(c(en(4), 'עטלף'), 'meaning'); // the other "bat"
   assert.equal(c(he(4), 'bat'), 'right'); // the label is not needed
   assert.equal(c(en(2, 1), 'גדולות'), 'right'); // any gender and number
   assert.equal(c(en(5), 'הלכתי'), 'right'); // any person
@@ -253,6 +253,17 @@ function question(lang, text) {
 }
 const sentence = text => real.sentences.find(s => s.text === text) || assert.fail('no such sentence: ' + text);
 const right = (text, answer) => A.checkSentenceAnswer(real, sentence(text), answer);
+
+test('words: the answer for another meaning of a word is not right, and says so', () => {
+  const c = checker(real), ask = question;
+  assert.equal(c(ask('en', 'to lose (no longer have)'), 'להפסיד'), 'meaning');
+  assert.equal(c(ask('en', 'to lose (no longer have)'), 'לאבד'), 'right');
+  assert.equal(c(ask('en', 'lost (not win)'), 'איבדנו'), 'meaning');
+  assert.equal(c(ask('en', 'to play (music)'), 'לשחק'), 'meaning');
+  assert.equal(c(ask('en', 'free (not busy)'), 'חופשי'), 'right'); // both words say it
+  assert.equal(c(ask('he', 'well'), 'good'), 'meaning'); // טוֹב (תואר הפועל)
+  assert.equal(c(ask('en', 'to lose (no longer have)'), 'לשתות'), 'wrong');
+});
 
 test('every shown answer of every sentence is accepted', () => {
   for (const s of real.sentences) for (const a of A.plainAnswers(s.answers, 50)) assert.ok(A.checkSentenceAnswer(real, s, a), `${s.text}: ${a}`);

@@ -33,7 +33,7 @@ herself|pron|את עצמה, בעצמה, לעצמה|itself
 ourselves|pron|את עצמנו, בעצמנו, לעצמנו|
 themselves|pron|את עצמם, בעצמם, לעצמם, עצמן, את עצמן, בעצמן|
 this|pron|הזה, הזאת, הזו, זהו, זוהי|it, that, this one
-that (over there)|pron|זה, זאת, זו, הזה, הזאת, ש, כי, אשר|that one
+that (over there)|pron|זה, זאת, זו, הזה, הזאת|that one
 these|pron|האלה, האלו, הללו|those, these ones
 those|pron|אלה, אלו, האלה, האלו, הללו|those ones
 someone + somebody|pron|איזה מישהו|anybody
@@ -46,18 +46,18 @@ everything|pron|כל דבר, כל הדברים|all, it all, all of it
 nothing|pron|לא כלום, אף דבר|anything, not anything, nothing at all
 each other|pron|אחד את השני, אחת את השנייה, אחת את השניה, זה לזה, אחד לשני, זו את זו, אחד עם השני, זה עם זה, האחד את השני|one another
 other|adj|שני, השני, נוסף|another, different, else
-another (one more)|det|עוד אחד, עוד אחת, אחר, אחרת, נוסף, נוספת|more, one more, still, another one, else
+another (one more)|det|עוד אחד, עוד אחת, נוסף, נוספת|more, one more, still, another one, else
 all|det|הכל, הכול, כולם, כולן, כולו, כולה|each, any, whole, the whole, entire
 every|det|כל אחד, כל אחת|
 each|det|כל, לכל אחד|everyone, everybody, each one, every one, anyone, every
-some (a few)|det|קצת, מעט, חלק, חלק מ, אחדים, אחדות, מספר, איזשהו, איזושהי|few, a number of, a couple of
+some (a few)|det|קצת, מעט, חלק, חלק מ, אחדים, אחדות, מספר|a number of, a couple of
 several (some)|det|מספר, אחדים, אחדות, כמה וכמה|
 many|det|רבים, רבות, המון, מלא|a lot, a lot of, lots, lots of, plenty, plenty of
 much|det|המון, רב, מאוד, מלא|
 few|det|כמה, קצת, אחדים, אחדות, מעטים, מעטות, מספר|a little, little, a bit, a bit of, not many, not much, some
 both|det|שני, שתי, שנינו, שתינו, שניכם, גם וגם|both of them, the two of them, the two
 enough|det|די, דיי|sufficient, sufficiently
-more|det|עוד|anymore, any more
+more|det|עוד|
 less|det||fewer, minus
 most|det|הכי, ביותר, הרוב, מרבית, רובם, רובן|majority, the majority, most of
 own (belonging to)|adj|משלו, משלי, משלך, משלה, משלנו, משלהם, עצמי, שלי, שלו|his own, of his own, my own, his
@@ -102,14 +102,14 @@ like (similar to)|prep|כ, דומה, דומה ל, כאילו|as, similar to, suc
 because|conj|בגלל, משום ש, מאחר ש, מכיוון ש, כיוון ש, היות ש, היות ו, כיוון, משום, מפני|since, that, as, for
 but|conj|אך, אולם, אלא, אלא ש, ברם|however, though, yet, although
 if|conj|אילו, במידה ו, האם, לו|whether, in case
-so (therefore)|conj|לכן, כך ש, על כן, ולכן, אז ככה, ובכן|then, therefore, thus, well
+so (therefore)|conj|לכן, כך ש, על כן, ולכן, אז ככה, ובכן|then, therefore, thus
 so (very)|adv|כה, כך|so much, so many, that much, such
 also|adv|גם כן, כמו כן, בנוסף, אף|as well, even
 too (also)|adv|גם כן, בנוסף, אף|
 too (more than enough)|adv|מדי, מידי, יותר מידי|too much, too many
 very|adv|ממש, מאד, ביותר, נורא|a lot, really, very much, so, highly, greatly
 really|adv|ממש, ברצינות, מאוד, לגמרי|truly, indeed, seriously, actually, honestly, for real, in truth
-just (only)|adv|פשוט, בדיוק, הרגע, עכשיו, בלבד, זה עתה|merely, solely
+just (only)|adv|פשוט, בלבד|merely, solely
 only (just)|adv|בלבד, אך ורק|
 not|adv|אל, אין, אינו|do not
 no|intj|אין|nope, nah
@@ -125,7 +125,7 @@ still|adv|עוד, בכל זאת, עד עכשיו|
 yet (until now)|adv|עוד, כבר, בינתיים, עוד לא, עדיין לא, עד עכשיו|
 now|adv|כעת, כרגע, עתה, ברגע זה|at the moment, currently, at this moment
 right now|adv|כעת, כרגע, עתה, מיד, מייד, ממש עכשיו, בדיוק עכשיו, עכשיו מיד|
-then (at that time)|adv|אחר כך, ואז, לאחר מכן, באותו זמן, אחרי זה, אם כן|back then, at that time
+then (at that time)|adv|ואז, באותו זמן|back then, at that time
 here|adv|הנה, לכאן, לפה|over here, in here, right here
 there|adv|לשם, שמה|over there, in there, out there
 today|adv|כיום|
@@ -142,7 +142,7 @@ almost + nearly|adv|קרוב ל, בקירוב, כמעט ש|just about, close to
 even|adv|גם, אף, ואפילו|even if
 together|adv|ביחד עם, יחדיו|jointly, together with
 alone|adv|לבדי, לבדו, לבדה, לבדך, ביחידות|by myself, by yourself, by himself, by herself, on my own, on his own, by itself, on your own, solo, by oneself
-away (at a distance)|adv|משם, מכאן, מפה, הלאה, במרחק, מרחוק, הרחק|far away, at a distance, a long way off, a long way, distant
+away (at a distance)|adv|משם, מכאן, מפה, הלאה, במרחק, מרחוק, הרחק|far away, at a distance, a long way off, a long way
 back|adv|חזרה, אחורה, לאחור, בחזור|in return, backwards, backward
 up|adv|מעלה, כלפי מעלה, אל על, מעל|above, upwards, upward, on top, at the top, up there
 down|adv|מטה, כלפי מטה, מתחת|below, downwards, downward, at the bottom, down there
@@ -152,10 +152,10 @@ everywhere|adv|בכל המקומות, לכל מקום, בכל מקום ומקו�
 somewhere|adv|במקום כלשהו, באיזשהו מקום, היכן שהוא, איפה שהוא, לאנשהו, לאן שהוא, באיזה מקום, איזשהו מקום, במקום מסוים|someplace, anywhere, some place, in some place
 nowhere|adv|לשום מקום, שום מקום, באף מקום, אף מקום|anywhere, not anywhere, no place
 anywhere|adv|איפשהו, בשום מקום, לכל מקום, לשום מקום, לאנשהו, איפה שהוא, לאן שהוא, במקום כלשהו, באיזשהו מקום, היכן שהוא, איפה שרוצים|any place, in any place, wherever
-far|adv|הרחק|far away, distant, a long way
+far|adv|הרחק|far away, a long way
 quite|adv|למדי, מאוד, לגמרי, ממש, דיי|pretty, fairly, enough, kind of, rather
 rather (fairly)|adv|למדי, דיי|pretty, enough, kind of, quite
-enough (to a sufficient degree)|adv|די, דיי, למדי|sufficiently
+enough (to a sufficient degree)|adv|די, דיי|sufficiently
 exactly|adv|במדויק, ממש, בדיוק כך|precisely, just, accurately
 actually|adv|באמת, בפועל, לאמיתו של דבר, לאמתו של דבר, בעצם, למעשה|in fact, as a matter of fact, essentially, in reality, in effect, in essence
 basically|adv|בעיקרון, ביסודו של דבר, למעשה, במהות, בעקרון, בגדול|
@@ -175,7 +175,7 @@ completely + totally|adv|לחלוטין, ממש, באופן מוחלט, כליל
 seriously|adv|באמת, ברצינות רבה, במלוא הרצינות, באופן רציני|really, for real, in earnest
 of course|adv|בטח, בוודאי, ודאי, מובן, ברור ש, כמובן ש, ודאי ש, מובן מאליו|naturally, obviously, certainly, sure, definitely
 please|intj|אנא, נא, בבקשה ממך|you are welcome, here you go, here you are
-thank you + thanks (polite word)|intj|תודה רבה, תודה לך, תודה לכם, רב תודות, המון תודה|thank you very much, many thanks, thanks a lot, thank you so much
+thank you + thanks (polite word)|intj|תודה לך, תודה לכם|
 sorry|intj|אני מצטער, אני מצטערת, מצטער, מצטערת, סליחה ממך, מתנצל, מתנצלת, אני מתנצל, אני מתנצלת|pardon, pardon me, forgive me, i am sorry, my apologies, apologies
 excuse me|intj|סלח לי, סלחי לי, תסלח לי, תסלחי לי, תסלחו לי, סלחו לי, במחילה|
 hello|intj|היי, הלו, אהלן, הי, ברוך הבא, שלום לך|hi, hey, goodbye, bye, hello there
@@ -185,7 +185,7 @@ bye|intj|להתראות, שלום, ביי ביי, יאללה ביי|goodbye, bye
 OK + okay|intj|אוקיי, אוקי, טוב, סבבה, בסדר גמור, אוקיי בסדר, אוקיי טוב|alright, o k, it is okay, that is fine
 fine (okay)|intj|טוב, בסדר גמור, סבבה, אוקיי, יפה|
 all right|intj|טוב, בסדר גמור, סבבה, אוקיי, אוקי|
-well (in a good way)|adv|היטב, יפה, כהלכה, כמו שצריך|good, nicely
+well (in a good way)|adv|היטב, יפה, כהלכה, כמו שצריך|nicely
 wow|intj|ואו, וואוו, וואי, יואו|whoa
 welcome|intj|ברוכות הבאות, ברוכים הבאים, ברוכה הבאה, ברוך הבא לך|
 good morning|intj|בוקר אור, בוקר טוב לך|morning
@@ -239,17 +239,17 @@ help|v|לסייע, להועיל|assist, aid
 happen|v|להתרחש|occur, take place
 work|v|לפעול, לתפקד|
 wait + wait for|v|להמתין|await
-stop (not move)|v|להפסיק, להיעצר, לחדול|halt, come to a stop
+stop (not move)|v|להיעצר|halt, come to a stop
 leave (go away from)|v|לצאת, ללכת|abandon, go away, depart
-quit (stop doing a job)|v|להתפטר, לפרוש, להפסיק, לוותר|
-keep (not give away)|v|להשאיר, להמשיך, להחזיק|save, preserve, maintain, retain, hold on to, store
+quit (stop doing a job)|v|להתפטר, לפרוש, להפסיק|
+keep (not give away)|v|להשאיר, להחזיק|save, preserve, maintain, retain, hold on to, store
 put|v|להניח|place, set, lay
 start|v|לפתוח, להתניע|commence
 begin|v|לפתוח|
 stay|v|לשהות, להתארח|be left
 live (have a home)|v|להתגורר|reside, dwell
 live (be alive)|v||be alive, exist
-meet (see someone)|v|להיפגש, להכיר, להיתקל|encounter, run into, meet up
+meet (see someone)|v|להיפגש, להיתקל|encounter, run into, meet up
 listen|v|לשמוע, להאזין|listen to
 hear|v||listen, listen to
 understand|v||comprehend, grasp
@@ -257,12 +257,12 @@ die|v|להיפטר, לגווע|pass away
 ask (a question)|v|לברר|
 ask (for something)|v||request, ask for
 kill|v|לרצוח, להמית, לחסל, לקטול|slay
-turn (change direction)|v|להסתובב, להפוך, לסובב|turn to
+turn (change direction)|v|להסתובב, לסובב|turn to
 try|v|להשתדל, להתאמץ|attempt, try out
 move (change position)|v|להזיז, לנוע|budge, shift
 move (to a new home)|v|להעתיק מגורים|relocate, move house, move home, move apartments
 hold|v|לאחוז, לתפוס|keep, hold on, grasp
-play (a game)|v|לנגן|act
+play (a game)|v||act
 believe|v||have faith
 remember|v|להיזכר|recall, recollect
 hope|v|לייחל|
@@ -274,7 +274,7 @@ sleep|v||be asleep
 eat|v|לסעוד|
 sit|v|להתיישב|sit down
 stand|v||stand up
-change (make different)|v|להשתנות, להחליף, להתחלף|alter, modify
+change (make different)|v|להחליף|alter, modify
 close|v||shut
 open|v|להיפתח|
 hurt (cause pain)|v|להכאיב, לכאוב, לפצוע, להזיק|harm, hit, injure, offend, damage, wound, insult
@@ -302,7 +302,6 @@ pick|v|לקטוף, לברור|
 choose|v|לברור|select, elect
 promise|v|להתחייב|guarantee, assure
 throw|v|להשליך, להטיל, להעיף|toss, throw away, throw out, cast
-win (beat the others)|v|לזכות|
 beat (defeat)|v|להביס, לגבור|defeat
 fall|v|לצנוח|
 drive|v|לנסוע, להסיע|
@@ -325,18 +324,18 @@ drop|v|לשמוט|knock down, knock over, bring down, overthrow, throw down, mak
 wear|v|לנעול, לחבוש, להרכיב, לענוד, לגרוב|
 put on (clothes)|v|לנעול, לחבוש, להרכיב, לענוד, לגרוב, לשים, להלביש|get dressed in, dress in
 enjoy|v|להינות, לאהוב|have fun, have a good time
-return (come back)|v|לשוב, להחזיר|get back
+return (come back)|v|לשוב|get back
 come back + go back|v|לשוב|
 offer|v||propose
 suggest|v|להמליץ|
-pass (go past)|v|לחלוף, להעביר, לעבור|go past, go by, pass by, walk past, move past
+pass (go past)|v|לחלוף, לעבור|go past, go by, pass by, walk past, move past
 clean|v||clean up, cleanse
 grow|v|לצמוח, לגדל|get bigger, get big, become bigger
 grow up|v|להתבגר|
 notice|v|להבחין|
 pay attention|v|להקשיב, להתרכז|take notice, note
 wake up|v|לקום, להעיר|wake, awaken, awake
-hide (so nobody finds you)|v|להתחבא, להסתיר, להחביא|be hidden
+hide (so nobody finds you)|v|להתחבא|be hidden
 finish|v|לגמור, להשלים|end, complete, conclude
 cry|v||weep
 become|v|להפוך, להיעשות|turn into, get, turn, change into
@@ -357,22 +356,21 @@ relax|v|לנוח, להשתחרר, להרגיע|chill, chill out, cool down, sett
 calm down|v|להרגיע|
 teach|v|להורות|instruct, educate, tutor
 taste|v||try, sample
-serve (food or drinks)|v|לשרת|submit, hand in, present, file, hand over
+serve (food or drinks)|v||submit, hand in, present, file, hand over
 accept|v|להסכים|agree to
 burn|v|להישרף, לבעור, לצרוב, לבער|
 appreciate|v|להוקיר|estimate, value, evaluate, respect, assess, admire, esteem
 owe|v||have to, be obligated, must, be obliged, be in debt
-joke|v|להתבדח, להתלוצץ, לספר בדיחה, לספר בדיחות|kid, laugh, be kidding, be joking
+joke|v|להתבדח, להתלוצץ, לספר בדיחה, לספר בדיחות|kid, be kidding, be joking
 destroy|v|להשמיד, להחריב|demolish, wreck, damage, spoil
 ruin|v|לקלקל, להחריב|
 refuse|v|לדחות|decline
-wash (not clothes)|v|לרחוץ, לכבס, להתרחץ, להתקלח|rinse
+wash (not clothes)|v|לרחוץ, להתרחץ|rinse
 cook|v|להתבשל|
 add|v|לחבר|
 consider|v|להתחשב, לקחת בחשבון, להחשיב, להתייחס|weigh
 build|v|להקים|construct
-lose (no longer have)|v|להפסיד|misplace
-fly (by plane)|v|לעוף, להטיס|
+lose (no longer have)|v||misplace
 smell|v|להסריח, לרחרח|sniff
 forgive|v|למחול|pardon, excuse
 decide|v|להכריע|
@@ -387,7 +385,7 @@ come in|v|לבוא|
 allow|v|לאפשר, להתיר|permit, let, authorize
 vote|v|לבחור|cast a vote
 copy|v|לחקות, לשכפל, להכין עותק|duplicate
-raise (lift)|v|לגדל, להעלות|
+raise (lift)|v|להעלות|
 pick up (lift)|v|לאסוף|hold up
 pick up (collect someone)|v|לקחת|gather, assemble
 collect|v|לגבות, לקבץ|
@@ -416,7 +414,6 @@ blow|v|לפוצץ, לנשב, לתקוע|exhale, blow out, breathe out
 lead|v|להנהיג, לנהל|guide, transport, conduct
 join|v|לחבר, לצרף, להתחבר|join in, accompany
 handle|v|להתמודד, להסתדר, להתעסק|
-treat (give medical care)|v|להתייחס|
 take care of|v|לדאוג ל, לשמור על, לטפל ב, לדאוג, לשמור|care for, deal with, look after, nurse
 arrest|v|לאסור|detain
 escape + run away|v|להימלט|flee, get away, run off
@@ -425,10 +422,10 @@ roll|v|להתגלגל|
 apologize|v|לבקש סליחה|say sorry, be sorry
 cross|v|לעבור|go across, traverse
 waste|v||squander, spend
-guard|v|להגן, לאבטח, לשמור על|protect, watch over, keep, watch, defend
+guard|v|להגן, לאבטח, לשמור על|protect, watch over, watch, defend
 protect|v|לשמור, לשמור על|defend, guard
 practice|v|לתרגל, לעסוק|
-train (practice a skill)|v|לאמן|exercise
+train (practice a skill)|v||exercise
 work out (exercise)|v|להתעמל, לעשות כושר, לעשות ספורט, לעשות אימון|
 ride|v|לנסוע|
 climb|v|לעלות|
@@ -472,13 +469,13 @@ sit down|v|לשבת|sit, take a seat, have a seat
 go out|v|לבלות|exit, come out, go outside
 leave (go out of)|v|לעזוב, ללכת|
 come on|intj|בוא, בואי, בואו, נו, בחייך, נו כבר, נו באמת, תתקדם|let us go, go ahead, go on, go
-give up (stop trying)|v|להיכנע, להתייאש, להרים ידיים, להפסיק|concede, surrender, forgo, relinquish
+give up (stop trying)|v|להיכנע, להתייאש, להרים ידיים|concede, surrender, forgo, relinquish
 give back|v|לתת בחזרה, להשיב|return, put back, take back, restore, bring something back
 bring back|v|להביא בחזרה, להשיב, להביא חזרה|
 figure out|v|לפענח, לגלות, לפתור|
 realize|v|לקלוט, להיות מודע, להבחין, לתפוס, להגשים|
 look up to|v|להעריך|admire, adore, worship, idolize
-look after|v|לטפל, להשגיח, להשגיח על, לטפל ב, לדאוג ל, לשמור על, לדאוג|watch over, take care of, guard, care for, babysit, keep an eye on, watch, mind
+look after|v|לטפל, להשגיח, להשגיח על, לטפל ב, לדאוג ל, לשמור על, לדאוג|watch over, take care of, care for, babysit, keep an eye on, watch, mind
 take off (clothes)|v|להסיר, לפשוט, להתפשט, לחלוץ, לפשוט בגדים|remove, strip off
 turn on|v|להפעיל, לפתוח|light, switch on, ignite, light up, start
 turn off|v|לסגור, להפסיק|switch off, put out, extinguish, shut off, shut down, turn out
@@ -533,7 +530,7 @@ gentleman|n|גנטלמן, גבר|mister, mr, sir, lord, master
 sir|n|אדון, המפקד|mister, mr, my lord, my master
 neighbor|n|שכנה|neighbour
 guest|n|אורחת|visitor
-stranger|n|אדם זר, זרה|foreigner, foreign, alien
+stranger|n|אדם זר, זרה|foreigner, alien
 boss|n|מנהל, בוסית, מנהלת|manager, chief
 team|n|צוות, נבחרת|
 group|n|חבורה|
@@ -629,7 +626,7 @@ lock|n||padlock
 box|n|ארגז, תיבה, קרטון, להתאגרף|can, tin
 bag|n|שקית, שק, תיק יד|file, case, handbag, purse, portfolio
 glass (for drinking)|n||mug
-cup (small, with a handle)|n|ספל, גביע|
+cup (small, with a handle)|n|ספל|
 picture|n|ציור, תצלום|
 photo|n|צילום, תצלום|photograph
 image|n|דימוי, תדמית, דמות, צלם|
@@ -641,7 +638,7 @@ tool|n|מכשיר, כלי עבודה|instrument, utensil, vessel, dish
 paper|n|דף, עיתון|
 letter (of the alphabet)|n||sign, signal
 letter (a message)|n|איגרת|
-card (to pay with)|n|קלף, כרטיס ביקור|
+card (to pay with)|n|כרטיס אשראי|
 ticket|n|דוח, קנס|
 newspaper|n|עתון|paper
 magazine|n|ירחון, כתב עת, מחסנית|
@@ -652,7 +649,7 @@ weapon|n|כלי נשק|gun, weapons, arms
 money|n||cash
 cash|n|כסף מזומן, כסף|
 price|n|עלות|cost
-bill|n|שטר, הצעת חוק|check, invoice, account, tab
+bill|n|שטר, הצעת חוק|check, invoice, tab
 clothes|n|בגד, מלבושים|clothing, garments
 shirt|n|טישרט|blouse, t shirt, tee shirt
 pants|n|מכנס, תחתונים|trousers
@@ -679,9 +676,9 @@ lunch|n|צהריים, ארוחה|midday meal
 cake|n||pie
 
 # ---------- Nouns: places ----------
-place|n|מיקום, לשים|location, site, spot, room, space
+place|n|מיקום|location, site, spot
 country|n|ארצות|land, state
-state (country)|n|מצב, להצהיר|country, nation
+state (country)|n||country, nation
 city|n|כרך|town
 town|n|עיר, עיר קטנה|small town, small city
 street|n||road
@@ -690,7 +687,7 @@ way|n|אופן, שיטה|road, path, route
 school|n|בית הספר|
 university|n||uni
 college|n|אוניברסיטה|
-class (group of students)|n|שיעור, מעמד, קורס, מחלקה, סוג|classroom, grade, class room
+class (group of students)|n||classroom, grade, class room
 office|n||bureau, ministry
 store|n|לאחסן, מחסן|
 market|n|שוק מקומי|bazaar
@@ -719,14 +716,14 @@ center|n|אמצע|centre
 front|n|קדימה, קדמי, מקדימה, קדמת, צד קדמי|facade
 top|n|למעלה, ראש, פסגה, חולצה, עליון, החלק העליון|upper part, the upper part, the top part, top part, upper section
 bottom|n|למטה, חלק תחתון, תחתון, ישבן, החלק התחתון, קרקעית|base
-inside (the inner part)|n|בפנים, תוך, החלק הפנימי|interior, the inner part
+inside (the inner part)|n|תוך, החלק הפנימי|interior, the inner part
 edge|n|שפה, שוליים, סוף, גבול|end, tip
 end|n|סיום, קץ|ending, finish, conclusion
 earth|n|אדמה, ארץ, העולם, קרקע|globe, the globe, planet earth, the world
 land|n|קרקע, ארץ, יבשה|earth, ground, soil
 ground|n|אדמה, רצפה, קרקע|land, soil
 space (outer space)|n|החלל, חלל חיצון|void, cavity
-space (room for something)|n|רווח, חלל, מרווח|room, place, spot
+space (room for something)|n|רווח, מרווח|room, place, spot
 sky|n|שמים, רקיע|heaven, heavens, skies
 star|n|כוכבת|planet
 fire|n|שריפה, מדורה|
@@ -738,10 +735,10 @@ stone|n|סלע|rock
 tree|n|אילן|
 grass|n|עשב|lawn
 plant|n|מפעל|
-wood (material)|n|קרש|timber, lumber
+wood (material)|n||timber, lumber
 iron|n|מגהץ|
 oil|n|נפט|
-gas (like air)|n|דלק, גז בישול|
+gas (like air)|n|גז בישול|
 
 # ---------- Nouns: animals ----------
 animal|n|בעל חיים, חייה, בהמה|beast, pet
@@ -764,7 +761,7 @@ holiday|n|חופשה, חופש, חגים|feast, festival, religious holiday
 vacation|n|חופש|holiday, break
 past|n|אחרי, העבר|
 future|n|העתיד, עתידי|
-present (now)|n|עכשיו, ההווה|the present time, now, present tense, today
+present (now)|n|ההווה|the present time, now, present tense, today
 life|n|החיים|living, lives
 death|n|המוות|
 season|n|לתבל|
@@ -805,7 +802,6 @@ love|n||affection
 anger|n|זעם, עצבים|rage
 joy|n|אושר, עונג|happiness, delight, gladness
 happiness|n|שמחה|joy, bliss
-peace (no war)|n|שקט, שלווה|
 fight|n|קרב, מאבק, מלחמה, מכות|quarrel, argument, dispute
 game|n|מישחק|
 sport|n||sports, exercise
@@ -819,7 +815,7 @@ horn|n|צופר, שופר|
 fund|n|קופה, לממן|foundation, funds
 show|n|תוכנית, מופע, הצגה|
 performance|n|ביצוע, מופע, הצגה, ביצועים|appearance, concert, gig
-party (celebration)|n|מפלגה, חגיגה|celebration
+party (celebration)|n|חגיגה|celebration
 marriage|n|חתונה, נישואין|matrimony, wedding
 wedding|n|נישואין, נישואים|marriage
 meeting|n|ישיבה, מפגש|appointment, date, encounter, get together
@@ -829,7 +825,7 @@ travel|n|מסע, טיול, נסיעות|ride, trip, drive, journey, travelling
 job|n|משרה, תפקיד|
 work|n|מלאכה|labor
 business|n|עסקים, עניין|company, deal
-company (business)|n|עסק, פלוגה|firm, corporation
+company (business)|n|עסק|firm, corporation
 cost|n|מחיר|expense, price
 law|n|משפטים, משפט|rule, statute
 rule|n|חוק, כללים|principle
@@ -846,7 +842,7 @@ part|n|קטע, תפקיד, חלקים|piece, portion, section, share
 piece|n|חלק, פיסה|slice, bit, chunk, part
 half|n|מחצית|
 line (of text)|n||row
-line (waiting people)|n|שורה, קו|queue, turn
+line (waiting people)|n||queue
 page|n|דף|
 test|n|בחינה, ניסוי, בדיקה|
 exam|n|בחינה, בדיקה|examination
@@ -889,7 +885,7 @@ goal|n|שער, גול, יעד|target, aim, objective, purpose
 purpose|n|תכלית, כוונה|
 target (something to hit)|n|יעד|
 interest|n|ריבית, אינטרס, התעניינות|
-matter|n|נושא, חומר, דבר|interest, affair, issue
+matter|n|נושא, חומר, דבר|affair, issue
 subject + topic|n|עניין, נושאים|theme, issue
 situation|n|סיטואציה, מצבים|state, status, condition
 condition|n|תנאי|state, status
@@ -904,9 +900,9 @@ pleasure|n|עונג, תענוג|enjoyment, delight, fun
 laugh|n||laughter
 tear|n|קרע|teardrop, tear drop
 hug|n||embrace
-rest (time to relax)|n|שאר, השאר|break, relaxation
+rest (time to relax)|n||break, relaxation
 silence|n|דממה, שתיקה|quiet
-fire (a fire that burns things)|n|אש, מדורה|
+fire (a fire that burns things)|n|אש|
 car|n|אוטו, רכב|vehicle, automobile, auto
 train|n||railway, railroad
 plane|n|מישור|airplane, aircraft, aeroplane
@@ -939,7 +935,7 @@ order (in a shop)|n||invitation, reservation, booking
 order (arrangement)|n||tidiness, sequence
 
 # ---------- Adjectives ----------
-good|adj||fine, well, okay, all right
+good|adj||fine, okay, all right
 bad|adj|גרוע, לא טוב|evil, wicked
 great (very good)|adj|מעולה, מצוין, אדיר, נפלא, מדהים, אחלה, טוב מאוד, ממש טוב, יופי|wonderful, marvelous, magnificent, fantastic, gorgeous, excellent, amazing, splendid, superb, lovely, terrific
 big + large|adj||great
@@ -952,7 +948,7 @@ low|adj||short
 wide|adj||broad
 narrow|adj||tight
 thick|adj|סמיך|
-thin (person)|adj|דק, כחוש|skinny, slim, slender, lean
+thin (person)|adj|כחוש|skinny, slim, slender, lean
 fat|adj||overweight
 light (not heavy)|adj|קליל|lightweight
 easy|adj|פשוט|simple
@@ -976,7 +972,7 @@ true|adj|אמיתי, אמת, אמתי|right
 wrong|adj|טועה, מוטעה, לא צודק, לא בסדר|incorrect, not true, not right, false, untrue, not correct, it is not true, that is not true
 real|adj|ממשי, אמתי|true, genuine, authentic, actual
 fake|adj|מלאכותי, זיוף, פייק, לא אמיתי|forged, counterfeit, phony, false, faked
-free (not held)|adj|משוחרר, פנוי|
+free (not held)|adj|משוחרר|
 busy|adj|עמוס, תפוס|occupied
 ready|adj|ערוך|prepared, set, all set
 sure (certain) + certain (sure)|adj|ודאי, וודאי|confident, positive, definite
@@ -996,9 +992,9 @@ serious|adj|חמור|
 interesting|adj||intriguing, fascinating
 boring|adj||dull, tedious
 beautiful|adj|יפהפה, יפיפה, יפהפייה, יפהפיה, יפיפיה, נאה|good looking, gorgeous, attractive, lovely, handsome, nice
-pretty|adj|די, דיי, למדי, נאה, חמוד|
+pretty|adj|נאה, חמוד|
 nice|adj|יפה, חביב, אדיב, נעים|pleasant, friendly, sweet, cute, lovely
-kind (friendly)|adj|אדיב, חביב, טוב לב, טובת לב, נדיב|
+kind (friendly)|adj|אדיב, חביב, טוב לב, טובת לב|
 lovely|adj|נחמד, יפה, חביב, נהדר, נפלא, חמוד|charming, adorable, delightful, gorgeous, wonderful, enchanting
 cute|adj|מתוק, נחמד|sweet, adorable, lovely, nice, cutie
 sweet|adj|חמוד, נחמד|cute, sweetie
@@ -1031,8 +1027,8 @@ weak|adj||feeble
 fast + quick|adj||rapid, speedy, swift
 smart + clever|adj|פיקח, נבון, אינטליגנטי|intelligent, bright, wise man
 wise|adj|נבון, פיקח|intelligent, bright, wise man
-stupid|adj|מטומטם, טיפשי, אידיוט, מטופש|fool, foolish, silly, idiot, idiotic
-dumb|adj|מטומטם, טיפשי, אידיוט, מטופש, אילם|fool, foolish, silly, idiot, idiotic
+stupid|adj|מטומטם, טיפשי, אידיוט, מטופש|foolish, silly, idiotic
+dumb|adj|מטומטם, טיפשי, אידיוט, מטופש, אילם|foolish, silly, idiotic
 silly|adj|טיפש, מטופש, שטותי|stupid, foolish, dumb, idiotic
 famous|adj|ידוע|well known, renowned, celebrity
 popular|adj|אהוד, מקובל, נפוץ, פופולארי|
@@ -1040,10 +1036,10 @@ perfect|adj||flawless
 amazing|adj|מופלא, נפלא, מהמם, נהדר|astonishing, stunning, awesome, astounding, marvelous, wonderful, fantastic
 incredible|adj|לא ייאמן, לא יאומן, לא יאמן, בלתי נתפס, מופלא, יוצא מן הכלל|astonishing, stunning, awesome, astounding, marvelous, wonderful, fantastic
 wonderful|adj|נהדר, מופלא, מקסים|marvelous, great, magnificent, fantastic, amazing, terrific, splendid
-terrible + awful + horrible|adj|איום, נוראי, מחריד, זוועתי, גרוע, נורא ואיום, גרוע מאוד|dreadful, horrendous, horrific, very bad, terribly
+terrible + awful + horrible|adj|איום, נוראי, מחריד, זוועתי, גרוע, נורא ואיום, גרוע מאוד|dreadful, horrendous, horrific, very bad
 excellent|adj|מעולה, נהדר, יוצא מן הכלל, מצויין, טוב מאוד|great, superb, outstanding, terrific, very good
 lucky|adj|בעל מזל, בעלת מזל, בעלי מזל, מזליסט, יש לו מזל, יש לה מזל, עם מזל|fortunate, lucky person, lucky guy, lucky one
-honest|adj|הגון, הוגן|sincere, straight, truthful, decent
+honest|adj|הגון|sincere, truthful, decent
 polite|adj|אדיב|courteous, well mannered
 rude|adj|חצוף, לא מנומס, גס|impolite, vulgar, crude, coarse
 lazy|adj|עצל|lazy person, lazy guy
@@ -1124,7 +1120,7 @@ double|adj|זוגי, פי שניים, פי שתיים|times, twice, twofold, dou
 ridiculous|adj|מטופש, אבסורדי, מצחיק|absurd, ludicrous, laughable
 tight|adj|הדוק, צר, חזק, לוחץ|close, attached, adjacent, close fitting, fitted
 asleep (sleeping)|adj|רדום|sleeping, sleeps, is sleeping, is asleep
-willing (ready to)|adj|מסכים, רוצה|ready, prepared, agrees
+willing (ready to)|adj|מסכים|ready, prepared
 responsible|adj||in charge, liable, accountable, supervisor, person in charge, the person in charge
 military|adj|צבא|army
 common|adj|שכיח, משותף, רגיל, רווח, מקובל|widespread, popular, prevalent, commonplace, frequent
@@ -1206,7 +1202,7 @@ afford|v|להרשות לעצמי, להרשות לעצמך, להרשות לעצמ
 focus|v|להתמקד, למקד|concentrate, pay attention
 paint|v|לצייר|color, dye, color in
 avoid|v|להתחמק, להתרחק, להימנע מ|refrain, abstain, refrain from
-rise (go up)|v|להתרומם, לזרוח, לקום|climb, ascend, get on, come up, increase, board, get up, go upstairs
+rise (go up)|v|להתרומם, לזרוח, לקום|climb, ascend, get on, come up, increase, board, go upstairs
 shake|v|לרעוד, להזיז, לזעזע|shake off, stir, shake up, rattle, shake out
 demand|v|לתבוע|insist, call for, claim
 require|v|להצריך, לחייב|insist, call for, claim
@@ -1246,7 +1242,7 @@ unfortunately|adv|לצערנו, לרוע המזל, לרוע מזלי, לצערי
 easily|adv|בנקל|with ease, easy
 personally|adv|אישית, בעצמי|in person, individually
 eventually|adv|לבסוף, בסוף|in the end, finally, at last, after all, ultimately, at the end, at the end of the day
-badly (in a bad way)|adv|גרוע, באופן רע, לא טוב, בצורה גרועה, בצורה רעה|bad, poorly
+badly (in a bad way)|adv|גרוע, באופן רע, לא טוב, בצורה גרועה, בצורה רעה|poorly
 extremely|adv|באופן קיצוני, בצורה קיצונית, ממש, מאד, נורא, בצורה יוצאת דופן|
 literally|adv|פשוטו כמשמעו, מילולית, באופן מילולי|really, very, actually, truly, just, exactly, totally, quite, real
 mostly|adv|לרוב, רוב הזמן, בדרך כלל, ברובו|mainly, especially, primarily, chiefly, particularly, for the most part, most of all
@@ -1268,7 +1264,6 @@ body|n|גופה|
 head|n||chief, top
 finger|n||toe
 bone|n||object
-room (in a house)|n|מקום|
 bedroom|n|חדר השינה|
 chair|n|כסא|seat
 plate|n||dish
@@ -1318,11 +1313,11 @@ hole|n|בור|
 trick|n|תעלול, קסם, להטוט, מתיחה, תחבולה, תרגיל|
 support|n|סיוע, עזרה, גיבוי|backing, help, assistance
 duty|n|מחויבות, משמרת, תפקיד, אחריות|obligation, must, compulsory, mandatory, required
-race (contest)|n|גזע, מירוץ, תחרות, ריצה|running, run, racing, contest
+race (contest)|n|מירוץ, תחרות|running, run, racing, contest
 board|n|קרש, מועצה, ועדה|calendar, blackboard, chart, tablet, bulletin board, whiteboard, panel, chalkboard
 ghost|n|רוח, שד|spirit, phantom, spook
 magic|n|כישוף, קסמים, כשפים|charm, spell, magic trick, trick, enchantment
-suspect|n||suspicious, suspected
+suspect|n||suspected
 battle|n||fight, combat
 account|n|חשבון בנק, דין וחשבון|bank account
 stage|n|שלב, בימה|podium, platform
@@ -1332,7 +1327,7 @@ band|n|תזמורת|group, troupe, flock, pack
 loss|n|הפסד, אבדן, אבדה, אבידה|losing
 crowd|n|המון|audience, public, spectators
 camp|n|קייטנה|campsite
-character (in a story)|n|אופי, אישיות, תו|figure, image
+character (in a story)|n||figure, image
 pressure|n||stress
 detail|n||individual, item
 fan (person)|n|אוהד, מעריצה, אוהדת|admirer
@@ -1542,8 +1537,8 @@ off (not on)|adj|מכובה, סגור, לא פועל, לא דולק, לא עוב
 out|adv|בחוץ, מחוץ, מחוץ ל, יצא|outside, outdoors, outwards, outward, to the outside
 any|det|כל, איזשהו, איזושהי, איזשהם, שום, אף, איזה, כל אחד, כל שהוא|some, whichever, whatever, any kind of, some kind of, some sort of, certain
 than|conj|מ, מן, יותר מ, לעומת|rather than, compared to, from, as
-as (in the role of)|prep|כ, כמו, בתפקיד, כאשר, כש, כפי ש, בזמן ש, ככל ש|like, being, acting as, in line, in the line, in the queue
-by (done by someone)|prep|ליד, על יד, באמצעות, עד, בידי, דרך, מאת, לפי, מידי|through, via, by means of, using, at the hands of, by the hand of
+as (in the role of)|prep|כ, כמו, בתפקיד|like, being, acting as, in line, in the line, in the queue
+by (done by someone)|prep|בידי, מאת|through, via, by means of, using, at the hands of, by the hand of
 such|det|שכזה, שכזאת, כל כך, כגון, כמו זה|like this, like that, such a, this kind, this kind of, this type, this type of, that kind of, one like this, one like that, of this kind, so
 along|prep|יחד, ביחד, במורד, הלאה, עם, לצד|alongside, throughout, down, the length of, lengthwise, all along
 although|conj|אף על פי ש, אף ש, אם כי, על אף ש, אף על פי, אבל, בכל זאת, אולם, למרות|though, even though, despite, in spite of, despite the fact that, in spite of the fact that, even if
@@ -1562,9 +1557,9 @@ whom|q|מי, למי, ממי, אל מי, עם מי, אשר, שאותו, אותו 
 its (of a thing)|pron|שלה, של זה|his
 itself|pron|עצמה, את עצמו, את עצמה, בעצמו, בעצמה, מעצמו, מעצמה, לעצמו, לבד|
 yourselves|pron|את עצמכם, את עצמכן, בעצמכם, בעצמכן, לעצמכם, לעצמכן, לבד, לבדכם|yourself
-none (not one)|pron|שום דבר, כלום, אף לא אחד, אף לא אחת, אין, שום, בכלל לא, אפס, אף אחד מהם|not one
+none (not one)|pron|שום דבר, כלום, אף לא אחד, אף לא אחת, אף אחד מהם|not one
 neither|pron|אף אחת מהשתיים, גם לא, לא זה ולא זה, אף אחד, אף אחת, אף אחד מהם, אף אחת מהן, אף לא אחד, לא, אף אחד משניהם, גם אני לא|none of the two, none, neither one, neither of them, neither of the two, none of them, not one of them, neither of both
-either (one of two)|pron|כל אחד מהשניים, אחת מהשתיים, או, גם לא, גם, מי מהם, אחד מהם, אחת מהן, כל אחד, או זה או זה, אחד מן השניים, אחד משניהם|one of the two, one of them, one of two, either one, either of them, one out of two, one of both
+either (one of two)|pron|כל אחד מהשניים, אחת מהשתיים, מי מהם, אחד מהם, אחת מהן, כל אחד, או זה או זה, אחד מן השניים, אחד משניהם|one of the two, one of them, one of two, either one, either of them, one out of two, one of both
 nor|conj|ולא, אף לא, לא, או, גם לא|and not, neither, and also not, also not, and neither, not either
 others|pron|האחרים, האחרות, אנשים אחרים, שאר, השאר|other, other people, different ones, other ones, different, the others
 anybody (any person)|pron|מישהי, כל אחד, אף אחד, כל אדם|
@@ -1614,11 +1609,11 @@ entirely|adv|לחלוטין, כליל, באופן מלא, כולו, במלואו
 normally|adv|באופן רגיל, כרגיל, נורמלי, בצורה נורמלית, באופן נורמלי, לרוב, בצורה רגילה|
 generally|adv|באופן כללי, לרוב, בכללי, בכלל, על פי רוב, ככלל|
 properly|adv|כראוי, היטב, נכון, כהלכה, בצורה נכונה, באופן נכון, טוב, כיאות, באופן ראוי|right, correctly, well, the right way, as needed, as it should be, like it should be, the way it should be, like you should, as required, as you should, the proper way, as should be
-correctly|adv|בצורה נכונה, כמו שצריך, כהלכה, באופן נכון, כראוי|right, properly, true, correct, accurately
+correctly|adv|בצורה נכונה, כמו שצריך, כהלכה, באופן נכון, כראוי|right, properly, accurately
 barely|adv|בקושי רב, כמעט שלא, כמעט ולא, לא ממש|
 previously|adv|קודם, לפני כן, קודם לכן, מקודם, לפנים|in the past, before, earlier, formerly, once, at one time, used to
 naturally|adv|כמובן, מטבע הדברים, בטבעיות, מן הסתם, בצורה טבעית, מטבעו|of course, in a natural way, by nature, natural
-terribly|adv|מאוד, באופן נורא, בצורה נוראית, בצורה נוראה, רע מאוד, ממש|awfully, very, really, horribly, so, extremely, terrible
+terribly|adv|מאוד, באופן נורא, בצורה נוראית, בצורה נוראה, רע מאוד, ממש|awfully, very, really, horribly, so, extremely
 hopefully|adv|אני מקווה, אני מקווה ש, בתקווה ש, הלוואי, מקווה, בעזרת השם|i hope, with hope, in hope, hoping, hoping that, in the hope
 particularly|adv|בייחוד, ביחוד, בפרט, בעיקר, באופן מיוחד|
 quietly|adv|חרש, בדממה, בחשאי, בלחש, ברוגע, בשלווה|silently, in silence, softly, in quiet, quiet, calmly, peacefully
@@ -1653,7 +1648,7 @@ happily|adv|באושר, בחדווה, בעליזות, מאושר, בכיף, בר
 fairly|adv|בהגינות, באופן הוגן, בצורה הוגנת, למדי, יחסית, דיי, בצדק|
 awfully|adv|מאוד, באופן נורא, בצורה נוראית, איום, רע מאוד, ממש|
 thus|adv|כך, לפיכך, ולכן, על כן, ככה, משום כך, בכך|
-anymore|adv|כבר לא, עוד, כבר, יותר לא|any longer, no more, more
+anymore|adv|כבר לא, עוד, כבר, יותר לא|any longer, no more
 no longer|adv|לא עוד, יותר לא, לא יותר|not anymore, no more, not any longer, not now
 as well|adv|גם כן, כמו כן, בנוסף, באותה מידה|
 even if|conj|אפילו אם, אף אם, גם כש|also if, although, too if, if also
@@ -1772,7 +1767,7 @@ intend|v|לתכנן, לרצות|
 advance|v|לקדם, להתפתח|progress, move forward, make progress, go forward, get ahead, move ahead, proceed, move on
 chat|v|לשוחח, לדבר, להתכתב, לקשקש, לצ'וטט|talk, gossip, chatter, have a chat, babble, make small talk
 pour|v|לשפוך, לצקת, להישפך|pour out, serve
-commit (a crime)|v|להתחייב, לעשות|carry out, perform, do, execute, make, implement, accomplish
+commit (a crime)|v|לעשות|carry out, perform, do, execute, make, implement, accomplish
 prevent|v|לעצור, למנוע מ, לחסום, לעכב, להימנע|stop, avoid, deny, block, avert, withhold, keep from
 skip|v|לקפוץ, להשמיט, לפסוח, לוותר על, להבריז, לדלג על|hop, jump, miss, leap, pass over, skip over
 insult|v|לפגוע, לבייש, לקלל, לפגוע ב|offend, hurt, humiliate, hurt feelings
@@ -1920,11 +1915,11 @@ crush|v|למעוך, לרסק, לכתוש, לדרוס|squash, smash, squeeze
 smash|v|לשבור, לרסק, להתנפץ, למחוץ|shatter, break
 grant|v|לתת, להרשות, להיענות|give, award, bestow, present
 sue|v|להגיש תביעה, להגיש תביעה נגד|claim, demand, take to court, file a lawsuit, prosecute
-direct (a film)|v|לכוון, להפנות, לנהל, להוביל, להנחות|stage, make a movie
-charge (a phone or battery)|v|לטעון, לחייב, להאשים, לגבות, להסתער|recharge, charge up, load
+direct (a film)|v||stage, make a movie
+charge (a phone or battery)|v|לטעון|recharge, charge up, load
 load|v|לטעון, להטעין, לטעון ל|load up, burden, pile on
 hang|v|להיתלות, להיות תלוי, לתלות על|hang up, suspend, put up
-wake (make someone get up)|v|להתעורר, לעורר, לקום|wake up, awaken, waken, comment
+wake (make someone get up)|v|לעורר|wake up, awaken, waken, comment
 belong|v|להיות שייך, להיות שייך ל, להיות של|be part of, belong to, be associated with, be a member of
 block|v|לעצור, להפריע, לסתום, למנוע|stop, jam, bar, obstruct, close off, shut off
 tie|v|לכבול, לחבר, להיקשר|tie up, bind, connect, fasten, link, attach
@@ -1950,7 +1945,7 @@ go crazy|v|לצאת מהדעת, להתחרפן, להתפלץ|lose your mind, get
 go down|v|לשקוע, לפחות|get off, come down, descend, decrease, drop, climb down, decline
 get off|v|לצאת|
 go up|v|לטפס|climb, ascend, come up, get on, increase
-get on (a bus or train)|v|להסתדר, להיכנס|
+get on (a bus or train)|v|להיכנס|
 fall down|v|להתמוטט, לצנוח|
 throw away|v|להשליך, לזרוק לפח, להעיף|
 throw up|v||vomit, puke, be sick
@@ -1965,7 +1960,7 @@ go to bed|v|ללכת למיטה, לישון, להיכנס למיטה|
 go shopping|v|לעשות קניות, לצאת לקניות, לערוך קניות|shop, do shopping, do the shopping
 have fun|v|לעשות כיף, לעשות חיים, לבלות, לכייף|
 make sense|v|להישמע הגיוני, להסתדר|be logical, be reasonable, be sensible
-ask for (for something)|v|לבקש את, לדרוש|
+ask for (for something)|v|לבקש את|
 clean up|v|לסדר, לסדר ולנקות|
 wave|v|להגיד שלום, להניף, להתנפנף|wave goodbye, wave hello, flap
 nod|v|לנענע בראש, להניד בראש|nod your head, nod the head
@@ -1993,7 +1988,7 @@ delete|v|להסיר|wipe, wipe out, remove
 download|v|להוריד קובץ|
 upload|v|לטעון, להעלות קובץ|post, put up
 publish|v|להוציא לאור|post, advertise, publicize, release, announce
-post (online)|v|להעלות, לשלוח בדואר, לשלוח|
+post (online)|v|להעלות|
 define|v|להסביר|determine, set, set up, configure
 emphasize|v|לשים דגש, להבליט, לשים דגש על|stress, highlight, underline, point out
 exaggerate|v|להפריז|overdo, go too far, overreact
@@ -2020,7 +2015,7 @@ warm up|v|לחמם, לעשות חימום|get warm, heat up, get hot, warm, get 
 cool down|v|לקרר, להירגע, להצטנן, להתקרר קצת|get cold, catch a cold, cool, cool off, become cold, get cooler
 ring|v|להתקשר|call, phone, chime, ring the bell
 dial|v|להתקשר|call
-fire (from a job)|v|לירות, להעיף, לסיים העסקה|lay off, sack, dismiss, let go, terminate
+fire (from a job)|v|להעיף, לסיים העסקה|lay off, sack, dismiss, let go, terminate
 resign|v|לעזוב, לפרוש, להתפטר מהעבודה|quit, step down, leave a job, quit a job, leave the job, give up a job
 employ|v|לשכור, להפעיל|hire, keep busy, occupy
 accuse|v|לתבוע, לטעון נגד|
@@ -2059,7 +2054,7 @@ groom|n||bridegroom, son in law, husband to be
 roommate|n|שותף, שותפה, שותף לחדר, שותפה לחדר|flatmate, housemate, apartment mate, partner
 nanny|n|אומנת, שמרטפית, בייביסיטר|babysitter, caregiver, caretaker, nurse, therapist
 babysitter|n|בייביסיטר, מטפלת|nanny, sitter, baby sitter
-fool|n|שוטה, אידיוט, כסיל, פתי, מטומטם|idiot, stupid, dummy, moron, stupid person, dumb
+fool|n|שוטה, אידיוט, כסיל, פתי, מטומטם|idiot, dummy, moron, stupid person
 idiot|n|טיפש, מטומטם, מפגר, שוטה, סתום|moron, fool, stupid, dumb, dummy
 liar|n|רמאי|a person who lies, lying
 loser|n|לוזר, מפסידן, כישלון, אפס|loses, losing
@@ -2069,7 +2064,7 @@ rebel|n|מתקומם, מרדן|insurgent
 traitor|n||betrayer, cheater, cheats, unfaithful
 survivor|n|שורד, שורדת|survives
 visitor|n|אורח, אורחת|guest, critic, visits, visiting, inspector
-foreigner|n|נוכרי, זרה, תייר|
+foreigner|n|נוכרי, זרה|
 resident|n|דייר, מתמחה|inhabitant, citizen
 passenger|n||traveler, rider, traveling, commuter
 audience|n|צופים, מאזינים, קהל צופים|
@@ -2414,7 +2409,7 @@ cart|n|עגלת קניות, כרכרה|trolley, stroller, shopping cart, carriag
 wagon|n|קרון, כרכרה|
 tire|n|גלגל|
 brake|n|ברקס, מעצור, בלמים|brakes
-trunk (of a car)|n|גזע, חדק, מזוודה, ארגז, תא המטען|boot, car trunk, luggage compartment, baggage compartment
+trunk (of a car)|n|תא המטען, בגאז'|boot, car trunk, luggage compartment, baggage compartment
 seat belt|n|חגורה, חגורת הבטיחות|safety belt, seatbelt
 fuel|n||gas, petrol, gasoline
 license plate|n|לוחית זיהוי, מספר רכב, לוחית|number plate, licence plate
@@ -2485,7 +2480,7 @@ fee|n|אגרה, שכר טרחה, עמלה|
 profession|n|משלח יד, קריירה, עיסוק|occupation, vocation, job, subject, trade
 resume|n||cv, c v, curriculum vitae, resumes
 promotion|n|מבצע, העלאה, עלייה בדרגה, קידום מכירות|advancement, progress
-shift (at work)|n|תורנות, שינוי, תזוזה, מעבר|duty
+shift (at work)|n|תורנות|duty
 management|n|הנהלה|managing, administration
 agency|n|לשכה, נציגות|bureau
 firm|n|פירמה, משרד|
@@ -2923,7 +2918,7 @@ everyday|adj|רגיל, יומי, שגרתי, יום יומי, כל יום|daily,
 unknown|adj|אלמוני, לא מוכר, נעלם, בלתי ידוע, זר|not known, unfamiliar, anonymous
 shy|adj|ביישני, נבוך|timid, bashful
 sensitive|adj|עדין|
-suspicious|adj|חשדן, חשדני, מפוקפק|suspected, shady, fishy, suspect
+suspicious|adj|חשדן, חשדני, מפוקפק|suspected, shady, fishy
 frightened|adj|מבוהל, מפוחד, נפחד, נבהל|
 terrified|adj|מפוחד, מבוהל, מפחד מאוד, מפחד|horrified, frightened, scared, very scared, petrified
 steady|adj|קבוע, סדיר|firm, solid, balanced
@@ -3114,13 +3109,13 @@ talk|n|דיבור, הרצאה, דיון, שיחות|
 thought|n|רעיון, הרהור, מחשבות|thinking
 move|n|צעד, תזוזה, תנועה, מעבר|step, action
 start|n|פתיחה, תחילה|beginning, opening, onset
-use|n|תועלת, ניצול, טעם, שימושים|usage, application, using
+use|n|תועלת, ניצול, שימושים|usage, application, using
 run|n|ג'וגינג, מרוץ|running, jog, jogging
 play (in a theater)|n|הצגה|drama, theater play
 turn (my turn)|n||go
 worry|n|חרדה, חשש, דאגות|
 drink|n|שתייה, כוסית, דרינק, משקאות|beverage
-hit (a big success)|n|הצלחה|hit song, smash hit, smash
+hit (a big success)|n||hit song, smash hit, smash
 check (from a bank)|n|שיק, המחאה|cheque
 set (things that belong together)|n|מערכת, ערכה, קבוצה, מערכה, אוסף|
 cut|n|פצע, שריטה, חיתוך|slash, gash
@@ -3172,7 +3167,7 @@ opposite|n|ניגוד, ההפך, ההיפך, ההפוך|contrary, reverse, the o
 chat|n|שיחה, פטפוט, צאט|
 swing|n|תנופה, הנפה, נדנדות|seesaw
 whistle|n|שריקה|
-demand|n|ביקוש, תביעה, דרישות|requirement, request
+demand|n|ביקוש, תביעה, דרישות|requirement
 scratch|n|סריטה, שריטות|
 slap|n|כאפה, מכה, סטירת לחי|slap in the face, smack
 insult|n|פגיעה, העלבה, עלבונות|offense
@@ -3197,7 +3192,7 @@ face|v|לעמוד מול, לפנות, להתייצב מול, לעמוד בפני
 free|v|להוציא לחופשי, לחלץ|
 light|v|להאיר, להצית|
 sort|v|לסדר, לסווג, לארגן|sort out, classify, categorize
-murder|v|להרוג|kill, assassinate
+murder|v||assassinate
 date|v|להיפגש עם|go out with, go out, see
 calm|v|להשקיט|calm down, soothe, relax, reassure, pacify
 film|v|לצלם|shoot, record, videotape
@@ -3217,20 +3212,19 @@ trick|v|להערים, לעבוד על, להטעות, לתחמן|
 dry|v|להתייבש, לנגב|dry off, dry up
 shower|v|לעשות מקלחת|
 harm + damage|v|לפגוע, לגרום נזק, לפגוע ב, להזיק ל|hurt, cause damage, do harm, cause harm, injure, do damage
-trade|v|להחליף, להתחלף, למכור|deal, do business
+trade|v|להחליף, להתחלף|deal, do business
 divorce|v|להתגרש מ|get divorced, get a divorce, be divorced
 crash|v|לקרוס, להתנגש, להתנגש ב, לרסק|smash, shatter
-request|v|לדרוש|
 switch|v|לעבור, להתחלף|
 trap|v|לתפוס, לכלוא|
 wound|v|לפגוע, לפגוע ב|injure, hurt
 concern|v|לעניין, להטריד|worry, trouble, bother
 value|v|להוקיר, להחשיב|
 punch|v|להכות, להרביץ, להחטיף אגרוף, לתת אגרוף ל|give a punch, throw a punch, hit
-sacrifice|v|לוותר|make a sacrifice
+sacrifice|v||make a sacrifice
 sin|v||commit a sin
 curse|v|להטיל קללה|swear, curse out, put a curse on
-attempt|v|להתאמץ, להשתדל|
+attempt|v|להשתדל|
 defeat|v|לנצח, לגבור על, להכניע|beat, crush, overcome
 pet|v|ללטף את|stroke, caress, pat
 limit|v|לצמצם|restrict, confine, restrain
@@ -3250,7 +3244,7 @@ hand|v|למסור, להעביר, לתת, להגיש, להושיט ל|reach out, 
 question|v|לחקור, להטיל ספק, להטיל ספק ב, לפקפק, לשאול|interrogate, interview, debrief
 
 # ---------- Second uses of common words: adjectives ----------
-mean (not kind)|adj|רע, רשע, אכזרי, מגעיל, קמצן|
+mean (not kind)|adj|רע, רשע, אכזרי, מגעיל|
 lost|adj|נעלם, שהלך לאיבוד|hopeless, missing
 used (not new)|adj|יד שנייה, יד שניה|second hand, secondhand
 only (the only one)|adj|בודד, היחיד|single, sole, the only one, individual, one and only
@@ -3258,7 +3252,6 @@ human|adj||humane
 secret|adj|חשאי, נסתר|confidential, classified
 general|adj|כולל|overall
 back (the back door)|adj||rear, backward
-locked|adj|סגור|
 prepared|adj|ערוך|
 covered|adj|מכוסה ב|
 committed|adj|מסור, מתחייב|obligated, obliged, bound
@@ -3266,14 +3259,14 @@ convinced|adj|בטוח|sure, persuaded, certain
 standard|adj|תקני, רגיל, מקובל|ordinary, regular
 cooked|adj||boiled
 right (correct, of an answer)|adj|מתאים, תקין|
-cool (a little cold)|adj|צונן, קר|chilly, a bit cold
+cool (a little cold)|adj|צונן|chilly, a bit cold
 
 # ---------- More everyday phrases ----------
 let's go|intj|קדימה, יאללה, נלך, בוא נזוז, בואו נזוז, זזנו, הולכים, אפשר ללכת|let us go, shall we go
 what happened|intj||what has happened, what's happened, what's the matter, what is the matter, what's wrong, what is wrong, what is it
 don't worry|intj|לא לדאוג, אין מה לדאוג, אל דאגה, אין לך מה לדאוג|do not worry, no worries
 I'm sorry|intj|סליחה, אני מתנצל, אני מתנצלת, מצטער, מצטערת|I am sorry, sorry, I apologize, I'm so sorry, I am so sorry
-what's going on|intj|מה קרה, מה הולך, מה הולך כאן, מה הולך פה, מה קורה פה, מה קורה כאן, מה המצב, מה העניינים|what is going on, what's happening, what is happening, what's up, what is up, how's it going
+what's going on|intj|מה הולך, מה הולך כאן, מה הולך פה, מה קורה פה, מה קורה כאן, מה המצב, מה העניינים|what is going on, what's happening, what is happening, what's up, what is up, how's it going
 that's why|adv|לכן, בשל כך, זאת הסיבה, זו הסיבה|because of that, because of this, because of it, that is why, this is why
 over there|adv|שמה, לשם|
 over here|adv|לכאן, הנה, לפה|
@@ -3301,7 +3294,7 @@ a long time|adv|זמן רב, הרבה מאוד זמן, להרבה זמן|a lot o
 for a while|adv|לכמה זמן, לקצת זמן, זמן מה, במשך זמן מה, לתקופה, למשך זמן מה|for some time, a while
 wait a minute|intj|רגע, חכה דקה, חכי דקה, חכו דקה, רגע אחד, חכה שנייה, חכי שנייה, שנייה|wait a second, wait a moment, wait, hold on, hang on, just a minute, just a moment
 hang on|intj|חכה, חכי, חכו, רגע, שנייה, חכה רגע, חכי רגע|
-thank you very much + thanks a lot|intj|תודה, המון תודה, תודה רבה לך, תודה רבה מאוד|thank you so much, many thanks, thanks so much, thanks very much
+thank you very much + thanks a lot|intj|המון תודה, תודה רבה לך, תודה רבה מאוד|thank you so much, many thanks, thanks so much, thanks very much
 thank god|intj|ברוך השם, תודה לאלוהים, השבח לאל|thank goodness, thanks to god, thank heavens
 it doesn't matter|intj|לא משנה, זה לא חשוב, לא חשוב|it does not matter, that doesn't matter, that does not matter, doesn't matter, never mind, it makes no difference
 at night|adv||during the night, in the night
@@ -3315,13 +3308,13 @@ anything else|pron|משהו אחר, משהו נוסף|something else, something 
 what else|q|מה נוסף|what more
 in charge|adj|ממונה|
 in trouble|adv|בצרה|
-in a hurry|adj|בלחץ, לחוץ|in a rush, hurrying, rushing, hurried
+in a hurry|adj|נחפז, בחיפזון|in a rush, hurrying, rushing, hurried
 turn out|v|להתגלות, להסתבר, לצאת|become clear, emerge, be revealed, become known
 move on|v|להתקדם, להמשיך|go on, continue, keep going, continue on, keep moving
 take a look|v|להסתכל, להביט, להציץ, לבדוק, לזרוק מבט|have a look, glance, take a glance, look, peek
 make it|v|להצליח, להגיע, להגיע בזמן|have time, manage, be in time, have enough time, have time to, manage to, be enough
 on the phone|adv|דרך הטלפון|by phone, over the phone, by telephone, on the telephone
-cell phone|n|נייד, פלאפון, סלולרי, טלפון סלולרי, טלפון, סלולארי|cellphone, smartphone
+cell phone|n|נייד, פלאפון, סלולרי, טלפון סלולרי, סלולארי|cellphone
 last year|adv|שנה שעברה, אשתקד|the last year
 next year|adv|שנה הבאה, לשנה הבאה|the next year, the following year
 last month|adv|חודש שעבר|the last month
@@ -3334,7 +3327,7 @@ what's wrong|intj|מה קרה, מה הבעיה|what is wrong, what's the matter,
 once again|adv|פעם נוספת, מחדש, שנית, שוב פעם|once more, one more time, another time
 no matter what|adv|ויהי מה, בכל מקרה, לא חשוב מה|it doesn't matter what
 it's okay|intj|זה אוקיי, הכול בסדר, בסדר, אין בעיה|it is okay, it's OK, it's all right, it's alright, it's fine, that's okay, that's fine, that's all right, this is okay, it is fine, it's OK
-who cares|intj|את מי זה מעניין, אז מה, למי זה אכפת|
+who cares|intj|את מי זה מעניין, למי זה אכפת|
 see you soon|intj|להתראות בקרוב, נתראה, להתראות|see you shortly, we'll meet soon
 I see (I understand)|intj|אני מבין, אני מבינה, הבנו, אה|I understand, I got it, got it, I understood, understood, I get it
 
@@ -3347,13 +3340,13 @@ stop (no longer do)|v|לחדול|quit, cease, stop doing
 pass (give)|v|למסור, להגיש, להושיט, לתת|hand, hand over, give, transfer, move
 win (get a prize)|v||gain, earn, win a prize
 change (become different)|v|להתחלף|be changed, vary, transform
-treat (behave toward someone)|v|לנהוג, להתנהג|relate, refer, regard, behave toward
+treat (behave toward someone)|v|להתייחס אל, להתנהג אל, להתנהג כלפי, לנהוג ב|relate, refer, regard, behave toward
 raise (bring up children)|v|לגדל ילדים|bring up, grow, rear
 meet (for the first time)|v|להיפגש, לפגוש|get to know, be introduced, know
 charge (ask for money)|v|לחייב, לקחת כסף, לבקש כסף, לקחת תשלום|collect, bill, collect money, take payment
 serve (in the army)|v|לעשות צבא, לשרת בצבא, לעשות שירות|serve in the army, do service
 keep (not stop doing)|v|לא להפסיק, להתמיד|keep on, keep going, carry on, go on, proceed
-fly (like a bird)|v|להתעופף, לרחף|fly away
+fly (like a bird)|v|להתעופף|fly away
 train (teach a skill)|v|להכשיר, לאלף, לתרגל|coach, teach
 wash (clothes)|v|לעשות כביסה, לכבס בגדים|do laundry, do the laundry, launder
 last|v|לארוך, להחזיק מעמד, להחזיק|continue, go on, take time, be attracted
@@ -3368,7 +3361,7 @@ card (for playing games)|n|קלף משחק|playing card
 line (a long thin mark)|n|פס|stripe
 rest (what is left)|n|השאר, יתר, היתר, שארית, מה שנשאר|remainder, others, the others, the rest
 pretty|adv|למדי|quite, rather, fairly, kind of
-room (free space)|n|חלל, רווח|space, place, spot
+room (free space)|n|רווח|space, place, spot
 character (personality)|n|אישיות, טבע|personality, nature
 degree (of temperature)|n|מעלות|advantage, virtue
-gas (for a car)|n|בנזין, סולר|fuel, petrol, gasoline
+gas (for a car)|n|בנזין|fuel, petrol, gasoline

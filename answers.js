@@ -270,6 +270,8 @@ function madeOf(E, forms, words) {
      form    the right word in another form: want says which one is asked for ('infinitive', 'past',
              'singular', 'basic', 'notVerb' for a verb where another kind of word was asked (לעבוד for
              "work (noun)"), or 'noThe' for a word said with "the").
+     meaning the answer for another meaning of the word: להפסיד for "to lose (no longer have)". The
+             brackets on screen say which meaning is asked for.
      wrong   anything else.
    "a" and "an" are ignored ("a book" is סֵפֶר); "the" is another form, since "the book" is הַסֵּפֶר.
    The same goes for ה in Hebrew. No AI is asked about a word. */
@@ -300,6 +302,12 @@ export function checkWordAnswer(data, prompt, answer) {
      "to help" for עֶזְרָה. */
   if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(verbForm || 'notVerb');
   if (!verbForm && after(new Set([E.infinitive])).some(w => madeOf(E, right, w))) return form('notVerb');
+  const bare = stripLabel(asked.text || '');
+  if (bare !== asked.text) for (const [g, entries] of Object.entries(data.dicts[prompt.lang])) {
+    if (!entries.some(e => stripLabel(e.text) === bare)) continue;
+    const others = new Set((data.dicts[lang][g] || []).flatMap(e => acceptedForms(E, e, lang)));
+    if (plain.some(w => madeOf(E, others, w))) return { result: 'meaning', matched: null, want: null };
+  }
   return { result: 'wrong', matched: null, want: null };
 }
 

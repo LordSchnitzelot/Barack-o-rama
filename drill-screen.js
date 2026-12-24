@@ -207,6 +207,7 @@ function check(heard) {
   if (drill.type === 'word') {
     const r = A.checkWordAnswer(data, drill.prompt, heard);
     if (r.result === 'right') return right({ matched: r.matched });
+    if (r.result === 'meaning') return wrong({ heard, mistakes: [] }, t('drills.meaningTitle'), t('drills.meaning'));
     return wrong({ heard, mistakes: [] }, r.result === 'form' ? t('drills.formTitle') : '', r.want ? formHint(r.want) : '');
   }
   if (A.checkSentenceAnswer(data, drill.sentence, heard)) return right();
