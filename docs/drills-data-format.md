@@ -215,6 +215,8 @@ need a person's judgment live in plain text files that anyone can read and corre
 | `packs/en-he/drills/source/verbs.txt` | Hebrew verbs that Wiktionary has no forms for: the past, the infinitive, and the present, future and command forms (written by Claude; each needs a person's check). |
 | `packs/en-he/drills/source/nikkud.txt` | Nikkud for the few words Wiktionary has none for (written by Claude; each needs a person's check). |
 | `packs/en-he/drills/source/answers.txt` | More right answers for the entries of `words.txt`, in both directions: they become `alsoRight`. |
+| `packs/en-he/drills/source/phrase-counts.txt` | How often each English phrase is said in one million subtitle lines. Written by `tools/count-phrases.py`, not by hand. |
+| `packs/en-he/drills/source/rarer-meanings.txt` | Meanings that a common spelling has only part of the time ("fine", the money you pay: 1%), so they do not come too early. |
 | `packs/en-he/drills/source/say-as.txt` | Spellings for the voice (`sayAs`), for words it misreads when they stand alone. |
 | `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. New sentences go at the end of the file. |
 
@@ -243,12 +245,16 @@ python3 tools/build-sentences.py
 node tools/validate-drills.js
 ```
 
-The first command downloads the sources once (it reads about 3.5 GB and keeps about 100 MB). Word
+After adding phrases, count them with `tools/count-phrases.py` (its first lines say how) and build again; until then
+the build says which phrases have no count and guesses. The first command downloads the sources once (it reads about
+3.5 GB and keeps about 100 MB). Word
 `id`s are permanent: an entry keeps its id when it keeps its text, and also when only its label changes,
 so saved progress is not lost.
 
 Some choices made by the build (not decided by the spec):
 
 - A noun is asked for in the singular: "books" and ספרים are in `seenAs`.
-- A phrase's frequency is that of its rarest word.
+- An English phrase is counted as a whole in one million subtitle lines, because "to take place" is much
+  rarer than its words. A Hebrew phrase counts as its rarest word (the app orders words by the English side).
+- A rare meaning of a common spelling gets only its part of the count (`rarer-meanings.txt`).
 - Hebrew is accepted in both spellings: with and without the vowel letters ו and י (דיבר and דבר).

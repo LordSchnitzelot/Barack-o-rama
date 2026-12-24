@@ -7,7 +7,8 @@ Everything else is filled in from the sources named in the spec:
     from English Wiktionary's Hebrew entries (kaikki.org, CC BY-SA 4.0);
   - English inflections (runs, ran, running, plural) from English Wiktionary (kaikki.org);
   - frequency ranks from Hermit Dave's OpenSubtitles word counts (CC BY-SA 4.0), counting every
-    form of a word (spec 3.3, Frequency).
+    form of a word (spec 3.3, Frequency), and for English phrases from phrase-counts.txt, which
+    tools/count-phrases.py writes.
 Every English-Hebrew pair is also checked against Wiktionary's own translations; pairs it does not
 confirm, and lines it cannot fill in, are listed in docs/dictionary-review.md for a person to check.
 
@@ -26,6 +27,8 @@ FORMS_FILE = os.path.join(DRILLS, 'source', 'forms.txt')
 ANSWERS_FILE = os.path.join(DRILLS, 'source', 'answers.txt')
 VERBS_FILE = os.path.join(DRILLS, 'source', 'verbs.txt')
 SAY_AS_FILE = os.path.join(DRILLS, 'source', 'say-as.txt')
+PHRASES_FILE = os.path.join(DRILLS, 'source', 'phrase-counts.txt')
+RARER_FILE = os.path.join(DRILLS, 'source', 'rarer-meanings.txt')
 REVIEW = os.path.join(ROOT, 'docs', 'dictionary-review.md')
 URLS = {
     'en_50k.txt': 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt',
@@ -49,7 +52,7 @@ PAST = {'lead': ['led'], 'lie (say what is not true)': ['lied'], 'fight': ['foug
         'melt': ['melted'], 'step': ['stepped'], 'bear': ['bore'], 'creep': ['crept'], 'babysit': ['babysat'], 'wring': ['wrung'],
         'blend': ['blended'], 'abide': ['abided'], 'glide': ['glided'], 'slay': ['slew'], 'sweat': ['sweated', 'sweat'],
         'go see': ['went to see', 'went and saw'], 'go visit': ['went to visit', 'went and visited'], 'must': ['had to']}
-PARTICIPLE = {'lead': ['led'], 'lie (say what is not true)': ['lied']}
+PARTICIPLE = {'get': ['gotten'], 'lead': ['led'], 'lie (say what is not true)': ['lied']}
 BAD_TAGS = {'alternative', 'obsolete', 'archaic', 'dialectal', 'nonstandard', 'colloquial', 'table-tags',
             'inflection-template', 'error-unrecognized-form', 'romanization', 'class', 'possessed-form', 'construct',
             'definite', 'Biblical-Hebrew', 'rare', 'misspelling', 'pronunciation-spelling', 'slang', 'informal'}
@@ -569,6 +572,24 @@ def confirmed(en, e, english, he_text):
     return bool(e) and bool(re.search(r'\b' + re.escape(english.lower()) + r'\b', e['glosses']))
 
 # ---------- Building ----------
+def load_phrase_counts(freq):
+    """phrase -> how often it is said, on the scale of the word list (see tools/count-phrases.py)."""
+    counts = {}
+    if os.path.exists(PHRASES_FILE):
+        for line in open(PHRASES_FILE, encoding='utf-8'):
+            if line.strip() and not line.startswith('#'):
+                phrase, n = line.rsplit('|', 1); counts[phrase.strip()] = int(n)
+    scale = sum(freq.values()) / counts.pop('all words', sum(freq.values()))
+    return {p: n * scale for p, n in counts.items()}
+
+
+def load_shares():
+    """entry as shown -> its part of the spelling's use, 0 to 1 (rarer-meanings.txt)."""
+    if not os.path.exists(RARER_FILE): return {}
+    lines = [l.rsplit('|', 1) for l in open(RARER_FILE, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    return {entry.strip(): int(percent) / 100 for entry, percent in lines}
+
+
 def shown_past(forms, freq):
     """The past form shown on screen when Wiktionary gives several: the first listed, which is the
     usual one, unless it never appears in the subtitles and another does ("fixt" and "blest", old
@@ -666,20 +687,42 @@ def build(data):
             for y in same:
                 if (x['pos'] == 'verb') != (y['pos'] == 'verb'): x.setdefault('kind', set()).update(y['he_acc'])
 
-    # Frequency: every form counts (spec 3.3); a phrase counts as its rarest word.
+    POS_LABEL = {'noun': 'noun', 'verb': 'verb', 'adjective': 'adjective', 'adverb': 'adverb', 'pronoun': 'pronoun',
+                 'preposition': 'preposition', 'conjunction': 'conjunction', 'determiner': 'determiner', 'number': 'number',
+                 'question': 'question', 'modal': 'modal', 'interjection': 'exclamation'}
+    def en_label(i):
+        x = entries[i]
+        if x['verbForm'] == 'past' and normalize(x['en_text']) in [normalize(x['base']), normalize('to ' + x['base'])]: return 'past tense'
+        return x['label'] or ('past tense' if x['verbForm'] == 'past' else POS_LABEL[x['pos']])
+
+    # Frequency: every form counts (spec 3.3). An English phrase is counted as a whole (phrase-counts.txt),
+    # and a Hebrew one as its rarest word. A rare meaning of a common spelling gets its part (rarer-meanings.txt).
+    said, uncounted = load_phrase_counts(freq['en']), set()
     def count(lang, forms):
         best = 0
         for f in forms:
             words = f.split(' ')
             if lang == 'en' and words[0] == 'to' and len(words) > 1: continue
-            c = min(freq[lang].get(w, 0) for w in words) if len(words) > 1 else freq[lang].get(f, 0)
-            best += c
+            if len(words) == 1: best += freq[lang].get(f, 0); continue
+            rarest = min(freq[lang].get(w, 0) for w in words)
+            if lang == 'en' and f not in said: uncounted.add(f)
+            best += rarest if lang == 'he' else said.get(f, rarest / 20)
         return best
     live = [i for i in range(len(entries)) if not entries[i].get('dropped')]
+    shares, share_of, found = load_shares(), {}, set()
+    for i in live:
+        text = entries[i]['en_text']
+        for name in {text, '%s (%s)' % (text, en_label(i))} & set(shares):
+            share_of[i] = shares[name]; found.add(name)
+    if set(shares) - found: print('Not in the dictionary (rarer-meanings.txt):', ', '.join(sorted(set(shares) - found)))
     order = {}
     for lang, acc in (('en', 'en_acc'), ('he', 'he_acc')):
-        ranked = sorted(live, key=lambda i: -count(lang, set(entries[i][acc]) | entries[i].get(acc[:3] + 'form', set())))
+        size = {i: count(lang, set(entries[i][acc]) | entries[i].get(acc[:3] + 'form', set())) for i in live}
+        if lang == 'en': size = {i: n * share_of.get(i, 1) for i, n in size.items()}
+        ranked = sorted(live, key=lambda i: -size[i])
         order[lang] = {i: r + 1 for r, i in enumerate(ranked)}
+
+    if uncounted: print('Phrases without a count (run tools/count-phrases.py and build again):', ', '.join(sorted(uncounted)))
 
     # Group numbers, most common first.
     keys = sorted(groups, key=lambda k: min(order['en'][i] for i in groups[k]))
@@ -690,13 +733,6 @@ def build(data):
     HE_POS = {'noun': 'שם עצם', 'adjective': 'תואר', 'adverb': 'תואר הפועל', 'past': 'עבר', 'infinitive': 'שם הפועל',
               'pronoun': 'כינוי גוף', 'preposition': 'מילת יחס', 'conjunction': 'מילת חיבור', 'determiner': 'כמת',
               'number': 'מספר', 'question': 'מילת שאלה', 'modal': 'פועל עזר', 'interjection': 'מילת קריאה', 'verb': 'פועל'}
-    POS_LABEL = {'noun': 'noun', 'verb': 'verb', 'adjective': 'adjective', 'adverb': 'adverb', 'pronoun': 'pronoun',
-                 'preposition': 'preposition', 'conjunction': 'conjunction', 'determiner': 'determiner', 'number': 'number',
-                 'question': 'question', 'modal': 'modal', 'interjection': 'exclamation'}
-    def en_label(i):
-        x = entries[i]
-        if x['verbForm'] == 'past' and normalize(x['en_text']) in [normalize(x['base']), normalize('to ' + x['base'])]: return 'past tense'
-        return x['label'] or ('past tense' if x['verbForm'] == 'past' else POS_LABEL[x['pos']])
     by_text = collections.defaultdict(set)
     for i in live: by_text[entries[i]['en_text'].lower()].add(gid_of[i])
     accepted_by = collections.defaultdict(set)
@@ -822,7 +858,7 @@ def build(data):
 
     source = ('Built by tools/build-dictionary.py from packs/en-he/drills/source/words.txt. Nikkud and inflections: '
               'English Wiktionary via kaikki.org (CC BY-SA 4.0). Frequency ranks: Hermit Dave\'s OpenSubtitles word lists '
-              '(CC BY-SA 4.0). Shared under CC BY-SA 4.0.')
+              '(CC BY-SA 4.0), and phrases counted in OPUS-100. Shared under CC BY-SA 4.0.')
     for lang, other in (('en', 'he'), ('he', 'en')):
         with open(os.path.join(DRILLS, 'dictionary-%s.json' % lang), 'w', encoding='utf-8') as f:
             f.write('{\n  "language": "%s",\n  "otherLanguage": "%s",\n  "source": %s,\n  "groups": [\n' % (lang, other, json.dumps(source)))

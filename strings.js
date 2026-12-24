@@ -253,7 +253,7 @@ export const STRINGS = {
     'set.installAndroid': 'Android: in Chrome, open the ⋮ menu and tap "Install app" or "Add to Home screen".',
     'set.installed': 'Installed: you are using the app from your home screen.',
     'set.about': 'About',
-    'set.credits': "Dictionary: English Wiktionary (via kaikki.org, CC BY-SA 4.0). Word frequencies: Hermit Dave's OpenSubtitles lists (CC BY-SA 4.0). {target} voice: Phonon 31m and its voice catalog, by Gradium (Apache 2.0).",
+    'set.credits': "Dictionary: English Wiktionary (via kaikki.org, CC BY-SA 4.0). Word frequencies: Hermit Dave's OpenSubtitles lists (CC BY-SA 4.0), and OPUS-100 for phrases. {target} voice: Phonon 31m and its voice catalog, by Gradium (Apache 2.0).",
     'set.save': 'Save',
 
     'backup.saved': 'Backup saved: {file}',
@@ -504,7 +504,7 @@ export const STRINGS = {
     'set.installAndroid': 'אנדרואיד: ב-Chrome, פתחו את התפריט ⋮ והקישו על "התקנת אפליקציה" או "הוספה למסך הבית".',
     'set.installed': 'מותקן: אתם משתמשים באפליקציה ממסך הבית.',
     'set.about': 'אודות',
-    'set.credits': 'מילון: ויקימילון האנגלי (דרך kaikki.org, CC BY-SA 4.0). שכיחות מילים: רשימות OpenSubtitles של Hermit Dave (CC BY-SA 4.0). הקול ב{target}: Phonon 31m וקטלוג הקולות שלו, של Gradium (Apache 2.0).',
+    'set.credits': 'מילון: ויקימילון האנגלי (דרך kaikki.org, CC BY-SA 4.0). שכיחות מילים: רשימות OpenSubtitles של Hermit Dave (CC BY-SA 4.0), ולצירופי מילים OPUS-100. הקול ב{target}: Phonon 31m וקטלוג הקולות שלו, של Gradium (Apache 2.0).',
     'set.save': 'שמירה',
 
     'backup.saved': 'הגיבוי נשמר: {file}',
