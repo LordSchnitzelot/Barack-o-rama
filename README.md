@@ -71,7 +71,7 @@ no AI and no API key. The content is built from the readable files in `packs/en-
 | 3. Chat mode | Done: Show/Hide subtitles, replay and slower buttons, corrections setting, "Show translation?" |
 | 4. Profile on the device | Done: My words with scores in IndexedDB |
 | 5. Session summary and weak spots | Done |
-| 6. Drills content | Done: a dictionary of about 3,900 meaning groups and 1,878 sentences |
+| 6. Drills content | Done: a dictionary of about 4,000 meaning groups and 1,878 sentences |
 | 7. Drills mode | Done |
 | 8. Settings, backup, PWA, Hebrew UI | Done: Hebrew interface, tutor voice choice, backup export and import, home-screen install |
 | 9. Levantine Arabic | Not yet (needs a listening test by a person first) |
