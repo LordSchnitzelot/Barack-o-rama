@@ -494,15 +494,45 @@ def noun_plurals(word):
     made = [word[:-1] + x for x in ('ות', 'ים', 'יות')] if word[-1] == 'ה' else [word[:-1] + 'ות', word + 'ות'] if word[-1] == 'ת' else [stem + x for x in ('ים', 'ות', 'יים')] + ([word + 'ם'] if word[-1] == 'י' else [])
     return {x for x in made if HE_WORDS[x]}
 
-def adjective_forms(word):
-    """Every regular feminine and plural spelling of a Hebrew adjective, without nikkud. Only for the
-    extra answers of answers.txt, which are never shown, so a form nobody uses does no harm."""
+# Answers for an English adjective that have no feminine or plural of their own: nouns ("military" = צבא),
+# phrases with a verb ("over" = הסתיים), names of languages, and words that already have an ending.
+NOT_INFLECTED = set("""משלו משלי משלך משלה משלנו משלהם שלי שלו אותו אותה אותם אותן אחלה יופי סבבה ימין ימינה שמאל
+שמאלה זיוף פייק ייתכן יתכן אפשר יפהפייה יפהפיה יפיפיה בחיים יקירי יקירתי אהובי אהובתי יריד חוץ כל כולו דירה סיבוב
+תחילה בהתחלה השנייה השניה שנייה שניה שליש באיחור עוד תוספת אקסטרה סהכ סכום רוע רשעות רישעות מוטב עדיפה מיטב
+ערך נולדת נולדתי נולדה נולדו צבא כנראה מוזהבת יקרה יקרים יקרות הסתיים הסתיימה הסתיימו ברוטו כמו מול ממול צרפתית רוסית
+ספרדית גרמנית איטלקית סינית בדיכאון בסיכון בחיפזון בסדר""".split())
+NOUNS = set()   # spellings of the nouns in Wiktionary, without nikkud, filled when first needed
+def adjective_forms(word, he):
+    """The feminine and plural spellings of a Hebrew adjective, without nikkud, for the extra answers of
+    answers.txt: from forms.txt, from Wiktionary, and by the regular endings. An ending that is only a
+    guess is left out when it makes a noun: דלת (door) is no form of דל (poor)."""
     word = normalize(word)
-    if ' ' in word: return {word}
+    first, _, rest = word.partition(' ')
+    if rest:   # לא נכון, ממש טוב, קטן מאוד, בעל ניסיון
+        if first in ('לא', 'בלתי', 'ממש', 'הכי', 'יותר'): return {first + ' ' + f for f in adjective_forms(rest, he)}
+        if rest in ('מאוד', 'יותר'): return {f + ' ' + rest for f in adjective_forms(first, he)}
+        if first in ('בעל', 'חסר', 'מחוסר'): return {first + end + ' ' + rest for end in ('', 'ת', 'י', 'ות')}
+        return {word}
+    if word in NOT_INFLECTED or len(word) < 2: return {word}
+    if word in ('השני', 'השלישי', 'הראשון', 'היחיד', 'הקודם', 'האהוב', 'הימני', 'השמאלי'): return {'ה' + f for f in adjective_forms(word[1:], he)}
+    if not NOUNS:
+        for e in {id(e): e for es in he.values() for e in es if e['pos'] == 'noun'}.values():
+            for f in [e['canon']] + he_forms(e, lambda t: 'plural' in t): NOUNS.update(s for y in re.split(r' / | \\ ', f) if has_nikkud(y) for s in spellings(y))
+    out = {word}.union(*[acc for main, acc in FORMS_OF.items() if plene(main) == word])
+    # Only the word itself, or a word it is the short spelling of (אמתי for אמיתי), when there is no other:
+    # מסכן is also how מְסֻכָּן ("dangerous") may be written, and מציק looks like מוּצָק without its vowels.
+    same = [e for e in he.get(word, []) if e['pos'] == 'adj']
+    for e in [e for e in same if plene(e['canon']) == word] or [e for e in same if len(plene(e['canon'])) > len(word)]:
+        for f in he_forms(e, lambda t: bool(t & {'feminine', 'plural'}) and not t & {'future', 'imperative', 'infinitive'}): out |= answer_spellings(f)
     stem = word[:-1] + FINAL.get(word[-1], word[-1])
-    if word.endswith('ה'): stem = word[:-1]
-    out = {word} | {stem + end for end in ('ה', 'ת', 'ים', 'ות')}
-    return out | {stem + 'ם'} if word.endswith('י') else out
+    if word.endswith('ה'): sure, guess = {word[:-1] + 'ים', word[:-1] + 'ות'}, set()                        # קשה, קשים, קשות
+    elif word.endswith('וי'): sure, guess = {word + end for end in ('ה', 'ים', 'ות')}, {word + 'ם'}           # שגויה
+    elif word.endswith('י'): sure, guess = {word + end for end in ('ת', 'ים', 'ות')}, {word + 'ם'} | ({word + 'ה', word + 'יה'} if len(word) < 5 else set())   # אמיתית, נקייה
+    else:
+        sure, guess = {stem + 'ים', stem + 'ות'}, {stem + 'ה'}
+        if word.endswith('יסט') or word.endswith('ן') and len(word) > 3: guess.add(stem + 'ית')              # חשדנית
+        if len(word) > 3 and (word[0] in 'מנ' or word[1] == 'ו') and (word[-2] != 'י' or word[-3] in 'וי' or word.endswith('ונין')): guess.add(stem + 'ת')   # מסודרת, עוזרת, מזויפת, but מדהימה
+    return (out | sure | {x for x in guess if x not in NOUNS or stem + 'ה' == x}) - {''}
 
 def infinitives(he, to_inf):
     """Unpointed infinitive -> Wiktionary's verbs with it, to find the past of an answer like להגיד."""
@@ -544,7 +574,7 @@ def more_hebrew(he, by_inf, items, x):
             for e in verbs:
                 past = [e['canon']] + he_forms(e, lambda t: 'past' in t and 'participle' not in t)
                 out |= {no + f + tail for p in past for f in answer_spellings(p)}
-        elif x['pos'] == 'adjective': out |= adjective_forms(item)
+        elif x['pos'] == 'adjective': out |= adjective_forms(item, he)
         else: out.add(normalize(item))
     return out - {''}
 

@@ -650,7 +650,7 @@ money|n||cash
 cash|n|כסף מזומן, כסף|
 price|n|עלות|cost
 bill|n|שטר, הצעת חוק|check, invoice, tab
-clothes|n|בגד, מלבושים|clothing, garments
+clothes|n|מלבושים|clothing, garments
 shirt|n|טישרט|blouse, t shirt, tee shirt
 pants|n|מכנס, תחתונים|trousers
 coat|n|זקט|
@@ -669,7 +669,6 @@ chicken (food)|n||poultry, bird
 tomato|n|עגבניה|
 soup|n||broth
 fruit|n|פירות|
-vegetable|n|ירקות|
 sandwich|n|סנדוויץ, סנדביץ|
 dinner|n|ארוחה|supper, evening meal
 lunch|n|צהריים, ארוחה|midday meal
@@ -784,10 +783,10 @@ answer|n|מענה|reply, response, solution
 problem|n||trouble, issue
 idea|n|מחשבה, מושג|thought, concept, notion
 reason|n|היגיון, סיבות|cause
-truth|n|האמת|true
+truth|n|האמת|
 lie|n||falsehood
 story|n||tale
-news|n|חדשה|the news
+news|n||the news
 information|n|אינפורמציה|info, data, knowledge
 message|n|מסר|announcement, notice, notification, sms
 mistake|n|שגיאה|error, fault
@@ -836,9 +835,9 @@ trouble|n|בעיה, צרות, בעיות|problem, misfortune
 danger|n||peril, hazard, risk
 help|n|סיוע|aid, assistance
 advice|n|ייעוץ, עיצה|tip, counsel, piece of advice, suggestion
-favor|n|טובות|favour, a good deed
+favor|n||favour, a good deed
 fun|n|הנאה, מהנה|a good time
-part|n|קטע, תפקיד, חלקים|piece, portion, section, share
+part|n|קטע, תפקיד|piece, portion, section, share
 piece|n|חלק, פיסה|slice, bit, chunk, part
 half|n|מחצית|
 line (of text)|n||row
@@ -968,7 +967,7 @@ right (correct, of a person)|adj||correct, just, is right
 right (direction)|adj|ימין, ימינה, צד ימין, הימני|right wing, right handed, right hand
 left (direction)|adj|שמאל, שמאלה, צד שמאל, השמאלי|left wing, left handed, left hand
 correct|adj|צודק, מדויק, תקין|right
-true|adj|אמיתי, אמת, אמתי|right
+true|adj|אמיתי, אמתי|right
 wrong|adj|טועה, מוטעה, לא צודק, לא בסדר|incorrect, not true, not right, false, untrue, not correct, it is not true, that is not true
 real|adj|ממשי, אמתי|true, genuine, authentic, actual
 fake|adj|מלאכותי, זיוף, פייק, לא אמיתי|forged, counterfeit, phony, false, faked
@@ -1027,7 +1026,7 @@ weak|adj||feeble
 fast + quick|adj||rapid, speedy, swift
 smart + clever|adj|פיקח, נבון, אינטליגנטי|intelligent, bright, wise man
 wise|adj|נבון, פיקח|intelligent, bright, wise man
-stupid|adj|מטומטם, טיפשי, אידיוט, מטופש|foolish, silly, idiotic
+stupid|adj|מטומטם, טיפשי, מטופש|foolish, silly, idiotic
 dumb|adj|מטומטם, טיפשי, אידיוט, מטופש, אילם|foolish, silly, idiotic
 silly|adj|טיפש, מטופש, שטותי|stupid, foolish, dumb, idiotic
 famous|adj|ידוע|well known, renowned, celebrity
@@ -1108,9 +1107,9 @@ holy|adj||sacred
 blind|adj||blind person, blind man
 deaf|adj|חרש|deaf person, deaf man
 purple|adj||violet
-better|adj|יותר טוב, יותר טובה, יותר טובים, יותר טובות, עדיף, מוטב, עדיפה|
+better|adj|יותר טוב, עדיף, מוטב, עדיפה|
 best|adj|הטוב ביותר, הטובה ביותר, הטובים ביותר, הטובות ביותר, מיטב|
-worse|adj|יותר גרוע, יותר גרועה, יותר גרועים, יותר גרועות, רע יותר, יותר רע|
+worse|adj|יותר גרוע, רע יותר, יותר רע|
 worst|adj|הגרוע ביותר, הגרועה ביותר, הגרועים ביותר, הגרועות ביותר, הכי רע, הרע ביותר|
 worth|adj|שווה ערך, ערך, כדאי|equal, is worth, equals, equivalent, worthwhile, worth it
 born|adj|שנולד, נולדת, נולדתי, נולדה, נולדו|was born, is born, were born
@@ -1154,14 +1153,14 @@ pure|adj|נקי, צרוף|clean
 golden|adj|מוזהב, זהב, מוזהבת|gold, blond, gilded, gold colored
 physical|adj|גופני, גשמי|
 disgusting|adj|דוחה, נתעב, מבחיל|gross, nasty, revolting, repulsive, yucky, sickening
-central|adj|עיקרי, ראשי|main, key, major, principal, center
+central|adj|עיקרי, ראשי|main, key, major, principal
 illegal|adj|לא חוקי, אסור|unlawful, not legal, against the law
 grateful|adj|מודה, מכיר תודה|thankful, indebted, appreciative
 separate|adj||separated, apart, detached, distinct
 curious|adj|מסוקרן|inquisitive, nosy
 unbelievable|adj|לא יאומן, לא יאמן, בלתי ייאמן, בלתי יאומן, בלתי נתפס, מדהים|incredible, amazing, beyond belief, not believable
 desperate|adj|מיואש|hopeless, in despair, despairing
-false|adj|שקר, לא נכון, כוזב, מזויף, שגוי, לא אמיתי|untrue, deceitful, lying, fake, not true, untruthful, bogus
+false|adj|לא נכון, כוזב, מזויף, שגוי, לא אמיתי|untrue, deceitful, lying, fake, not true, untruthful, bogus
 rare|adj||scarce, uncommon, infrequent, unusual
 precious|adj|יקר, יקרה, יקרים, יקרות, אהוב|valuable, priceless
 successful|adj|מוצלח|prosperous, thriving
@@ -1293,7 +1292,7 @@ decision|n||resolution
 government|n|שלטון, ממשל|
 accident|n||crash
 luck|n||fortune
-number|n|ספרה, מס|
+number|n|מס|
 science|n|מדעים|
 nature|n|אופי|
 attention|n|קשב, הקשבה|notice, heed
@@ -1406,7 +1405,7 @@ competition|n||contest, match, tournament, race, rivalry
 skill|n|כישרון, כשרון, יכולת, כישור|proficiency, expertise, ability
 talent|n|כשרון|gift, skill, aptitude
 cancer|n||crab
-material|n|בד|matter, substance, stuff, chemical, fabric
+material|n|בד|matter, substance, stuff, fabric
 text|n|הודעה|
 uniform|n|תלבושת אחידה, אחיד|uniforms
 clue|n|קצה חוט, מושג|hint, tip
@@ -1432,7 +1431,6 @@ mercy|n|חמלה, חסד|pity, compassion
 explosion|n|התפוצצות|blast, bang
 mystery|n|מסתורין, מיסתורין|enigma, puzzle, riddle
 license|n|רשיון, היתר, רישיון נהיגה|permit, driving license, drivers license
-tax|n|מיסים, מסים|
 traffic (cars on the road)|n|פקק, פקקים, פקק תנועה, תעבורה|
 courage|n|אומץ לב, גבורה|bravery, guts
 wire|n|כבל, תיל|thread, string, cord, cable, yarn, line
@@ -2055,10 +2053,10 @@ roommate|n|שותף, שותפה, שותף לחדר, שותפה לחדר|flatmate
 nanny|n|אומנת, שמרטפית, בייביסיטר|babysitter, caregiver, caretaker, nurse, therapist
 babysitter|n|בייביסיטר, מטפלת|nanny, sitter, baby sitter
 fool|n|שוטה, אידיוט, כסיל, פתי, מטומטם|idiot, dummy, moron, stupid person
-idiot|n|טיפש, מטומטם, מפגר, שוטה, סתום|moron, fool, stupid, dumb, dummy
+idiot|n|טיפש, מטומטם, מפגר, שוטה, סתום|moron, fool, dummy
 liar|n|רמאי|a person who lies, lying
 loser|n|לוזר, מפסידן, כישלון, אפס|loses, losing
-bully|n|מציק, אלים, בריונית|thug, hooligan, tough guy
+bully|n|מציק, בריונית|thug, hooligan, tough guy
 villain|n|רשע, הרשע, אדם רע|bad guy, scoundrel, harp
 rebel|n|מתקומם, מרדן|insurgent
 traitor|n||betrayer, cheater, cheats, unfaithful
@@ -2177,7 +2175,7 @@ nerve|n|עצבים, חוצפה, אומץ|
 organ|n|עוגב, אורגן, איבר בגוף|limb, body part, body organ
 flesh|n|גוף, עור|
 sweat|n||perspiration
-injury|n|פצע, נזק, פגיעה, חבלה|wound, hurt
+injury|n|פצע, נזק, פגיעה, חבלה|wound
 infection|n|דלקת, הידבקות|pollution, contamination, inflammation
 flu|n||influenza
 virus|n|נגיף|
@@ -2210,14 +2208,14 @@ sheet|n|דף, גיליון, נייר|bed sheet, bedsheet
 flashlight|n||torch, lantern, headlight, street light
 battery|n|בטרייה, בטריה, מצבר|
 light bulb|n|מנורה, נורת חשמל|bulb, lightbulb
-plug|n|שקע, פקק, תקע חשמלי|electric plug
+plug|n|פקק, תקע חשמלי|electric plug
 cable|n|חוט, כבלים|cord, wire
 string|n|מיתר, שרוך, מחרוזת, סדרה|
 thread|n|שרשור|
 rope|n||cord, line, region, string
 screw|n||bolt
 pin|n|סיכת ביטחון, נעץ|brooch, safety pin, clip, staple
-hook|n|קרס, חכה, קולב|peg
+hook|n|קרס, קולב|peg
 bucket|n||pail, aquarius
 brush|n|מכחול|hairbrush, paintbrush
 toothbrush|n||tooth brush
@@ -2294,7 +2292,7 @@ glove|n|כפפות|mitten, gloves
 boots|n|מגף, נעליים גבוהות, מגפים|boot, wellies
 sandals|n|סנדל|sandal
 slippers|n||house shoes, slipper, indoor shoes
-heels|n|נעלי עקב, עקב, נעליים גבוהות|heel, high heels
+heels|n|נעלי עקב, נעליים גבוהות|high heels
 scarf|n|מטפחת|shawl, veil
 tie|n|קשר, תיקו|necktie, bow tie
 collar|n|קולר|
@@ -2332,7 +2330,7 @@ noodles|n|אטרייה, נודלס, פסטה|pasta, noodle
 cereal|n|קורנפלקס, דגנים|cornflakes, breakfast cereal, cereals, breakfast cereals
 snack|n|נשנוש, ארוחה קלה|treat, bar, snacks
 cookie|n|עוגיה, ביסקוויט|biscuit
-candy|n|סוכרייה, ממתקים, סוכריות, סוכריה, מתוק|sweet, sweets, treat
+candy|n|סוכרייה, ממתקים, סוכריות, סוכריה|sweet, sweets, treat
 dessert|n|מנה אחרונה|sweet course
 chips|n|חטיף תפוחי אדמה, שבבים, תפוצ'יפס, צ'יפסים|fries, french fries, potato chips
 gum|n|חניכיים, גומי|chewing gum, bubble gum
@@ -2358,7 +2356,7 @@ hall|n|מסדרון, היכל, מבואה|auditorium, ballroom, however
 temple|n|בית מקדש, רקה, היכל, בית כנסת|shrine, sanctuary, holy temple
 cemetery|n|בית עלמין|graveyard, burial ground
 zoo|n|גן החיות|
-kindergarten|n|גן, גן חובה, הגן|nursery school, preschool, nursery, playground
+kindergarten|n|גן, גן חובה|nursery school, preschool, nursery
 high school|n|בית ספר תיכון, תיכוני|secondary school, middle, highschool
 playground|n|מגרש משחקים, מגרש, גינת שעשועים|park, amusement park
 post office|n|דואר, בית דואר, הדואר|post, the post office, mail
@@ -2442,7 +2440,7 @@ dirt|n|עפר, אדמה, בוץ, זוהמה|filth, garbage, grime, mess
 soil|n|קרקע, עפר|
 coal|n|גחלת|charcoal
 rubber|n|מחק|elastic, rubber band, gum
-electricity|n||power, electric
+electricity|n||power
 flame|n|אש, שלהבת|fire, blaze
 crystal|n|בדולח, גביש|
 species|n|זן, סוג|sex, gender, kind, type, sort
@@ -2475,7 +2473,7 @@ beast|n|חיית פרא, מפלצת, חיה רעה, בהמה|
 break|n|שבר, הפוגה|recess, intermission, pause, a break, time out
 interview|n|ראיון, תשאול, שיחה|
 salary|n|שכר|wage, wages, pay, paycheck
-payment|n||pay, installment
+payment|n||installment
 fee|n|אגרה, שכר טרחה, עמלה|
 profession|n|משלח יד, קריירה, עיסוק|occupation, vocation, job, subject, trade
 resume|n||cv, c v, curriculum vitae, resumes
@@ -2605,7 +2603,7 @@ revolution|n|סיבוב|
 crisis|n||breakdown
 strike|n|מכה, תקיפה, פגיעה, התקפה|walkout
 robbery|n|גניבה|heist, burglary, mugging, holdup
-theft|n|שוד|stealing, robbery, burglary, steal
+theft|n||stealing
 fraud|n|רמאות, תרמית|scam, deception, con
 offense|n|עלבון, התקפה, פשע|crime, violation, felony, sin, transgression
 sin|n|עבירה, עוון|wrongdoing, offense
@@ -2657,7 +2655,7 @@ signal|n|אות, סימן, קליטה, רמז|sign, cue, signaling, blinker
 mess|n|אי סדר, מהומה, לכלוך, ברדק, תוהו ובוהו|chaos, disorder, clutter
 chaos|n|תוהו ובוהו, בלגן, אנדרלמוסיה, אי סדר|disorder, mess
 mark|n|ציון, כתם, סימון, אות|sign, symptom, signal, indication, trace, clue
-fault|n|אשם, פגם, טעות, ליקוי, תקלה, חיסרון, אחריות|blame, charge
+fault|n|פגם, טעות, ליקוי, תקלה, חיסרון, אחריות|blame, charge
 guilt|n|רגשות אשם, אשם, רגשות אשמה, רגש אשם|
 excuse|n|אמתלה, סיבה, הצדקה|pretext, reason
 humor|n|חוש הומור|
@@ -2950,7 +2948,7 @@ northern|adj||north
 southern|adj||south
 equal|adj|זהה, שוויוני|
 moral|adj|אתי, ערכי|ethical
-related|adj|קרוב, שייך, קרוב משפחה|connected, tied, linked, associated, attached
+related|adj|קרוב, שייך|connected, tied, linked, associated, attached
 connected|adj|קשור, מקושר|attached, linked, plugged in, joined, online
 complex|adj|מסובך|complicated, composed, sophisticated
 foolish|adj|מטופש, טיפש, אווילי|
@@ -3087,12 +3085,11 @@ sudden|adj|בלתי צפוי, לא צפוי, מפתיע|abrupt, unexpected
 mixed|adj|מעורבב, משולב|involved, mixed up
 involved|adj|מעורב ב|
 hidden|adj|חבוי, מוסתר, סמוי, נחבא|concealed, covert, unseen
-allowed|adj|מורשה, מותר ל, רשאי|permitted, permissible, may, okay
+allowed|adj|מורשה, מותר ל, רשאי|permitted, permissible
 forbidden|adj|לא מותר, אסור ל|prohibited, not allowed, banned, must not, imprisoned
 in love|adj||enamored
 Jewish|adj||jew
 Muslim|adj||islamic
-British|adj|אנגלי|
 French|adj|צרפתית|
 Russian|adj|רוסית|
 Spanish|adj|ספרדית|sephardic, spaniard
@@ -3109,7 +3106,7 @@ talk|n|דיבור, הרצאה, דיון, שיחות|
 thought|n|רעיון, הרהור, מחשבות|thinking
 move|n|צעד, תזוזה, תנועה, מעבר|step, action
 start|n|פתיחה, תחילה|beginning, opening, onset
-use|n|תועלת, ניצול, שימושים|usage, application, using
+use|n|תועלת, ניצול|usage, application, using
 run|n|ג'וגינג, מרוץ|running, jog, jogging
 play (in a theater)|n|הצגה|drama, theater play
 turn (my turn)|n||go
@@ -3245,7 +3242,7 @@ question|v|לחקור, להטיל ספק, להטיל ספק ב, לפקפק, לש
 
 # ---------- Second uses of common words: adjectives ----------
 mean (not kind)|adj|רע, רשע, אכזרי, מגעיל|
-lost|adj|נעלם, שהלך לאיבוד|hopeless, missing
+lost|adj|שהלך לאיבוד|hopeless, missing
 used (not new)|adj|יד שנייה, יד שניה|second hand, secondhand
 only (the only one)|adj|בודד, היחיד|single, sole, the only one, individual, one and only
 human|adj||humane
