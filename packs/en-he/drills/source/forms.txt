@@ -230,3 +230,5 @@
 # "Tell me" is said with להגיד (תגיד לי), and "he owns" without a verb.
 לוֹמַר | + להגיד, תגיד, תגידי, תגידו, אגיד, יגיד, נגיד, יגידו
 לִהְיוֹת הַבְּעָלִים שֶׁל | + הבעלים של, הבעלים, בעלים
+# Claude: "free" of a woman or a bird is חופשייה. Wiktionary has only חופשית.
+חׇפְשִׁי | + חופשייה, חופשיה

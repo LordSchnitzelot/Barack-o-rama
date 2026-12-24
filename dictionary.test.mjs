@@ -173,15 +173,24 @@ test('the right entry: a word with several is told by the translation, and else 
   assert.ok(words > 3000 && right / words > .985, `${right} of ${words}`);
 });
 
-/* tools/meanings-test.txt has one everyday sentence for every meaning of a word that has several. */
+/* tools/meanings-test.txt has everyday sentences for the meanings of words that have several. */
 test('every meaning of a word is found when the sentence has its translation', () => {
-  const byText = new Map([...ix.byId.values()].map(e => [e.text, e])), wrong = [];
+  const byText = new Map([...ix.byId.values()].map(e => [e.text, e])), wrong = [], groups = read('dictionary-en.json').groups;
+  const groupOf = new Map(groups.flatMap(g => g.words.map(w => [w.id, g.id]))), tried = new Set(read('sentences.json').sentences.flatMap(s => s.tags.map(t => groupOf.get(t.word))));
   for (const line of readFileSync(new URL('./tools/meanings-test.txt', import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
     const [want, text, native] = line.split(' | '), e = byText.get(want);
     assert.ok(e, 'not in the dictionary: ' + want);
+    [e.group].concat(e.otherForm ?? []).forEach(g => tried.add(g));
     if (!wordsToTap(ix, text, native).some(w => w.entry && (w.entry.id === e.id || [].concat(e.otherForm ?? []).includes(w.entry.group)))) wrong.push(line);
   }
   assert.deepEqual(wrong, []);
+
+  /* And every meaning has a sentence, there or among the stored ones. A past has the sentence of its verb. */
+  const bySpelling = new Map();
+  for (const g of groups) for (const w of g.words) { const k = w.text.replace(/\s*\([^)]*\)/g, '').toLowerCase(); bySpelling.set(k, [...(bySpelling.get(k) || []), { g, text: w.text }]); }
+  const several = [...bySpelling.values()].filter(list => new Set(list.map(x => x.g.id)).size > 1).flat();
+  assert.ok(several.length > 800, several.length + ' entries share a spelling');
+  assert.deepEqual(several.filter(x => x.g.verbForm !== 'past' && !tried.has(x.g.id)).map(x => x.text), []);
 });
 
 test('a comparative that is spelled like another word: "stranger" and "cleaner"', () => {

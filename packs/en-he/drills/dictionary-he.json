@@ -470,7 +470,7 @@
     {"id": 465, "pos": "noun", "words": [{"id": "he563", "text": "חֲצִי", "rank": 965, "accepted": ["חצי"], "seenAs": ["חצאים"]}]},
     {"id": 466, "pos": "verb", "verbForm": "past", "otherForm": 275, "words": [{"id": "he2164", "text": "מֵת (עבר)", "rank": 255, "accepted": ["מת", "מתה", "מתו", "מתי", "מתם", "מתן", "מתנו"], "alsoRight": ["passed away"]}]},
     {"id": 467, "pos": "noun", "words": [{"id": "he566", "text": "מִטָּה", "rank": 2981, "accepted": ["מיטה"], "seenAs": ["מטות", "מיטות"]}]},
-    {"id": 468, "pos": "adjective", "words": [{"id": "he567", "text": "חׇפְשִׁי", "rank": 1262, "accepted": ["חופשי", "חופשיות", "חופשיים", "חופשית", "חפשי", "חפשיות", "חפשיים", "חפשית"]}]},
+    {"id": 468, "pos": "adjective", "words": [{"id": "he567", "text": "חׇפְשִׁי", "rank": 1262, "accepted": ["חופשי", "חופשיות", "חופשיים", "חופשית", "חפשי", "חפשיות", "חפשיים", "חפשית"], "seenAs": ["חופשיה", "חופשייה"]}]},
     {"id": 469, "pos": "pronoun", "words": [{"id": "he2409", "text": "אֶחָד מֵהַשְּׁנַיִם", "rank": 4705, "accepted": ["אחד מהשניים", "אחד מהשנים"], "alsoRight": ["either of them", "either one", "one of both", "one of the two", "one of them", "one of two", "one out of two"]}]},
     {"id": 470, "pos": "noun", "words": [{"id": "he169", "text": "אֶרֶץ", "rank": 1665, "accepted": ["ארץ", "מדינה"], "alsoRight": ["land", "state"], "seenAs": ["ארצות"]}]},
     {"id": 471, "pos": "verb", "verbForm": "infinitive", "otherForm": 156, "words": [{"id": "he1330", "text": "לְנַצֵּחַ", "rank": 792, "accepted": ["לנצח"], "alsoRight": ["defeat", "to defeat"], "seenAs": ["אנצח", "ינצח", "ינצחו", "מנצח", "מנצחות", "מנצחים", "מנצחת", "ננצח", "נצח", "נצחו", "נצחי", "נצחנה", "תנצח", "תנצחו", "תנצחי", "תנצחנה"]}]},
