@@ -24,7 +24,7 @@ allowed (adjective) | aloud (adjective)
 although | although,
 among | among!
 analysis | a nalysis
-any | any!
+any | any,
 app | app!
 appearance | a peerance
 appointment | a pointment
@@ -53,12 +53,14 @@ butcher | butch-er
 can | can!
 carpenter | carpen-ter
 caused | kawzd
+changed (become different) | chainged (become different)
+changed (make different) | chainged (make different)
 cheated | cheeted
 cheek | cheek!
 closet | closit
 clothes | cloze
 clothing | clothing,
-coal | koal,
+coal | coal,
 colonel | curnel
 competed | compeeted,
 congratulations | kengrachelayshenz
@@ -69,6 +71,7 @@ copied | coppeed
 couch | couch!
 crow | kroh
 cupboard | cubberd
+damaged | dammaged
 date (day of the month) | dait (day of the month)
 dawn | dawn!
 dealt | delt
@@ -76,7 +79,6 @@ dealt with | delt with
 dear | dihr
 debt | dett
 decade | deck-ade
-deer | dir
 deleted | dileeted
 delicate | dellicut
 dessert | dizert
@@ -100,7 +102,6 @@ end | end!
 endured | indurd,
 erased | ee-raced
 eraser | ee-racer
-estate | isstate
 eternity | eternity!
 everybody | every-body
 favorite | fayvrut
@@ -122,7 +123,6 @@ gesture | jestcher
 goodbye | good bye
 got off | got awff
 got over | got ohver
-got used to | got yoozd to
 grandma | grand ma
 grandpa | grand pa
 grandson | grandsun
@@ -136,6 +136,8 @@ heard | herd
 heated | heetid
 heir | airr
 hers | hers!
+hid (put out of sight) | he hid (put out of sight)
+hid (so nobody finds you) | hidd (so nobody finds you)
 hook | whook
 hoped | hoapt
 hot | hott
@@ -146,13 +148,14 @@ idiot | idiot!
 ill | il,
 illness | ilness
 impression | impreshen
-into | in to
+into | in too
 invited | invightid
 iron | eyernn
 jam | jam!
-jar | jar,
+jar | jarr
 jewelry | jooelree
 joked | joaked
+judged | judged!
 kindergarten | kinder-garten
 laugh (noun) | laf (noun)
 laughed | lafd
@@ -161,7 +164,7 @@ league | leegue
 led | led!
 liked | liked!
 loser | loozer
-lousy | lowzy
+lousy | lowzie
 map | mapp
 me | me!
 meal | miel
@@ -188,7 +191,7 @@ obeyed | owe bayed
 obviously | obveeusly
 ocean | ocean,
 odd | awd
-odds | odz!
+odds | ods!
 offense | uh-fence
 offered | awferd
 often | awften
@@ -209,7 +212,7 @@ pizza | peetsuh
 pleased | pleezd
 plug | plug!
 poem | poem!
-pole | pole!
+pole | poal
 potato | putaytoh
 prayer | prair
 profile | pro-file
@@ -224,9 +227,10 @@ sank | sangk
 saw | saw!
 separate (adjective) | seprit
 severe | severe!
-sewed | soad
+sewed | sowed
 shook | shuk
 should | shouldd
+sinned | sinned,
 sixth | sixth,
 slow | sloe
 slowed down | slowed, down
@@ -254,7 +258,6 @@ to cook | to cook,
 to dig | to dig!
 to erase | to e-race
 to gather | to gather!
-to get used to | to get yoozd to
 to lean | to lean,
 to mean | to meen
 to point out | to poynt out
@@ -264,6 +267,7 @@ to want | to wannt
 to yell | to yell,
 ton | tun
 tone | toan
+took a look | took a luk
 took care of | took care of!
 tool | toole
 towel | towel!
@@ -273,8 +277,10 @@ us | us,
 van | van,
 volcano | volkaynoh
 wall | walll
+washed (clothes) | wahsht (clothes)
+washed (not clothes) | wahsht (not clothes)
 went away | went away!
-went up | went uhp
+went up | went upp
 whatever | what ever
 whole | hohl
 whom | hoom
