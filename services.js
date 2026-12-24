@@ -5,7 +5,7 @@
    - Speak:     speech.speak(text, lang, { slow, voice }), speech.prepare(texts, lang) and
                 speech.stop(), with lang a pack language (pack.target or pack.native); the pack
                 says which voice each language uses
-   - Listen:    listen(lang, { onText, onEnd, onError }) -> { stop(), cancel() }
+   - Listen:    listen(lang, { onText, onEnd, onError, once }) -> { stop(), cancel() }
 
    To add a provider (for example a backend that holds the API key, spec 3.2), add an entry to
    AI_PROVIDERS or VOICES with the same functions; nothing else changes. */
@@ -14,13 +14,15 @@ import { t, langName } from './strings.js';
 /* ---------- AI model ---------- */
 
 const TIMEOUT = 40000;
+/* DEFAULT: how many of Groq's models are tried when the best ones have reached their free limit. */
+const MODELS = 4;
 
 async function post(url, headers, body, who) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
     const r = await fetch(url, { signal: ctl.signal, method: body ? 'POST' : 'GET', headers: Object.assign({ 'content-type': 'application/json' }, headers), body: body && JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j.error && j.error.message) || t('ai.error', { who, status: r.status }));
+    if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || t('ai.error', { who, status: r.status })), { status: r.status });
     return j;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error(t('ai.timeout'));
@@ -29,34 +31,49 @@ async function post(url, headers, body, who) {
   } finally { clearTimeout(tm); }
 }
 
+/* The service cannot answer now: the text is too long for its free plan (413), the limit for this
+   minute or day was reached (429), or it is overloaded (503). */
+const BUSY = [413, 429, 503];
+/* The learner's message for that, with the time the service says to wait ("try again in 1m7.5s"). */
+function busyError(e) {
+  const [, h = 0, m = 0, s = 0] = /(?:try again|retry) in (?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)s)?/i.exec(e.message) || [];
+  const wait = Math.ceil(h * 3600 + m * 60 + +s);
+  return new Error(!wait ? t('ai.limit') : wait < 100 ? t('ai.limitSeconds', { n: wait }) : t('ai.limitMinutes', { n: Math.ceil(wait / 60) }));
+}
+
 /* Each provider: name, hasKey(settings), complete(settings, system, messages) -> text, and
    label(settings) for the status line. messages are [{ role: 'user' | 'assistant', content }]. */
 export const AI_PROVIDERS = {
   groq: {
     name: 'Groq',
     hasKey: S => !!S.rk,
-    picked: null,
-    async model(S) {
-      if (S.gm) return S.gm;
-      if (this.picked && this.picked.key === S.rk) return this.picked.id;
+    picked: null, used: '',
+    /* The model from Settings, or the best ones this account has, best first. */
+    async models(S) {
+      if (S.gm) return [S.gm];
+      if (this.picked && this.picked.key === S.rk) return this.picked.ids;
       const j = await post('https://api.groq.com/openai/v1/models', { Authorization: 'Bearer ' + S.rk }, null, 'Groq');
       const ids = (j.data || []).map(m => m.id).filter(id => !/whisper|tts|guard|orpheus|embed|compound/i.test(id));
       const pref = [/gpt-oss-120b/, /qwen.*(3\.6|27b|32b)/, /gpt-oss-20b/, /llama-3\.3-70b/, /llama-4/, /llama/, /qwen/];
-      let id = null;
-      for (const x of pref) { id = ids.find(i => x.test(i)); if (id) break; }
-      id = id || ids[0];
-      if (!id) throw new Error(t('ai.noModels'));
-      this.picked = { key: S.rk, id };
-      return id;
+      if (!ids.length) throw new Error(t('ai.noModels'));
+      const good = [...new Set(pref.flatMap(x => ids.filter(i => x.test(i))))].slice(0, MODELS);
+      this.picked = { key: S.rk, ids: good.length ? good : ids.slice(0, 1) };
+      return this.picked.ids;
     },
     async complete(S, system, messages) {
-      const model = await this.model(S);
-      const body = { model, messages: [{ role: 'system', content: system }].concat(messages) };
-      if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
-      const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + S.rk }, body, 'Groq');
-      return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      let busy;
+      for (const model of await this.models(S)) {
+        const body = { model, messages: [{ role: 'system', content: system }].concat(messages) };
+        if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+        try {
+          const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + S.rk }, body, 'Groq');
+          this.used = model;
+          return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+        } catch (e) { if (!BUSY.includes(e.status)) throw e; busy = busy || e; } // every model has its own limit, so the next one can answer
+      }
+      throw busy;
     },
-    label(S) { return 'Groq' + (S.gm || (this.picked && this.picked.id) ? ' (' + (S.gm || this.picked.id) + ')' : ''); },
+    label(S) { const model = this.used || S.gm; return 'Groq' + (model ? ' (' + model + ')' : ''); },
   },
   gemini: {
     name: 'Gemini',
@@ -80,7 +97,10 @@ export function createAI(settings) {
     name: () => P().name,
     hasKey: () => P().hasKey(settings()),
     label: () => P().label(settings()),
-    complete: (system, messages) => P().complete(settings(), system, messages),
+    async complete(system, messages) {
+      try { return await P().complete(settings(), system, messages); }
+      catch (e) { throw BUSY.includes(e.status) ? busyError(e) : e; }
+    },
   };
 }
 
@@ -335,31 +355,53 @@ export function createSpeech(opts) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!SR;
 
-/* Streams what the user says in lang (a pack language) until stop() is called.
-   onText(text) gets the full transcript so far; onEnd(text) gets the final one.
+/* DEFAULT: after how many silent stretches in a row a recording gives up (a stretch is 5 to 10 seconds). */
+const MAX_SILENT = 4;
+
+/* Streams what the user says in lang (a pack language) until stop() is called: a pause must not end
+   the learner's turn (spec 5.5). Browsers stop by themselves after a pause (Android after every
+   phrase), so listening then starts again and the parts are joined. once: true is for a single word:
+   it may end by itself as soon as something was heard.
+   onText(text) gets the full transcript so far; onEnd(text) gets the final one, or '' when nothing
+   was heard: onError(message) has then said why (no microphone, no internet, or no words).
    cancel() stops listening and throws away what was heard: onEnd is not called. */
-export function listen(lang, { onText, onEnd, onError }) {
-  const r = new SR();
-  let heard = '', cancelled = false;
-  r.lang = lang.speech; r.interimResults = true;
-  /* Android's recognizer misbehaves in continuous mode, so it gets one phrase at a time. */
-  r.continuous = !/Android/i.test(navigator.userAgent);
-  r.onresult = e => {
-    let fin = '', part = '';
-    for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else part = x[0].transcript; }
-    heard = (fin + part).trim();
-    if (!cancelled) onText(heard);
-  };
-  r.onerror = e => {
-    if (cancelled) return;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') onError(t('mic.blocked'));
-    else if (e.error === 'audio-capture') onError(t('mic.none'));
-    else if (e.error === 'network') onError(t('mic.network'));
-  };
-  r.onend = () => { if (!cancelled) onEnd(heard); };
-  r.start();
+export function listen(lang, { onText, onEnd, onError, once = false }) {
+  let r, heard = '', silent = 0, over = false, cancelled = false, told = false;
+  function begin(again) {
+    const before = heard;
+    let part = '';
+    r = new SR();
+    r.lang = lang.speech; r.interimResults = true;
+    /* Android's recognizer misbehaves in continuous mode, so it gets one phrase at a time. */
+    r.continuous = !/Android/i.test(navigator.userAgent);
+    r.onresult = e => {
+      let fin = '', live = '';
+      for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else live = x[0].transcript; }
+      part = (fin + live).trim();
+      heard = (before + ' ' + part).trim();
+      if (!cancelled) onText(heard);
+    };
+    r.onerror = e => {
+      const why = { 'not-allowed': 'mic.blocked', 'service-not-allowed': 'mic.blocked', 'audio-capture': 'mic.none', network: 'mic.network' }[e.error];
+      if (!why || cancelled) return;
+      over = true;
+      /* A browser that refuses to start again without a tap has not lost the microphone. */
+      if (!again) { told = true; onError(t(why)); }
+    };
+    r.onend = () => {
+      if (cancelled) return;
+      silent = part ? 0 : silent + 1;
+      if (!over && silent < MAX_SILENT && !(once && heard)) {
+        try { return begin(true); } catch (e) { /* it cannot start again: use what was heard */ }
+      }
+      if (!heard && !told) onError(t('common.notCaught'));
+      onEnd(heard);
+    };
+    r.start();
+  }
+  begin(false);
   return {
-    stop: () => r.stop(),
+    stop: () => { over = true; r.stop(); },
     cancel: () => { cancelled = true; try { r.abort(); } catch (e) { r.stop(); } },
   };
 }

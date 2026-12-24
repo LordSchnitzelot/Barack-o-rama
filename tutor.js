@@ -5,22 +5,28 @@
    profile = {
      level: 'beginner' | 'intermediate' | 'advanced',
      words: [ { w: 'ship', m: 'אוֹנִיָּה' } ],      // flagged and weak words, newest last
-     weakSpots: [ 'past tense of irregular verbs' ], // notes from earlier sessions (build step 5)
+     weakSpots: [ 'past tense of irregular verbs' ], // from earlier sessions and Drills, newest last
    }
    settings = { corrections: 'live' | 'end' | 'off' }
 
    A tutor reply comes back as data (spec 3.2, Structured model replies). The JSON keys are the
    pack's language codes, so for English-for-Hebrew-speakers a sentence is {"en", "he", "words"}.
    parseReply turns it into the same shape for every pack:
-     { sentences: [ { target, native, words: [ { w, t, d, m } ] } ], struggled: [ { w, d, m } ] }
+     { fix: { target, native }, sentences: [ { target, native, words: [ { w, t, d, m } ] } ],
+       struggled: [ { w, d, m } ] }
+   fix is what the learner just said without its mistakes, or null when it had none. The model
+   writes it first, so that it looks for mistakes before it answers, and the app says it ("We say:
+   ..."), so a correction is never forgotten (checkFix, fixSentence). It is asked for, and in the
+   reply, only when mistakes are corrected live.
    w is the word or phrase as written ("heavier"), t its translation as used in the sentence
    ("כבד יותר"), d its dictionary form ("heavy"; "to run" for "runs") and m its meaning in that same
    form ("כָּבֵד"). The app links d and m to a dictionary entry in
    code (spec 3.2, Linking chat words to the dictionary; see dictionary.js). */
 import { t as uiText } from './strings.js';
+import { normalize } from './answers.js';
 
-/* How many flagged words the tutor is told about; the newest ones are kept. */
-export const MAX_PROFILE_WORDS = 20;
+/* DEFAULT: how many flagged words and weak spots the tutor is told about; the newest are kept. */
+export const MAX_PROFILE_WORDS = 20, MAX_WEAK_SPOTS = 8;
 
 /* mode: 'chat' (free conversation) or 'guide' (teacher-style lesson with exercises, spec 5.1). */
 export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
@@ -28,7 +34,7 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
   const level = T.levels[profile.level] || T.levels.intermediate;
   const corrections = T.corrections[settings.corrections] || T.corrections.live;
   const words = (profile.words || []).slice(-MAX_PROFILE_WORDS);
-  const spots = profile.weakSpots || [];
+  const spots = (profile.weakSpots || []).slice(-MAX_WEAK_SPOTS);
   const lines = [T.role, '', 'How to teach:', ...T.rules.map(r => '- ' + r), '- ' + corrections];
   if (mode === 'guide') {
     const G = pack.guide;
@@ -39,20 +45,21 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
     words.map(x => x.m ? `${x.w} (${x.m})` : x.w).join(', ') + '.');
   if (spots.length) lines.push('- Weak spots to work on: ' + spots.join('; ') + '.');
   if (!words.length && !spots.length) lines.push('- Nothing is known yet about their weak spots. Find out by talking.');
-  lines.push('', replyFormat(pack));
+  lines.push('', replyFormat(pack, corrections === T.corrections.live));
   return lines.join('\n');
 }
 
-function replyFormat(pack) {
+function replyFormat(pack, live) {
   const t = pack.target, n = pack.native;
   return `Reply ONLY with JSON, no other text:
-{"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
-- One item in "sentences" per sentence you say.
+{${live ? `"fix":"the learner's sentence without its mistakes, or empty","fix_${n.code}":"its ${n.name} translation, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its natural ${n.name} translation","words":[{"w":"word or phrase exactly as written in the sentence","t":"its ${n.name} translation exactly as used in this sentence","d":"its dictionary form","m":"its ${n.name} meaning in this sentence, in dictionary form"}]}],"struggled":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"${n.name} meaning, in dictionary form"}]}
+${live ? `- Write "fix" first: check every word the learner just said for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If they said several sentences, it is only the one with the mistake. If all is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
+` : ''}- One item in "sentences" per sentence you say: a short answer to what the learner said or asked; and always, last, a question or a task that lets the learner speak again.${live ? ' Do not repeat "fix" there: the app says it before your sentences.' : ''}
 - In "words", list every content word of the sentence (skip words like a, the, is, and, to). Write ${n.name} meanings with nikkud if the language uses it.
 - A phrase whose meaning is more than its words (such as a phrasal verb or an idiom) is ONE item: never list its parts ("gave", "up") as separate items. If other words sit inside the phrase ("give it up"), "w" is the whole stretch exactly as written. A phrase whose meaning is just its words ("last year") is split into its words.
 - Dictionary form: ${pack.tutor.dictionaryForm}
 - Example of one sentence: ${JSON.stringify(pack.tutor.example)}
-- In "struggled", list ${t.name} words or phrases the learner just tried to say but got wrong, avoided, or asked about. Usually empty.`;
+- In "struggled", list only ${t.name} words or phrases the learner did not know: they asked about it, or used a wrong word instead of it. Never list a word because of a grammar mistake or a wrong ending, or when speech recognition may have misheard it. Usually empty.`;
 }
 
 export function howDoISayPrompt(pack) {
@@ -95,8 +102,14 @@ export function parseReply(pack, text) {
     .map(s => ({ target: str(s && s[t]), native: str(s && s[n]), words: wordList(s && s.words) }))
     .filter(s => s.target)
     .map(s => Object.assign(s, { words: joinSplitPhrases(s.target, s.words, pack.target.particles) }));
-  if (!sentences.length) throw new Error(uiText('ai.empty'));
-  return { sentences, struggled: wordList(d.struggled) };
+  const reply = { sentences, struggled: wordList(d.struggled) };
+  if (typeof d.fix === 'string') {
+    /* Some models write the app's "We say:" themselves, or leave out the full stop. */
+    const tidy = (s, lang) => str(str(s).replace(pack.tutor.weSay[lang], '')).replace(/[^.?!]$/, '$&.');
+    reply.fix = tidy(d.fix, t) ? { target: tidy(d.fix, t), native: tidy(d['fix_' + n], n) } : null;
+  }
+  if (!sentences.length && !reply.fix) throw new Error(uiText('ai.empty'));
+  return reply;
 }
 
 export function parsePhrase(text) {
@@ -108,7 +121,27 @@ export function parsePhrase(text) {
 /* Turns a parsed reply back into the model's own JSON, to keep in the conversation history. */
 export function replyToHistory(pack, reply) {
   const t = pack.target.code, n = pack.native.code;
-  return JSON.stringify({ sentences: reply.sentences.map(s => ({ [t]: s.target, [n]: s.native, words: s.words })), struggled: reply.struggled });
+  const out = { sentences: reply.sentences.map(s => ({ [t]: s.target, [n]: s.native, words: s.words })), struggled: reply.struggled };
+  if (!('fix' in reply)) return JSON.stringify(out);
+  const { target, native } = reply.fix || { target: '', native: '' };
+  return JSON.stringify({ fix: target, ['fix_' + n]: native, ...out });
+}
+
+/* The correction as a sentence of the tutor: "We say: I always forget his name." */
+export const fixSentence = (pack, fix) => {
+  const say = lang => pack.tutor.weSay[lang.code] + ' ';
+  return { target: say(pack.target) + fix.target, native: fix.native && say(pack.native) + fix.native, words: [] };
+};
+/* Keeps the correction only when there was a mistake. said is what the learner said, and has(text,
+   part) says if a text has these words in it (answers.js, hasText): when the learner said the
+   "correction" themselves, nothing was wrong. A sentence that only repeats the correction ("You can
+   say: I went home.") is left out, since the app says it. */
+export function checkFix(pack, reply, said, has) {
+  const { fix } = reply;
+  if (!fix) return reply;
+  if (!said || has(said, fix.target)) return { ...reply, fix: null };
+  const repeats = s => { const x = s.target.split(':').pop(); return has(x, fix.target) && has(fix.target, x); };
+  return { ...reply, sentences: reply.sentences.filter(s => !repeats(s)) };
 }
 
 /* Splits a sentence into plain text and the words or phrases from its breakdown, so each can be
@@ -157,13 +190,53 @@ export function joinSplitPhrases(text, words, particles = []) {
 
 /* ---------- End of session (spec 5.13) ---------- */
 
+/* What the learner said, without the message that asks the tutor to open the conversation. */
+const isOpener = m => /^\(The learner has just opened/.test(m.content);
+export const learnerSaid = msgs => msgs.filter(m => m.role === 'user' && !isOpener(m)).map(m => m.content);
+
+/* What shows which words the learner did not know (dictionary.js, notKnown): their questions about a
+   word, or the tutor's answer when they asked for one, and their corrected sentences. */
+export function askedAndFixed(pack, msgs) {
+  const asked = [], fixed = [], { about, wanted } = pack.tutor.asking;
+  msgs.forEach((m, i) => {
+    if (m.role !== 'user' || isOpener(m)) return;
+    let d = {};
+    try { d = JSON.parse(msgs[i + 1].content); } catch (e) { /* no answer yet */ }
+    const text = normalize(m.content);
+    if (about.test(text)) asked.push(m.content);
+    if (wanted.test(text)) asked.push((d.sentences || []).map(s => s[pack.target.code]).join(' '));
+    if (d.fix) fixed.push({ said: m.content, better: d.fix });
+  });
+  return { asked, fixed };
+}
+
 /* The conversation as plain text, for the summary. Tutor turns are stored as JSON. */
 export function transcriptText(pack, msgs) {
   return msgs.map(m => {
-    if (m.role === 'user') return /^\(The learner has just opened/.test(m.content) ? null : 'Learner: ' + m.content;
-    try { return 'Tutor: ' + JSON.parse(m.content).sentences.map(s => s[pack.target.code]).join(' '); }
+    if (m.role === 'user') return isOpener(m) ? null : 'Learner: ' + m.content;
+    try { const d = JSON.parse(m.content); return 'Tutor: ' + (d.fix ? `${pack.tutor.weSay[pack.target.code]} ${d.fix} ` : '') + d.sentences.map(s => s[pack.target.code]).join(' '); }
     catch (e) { return 'Tutor: ' + m.content; }
   }).filter(Boolean).join('\n');
+}
+
+/* DEFAULT: how much of the conversation the AI gets with every turn: the tutor's last replies in full,
+   so it keeps the format, and before them this many messages as plain text. The replies hold every
+   word's translation, and a free AI may read only so much per minute (Groq: 8,000 tokens). */
+const FULL_REPLIES = 2, EARLIER = 60;
+/* With live corrections, a reminder next to the learner's last words: far from them, in the
+   instructions, smaller models forget to look for mistakes. */
+const CHECK_FIRST = '(First "fix": is a word in this sentence wrong or missing? Then answer me in "sentences".)';
+export function withReminder(msgs, settings = {}) {
+  const last = msgs[msgs.length - 1];
+  if (!last || last.role !== 'user' || isOpener(last) || /^(end|off)$/.test(settings.corrections)) return msgs;
+  return [...msgs.slice(0, -1), { role: 'user', content: last.content + '\n' + CHECK_FIRST }];
+}
+export function recentMessages(pack, msgs) {
+  const replies = msgs.flatMap((m, i) => m.role === 'assistant' ? [i] : []);
+  if (replies.length <= FULL_REPLIES) return msgs;
+  const from = replies[replies.length - FULL_REPLIES - 1] + 1, now = msgs[from];
+  const earlier = transcriptText(pack, msgs.slice(0, from).slice(-EARLIER));
+  return [{ role: now.role, content: `(Earlier in this conversation:\n${earlier}\nThen the learner said:)\n${now.content}` }, ...msgs.slice(from + 1)];
 }
 
 /* settings.corrections: with 'end' the summary lists the learner's mistakes; with 'off' it does not
@@ -171,12 +244,13 @@ export function transcriptText(pack, msgs) {
 export function summaryPrompt(pack, settings = {}) {
   const t = pack.target, n = pack.native;
   const fix = settings.corrections === 'off' ? 'Leave "corrections" empty.'
-    : 'In "corrections", list up to 5 of the learner\'s mistakes that matter most, each with what they said and a better way to say it.';
+    : 'In "corrections", list up to 5 of the learner\'s mistakes that matter most, each with what they said and a better way to say it. ' +
+      'Speech recognition wrote down what they said: ignore punctuation, capital letters and spelling, and words it probably misheard.';
   return `You are an ${t.name} tutor. Below is a spoken conversation with a ${n.name}-speaking learner. Write a short end-of-session summary for the learner.
 Reply ONLY with JSON: {"summary":"one or two encouraging sentences in ${t.name}, simple words","corrections":[{"said":"what the learner said","better":"a better way to say it"}],"weakSpots":[{"note":"a short note for the tutor's next session, such as a grammar pattern, a missing word or a topic to avoid","kind":"understanding or speaking"}],"words":[{"w":"${t.name} word or phrase","d":"its dictionary form","m":"its ${n.name} meaning, in dictionary form"}]}
 - ${fix}
 - "weakSpots": 0 to 3 notes about real, repeated problems. "kind" is "understanding" when the learner did not understand the tutor, and "speaking" when they could not say something.
-- "words": up to 5 ${t.name} words or phrases the learner needed and did not know. Dictionary form: ${pack.tutor.dictionaryForm}`;
+- "words": up to 5 ${t.name} words or phrases the learner did not know: they asked about it, or used a wrong word instead of it. Not words they only made a grammar mistake with, and not words that only the tutor used. Often empty. Dictionary form: ${pack.tutor.dictionaryForm}`;
 }
 
 export function parseSummary(text) {
@@ -188,18 +262,4 @@ export function parseSummary(text) {
     weakSpots: arr(d.weakSpots).map(w => ({ note: str(w && w.note), kind: str(w && w.kind) === 'understanding' ? 'understanding' : 'speaking' })).filter(w => w.note),
     words: wordList(d.words),
   };
-}
-
-/* ---------- Drills: checking a spoken sentence by meaning (spec 6.2) ---------- */
-
-export function sentenceCheckPrompt(pack) {
-  return `You check a language learner's spoken translation. The learner heard a sentence and said it in the other language (${pack.target.name} or ${pack.native.name}). Their answer comes from speech recognition, so ignore spelling, punctuation and small recognition errors, and judge only the meaning.
-Reply ONLY with JSON: {"correct": true or false, "better": "one natural, correct translation of the sentence, in the answer's language", "note": "if not correct, one short sentence in ${pack.target.name} saying what was wrong; otherwise empty"}
-- "correct" is true when the answer means the same as the sentence, even if worded differently.`;
-}
-export const sentenceCheckMessage = (sentence, answer, answerLang) =>
-  `Sentence: "${sentence}"\nThe learner's answer (in ${answerLang}): "${answer}"`;
-export function parseCheck(text) {
-  const d = extractJSON(text);
-  return { correct: d.correct === true, better: str(d.better), note: str(d.note) };
 }

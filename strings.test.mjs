@@ -42,9 +42,14 @@ test('every key the code asks for is in the table', () => {
     for (const m of src.matchAll(/\b(?:t|uiText)\('([a-z]+\.[\w.]+)'/g)) used.add(m[1]);
     for (const m of src.matchAll(/'((?:talk|drills|speed|set|sum|voice|words|word|common|store|ai|mic|backup|app|home)\.\w+)'/g)) if (!/\.(m?js|json)$/.test(m[1])) used.add(m[1]);
   }
+  /* 'drills.form.' + a value: checked below. */
+  for (const k of [...used]) if (k.endsWith('.')) used.delete(k);
   assert.ok(used.size > 80, 'found only ' + used.size);
   assert.deepEqual([...used].filter(k => !(k in STRINGS.en)), []);
-  /* Keys built from a value: the Drills choices, backup problems and language names. */
+  /* Keys built from a value: the Drills choices and hints, the kinds of grammar mistakes, backup
+     problems and language names. */
+  for (const w of ['infinitive', 'past', 'singular', 'basic', 'noThe']) assert.ok(('drills.form.' + w) in STRINGS.en, 'drills.form.' + w);
+  assert.deepEqual(Object.keys(STRINGS.en).filter(k => k.startsWith('grammar.')).sort(), Object.keys(pack.grammar).map(k => 'grammar.' + k).sort());
   for (const m of MODES) assert.ok(('drills.' + m) in STRINGS.en, 'drills.' + m);
   for (const c of ['bad', 'newer']) assert.ok(('backup.' + c) in STRINGS.en);
   for (const c of [pack.target.code, pack.native.code]) assert.ok(('lang.' + c) in STRINGS.en);

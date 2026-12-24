@@ -7,7 +7,8 @@ Everything else is filled in from the sources named in the spec:
     from English Wiktionary's Hebrew entries (kaikki.org, CC BY-SA 4.0);
   - English inflections (runs, ran, running, plural) from English Wiktionary (kaikki.org);
   - frequency ranks from Hermit Dave's OpenSubtitles word counts (CC BY-SA 4.0), counting every
-    form of a word (spec 3.3, Frequency).
+    form of a word (spec 3.3, Frequency), and for English phrases from phrase-counts.txt, which
+    tools/count-phrases.py writes.
 Every English-Hebrew pair is also checked against Wiktionary's own translations; pairs it does not
 confirm, and lines it cannot fill in, are listed in docs/dictionary-review.md for a person to check.
 
@@ -23,6 +24,11 @@ DRILLS = os.path.join(ROOT, 'packs', 'en-he', 'drills')
 SOURCE = os.path.join(DRILLS, 'source', 'words.txt')
 NIKKUD_FILE = os.path.join(DRILLS, 'source', 'nikkud.txt')
 FORMS_FILE = os.path.join(DRILLS, 'source', 'forms.txt')
+ANSWERS_FILE = os.path.join(DRILLS, 'source', 'answers.txt')
+VERBS_FILE = os.path.join(DRILLS, 'source', 'verbs.txt')
+SAY_AS_FILE = os.path.join(DRILLS, 'source', 'say-as.txt')
+PHRASES_FILE = os.path.join(DRILLS, 'source', 'phrase-counts.txt')
+RARER_FILE = os.path.join(DRILLS, 'source', 'rarer-meanings.txt')
 REVIEW = os.path.join(ROOT, 'docs', 'dictionary-review.md')
 URLS = {
     'en_50k.txt': 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt',
@@ -37,9 +43,29 @@ WIKI_POS = {'noun': ['noun'], 'verb': ['verb'], 'adjective': ['adj', 'verb'], 'a
             'pronoun': ['pron', 'det', 'adv'], 'preposition': ['prep', 'adv'], 'conjunction': ['conj', 'adv'],
             'determiner': ['det', 'adj', 'pron', 'adv', 'num'], 'number': ['num'], 'question': ['pron', 'adv', 'det'],
             'modal': ['adj', 'verb'], 'interjection': ['intj', 'phrase', 'adv', 'adj']}
+# English past forms, for verbs where Wiktionary puts another verb first ("lead" the metal: leaded)
+# or lists forms nobody uses today or that are not right ("sate", "stept", "babysitted"). They count
+# for phrases too ("tell a lie" -> "told a lie"). With a label: that meaning only.
+PAST = {'lead': ['led'], 'stick': ['stuck'], 'lie (say what is not true)': ['lied'], 'fight': ['fought'], 'tell': ['told'], 'drink': ['drank'],
+        'sing': ['sang'], 'sit': ['sat'], 'bless': ['blessed'], 'fix': ['fixed'], 'press': ['pressed'], 'bet': ['bet'], 'quit': ['quit'],
+        'ring': ['rang'], 'spit': ['spat', 'spit'], 'hang': ['hung'], 'wake': ['woke'], 'spin': ['spun'], 'forbid': ['forbade'],
+        'melt': ['melted'], 'step': ['stepped'], 'bear': ['bore'], 'creep': ['crept'], 'babysit': ['babysat'], 'wring': ['wrung'],
+        'blend': ['blended'], 'abide': ['abided'], 'glide': ['glided'], 'slay': ['slew'], 'sweat': ['sweated', 'sweat'],
+        'go see': ['went to see', 'went and saw'], 'go visit': ['went to visit', 'went and visited'], 'must': ['had to']}
+PARTICIPLE = {'get': ['gotten'], 'lead': ['led'], 'lie (say what is not true)': ['lied']}
+# Hebrew has no verb "to have" (I have = יש לי), so it has three entries, each with one person (the owner's
+# decision, spec 3.3, Verbs). entry -> (its verb form, the forms that lead to it from a sentence or the chat).
+# "Ive got" is how "I've got" is looked up: without its apostrophe.
+HAVE_GOT, HAS_GOT = [f'{w} got' for w in 'have ive youve weve theyve'.split()], [f'{w} got' for w in 'has hes shes its whos'.split()]
+PERSON = {'I have': ('present', ['have', 'having', 'to have', *HAVE_GOT]), 'he has': ('present', ['has', *HAS_GOT]), 'I had': ('past', ['had'])}
+# The same for an entry whose other forms are not in Wiktionary: "She has to go" is "have to", not "he has".
+SEEN = {'have to': ['has to', 'had to', 'having to', *(f'{w} to' for w in HAVE_GOT + HAS_GOT)]}
 BAD_TAGS = {'alternative', 'obsolete', 'archaic', 'dialectal', 'nonstandard', 'colloquial', 'table-tags',
             'inflection-template', 'error-unrecognized-form', 'romanization', 'class', 'possessed-form', 'construct',
             'definite', 'Biblical-Hebrew', 'rare', 'misspelling', 'pronunciation-spelling', 'slang', 'informal'}
+
+# Words that were shown with the wrong nikkud once: right -> wrong. The word keeps its permanent id.
+REPAIRED = {'סַקְרָן': 'סִקְרֵן', 'לֹא מְשַׁנֶּה': 'לֹא מִשְׁנֶה'}
 
 # ---------- Text helpers (match normalize() in drills.js) ----------
 NIKKUD = re.compile('[֑-ׇֽֿׁׂׅׄ]')
@@ -50,13 +76,20 @@ def normalize(t):
     t = ''.join(' ' if unicodedata.category(c)[0] in 'PS' else c for c in t)
     return re.sub(r'\s+', ' ', t).strip()
 def nfc(t):
-    """Clean Hebrew text for an entry: letters, nikkud and single spaces only (Wiktionary
-    spellings sometimes carry a maqaf, meteg or dot: לְיַד־ -> לְיַד)."""
-    t = unicodedata.normalize('NFD', t)
-    t = ''.join(c for c in t if ('\u05d0' <= c <= '\u05ea') or ('\u05b0' <= c <= '\u05c7' and c not in '\u05bd\u05be\u05c0\u05c3\u05c6') or c == ' ' or not '\u0590' <= c <= '\u05ff' and c.isalpha())
+    """Clean Hebrew text for an entry: letters, geresh, nikkud and single spaces only (Wiktionary
+    spellings sometimes carry a maqaf, meteg or dot: לְיַד־ -> לְיַד). The maqaf stands between two
+    words (יוֹם־הֻלֶּדֶת -> יוֹם הֻלֶּדֶת), except after a one-letter prefix (חַף מִ־פֶּשַׁע -> חַף מִפֶּשַׁע)."""
+    t = unicodedata.normalize('NFD', t).replace('\u05be', ' ')
+    t = re.sub(r"(?<=[א-ת\u05b0-\u05c7])['’׳](?=[א-ת]|$| )", '׳', t)   # the geresh of צ׳יפס
+    t = re.sub(r'(^| )([בהוכלמש][\u05b0-\u05c7]*) +(?=\S)', r'\1\2', t)
+    # Two old ways of printing a holam: merged with the dot of the next shin (לִדְרשׁ -> לִדְרֹשׁ),
+    # or typed as the dot of a sin on another letter.
+    t = re.sub(r'([^ש\u05b0-\u05c7][\u05b0-\u05bd]*)\u05c2', lambda m: m.group(1) + HOLAM, t)
+    t = re.sub(r'(?<=[\u05b0-\u05c7])([בגדהזחטכלמנסעפצקרת]\u05bc?)(?=ש[\u05b0-\u05bc]*\u05c1( |$))', lambda m: m.group(1) + HOLAM, t)
+    t = ''.join(c for c in t if ('\u05d0' <= c <= '\u05ea') or c == '׳' or ('\u05b0' <= c <= '\u05c7' and c not in '\u05bd\u05be\u05c0\u05c3\u05c6') or c == ' ' or not '\u0590' <= c <= '\u05ff' and c.isalpha())
     return unicodedata.normalize('NFC', re.sub(r'\s+', ' ', t).strip())
 def has_nikkud(word): return any('ְ' <= c <= 'ׇ' and c not in '־׀׃׆' for c in word)
-def is_pointed(text): return is_pointed(text)   # every word has nikkud
+def is_pointed(text): return all(has_nikkud(w) for w in text.split(' '))   # every word has nikkud
 
 SHEVA, HIRIQ, HOLAM, HOLAM_VAV, QUBUTZ, DAGESH = 'ְ', 'ִ', 'ֹ', 'ֺ', 'ֻ', 'ּ'
 FULL_VOWELS = '\u05b1\u05b2\u05b3\u05b5\u05b6\u05b7\u05b8\u05b9'  # hataf vowels, tsere, segol, patah, qamatz, holam
@@ -98,7 +131,19 @@ def plene(pointed):
                     res += 'י'
         out.append(res)
     return normalize(' '.join(out))
-def spellings(pointed): return {normalize(pointed), plene(pointed)} - {''}
+def spellings(pointed):
+    pointed = nfc(pointed)
+    return {normalize(pointed), plene(pointed)} - {''}
+HE_WORDS = collections.Counter()   # Hebrew spelling -> how often it is used
+EVERYDAY = collections.defaultdict(set)   # full spelling -> the Hebrew words and forms (with nikkud) spelled so
+def answer_spellings(pointed, source=None):
+    """The spellings that count as an answer: the full one, and the short one unless it is how another
+    word is spelled: מסכן ("poor") is not מסוכן ("dangerous"), and חדש ("new") is not חודש ("month").
+    source: the spelling in words.txt, which always counts; the others only if they are no other word."""
+    pointed = nfc(pointed); short, full = normalize(pointed), plene(pointed)
+    another = lambda text: any(x != y and EVERYDAY[x] - {w} for x, y, w in zip(text.split(' '), (source or full).split(' '), pointed.split(' ')))
+    if source: return {source} | {x for x in (short, full) if len(x.split(' ')) != len(source.split(' ')) or not another(x)} - {''}
+    return {full} | (set() if short == full or another(short) else {short}) - {''}
 
 # ---------- Loading the sources ----------
 def download(data):
@@ -124,6 +169,7 @@ def load(data):
     for lang in freq:
         for l in open(os.path.join(data, lang + '_50k.txt'), encoding='utf-8'):
             w, c = l.split(); freq[lang][w] += int(c)
+    HE_WORDS.update(freq['he'])
     he = collections.defaultdict(list)          # unpointed spelling -> Hebrew entries
     to_inf = {}                                 # unpointed past form -> pointed infinitive
     for l in open(os.path.join(data, 'he.jsonl'), encoding='utf-8'):
@@ -135,8 +181,13 @@ def load(data):
         if m and canon: to_inf.setdefault(normalize(m.group(1)), canon[0])
         if not canon or all(g.startswith(('defective spelling', 'Masculine singular', 'Feminine', 'Plural', 'to-infinitive', 'plural of', 'feminine')) for g in glosses): continue
         entry = {'pos': e['pos'], 'canon': canon[0], 'glosses': ' '.join(glosses).lower(), 'forms': [f for f in e.get('forms', []) if f.get('form') and not set(f.get('tags', [])) & BAD_TAGS]}
+        # Most infinitives come with an "unrecognized" tag, which is why the forms above leave them out.
+        if e['pos'] == 'verb': entry['inf'] = [f['form'] for f in e.get('forms', []) if 'error-unrecognized-form' in f.get('tags', []) and f['form'].startswith('ל') and has_nikkud(f['form'])]
         for key in {normalize(e['word'])} | spellings(canon[0]):
             he[key].append(entry)
+        for f in [canon[0]] + [x['form'] for x in entry['forms']]:
+            for w in re.split(r' / | \\ ', f):
+                if has_nikkud(w) and ' ' not in w.strip(): EVERYDAY[plene(nfc(w))].add(nfc(w))
     en = collections.defaultdict(list)
     for l in open(os.path.join(data, 'en_filtered.jsonl'), encoding='utf-8'):
         e = json.loads(l); en[e['word'].lower()].append(e)
@@ -156,7 +207,44 @@ def read_source():
         if key in seen: continue
         seen.add(key)
         lines.append({'line': n, 'en': en_word, 'pos': pos, 'he': hebrew, 'label': label})
+        verb = re.match(r'^(\S+) / (\S+)( \(.*\))?$', hebrew)
+        if pos == 'verb' and verb and verb.group(2) != '-': SOURCE_PAST[normalize(verb.group(2))] = normalize(verb.group(1))
     return lines
+
+# ---------- Reading answers.txt and say-as.txt ----------
+HAND_PAST = {}   # infinitive -> past ("he ..."), from answers.txt, for verbs Wiktionary has no past for
+SOURCE_PAST = {} # the same, from the verbs of words.txt
+def read_answers(lines):
+    """answers.txt -> {line of words.txt: (more Hebrew answers, more English answers)}. A line that
+    names no entry of words.txt stops the build, so a typing mistake cannot go unnoticed."""
+    by_key = collections.defaultdict(list)
+    for L in lines: by_key[(L['en'] + (' (%s)' % L['label'] if L['label'] else ''), L['pos'])].append(L['line'])
+    out = {}
+    for n, raw in enumerate(open(ANSWERS_FILE, encoding='utf-8'), 1):
+        raw = raw.split('#')[0].strip()
+        if not raw: continue
+        cols = [c.strip() for c in raw.split('|')]
+        if cols[0] == 'past' and len(cols) == 2:
+            HAND_PAST.update(tuple(normalize(x) for x in pair.split('=')) for pair in cols[1].split(',')); continue
+        if len(cols) != 4 or cols[1] not in POS: sys.exit('answers.txt line %d: expected "english | pos | hebrew answers | english answers": %s' % (n, raw))
+        more = [[x.strip() for x in c.split(',') if x.strip()] for c in cols[2:]]
+        for key in cols[0].split(' + '):
+            if (key.strip(), POS[cols[1]]) not in by_key: sys.exit('answers.txt line %d: "%s" (%s) is not in words.txt' % (n, key, cols[1]))
+            for line in by_key[(key.strip(), POS[cols[1]])]:
+                have = out.setdefault(line, ([], []))
+                for i in (0, 1): have[i].extend(more[i])
+    return out
+
+def read_say_as():
+    """say-as.txt: "entry as shown | how to spell it for the voice"."""
+    out = {}
+    for n, raw in enumerate(open(SAY_AS_FILE, encoding='utf-8'), 1):
+        raw = raw.split('#')[0].strip()
+        if not raw: continue
+        shown, bar, spoken = (x.strip() for x in raw.partition('|'))
+        if not bar or not spoken or shown in out: sys.exit('say-as.txt line %d: expected "entry | how to say it", once per entry: %s' % (n, raw))
+        out[shown] = spoken
+    return out
 
 # ---------- English forms ----------
 def en_forms(en, word, pos):
@@ -179,9 +267,19 @@ def en_forms(en, word, pos):
         if out: break
     if pos == 'verb' and not out.get('past') and ' ' in word:
         head, rest = word.split(' ', 1)
-        sub = en_forms(en, head, 'verb')
+        sub = en_verb(en, head)
         for k, v in sub.items(): out[k] = [x + ' ' + rest for x in v]
     for k in out: out[k] = [x for x in dict.fromkeys(out[k]) if normalize(x)]
+    return out
+
+def en_verb(en, word, label=None):
+    """en_forms for a verb, with the past forms of PAST where Wiktionary's do not fit."""
+    out = en_forms(en, word, 'verb')
+    head, _, rest = word.partition(' ')
+    if rest and head in PAST: out['past'] = [x + ' ' + rest for x in PAST[head]]
+    for key in (word, '%s (%s)' % (word, label)):
+        if key in PAST: out['past'] = list(PAST[key])
+        if key in PARTICIPLE: out['pp'] = list(PARTICIPLE[key])
     return out
 
 # ---------- Hebrew: finding the pointed word and its forms ----------
@@ -191,9 +289,10 @@ def find_he(he, word, pos, english, line, part=False):
     """The Wiktionary entry for an unpointed Hebrew word, preferring our part of speech and an
     English gloss that mentions our English word. part: one word of a phrase put together word by
     word, which has its own review section."""
-    pointed = is_pointed(word)   # written with nikkud: that nikkud is used
+    pointed = is_pointed(word) and nfc(word)   # written with nikkud: that nikkud is used
     if pointed: word = normalize(word)
     cands = he.get(normalize(word), [])
+    if pointed: cands = [e for e in cands if nfc(e['canon']) == pointed] or cands
     if not cands: return None
     wanted = WIKI_POS[pos]
     ranked = sorted(cands, key=lambda e: (e['pos'] not in wanted, wanted.index(e['pos']) if e['pos'] in wanted else 9,
@@ -231,26 +330,45 @@ def skeleton(t):
     A final י stays, so טיפשי and טיפש stay apart."""
     return ' '.join(w[:1] + re.sub('[וי]', '', w[1:-1]) + w[-1:] if len(w) > 1 else w for w in normalize(t).split(' '))
 FORMS = {}  # adjective -> accepted spellings of its other forms, from forms.txt
+FORMS_OF = {}   # the same, by the masculine form with its nikkud
+OTHER = {}  # any word (with nikkud) -> other forms of it that are not answers, from the "+" lines of forms.txt
 def load_forms():
     """forms.txt: "masculine | form (spelling), form, spelling". A form without brackets counts as
     itself without nikkud (and in its everyday full spelling); a word with no nikkud is an extra
-    accepted spelling."""
+    accepted spelling. After "+" the forms are not answers, only other forms of the word."""
     for raw in open(FORMS_FILE, encoding='utf-8'):
         raw = raw.split('#')[0].strip()
         if not raw: continue
         main, _, rest = (x.strip() for x in raw.partition('|'))
+        if rest.startswith('+'): OTHER[nfc(main)] = {normalize(x) for x in rest[1:].split(',')} - {''}; continue
         acc = []
         for item in (x.strip() for x in rest.split(',') if x.strip()):
             m = re.match(r'^(.*?)\s*\(([^)]*)\)$', item)
             # The everyday full spelling is accepted too (טִפְּשִׁית -> טיפשית).
-            acc += [normalize(m.group(2))] if m else ([normalize(item), plene(item)] if has_nikkud(item) else [normalize(item)])
+            acc += [normalize(m.group(2))] if m else sorted(answer_spellings(item)) if has_nikkud(item) else [normalize(item)]
         FORMS[skeleton(main)] = acc
+        FORMS_OF[nfc(main)] = acc
         add_hand(main, first=True)
         for a in acc: HAND[a] = nfc(main) if a not in HAND else HAND[a]
 
+VERBS = {}  # (past "he", infinitive) -> a verb of verbs.txt, for verbs Wiktionary has no forms for
+def load_verbs():
+    """verbs.txt: "past[, other spelling] | infinitive[, other spelling] | present forms | future and
+    command forms", the first two with nikkud. The other past forms follow from the first (past_forms)."""
+    for n, raw in enumerate(open(VERBS_FILE, encoding='utf-8'), 1):
+        raw = raw.split('#')[0].strip()
+        if not raw: continue
+        cols = [c.strip() for c in raw.split('|')]
+        pasts, infs = [[x.strip() for x in c.split(',')] for c in cols[:2]] if len(cols) == 4 else ([''], [''])
+        if not is_pointed(pasts[0]) or not is_pointed(infs[0]): sys.exit('verbs.txt line %d: expected "past | infinitive | present forms | future forms", the first two with nikkud: %s' % (n, raw))
+        words = [x for x in pasts[1:]] or sorted(answer_spellings(pasts[0]))   # the "he" form, as it is spelled
+        verb = {'past': nfc(pasts[0]), 'he': words, 'inf': nfc(infs[0]), 'inf_acc': answer_spellings(infs[0]) | {normalize(x) for x in infs}, 'present': [x.strip() for x in cols[2].split(',') if x.strip()], 'seen': [x.strip() for x in cols[3].split(',') if x.strip()]}
+        VERBS.update({(past, inf): verb for past in spellings(pasts[0]) | {normalize(x) for x in pasts} for inf in verb['inf_acc']})
+        for inf in verb['inf_acc']: HAND_PAST.setdefault(inf, normalize(words[-1]))
+
 def hand(text, english, line):
     p = FULL.get(normalize(text)) or HAND.get(normalize(text)) or LOOSE.get(skeleton(text))
-    if p: review['hand'].append('line %d: %s = %s' % (line, english, p))
+    if p: review['hand'].append('line %d: %s = %s' % (line, english, p) + ('' if normalize(text) in FULL or normalize(text) in HAND else ' (for the spelling %s, so check that it is the same word)' % text))
     return p
 
 def point_phrase(he, text, pos, english, line):
@@ -278,9 +396,27 @@ def he_forms(entry, want):
 
 def he_verb(he, to_inf, past_text, inf_text, english, line):
     """Pointed past (3rd person masculine) and infinitive of a Hebrew verb, with the accepted forms
-    of each. Multi-word verbs ("שם לב") conjugate the first word and keep the rest."""
+    of each. Multi-word verbs ("שם לב") conjugate the first word and keep the rest; after "לא" the
+    second word is the verb."""
     first, _, rest = past_text.partition(' ')
     inf_first, _, inf_rest = inf_text.partition(' ')
+    if first == 'לא':
+        v = he_verb(he, to_inf, rest, inf_rest, english, line)
+        no = lambda x: 'לא ' + x
+        return v and dict(v, past='לֹא ' + v['past'], inf='לֹא ' + v['inf'], entry=None, **{k: [no(x) for x in v[k]] for k in ('past_acc', 'inf_acc', 'form', 'seen_as')})
+    by_hand = VERBS.get((normalize(first), normalize(inf_first)))
+    if by_hand:
+        tail = point_phrase(he, rest, 'adverb', english, line) if rest else ''
+        if rest and not tail: return None
+        if rest:
+            plain = lambda xs: [normalize(x) + ' ' + normalize(rest) for x in xs]
+            by_hand = dict(by_hand, past=by_hand['past'] + ' ' + tail, inf=by_hand['inf'] + ' ' + tail, inf_acc=set(plain(by_hand['inf_acc'])), present=plain(by_hand['present']), seen=plain(by_hand['seen']))
+        end = ' ' + normalize(rest) if rest else ''
+        review['hand'].append('line %d: %s = %s / %s (verbs.txt)' % (line, english, by_hand['past'], by_hand['inf']))
+        inf_acc = sorted(by_hand['inf_acc'] | {normalize(inf_text)})
+        form = sorted({normalize(x) for x in by_hand['present']} - set(inf_acc))
+        return {'past': by_hand['past'], 'past_acc': sorted({f + end for x in {normalize(x) for x in by_hand['he']} | {normalize(first)} for f in past_forms(x)}),
+                'inf': by_hand['inf'], 'inf_acc': inf_acc, 'form': form, 'seen_as': sorted({normalize(x) for x in by_hand['seen']} - set(inf_acc) - set(form)), 'entry': None}
     e = find_he(he, first, 'verb', english, line, bool(rest))
     if not e or e['pos'] != 'verb': return None
     tail = ''
@@ -290,7 +426,7 @@ def he_verb(he, to_inf, past_text, inf_text, english, line):
         tail = ' ' + tail
     past = he_forms(e, lambda t: 'past' in t and 'participle' not in t)
     pointed = lambda xs: [y.strip() for x in xs for y in re.split(r' / | \\ ', x) if has_nikkud(y)]
-    inf = pointed(he_forms(e, lambda t: 'infinitive' in t))
+    inf = [inf_first] if is_pointed(inf_first) else pointed(he_forms(e, lambda t: 'infinitive' in t))
     if not inf and normalize(first) in to_inf: inf = [to_inf[normalize(first)]]
     if not inf:
         inf = pointed([i['canon'] for i in he.get(normalize(inf_first), [])])
@@ -298,19 +434,31 @@ def he_verb(he, to_inf, past_text, inf_text, english, line):
         h = hand(inf_first, english, line)
         if h: inf = [h]
     if not inf: return None
-    # The infinitive also accepts the present tense (spec 3.3: other verb forms count as the
-    # infinitive; the owner chose present only, so a past form like צחקו never matches an imperative).
-    other = he_forms(e, lambda t: 'present' in t and 'participle' not in t)
-    # Future and command forms are not answers, but they point at the infinitive when they appear
-    # in a sentence or in the chat ("אלך" -> לָלֶכֶת). Stored as "seenAs".
+    # The owner's rule (December 2026): "to go back" is לחזור, not חוזר. The present, future and command
+    # forms are not answers, but they point at the infinitive when they appear in a sentence or in
+    # the chat ("אלך" -> לָלֶכֶת), and Drills use them to say "right word, but another form".
+    present = he_forms(e, lambda t: 'present' in t and 'participle' not in t)
     seen = he_forms(e, lambda t: bool(t & {'future', 'imperative'}) and 'negative' not in t)
-    acc = lambda forms, extra: sorted(set().union(*[spellings(f + tail) for f in forms]) | {normalize(extra)})
+    # "היה תלוי": also הייתה תלויה, היו תלויים.
+    adj = find_he(he, rest, 'adjective', english, line, True) if normalize(first) == 'היה' and rest and ' ' not in rest else None
+    tails = [tail] + [' ' + f for f in (he_forms(adj, lambda t: bool(t & {'feminine', 'plural'})) if adj and adj['pos'] == 'adj' else [])]
+    # words.txt has the short spelling (הגיע): it is the everyday one, so the other forms keep it too (הגיעו).
+    spelled = spellings if normalize(first) == normalize(e['canon']) else answer_spellings
+    acc = lambda forms, *extra: sorted({f + t for x in forms for f in spelled(x) for y in tails for t in ({''} if not y else {' ' + z for z in answer_spellings(y.strip())})} | {normalize(x) for x in extra})
     past_acc = acc([e['canon']] + past, past_text)
+    # The everyday spelling keeps the י of the "he" form everywhere (בישל, בישלה, בישלו), and Wiktionary's
+    # forms do not always have it. So does נהיה, נהייתה.
+    bare, full = normalize(e['canon']), plene(e['canon'])
+    more = past_forms(full) if full[1] == 'י' != bare[1] and full.replace('וו', 'ו') == bare[0] + 'י' + bare[1:] else {bare[:-1] + 'יתה'} if bare.endswith('יה') else set()
+    past_acc = sorted(set(past_acc) | {f + t for f in more for y in tails for t in ({''} if not y else {' ' + z for z in answer_spellings(y.strip())})})
+    past_acc = [f.replace('ווו', 'וו') for f in past_acc if f.replace('ווו', 'וו') == f or f.replace('ווו', 'וו') not in past_acc]   # קיוו
     if len(past_acc) < 7: return None
-    inf_acc = acc(inf + other, inf_text)
-    seen_as = sorted(set().union(*[spellings(f + tail) for f in seen]) - set(inf_acc)) if seen else []
+    inf_acc = acc(inf, inf_text)
+    form = sorted(set(acc(present)) - set(inf_acc))
+    seen_as = sorted(set(acc(seen)) - set(inf_acc) - set(form))
+    if is_pointed(first): e = dict(e, canon=first)   # words.txt has its nikkud
     return {'past': nfc(e['canon'] + tail), 'past_acc': past_acc,
-            'inf': nfc(inf[0] + tail), 'inf_acc': inf_acc, 'seen_as': seen_as, 'entry': e}
+            'inf': nfc(inf[0] + tail), 'inf_acc': inf_acc, 'form': form, 'seen_as': seen_as, 'entry': e}
 
 def he_word(he, text, extras, pos, english, line):
     pointed = point_phrase(he, text, pos, english, line)
@@ -321,20 +469,136 @@ def he_word(he, text, extras, pos, english, line):
         # (פָּנִים "face" for פְּנִים "inside"): its forms and meanings are not used.
         review['homograph'].append('line %d: %s = %s — Wiktionary\'s %s is another word: "%s"' % (line, english, nfc(text), e['canon'], e['glosses'][:60]))
         e = None
-    forms = [pointed]
-    if e and pos == 'adjective': forms += he_forms(e, lambda t: bool(t & {'feminine', 'plural'}))
-    if e and pos == 'noun': forms += he_forms(e, lambda t: 'plural' in t)
+    forms, other = [pointed], []
+    # An adjective that is a verb form ("born" = נולד): its past and present, not its future or a command.
+    if e and pos == 'adjective': forms += he_forms(e, lambda t: bool(t & {'feminine', 'plural'}) and not t & {'future', 'imperative', 'infinitive'})
+    known = len(forms) > 1   # Wiktionary has its other forms
+    if pos == 'adjective' and plene(pointed).endswith('י') and ' ' not in text: forms.append(plene(pointed) + 'ים')   # אפשריים, also where Wiktionary has only אפשרים
+    if e and pos == 'noun': other = he_forms(e, lambda t: 'plural' in t)   # "dog" is כלב, not כלבים
+    made = noun_plurals(text) if pos == 'noun' and not other else set()
     if e and pos in ('modal',): forms += he_forms(e, lambda t: 'present' in t)
-    acc = set().union(*[spellings(f) for f in forms]) | {normalize(x) for x in [text] + extras}
+    short = normalize(text) == normalize(pointed)   # words.txt has the short spelling: the forms keep theirs too
+    acc = set().union(*[answer_spellings(f, normalize(f) if short else None) for f in forms]) | {normalize(x) for x in [text] + extras}
+    other = set().union(*[spellings(f) for f in other]) - acc - {''}
     if pos == 'adjective' and extras:
         review['adjective_hand'].append('line %d: %s = %s — other forms or spellings written by hand in words.txt: %s' % (line, english, text, ', '.join(extras)))
-    if pos == 'adjective' and len(acc) < 3 and skeleton(text) in FORMS:
-        acc |= set(FORMS[skeleton(text)])
+    by_hand = FORMS_OF.get(nfc(pointed)) or (not known and FORMS.get(skeleton(text)))
+    if pos == 'adjective' and by_hand:
+        acc |= set(by_hand)
         review['forms'].append('line %d: %s = %s — forms from forms.txt' % (line, english, pointed))
     if pos == 'adjective' and len(acc) < 3:
         review['adjective'].append('line %d: %s = %s' % (line, english, pointed))
         return 'no-forms'
-    return {'text': nfc(pointed), 'acc': sorted(acc - {''}), 'entry': e}
+    return {'text': nfc(pointed), 'acc': sorted(acc - {''}), 'form': other, 'made': made - acc, 'entry': e}
+
+FINAL = dict(zip('ךםןףץ', 'כמנפצ'))
+def noun_plurals(word):
+    """The plural spellings of a Hebrew noun that Wiktionary has no plural for, without nikkud: the
+    regular endings, and the one for pairs (עין -> עיניים), kept only when people use the word."""
+    word = normalize(word)
+    if ' ' in word or word[-2:] in ('ים', 'ות'): return set()
+    stem = word[:-1] + FINAL.get(word[-1], word[-1])
+    made = [word[:-1] + x for x in ('ות', 'ים', 'יות')] if word[-1] == 'ה' else [word[:-1] + 'ות', word + 'ות'] if word[-1] == 'ת' else [stem + x for x in ('ים', 'ות', 'יים')] + ([word + 'ם'] if word[-1] == 'י' else [])
+    return {x for x in made if HE_WORDS[x]}
+
+# Answers for an English adjective that have no feminine or plural of their own: nouns ("military" = צבא),
+# phrases with a verb ("over" = הסתיים), names of languages, and words that already have an ending.
+NOT_INFLECTED = set("""משלו משלי משלך משלה משלנו משלהם שלי שלו אותו אותה אותם אותן אחלה יופי סבבה ימין ימינה שמאל
+שמאלה זיוף פייק ייתכן יתכן אפשר יפהפייה יפהפיה יפיפיה בחיים יקירי יקירתי אהובי אהובתי יריד חוץ כל כולו דירה סיבוב
+תחילה בהתחלה השנייה השניה שנייה שניה שליש באיחור עוד תוספת אקסטרה סהכ סכום רוע רשעות רישעות מוטב עדיפה מיטב
+ערך נולדת נולדתי נולדה נולדו צבא כנראה מוזהבת יקרה יקרים יקרות הסתיים הסתיימה הסתיימו ברוטו כמו מול ממול צרפתית רוסית
+ספרדית גרמנית איטלקית סינית בדיכאון בסיכון בחיפזון בסדר""".split())
+NOUNS = set()   # spellings of the nouns in Wiktionary, without nikkud, filled when first needed
+def adjective_forms(word, he):
+    """The feminine and plural spellings of a Hebrew adjective, without nikkud, for the extra answers of
+    answers.txt: from forms.txt, from Wiktionary, and by the regular endings. An ending that is only a
+    guess is left out when it makes a noun: דלת (door) is no form of דל (poor)."""
+    word = normalize(word)
+    first, _, rest = word.partition(' ')
+    if rest:   # לא נכון, ממש טוב, קטן מאוד, בעל ניסיון
+        if first in ('לא', 'בלתי', 'ממש', 'הכי', 'יותר'): return {first + ' ' + f for f in adjective_forms(rest, he)}
+        if rest in ('מאוד', 'יותר'): return {f + ' ' + rest for f in adjective_forms(first, he)}
+        if first in ('בעל', 'חסר', 'מחוסר'): return {first + end + ' ' + rest for end in ('', 'ת', 'י', 'ות')}
+        return {word}
+    if word in NOT_INFLECTED or len(word) < 2: return {word}
+    if word in ('השני', 'השלישי', 'הראשון', 'היחיד', 'הקודם', 'האהוב', 'הימני', 'השמאלי'): return {'ה' + f for f in adjective_forms(word[1:], he)}
+    if not NOUNS:
+        for e in {id(e): e for es in he.values() for e in es if e['pos'] == 'noun'}.values():
+            for f in [e['canon']] + he_forms(e, lambda t: 'plural' in t): NOUNS.update(s for y in re.split(r' / | \\ ', f) if has_nikkud(y) for s in spellings(y))
+    out = {word}.union(*[acc for main, acc in FORMS_OF.items() if plene(main) == word])
+    # Only the word itself, or a word it is the short spelling of (אמתי for אמיתי), when there is no other:
+    # מסכן is also how מְסֻכָּן ("dangerous") may be written, and מציק looks like מוּצָק without its vowels.
+    same = [e for e in he.get(word, []) if e['pos'] == 'adj']
+    for e in [e for e in same if plene(e['canon']) == word] or [e for e in same if len(plene(e['canon'])) > len(word)]:
+        for f in he_forms(e, lambda t: bool(t & {'feminine', 'plural'}) and not t & {'future', 'imperative', 'infinitive'}): out |= answer_spellings(f)
+    stem = word[:-1] + FINAL.get(word[-1], word[-1])
+    if word.endswith('ה'): sure, guess = {word[:-1] + 'ים', word[:-1] + 'ות'}, set()                        # קשה, קשים, קשות
+    elif word.endswith('וי'): sure, guess = {word + end for end in ('ה', 'ים', 'ות')}, {word + 'ם'}           # שגויה
+    elif word.endswith('י'): sure, guess = {word + end for end in ('ת', 'ים', 'ות')}, {word + 'ם'} | ({word + 'ה', word + 'יה'} if len(word) < 5 else set())   # אמיתית, נקייה
+    else:
+        sure, guess = {stem + 'ים', stem + 'ות'}, {stem + 'ה'}
+        if word.endswith('יסט') or word.endswith('ן') and len(word) > 3: guess.add(stem + 'ית')              # חשדנית
+        if len(word) > 3 and (word[0] in 'מנ' or word[1] == 'ו') and (word[-2] != 'י' or word[-3] in 'וי' or word.endswith('ונין')): guess.add(stem + 'ת')   # מסודרת, עוזרת, מזויפת, but מדהימה
+    return (out | sure | {x for x in guess if x not in NOUNS or stem + 'ה' == x}) - {''}
+
+def infinitives(he, to_inf):
+    """Unpointed infinitive -> Wiktionary's verbs with it, to find the past of an answer like להגיד."""
+    out = collections.defaultdict(list)
+    for e in {id(e): e for es in he.values() for e in es if e['pos'] == 'verb'}.values():
+        inf = [y.strip() for x in he_forms(e, lambda t: 'infinitive' in t) + e['inf'] for y in re.split(r' / | \\ ', x) if has_nikkud(y)]
+        if not inf and normalize(e['canon']) in to_inf: inf = [to_inf[normalize(e['canon'])]]
+        for k in set().union(*[spellings(f) for f in inf]) if inf else (): out[k].append(e)
+    return out
+
+def past_forms(past):
+    """Every person of a past verb, from the "he" form, all without nikkud: הבחין -> הבחנתי, הבחינה..."""
+    if past.endswith('ה'):
+        stem = past[:-1]; return {past, stem + 'תה', stem + 'ו'} | {stem + 'י' + end for end in ('תי', 'ת', 'נו', 'תם', 'תן')}
+    full = past[:-1] + FINAL.get(past[-1], past[-1])
+    # הִפְעִיל loses its י before תי, ת, נו: הבהיל -> הבהלתי.
+    short = full[:-2] + full[-1] if past.startswith('ה') and not past.startswith('הת') and full[-2] == 'י' else full
+    we = short[:-1] + 'נו' if short.endswith('נ') else short + 'נו'
+    if short.endswith('ת'): short = short[:-1]   # הִתְעַמֵּת -> הִתְעַמַּתִּי, with one ת
+    return {past, full + 'ה', full + 'ו', we} | {short + end for end in ('תי', 'ת', 'תם', 'תן')}
+
+NOT_INFINITIVES = {'לשעבר', 'לבוש', 'לינק', 'לחן'}   # nouns and adjectives ("former") spelled like an infinitive
+def more_hebrew(he, by_inf, items, x):
+    """The spellings accepted for the extra Hebrew answers of one entry x. An infinitive is no answer to
+    a noun or an adjective (לרצוח for "murder"): it goes to x['kind'], see other_kind in build()."""
+    out = set()
+    for item in items:
+        if x['pos'] in ('noun', 'adjective') and item.startswith('ל') and normalize(item) not in NOT_INFINITIVES and by_inf.get(normalize(item).split(' ')[0]):
+            x.setdefault('kind', set()).add(normalize(item)); continue
+        if x['pos'] == 'verb' and not x.get('person'):
+            no = 'לא ' if item.startswith('לא ') else ''
+            first, _, rest = item[len(no):].partition(' ')
+            tail = ' ' + normalize(rest) if rest else ''
+            if x['verbForm'] == 'infinitive': out.add(normalize(item)); continue
+            verbs = by_inf.get(normalize(first), [])
+            if normalize(first) in HAND_PAST: out |= {no + f + tail for f in past_forms(HAND_PAST[normalize(first)])}
+            elif not verbs and normalize(first) in SOURCE_PAST: out |= {no + f + tail for f in past_forms(SOURCE_PAST[normalize(first)])}
+            elif not verbs: review['answers'].append('line %d: %s — no past forms found for %s' % (x['line'], x['base'], item))
+            for e in verbs:
+                past = [e['canon']] + he_forms(e, lambda t: 'past' in t and 'participle' not in t)
+                out |= {no + f + tail for p in past for f in answer_spellings(p)}
+        elif x['pos'] == 'adjective': out |= adjective_forms(item, he)
+        else: out.add(normalize(item))
+    return out - {''}
+
+def more_english(en, items, x):
+    """The extra English answers of one entry x: [(answer, the only Hebrew word it fits, or None)]."""
+    out = []
+    for item in items:
+        m = re.match(r'^(.*?)\s*\(([^)]*)\)$', item)
+        text, only = (m.group(1), normalize(m.group(2))) if m else (item, None)
+        if x['verbForm'] == 'infinitive': forms = ['to ' + text, text]
+        elif x['verbForm'] == 'past' and not x.get('person'):
+            forms = ['did ' + text] if text.startswith('not ') else en_verb(en, text).get('past')
+            if not forms and re.match(r'^[a-z]+[a-z](e|[^aeiouwy])$', text): forms = [text + ('d' if text.endswith('e') else 'ed')]   # a rare word, so a regular one
+            if not forms: review['answers'].append('line %d: %s — no past form found for %s' % (x['line'], x['base'], text)); continue
+        else: forms = [text]
+        out += [(normalize(f), only) for f in forms]
+    return out
 
 def confirmed(en, e, english, he_text):
     """Does Wiktionary itself pair this English word with this Hebrew word?"""
@@ -345,6 +609,24 @@ def confirmed(en, e, english, he_text):
     return bool(e) and bool(re.search(r'\b' + re.escape(english.lower()) + r'\b', e['glosses']))
 
 # ---------- Building ----------
+def load_phrase_counts(freq):
+    """phrase -> how often it is said, on the scale of the word list (see tools/count-phrases.py)."""
+    counts = {}
+    if os.path.exists(PHRASES_FILE):
+        for line in open(PHRASES_FILE, encoding='utf-8'):
+            if line.strip() and not line.startswith('#'):
+                phrase, n = line.rsplit('|', 1); counts[phrase.strip()] = int(n)
+    scale = sum(freq.values()) / counts.pop('all words', sum(freq.values()))
+    return {p: n * scale for p, n in counts.items()}
+
+
+def load_shares():
+    """entry as shown -> its part of the spelling's use, 0 to 1 (rarer-meanings.txt)."""
+    if not os.path.exists(RARER_FILE): return {}
+    lines = [l.rsplit('|', 1) for l in open(RARER_FILE, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    return {entry.strip(): int(percent) / 100 for entry, percent in lines}
+
+
 def shown_past(forms, freq):
     """The past form shown on screen when Wiktionary gives several: the first listed, which is the
     usual one, unless it never appears in the subtitles and another does ("fixt" and "blest", old
@@ -354,8 +636,9 @@ def shown_past(forms, freq):
 
 def build(data):
     freq, he, to_inf, en = load(data)
-    load_hand(); load_forms()
+    load_hand(); load_forms(); load_verbs()
     lines = read_source()
+    answers, say_as = read_answers(lines), read_say_as()
     entries = []   # one per English entry: {en_text, en_acc, label, pos, verbForm, he_text, he_acc, he_label, line, pair}
     for L in lines:
         heb, he_label = L['he'], None
@@ -364,12 +647,18 @@ def build(data):
         items = [x.strip() for x in heb.split(',') if x.strip()]
         main, extras = items[0], items[1:]
         word = L['en']
-        if L['pos'] == 'verb' and main.partition('/')[2].strip() == '-':
+        if L['pos'] == 'verb' and word in PERSON:
+            pointed, (form, seen) = point_phrase(he, main, 'verb', word, L['line']), PERSON[word]
+            entries.append(dict(en_text=word, en_acc=[normalize(word)], en_form=set(seen), label=L['label'], pos='verb', verbForm=form, person=True,
+                                he_text=nfc(pointed), he_acc=sorted({normalize(x) for x in items}), he_label=he_label,
+                                line=L['line'], pair=None, base='have', verb=(pointed, None),
+                                kind={w for x in items for w in normalize(x).split(' ') if not w.startswith('ל')}))   # יש, without the person
+        elif L['pos'] == 'verb' and main.partition('/')[2].strip() == '-':
             # A verb with no Hebrew infinitive ("deserved" = הִגִּיעַ לוֹ): only its past entry,
             # accepting the spellings listed after it.
             past_he = main.partition('/')[0].strip()
             pointed = point_phrase(he, past_he, 'verb', word, L['line'])
-            f = en_forms(en, word, 'verb')
+            f = en_verb(en, word, L['label'])
             if not pointed or not f.get('past'):
                 review['missing'].append('line %d: %s = %s — no nikkud or English past form, so it was left out' % (L['line'], word, past_he)); continue
             entries.append(dict(en_text=shown_past(f['past'], freq), en_acc=sorted({normalize(x) for x in f['past']}), label=L['label'], pos='verb', verbForm='past',
@@ -380,16 +669,18 @@ def build(data):
             v = he_verb(he, to_inf, past_he, inf_he, word, L['line'])
             if not v:
                 review['missing'].append('line %d: %s = %s — Wiktionary has no nikkud or past forms for it, so it was left out' % (L['line'], word, main)); continue
-            f = en_forms(en, word, 'verb')
+            f = en_verb(en, word, L['label'])
             if not f.get('past'):
                 review['missing'].append('line %d: %s — no English past form found, so it was left out' % (L['line'], word)); continue
             pp = [x for x in f.get('pp', []) if x not in f['past']]
-            inf_acc = sorted({normalize('to ' + word), normalize(word)} | {normalize(x) for x in f.get('other', []) + pp})
+            inf_acc = sorted({normalize('to ' + word), normalize(word)})
+            # "goes", "going" and "gone" are other forms of "to go", not answers (see he_verb).
+            inf_form = {normalize(x) for x in f.get('other', []) + pp} - set(inf_acc)
             past_acc = sorted({normalize(x) for x in f['past']})
             if not confirmed(en, v['entry'], word, v['past']): review['unconfirmed'].append('line %d: %s = %s' % (L['line'], word, v['past']))
             pair = len(entries)
             verb = (v['past'], v['inf'])
-            entries.append(dict(en_text='to ' + word, en_acc=inf_acc, label=L['label'], pos='verb', verbForm='infinitive', he_text=v['inf'], he_acc=v['inf_acc'], he_seen=v['seen_as'], he_label=he_label, line=L['line'], pair=pair + 1, base=word, verb=verb))
+            entries.append(dict(en_text='to ' + word, en_acc=inf_acc, en_form=inf_form, label=L['label'], pos='verb', verbForm='infinitive', he_text=v['inf'], he_acc=v['inf_acc'], he_form=set(v['form']), he_seen=v['seen_as'], he_label=he_label, line=L['line'], pair=pair + 1, base=word, verb=verb))
             entries.append(dict(en_text=shown_past(f['past'], freq), en_acc=past_acc, label=L['label'], pos='verb', verbForm='past', he_text=v['past'], he_acc=v['past_acc'], he_label=he_label, line=L['line'], pair=pair, base=word, verb=verb))
         else:
             # Hebrew synonyms in one group: "כועס + עצבני" (spec 3.3, Groups).
@@ -402,12 +693,18 @@ def build(data):
             if not h:
                 review['missing'].append('line %d: %s = %s — Wiktionary has no nikkud (or forms) for it, so it was left out' % (L['line'], word, main)); continue
             acc = {normalize(word)}
-            if L['pos'] == 'noun' and ' ' not in word: acc |= {normalize(x) for x in en_forms(en, word, 'noun').get('plural', [])}
+            plural = {normalize(x) for x in en_forms(en, word, 'noun').get('plural', [])} - acc if L['pos'] == 'noun' and ' ' not in word else set()
             # Comparatives and superlatives ("heavier", "most expensive") point at the adjective when
             # they appear in the chat, but are not accepted as drill answers: "seenAs".
-            seen = {normalize(x) for x in en_forms(en, word, 'adjective').get('degree', [])} if L['pos'] == 'adjective' and ' ' not in word else set()
+            seen = {normalize(x) for x in en_forms(en, word, 'adjective').get('degree', [])} if L['pos'] == 'adjective' and ' ' not in word else set(SEEN.get(word, ()))
             if not confirmed(en, h['entry'], word, h['text']): review['unconfirmed'].append('line %d: %s = %s' % (L['line'], word, h['text']))
-            entries.append(dict(en_text=word, en_acc=sorted(acc), en_seen=seen, label=L['label'], pos=L['pos'], verbForm=None, he_text=h['text'], he_acc=h['acc'], he_label=he_label, line=L['line'], pair=None, base=word, he_more=syn))
+            entries.append(dict(en_text=word, en_acc=sorted(acc), en_form=plural, en_seen=seen, label=L['label'], pos=L['pos'], verbForm=None, he_text=h['text'], he_acc=h['acc'], he_form=h['form'], he_made=h['made'], he_label=he_label, line=L['line'], pair=None, base=word, he_more=syn))
+
+    # More right answers (answers.txt).
+    by_inf = infinitives(he, to_inf)
+    for x in entries:
+        he_items, en_items = answers.get(x['line'], ((), ()))
+        x['he_also'], x['en_also'] = more_hebrew(he, by_inf, he_items, x), more_english(en, en_items, x)
 
     # Groups: English words with the same Hebrew word (and meaning) are synonyms (spec 3.3).
     groups = collections.OrderedDict()
@@ -424,20 +721,53 @@ def build(data):
     for key, idx in groups.items():
         for i in idx: gid_of[i] = key
 
-    # Frequency: every form counts (spec 3.3); a phrase counts as its rarest word.
+    # The same English spelling as another kind of word: "work" is עֲבוֹדָה, "to work" is לַעֲבֹד, and
+    # "closed" is סָגוּר or סָגַר. An answer to the other one is "the right word, in another form".
+    spelled = collections.defaultdict(list)
+    for x in entries: spelled[(x['base'] if x['verbForm'] == 'infinitive' else x['en_text']).lower()].append(x)
+    for same in spelled.values():
+        for x in same:
+            for y in same:
+                if (x['pos'] == 'verb') != (y['pos'] == 'verb'): x.setdefault('kind', set()).update(y['he_acc'])
+
+    POS_LABEL = {'noun': 'noun', 'verb': 'verb', 'adjective': 'adjective', 'adverb': 'adverb', 'pronoun': 'pronoun',
+                 'preposition': 'preposition', 'conjunction': 'conjunction', 'determiner': 'determiner', 'number': 'number',
+                 'question': 'question', 'modal': 'modal', 'interjection': 'exclamation'}
+    def en_label(i):
+        x = entries[i]
+        if x['verbForm'] == 'past' and normalize(x['en_text']) in [normalize(x['base']), normalize('to ' + x['base'])]: return 'past tense'
+        return x['label'] or ('past tense' if x['verbForm'] == 'past' else POS_LABEL[x['pos']])
+
+    # Frequency: every form counts (spec 3.3). An English phrase is counted as a whole (phrase-counts.txt),
+    # and a Hebrew one as its rarest word. "I have" is counted by its verb: every "have", "we have" too.
+    # A rare meaning of a common spelling gets its part (rarer-meanings.txt).
+    said, uncounted = load_phrase_counts(freq['en']), set()
     def count(lang, forms):
         best = 0
-        for f in forms:
+        for f in sorted(forms):   # in a fixed order, so that two builds never differ by a rounding
             words = f.split(' ')
             if lang == 'en' and words[0] == 'to' and len(words) > 1: continue
-            c = min(freq[lang].get(w, 0) for w in words) if len(words) > 1 else freq[lang].get(f, 0)
-            best += c
+            if len(words) == 1: best += freq[lang].get(f, 0); continue
+            rarest = min(freq[lang].get(w, 0) for w in words)
+            if lang == 'en' and f not in said: uncounted.add(f)
+            best += rarest if lang == 'he' else said.get(f, rarest / 20)
         return best
     live = [i for i in range(len(entries)) if not entries[i].get('dropped')]
+    shares, share_of, found = load_shares(), {}, set()
+    for i in live:
+        text = entries[i]['en_text']
+        for name in (text, '%s (%s)' % (text, en_label(i))):   # the line with the label is the more exact one
+            if name in shares: share_of[i] = shares[name]; found.add(name)
+    if set(shares) - found: print('Not in the dictionary (rarer-meanings.txt):', ', '.join(sorted(set(shares) - found)))
     order = {}
     for lang, acc in (('en', 'en_acc'), ('he', 'he_acc')):
-        ranked = sorted(live, key=lambda i: -count(lang, entries[i][acc]))
+        counted = lambda x: {f for f in x['en_form'] if ' ' not in f} if lang == 'en' and x.get('person') else set(x[acc]) | x.get(acc[:3] + 'form', set())
+        size = {i: count(lang, counted(entries[i])) for i in live}
+        if lang == 'en': size = {i: n * share_of.get(i, 1) for i, n in size.items()}
+        ranked = sorted(live, key=lambda i: -size[i])
         order[lang] = {i: r + 1 for r, i in enumerate(ranked)}
+
+    if uncounted: print('Phrases without a count (run tools/count-phrases.py and build again):', ', '.join(sorted(uncounted)))
 
     # Group numbers, most common first.
     keys = sorted(groups, key=lambda k: min(order['en'][i] for i in groups[k]))
@@ -448,18 +778,11 @@ def build(data):
     HE_POS = {'noun': 'שם עצם', 'adjective': 'תואר', 'adverb': 'תואר הפועל', 'past': 'עבר', 'infinitive': 'שם הפועל',
               'pronoun': 'כינוי גוף', 'preposition': 'מילת יחס', 'conjunction': 'מילת חיבור', 'determiner': 'כמת',
               'number': 'מספר', 'question': 'מילת שאלה', 'modal': 'פועל עזר', 'interjection': 'מילת קריאה', 'verb': 'פועל'}
-    POS_LABEL = {'noun': 'noun', 'verb': 'verb', 'adjective': 'adjective', 'adverb': 'adverb', 'pronoun': 'pronoun',
-                 'preposition': 'preposition', 'conjunction': 'conjunction', 'determiner': 'determiner', 'number': 'number',
-                 'question': 'question', 'modal': 'modal', 'interjection': 'greeting'}
-    def en_label(i):
-        x = entries[i]
-        if x['verbForm'] == 'past' and normalize(x['en_text']) in [normalize(x['base']), normalize('to ' + x['base'])]: return 'past tense'
-        return x['label'] or ('past tense' if x['verbForm'] == 'past' else POS_LABEL[x['pos']])
     by_text = collections.defaultdict(set)
     for i in live: by_text[entries[i]['en_text'].lower()].add(gid_of[i])
     accepted_by = collections.defaultdict(set)
     for i in live:
-        for a in entries[i]['en_acc']: accepted_by[a].add(gid_of[i])
+        for a in set(entries[i]['en_acc']) | entries[i].get('en_form', set()): accepted_by[a].add(gid_of[i])
     for i in live:
         x = entries[i]; t = normalize(x['en_text'])
         clash = len(by_text[x['en_text'].lower()]) > 1 or accepted_by[t] - {gid_of[i]} or (x['verbForm'] == 'past' and t == normalize(x['base']))
@@ -491,22 +814,53 @@ def build(data):
             if labs[he_lab[k]] > 1:
                 review['labels'].append('%s (%s): several Hebrew entries with the same spelling and label — give each its own Hebrew label in words.txt' % (bare, he_lab[k]))
 
+    # גָּר and נִכְנַס are "lived" and "came in", but also "lives" and "comes in": such a past verb says that it is the past.
+    for k in keys:
+        first = entries[groups[k][0]]
+        if first['verbForm'] == 'past' and first['pair'] is not None and normalize(he_text[k]) in entries[first['pair']].get('he_form', set()) and HE_POS['past'] not in (he_lab.get(k) or ''):
+            he_lab[k] = ', '.join(filter(None, [HE_POS['past'], he_lab.get(k)]))
+
     # Permanent ids: reuse the starter set's id for the same text, so saved progress is kept.
     old_ids = {}
+    squeezed = lambda text: 'repaired:' + nfc(text).replace(' ', '')   # an id also survives a repaired space or vowel (see nfc)
+    bare = lambda text: nfc(re.sub(r' \([^)]*\)$', '', text)).replace(' ', '').lower()
+    old = {}
     for lang in ('en', 'he'):
-        try:
-            for g in json.load(open(os.path.join(DRILLS, 'dictionary-%s.json' % lang), encoding='utf-8'))['groups']:
-                for w in g['words']: old_ids[(lang, w['text'])] = w['id']
-        except FileNotFoundError: pass
+        try: old[lang] = json.load(open(os.path.join(DRILLS, 'dictionary-%s.json' % lang), encoding='utf-8'))['groups']
+        except FileNotFoundError: old[lang] = []
+        for g in old[lang]:
+            for w in g['words']:
+                old_ids[(lang, w['text'])] = w['id']
+                if lang == 'he': old_ids[(lang, squeezed(w['text']))] = w['id']
+    # A word that gets a label, or another one, because of a new word ("fan" -> "fan (admirer)") is
+    # still the same word: it is found by its spelling without the label, its kind and its translation.
+    relabeled = collections.defaultdict(list)
+    for lang, other in (('en', 'he'), ('he', 'en')):
+        meaning = {g['id']: {bare(w['text']) for w in g['words']} for g in old[other]}
+        for g in old[lang]:
+            for w in g['words']: relabeled[(lang, bare(w['text']), g['pos'], g.get('verbForm'))].append((w['id'], w['text'], meaning.get(g['id'], set())))
     next_id = {lang: 1 + max([int(v[2:]) for (l, _), v in old_ids.items() if l == lang] or [0]) for lang in ('en', 'he')}
     taken = set()
-    def word_id(lang, text):
+    en_shown = lambda i: entries[i]['en_text'] + (' (%s)' % entries[i]['en_label'] if entries[i]['en_label'] else '')
+    he_shown = lambda k: he_text[k] + (' (%s)' % he_lab[k] if he_lab.get(k) else '')
+    shown_now = {'en': {en_shown(i) for i in live}, 'he': {he_shown(k) for k in keys} | {m['text'] for i in live for m in entries[i].get('he_more') or []}}
+    def word_id(lang, text, g=None, meaning=()):
         nonlocal next_id
-        i = old_ids.get((lang, text))
+        i = old_ids.get((lang, text)) or old_ids.get((lang, squeezed(text))) or old_ids.get((lang, REPAIRED.get(text)))
+        if not i and g:
+            same = [x for x in relabeled[(lang, bare(text), g['pos'], g.get('verbForm'))] if x[1] not in shown_now[lang] and x[2] & {bare(m) for m in meaning}]
+            if len(same) == 1: i = same[0][0]
         if i and i not in taken: taken.add(i); return i
         i = '%s%d' % (lang, next_id[lang]); next_id[lang] += 1; taken.add(i); return i
 
     out = {'en': [], 'he': []}
+    persons = [k for k in keys if entries[groups[k][0]].get('person')]
+    # "Sixth" in the plural is spelled like "sixty" (שישים), which is what people read there.
+    numbers = set().union(*[set(e['he_acc']) for e in entries if e['pos'] == 'number'])
+    for e in entries:
+        if e['pos'] == 'adjective': e['he_acc'] = sorted(set(e['he_acc']) - (numbers - answer_spellings(e['he_text'])))
+    # A plural made by the regular endings is left out when it is another word of the dictionary.
+    he_accepted = set().union(*[set(e['he_acc']) for e in entries])
     # A comparative that is an entry of its own ("better", "best") points only at that entry.
     en_accepted = set().union(*[set(e['en_acc']) for e in entries])
     for k in keys:
@@ -515,31 +869,49 @@ def build(data):
         if first['verbForm']:
             g['verbForm'] = first['verbForm']
             if first['pair'] is not None: g['otherForm'] = gnum[gid_of[first['pair']]]
+            if first.get('person'): g.update(otherForm=[gnum[x] for x in persons if x != k], person=True)
         en_words = []
         for i in sorted(idx, key=lambda i: order['en'][i]):
             x = entries[i]
-            text = x['en_text'] + (' (%s)' % x['en_label'] if x['en_label'] else '')
-            w = {'id': word_id('en', text), 'text': text, 'rank': order['en'][i], 'accepted': x['en_acc']}
-            if x['en_text'] == 'read' and x['verbForm'] == 'past': w['sayAs'] = 'red (past tense)'
-            seen_en = sorted(x.get('en_seen', set()) - en_accepted)
+            text = en_shown(i)
+            w = {'id': word_id('en', text, g, [he_text[k]]), 'text': text, 'rank': order['en'][i], 'accepted': x['en_acc']}
+            also = x['he_also'] - set().union(*[set(entries[j]['he_acc']) for j in idx]) - set().union(*[set(m['acc']) for j in idx for m in entries[j].get('he_more') or []])
+            if also: w['alsoRight'] = sorted(also)
+            other_kind = x.get('kind', set()) - also - set().union(*[set(entries[j]['he_acc']) for j in idx])
+            if other_kind: w['otherKind'] = sorted(other_kind)
+            if text in say_as: w['sayAs'] = say_as.pop(text)
+            seen_en = sorted((x.get('en_seen', set()) - en_accepted) | (x.get('en_form', set()) - set(x['en_acc'])))
             if seen_en: w['seenAs'] = seen_en
             en_words.append(w)
         out['en'].append(dict(g, words=en_words))
-        htext = he_text[k] + (' (%s)' % he_lab[k] if he_lab.get(k) else '')
+        htext = he_shown(k)
         hacc = sorted(set().union(*[set(entries[i]['he_acc']) for i in idx]))
         hrank = min(order['he'][i] for i in idx)
-        he_words = [{'id': word_id('he', htext), 'text': htext, 'rank': hrank, 'accepted': hacc}]
-        seen = sorted(set().union(*[set(entries[i].get('he_seen') or []) for i in idx]) - set(hacc))
+        he_words = [{'id': word_id('he', htext, g, [entries[i]['en_text'] for i in idx]), 'text': htext, 'rank': hrank, 'accepted': hacc}]
+        en_right = set().union(*[set(entries[i]['en_acc']) for i in idx])
+        def also_english(word):
+            keys = spellings(word)
+            return sorted({a for i in idx for a, only in entries[i]['en_also'] if not only or only in keys} - en_right)
+        if also_english(he_text[k]): he_words[0]['alsoRight'] = also_english(he_text[k])
+        made = lambda i: OTHER[he_text[k]] if he_text[k] in OTHER else entries[i].get('he_made', set()) - he_accepted
+        seen = sorted(set().union(*[set(entries[i].get('he_seen') or []) | set(entries[i].get('he_form') or []) | made(i) for i in idx]) - set(hacc))
         if seen: he_words[0]['seenAs'] = seen
         # Hebrew synonyms share the group's rank (DEFAULT: they are not ranked on their own).
         for syn in {x['text']: x for i in idx for x in entries[i].get('he_more') or []}.values():
             if syn['text'] != he_text[k]:
                 he_words.append({'id': word_id('he', syn['text']), 'text': syn['text'], 'rank': hrank, 'accepted': syn['acc']})
+                if also_english(syn['text']): he_words[-1]['alsoRight'] = also_english(syn['text'])
         out['he'].append(dict(g, words=he_words))
+    for text in list(say_as):   # a word that got a label since: "iron" is now shown as "iron (noun)"
+        same = [w for g in out['en'] for w in g['words'] if w['text'].startswith(text + ' (')]
+        if len(same) == 1: same[0]['sayAs'] = say_as.pop(text)
+    lost = [w for w in OTHER if w not in he_text.values()]
+    if lost: sys.exit('forms.txt: no Hebrew entry is written ' + ', '.join(lost))
+    if say_as: sys.exit('say-as.txt: no entry is shown as ' + ', '.join('"%s"' % x for x in say_as))
 
     source = ('Built by tools/build-dictionary.py from packs/en-he/drills/source/words.txt. Nikkud and inflections: '
               'English Wiktionary via kaikki.org (CC BY-SA 4.0). Frequency ranks: Hermit Dave\'s OpenSubtitles word lists '
-              '(CC BY-SA 4.0). Shared under CC BY-SA 4.0.')
+              '(CC BY-SA 4.0), and phrases counted in OPUS-100. Shared under CC BY-SA 4.0.')
     for lang, other in (('en', 'he'), ('he', 'en')):
         with open(os.path.join(DRILLS, 'dictionary-%s.json' % lang), 'w', encoding='utf-8') as f:
             f.write('{\n  "language": "%s",\n  "otherLanguage": "%s",\n  "source": %s,\n  "groups": [\n' % (lang, other, json.dumps(source)))
@@ -566,6 +938,7 @@ def write_review(n):
                 ('choice', 'Several Hebrew spellings to choose from', 'The build picked one; check it is the right word.'),
                 ('homograph', 'Another word with the same letters', 'Written with nikkud in words.txt because Wiktionary\'s word with the same letters is a different word, so none of its forms are used. Check the nikkud, and that the forms written in words.txt are complete.'),
                 ('otherpos', 'Nikkud from another part of speech', 'Wiktionary has these letters only as another part of speech, so the nikkud comes from there. Usually the same word (שֶׁלִּי is filed as a preposition); check it is not a different word with the same letters. To fix one, write the Hebrew with nikkud in words.txt.'),
+                ('answers', 'Extra answers with no past form', 'The build found no past forms for these verbs of answers.txt, so they count only for the infinitive.'),
                 ('labels', 'Labels to improve', '')]
     for key, title, note in sections:
         items = review.get(key, [])

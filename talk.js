@@ -1,9 +1,10 @@
 /* The conversation screen, shared by Chat and Guide (spec 5): tap to talk, the tutor's sentences
    with subtitles, replay and slower buttons, tap-to-flag, "How do I say it?", and the summary at
    the end of a session (spec 5.13). */
-import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, markWords, summaryPrompt, parseSummary, transcriptText } from './tutor.js';
+import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid, askedAndFixed } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase } from './dictionary.js';
+import { phrasesInText, wordsInPhrase, wordsToTap, wordIn, spokenWord, notKnown } from './dictionary.js';
+import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
 import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
@@ -49,10 +50,10 @@ function wrap(text, words) {
     ? `<span class="w" data-w="${esc(p.text)}" data-tr="${esc(p.word.t || '')}" data-d="${esc(p.word.d)}" data-m="${esc(p.word.m)}">${esc(p.text)}</span>`
     : esc(p.text)).join('');
 }
-function addTutor(reply) {
+function addTutor(sentences) {
   const box = document.createElement('div'); box.className = 'msg tutor';
-  reply.sentences.forEach(s => {
-    const d = document.createElement('div'); d.className = 'sent'; d.dataset.target = s.target; d.dataset.native = s.native;
+  sentences.forEach(s => {
+    const d = document.createElement('div'); d.className = 'sent' + (s.fix ? ' fix' : ''); d.dataset.target = s.target; d.dataset.native = s.native;
     d.innerHTML = `<div class="line en ${S.en}" ${attrs(T)}><span class="t">${wrap(s.target, s.words)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.replay'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div>` +
       (s.native ? `<div class="line he ${S.he}" ${attrs(N)}><span class="t">${esc(s.native)}</span><button class="ic" data-a="native" aria-label="${esc(t('talk.playNative'))}">▶</button></div>` : '');
     box.appendChild(d);
@@ -63,8 +64,8 @@ $('#chat').addEventListener('click', e => {
   const b = e.target.closest('.ic');
   if (b) {
     const s = b.closest('.sent'); stopAudio();
-    if (b.dataset.a === 'slow') play(s.dataset.target, 'target', true);
-    else play(s.dataset[b.dataset.a], b.dataset.a);
+    if (b.dataset.a === 'native') play(s.dataset.native, 'native');
+    else play(s.dataset.say || s.dataset.target, 'target', b.dataset.a === 'slow');
     return;
   }
   const l = e.target.closest('.line');
@@ -104,17 +105,27 @@ async function run(task, id = talkId) {
 /* Sends the conversation to the tutor, then shows and speaks its reply. */
 async function askTutor(id) {
   setStatus(t('talk.asking', { ai: ai.name() })); const t0 = Date.now();
-  const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), msgs);
+  const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), withReminder(recentMessages(pack, msgs), S));
   if (id !== talkId) return; // the session ended while the tutor was answering
-  const reply = parseReply(pack, text);
+  const said = learnerSaid(msgs.slice(-1));
+  const reply = checkFix(pack, parseReply(pack, text), said[0], (words, part) => hasText({ hearing: pack.drills.hearing }, T.code, words, part));
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
   msgs.push({ role: 'assistant', content: replyToHistory(pack, reply) });
-  /* Words the tutor saw the learner struggle with are saved only when the code finds them. */
-  reply.struggled.forEach(x => { const e = link(x.d, x.m); if (e) { flag(e, { meaning: meaning(e), source: 'model-detected' }); session.flagged.set(e.id, e); } });
+  saveUnknown(reply.struggled, askedAndFixed(pack, msgs.slice(-2)), session);
   /* Dictionary phrases ("give up", "take care") are one tappable unit, whatever the AI listed. */
-  reply.sentences.forEach(s => { s.words = s.words.concat(phrasesInText(getDict(), s.target, s.words)); });
+  const sentences = reply.sentences.map(s => ({ ...s, words: s.words.concat(phrasesInText(getDict(), s.target, s.words)) }));
+  if (reply.fix) sentences.unshift({ ...fixSentence(pack, reply.fix), words: wordsToTap(getDict(), reply.fix.target, reply.fix.native), fix: true });
   if (!isOpen()) return;
-  addTutor(reply); playAll(reply.sentences.map(s => s.target));
+  addTutor(sentences); playAll(sentences.map(s => s.target));
+}
+/* Words the AI says the learner did not know, from the conversation or its summary. They are saved
+   only when the code finds them in the dictionary, and finds the reason in what was said. */
+function saveUnknown(words, reasons, s) {
+  words.forEach(x => {
+    const e = wordIn(getDict(), { text: x.w, form: x.d, meaning: x.m }).entry;
+    if (!e || (e.pos === 'verb' && pack.tutor.helpers.test(stripLabel(e.text))) || !notKnown(getDict(), e, x.w, reasons)) return;
+    flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e);
+  });
 }
 function toggle(kind) {
   if (isBusy()) return;
@@ -140,7 +151,7 @@ function toggle(kind) {
   ui();
 }
 async function talkFlow(text, id) {
-  if (!text) { liveEl.remove(); return toast(t('common.notCaught')); }
+  if (!text) return liveEl.remove();
   liveEl.classList.remove('live');
   msgs.push({ role: 'user', content: text });
   session.turns++;
@@ -149,7 +160,7 @@ async function talkFlow(text, id) {
 }
 async function sayFlow(he, id) {
   const c = liveEl;
-  if (!he) { c.remove(); return toast(t('common.notCaught')); }
+  if (!he) return c.remove();
   c.querySelector('.note').textContent = t('talk.finding');
   let en;
   try { en = parsePhrase(await ai.complete(howDoISayPrompt(pack), [{ role: 'user', content: he }])); }
@@ -158,9 +169,11 @@ async function sayFlow(he, id) {
   /* The dictionary words inside the answer are saved as "can't say yet" (spec 5.9). */
   const found = wordsInPhrase(getDict(), en, he);
   found.forEach(e => { flag(e, { meaning: meaning(e), example: en, source: 'how-do-I-say-it' }); session.flagged.set(e.id, e); });
+  /* An answer that is one word on its own may need a respelling for the voice. */
+  const say = spokenWord(en, link(en, he));
   const note = found.length ? t('talk.savedList', { list: found.map(e => e.text).join(', ') }) : t('talk.nothingSaved');
-  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
-  $('#chat').scrollTop = 1e9; play(en, 'target');
+  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
+  $('#chat').scrollTop = 1e9; play(say, 'target');
 }
 /* Starting a session (spec 5.3): the tutor opens, using the learner profile. */
 function start() {
@@ -168,7 +181,9 @@ function start() {
   if (!ai.hasKey()) return needKey();
   stopAudio();
   const id = talkId;
-  msgs.push({ role: 'user', content: '(The learner has just opened the app and is waiting for you.) ' + (mode === 'guide' ? pack.guide.opener : pack.tutor.opener) });
+  /* With the time of day, so the tutor does not say "Good morning" at night. */
+  const h = new Date().getHours(), when = h >= 5 && h < 12 ? 'in the morning' : h >= 12 && h < 18 ? 'in the afternoon' : h >= 18 && h < 22 ? 'in the evening' : 'late in the evening';
+  msgs.push({ role: 'user', content: `(The learner has just opened the app ${when} and is waiting for you.) ` + (mode === 'guide' ? pack.guide.opener : pack.tutor.opener) });
   run(async () => { try { await askTutor(id); } catch (e) { if (id === talkId) msgs.pop(); throw e; } });
 }
 $('#mic').onclick = () => toggle('talk');
@@ -198,8 +213,8 @@ export function endTalk(goHome) {
       const now = Date.now();
       await store.putNotes(sum.weakSpots.map(w => ({ id: 'n' + now + Math.random().toString(36).slice(2, 6), note: w.note, kind: w.kind, created: now, modified: now })));
       await store.trimNotes(MAX_NOTES);
-      /* Words the summary names are saved too, when the code finds them in the dictionary. */
-      for (const x of sum.words) { const e = link(x.d, x.m); if (e) { flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e); } }
+      const { asked, fixed } = askedAndFixed(pack, history);
+      saveUnknown(sum.words, { asked, fixed: fixed.concat(sum.corrections) }, s);
       if (stillHere() || document.body.dataset.view === 'home') { showSummary(sum, [...s.flagged.values()]); setStatus(t('talk.ended')); }
     } catch (e) {
       if (stillHere()) { toast(e.message); setStatus(t('talk.stopped', { e: e.message })); }

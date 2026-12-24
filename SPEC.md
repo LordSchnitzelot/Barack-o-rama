@@ -1,6 +1,6 @@
 # Speaking App – Project Spec (v3)
 
-A voice-first web app for training spoken language skills (speaking and listening). Version 3 puts what is decided first, followed by the plan, the tests still needed, and the open questions.
+A voice-first web app for training spoken language skills (speaking and listening). Version 3 puts what is decided first, followed by the plan, the tests still needed, and the open questions. Suggestions that are not decided are kept apart, in section 16.
 
 ## 1. Vision and principles
 
@@ -11,7 +11,7 @@ A voice-first web app for training spoken language skills (speaking and listenin
 - **A tutor, not a generic chatbot.** The tutor knows the learner, steers toward their weak spots, and uses educational techniques.
 - **On-screen tools.** How do I say it, replay, translate, tap-to-flag.
 - **Three modes, few choices.** The home screen has three modes: Chat, Guide and Drills. Inside a mode, the tutor (or the drill algorithm) decides what comes next, and the controls live inside the session.
-- **AI only where it is needed.** The conversation modes use the AI model. Drills run mostly in plain code on stored data (see section 7).
+- **AI only where it is needed.** The conversation modes use the AI model. Drills use no AI at all: they run in plain code on stored data (see section 7).
 
 ## 2. Languages and users
 
@@ -35,7 +35,7 @@ The app talks to generic services, and the provider behind each is a setting, so
 | **Speak (English)** | text, voice, speed in; audio out | **Phonon** (by Gradium). It runs on the user's device in the browser, with no server, no API key and no per-use cost. The model is Phonon 31m under the Apache 2.0 license. It downloads once (about 65 MB) and is then cached. |
 | **Speak (Hebrew)** | text in; audio out | **Browser text-to-speech.** Hebrew voice quality matters little: it only reads translations to native Hebrew speakers. |
 | **Listen** | audio in; text out, streaming | **Browser speech recognition** in the demo. Final choice open (see Open questions). |
-| **AI model** | conversation, analysis, sentence checking, content generation | Groq or Gemini in the demo. |
+| **AI model** | conversation, analysis, content generation | Groq or Gemini in the demo. |
 
 **Voice of the target language:** the most important one. For Hebrew speakers learning English, the English parts are read by a high-quality model, so the English voice is Phonon. Phonon's voice catalog (Apache 2.0) offers about 25 US and UK English voices to choose from.
 
@@ -57,7 +57,7 @@ The app talks to generic services, and the provider behind each is a setting, so
 
 ### 3.3 Drill content (stored data)
 
-Drills run mostly on stored data, so the AI model is not needed to supply words, to check word answers, or to choose the next exercise.
+Drills run only on stored data. No AI model is used in them: not to supply words, not to check answers, and not to choose the next exercise.
 
 - **Source:** English Wiktionary, downloaded as ready-made files from kaikki.org (license CC BY-SA 4.0). It is written by people, and nearly all of its Hebrew entries already have nikkud. Its entries are copied and sorted into the structure below. The app is a personal project that will not be sold; the sources are credited in the app, and the dictionary files we build are shared under the same license. The research is in `docs/dictionary-sources.md`.
 - **Two dictionaries:** English to Hebrew and Hebrew to English.
@@ -66,12 +66,12 @@ Drills run mostly on stored data, so the AI model is not needed to supply words,
 - **Groups:** each entry belongs to exactly one group. A group is an object in the dictionary that holds a set of synonyms, one word or more, such as {"big", "large"} or {"עֲטַלֵּף"}. Every group points at exactly one group in the other language, in both directions, so both dictionaries have the same number of groups. Paired groups share one ID, so the English group and its Hebrew partner have the same ID. (In this spec, notation such as 201\[0\] is illustrative only: 201 is an arbitrary ID, the words are arbitrary examples, and the brackets are shorthand for "word 0 of group 201". How groups, IDs and words are actually stored is an implementation choice.) For example: "bat (animal)" points at עֲטַלֵּף only; "bat (sports)" points at אַלָּה; אֵלָה points at "goddess"; and {"אֵלֶּה"} points at {"these", "those"}, which points back at it. In Drills, the algorithm picks a group, then picks one word from it for the prompt. The answer is correct if it matches any word in the group that the prompt's group points at. Progress is tracked per word inside its group. For example, if group 201 is {"big", "large"}, the learner may know 201\[0\] ("big") but not 201\[1\] ("large"), so 201\[1\] can come up as a weak word while 201\[0\] comes up as a known one. When the algorithm picks a new item, any group and any word in it can come up.
 - **Dictionary forms:** each entry is in its basic dictionary form. Nouns are singular and carry no attached particles: in Hebrew, no ו (and), ה (the), prepositions such as ב, ל, מ and כ, ש (that), plural endings or the dual ending (as in עֵינַיִם).
 - **Phrases:** a phrase with a meaning of its own, more than its words, is an entry of its own, following the same rules as single words, including verbs and labels: "give up", "take care", "look up (search)" and "look up to". A phrase whose meaning is just its words, such as "last year" or "look up" (look upward), is not: its words are separate entries.
-- **Verbs:** two entries per verb, tested separately: the past form (Hebrew masculine past, הָלַךְ; English simple past, "went") and the infinitive (Hebrew לָלֶכֶת; English "to go"). Each translates only to its matching form: הָלַךְ is "went", and לָלֶכֶת is "to go" ("go" is also accepted). Saying "go" or "to go" for הָלַךְ is wrong, and knowing one form does not count for the other: a past entry accepts only past forms, and an infinitive never accepts a past form. In answers, the infinitive also accepts the other everyday forms: English "runs" and "running", and the Hebrew present tense (רָץ, רָצָה, רָצִים, רָצוֹת). Hebrew future and command forms (אָרוּץ, רוּץ) are not entries and are not accepted as answers, but when they appear in a sentence or in the chat they point at the infinitive: tapping "will run" or אָרוּץ shows the infinitive and all its translations. A verb with no Hebrew infinitive has only its past entry: "deserved" = הִגִּיעַ לוֹ, which also accepts הִגִּיעַ לִי, לָהּ, לָנוּ, לָהֶם and so on.
+- **Verbs:** two entries per verb, tested separately: the past form (Hebrew masculine past, הָלַךְ; English simple past, "went") and the infinitive (Hebrew לָלֶכֶת; English "to go"). Each translates only to its matching form: הָלַךְ is "went", and לָלֶכֶת is "to go" ("go" is also accepted). Saying "go" or "to go" for הָלַךְ is wrong, and knowing one form does not count for the other: a past entry accepts only past forms, and an infinitive accepts only the infinitive. "To go back" is לַחֲזֹר, not חוֹזֵר, and לָרוּץ is "to run" or "run", not "running". The other everyday forms are not entries and are not accepted as answers: English "runs" and "running", and the Hebrew present (רָץ, רָצָה, רָצִים, רָצוֹת), future (אָרוּץ) and command (רוּץ). When they appear in a sentence or in the chat they point at the infinitive: tapping "will run" or אָרוּץ shows the infinitive and all its translations. A verb with no Hebrew infinitive has only its past entry: "deserved" = הִגִּיעַ לוֹ, which also accepts הִגִּיעַ לִי, לָהּ, לָנוּ, לָהֶם and so on. One exception: "to have", which is not a verb in Hebrew, has three entries, each shown with one person: "I have" = יֵשׁ לִי (it stands for I, you, we and they), "he has" = יֵשׁ לוֹ (for he, she and it) and "I had" = הָיָה לִי (for everyone). Only the person shown is right on its card; the others are practiced in sentences. "He has" is the only he/she form with an entry of its own, because "has" is irregular and very common; "goes" and "wants" stay under "to go" and "to want".
 - **Accepted forms:** an entry also lists the inflected forms accepted in answers. A Hebrew past verb accepts every person and gender (הָלַךְ, הָלְכָה, הָלַכְתִּי, הָלַכְתָּ, הָלְכוּ, and so on). A Hebrew adjective accepts every gender and number (נֶחְמָד, נֶחְמָדָה, נֶחְמָדִים, נֶחְמָדוֹת); the forms come from the dictionary source, or are written by hand when it has none, never guessed by a rule. Hebrew answers are accepted in the everyday full spelling as well (לאכול for לֶאֱכֹל, דיבר for דִּבֵּר, תיאטרון), and a group may hold Hebrew synonyms too (angry = כּוֹעֵס or עַצְבָּנִי).
 - **Frequency:** every entry has a frequency rank. New words are introduced from the most common down, with an occasional less common word mixed in. Ranks come from word counts in film and TV subtitles (Hermit Dave's OpenSubtitles lists, for Hebrew and for English; wordfreq is the alternative for English). A word's count is the total of all its forms, for example בַּיִת counts בית, הבית, בבית and so on.
 - **Missing nikkud:** where the source has no nikkud, it is added with Dicta's free nikkud model (DictaBERT-menaked) and checked by a person.
 - **Word answers:** checked by code, with no AI, against the accepted forms of every word in the target group. The answer is normalized first: lowercase, punctuation removed, and nikkud removed, because speech recognition returns Hebrew without nikkud.
-- **Sentences:** English sentences and Hebrew sentences are generated in advance in chunks and stored as text, without translations, because many translations can be right. Sentence answers are checked by the AI model, by meaning.
+- **Sentences:** English sentences and Hebrew sentences are generated in advance in chunks and stored as text. Each one is stored with its right answers: the usual ways to say it in the other language, written ahead of time as one short pattern (`docs/drills-data-format.md`). Sentence answers are checked in code against them (section 6.2).
 - **Sentence tags:** each sentence is tagged with the words it contains, each linked to its exact entry (with its label or nikkud). The tags power tap-to-flag, crediting each word when a sentence is answered correctly, choosing sentences that fit the learner's profile, and rating difficulty.
 - **Sentence difficulty:** each sentence is rated by the frequency of its words and by its structure (tense, length, clauses).
 - **Audio:** generated on the device when needed. Phonon reads English and the browser voice reads Hebrew, so no audio files are stored. Words spelled alike but pronounced differently, such as "read (past tense)", get an optional "say as" field ("red"). Only the entries that need it have the field: before speaking, the app uses the "say as" text if the entry has one, and the word itself otherwise. Sentences need nothing extra, because Phonon picks the right pronunciation from context (tested: "Yesterday I read a book" is read correctly).
@@ -180,8 +180,9 @@ Comprehension and speaking are weighted equally. Optional selector: Mixed (defau
 
 ### 6.2 Checking answers
 
-- **Words:** the answer is matched by code against the stored list of accepted translations. No AI is used.
-- **Sentences:** the AI model checks the answer by meaning, because many translations can be right.
+- **Words:** the answer is matched by code against the stored list of accepted translations. No AI is used. The answer must be in the form that was asked for: for "to go back", חוֹזֵר gets "Right word, wrong form" and a hint to say the infinitive. "A" and "an" make no difference ("a book" is accepted for סֵפֶר), but "the" and ה do: "the book" is not accepted for סֵפֶר, and הַסֵּפֶר is not accepted for "book".
+- **Sentences:** the answer is matched by code against the sentence's stored right answers (section 3.3). Grammar counts, not only meaning: "my son baby" and "I always forgetting his name" are wrong, and so is "זה בית שלי" for "This is my house" (right: "זה הבית שלי"). An answer in the learner's own language is there to show understanding, so everyday spoken Hebrew is right.
+- **An answer that is not one of the stored ones:** no AI is asked. The code compares it with the nearest stored answer. When the difference is a mistake it knows, such as a missing "is", a wrong tense, a wrong "the" or a missing word, the answer is not right. When other words were used, it may be one more right way to say the sentence, so the app does not call it wrong: it says "That is not the answer I have", and the learner decides (section 6.7).
 
 ### 6.3 Choosing the next drill
 
@@ -191,13 +192,13 @@ The next drill is chosen by an algorithm in code, with no AI. It first picks the
 
 Every session (about 10 items) mixes three sources. The percentages are starting values that can be tuned.
 
-- **New words (about 40%):** taken in order of frequency from the language pack's dictionary, most common first, with an occasional less common word mixed in. A new word starts with a short intro: the user hears it, sees the translation and repeats it.
+- **New words (about 40%):** taken in order of frequency from the language pack's dictionary, most common first, with an occasional less common word mixed in. A new word is only introduced, not tested: the user hears it, sees the translation, repeats it and taps "Next", which marks it as learned. Its first test comes at least 3 drills later.
 - **Weak words (about 40%):** words missed in Drills, plus words flagged or caught in Chat and Guide. They appear more often until the user gets them right.
 - **Known words (about 20%):** spaced-repetition reviews of words the user already got right.
 
 ### 6.5 Progression
 
-A new word is tested alone first. Once the user gets it right, it appears inside stored sentences whose other words the learner already knows (found through the sentence tags). Success in a sentence counts for each word inside it. A word answered correctly every time appears less and less often, but still gets a rare check occasionally instead of being retired.
+After its intro (section 6.4), a new word is first tested alone. Once the user gets it right, it appears inside stored sentences whose other words the learner already knows (found through the sentence tags). Success in a sentence counts for each word inside it. A word answered correctly every time appears less and less often, but still gets a rare check occasionally instead of being retired.
 
 ### 6.6 Rules
 
@@ -206,9 +207,11 @@ A new word is tested alone first. Once the user gets it right, it appears inside
 
 ### 6.7 Feedback
 
-- **Clearly right:** green mark.
-- **Likely misheard:** "Did you mean...?" with the closest option and two buttons, "Yes, that's what I said" and "No, retry".
-- **Real mistake:** show and play the correct version, and add the gap to the profile.
+- **Right:** green mark.
+- **Not right:** the app only says so, without the answer, because speech recognition may have misheard. The user can try again as often as they want, or tap "Show the answer". An answer that is right on a later try counts as right.
+- **Show the answer:** the right version is shown and played, with what there is to practice: the words that were wrong or missing, and the kind of grammar mistake. "Next" then adds them to the profile. "I said it right" is for an answer that was misheard, or for another right way to say it, and counts it as right.
+- **What is saved after a wrong sentence:** the words that were wrong or missing, and the kind of grammar mistake (section 8). A word is never flagged because of a mistake in the grammar.
+- **Skip:** for when something is in the way, such as no sound or no microphone. It moves on and saves nothing.
 
 ## 7. Where the AI model is used
 
@@ -218,16 +221,16 @@ A new word is tested alone first. Once the user gets it right, it appears inside
 | Session summary and weak-spot notes | Yes, once at the end of a session |
 | Drills: playing words and sentences | No (Phonon and the browser voice) |
 | Drills: checking word answers | No (dictionary lookup in code) |
-| Drills: checking sentence answers | Yes (meaning check) |
+| Drills: checking sentence answers | No (compared in code with the stored right answers, section 6.2) |
 | Drills: choosing the next exercise and item | No (algorithm in code) |
-| Drills: supplying sentences | Generated ahead of time in chunks, then stored |
+| Drills: supplying sentences and their right answers | Generated ahead of time in chunks, then stored |
 
 ## 8. Learner profile and progress
 
 Only learning progress is stored, on the device. The conversation transcript is discarded at the end of each session.
 
 - **Flagged words:** word, language, meaning, example sentence, source (tapped, how-do-I-say-it, model-detected, missed in Drills), two scores ("understands" and "can say"), and when it is next due for review.
-- **Weak spots:** notes the model writes after each session, such as a grammar pattern, a missing word, or a topic to avoid. Each note records whether the problem was understanding or speaking.
+- **Weak spots:** notes the model writes after each session, such as a grammar pattern, a missing word, or a topic to avoid. Each note records whether the problem was understanding or speaking. The kinds of grammar mistakes made in Drills sentences, such as a missing "is" or a wrong tense, are kept here too. My words shows them under "Grammar to work on", the tutor in Chat and Guide works on them, and each one goes away after a few right sentences in a row that use the same grammar.
 - **Settings.**
 - **Later, optional:** preferences and hobbies for more personal conversations.
 
@@ -287,8 +290,8 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 1. **Phonon speed control.** Tested in build step 1: the 31m model supports duration\_delta (positive is slower, 0 is normal). The value is fixed when the model loads, so changing speed reloads the model from the browser cache (about 1 second on a laptop). Measured: 0.2 gives about 0.89x speed and 0.3 about 0.875x; larger values barely slow it further, and Phonon's docs warn they are less reliable. The slowest setting therefore adds browser playback slowdown on top. Still to check: how natural it sounds, and the reload time, on the target phones.
 2. **Phonon on phones.** The first load downloads about 65 MB. iPhone browsers use a Phonon build without Relaxed SIMD, which can be slower. Test speed and waiting time on the target phones.
 3. **Phonon is new.** Pin exact versions of the package and the model. The demo loads them from public hosts (a code CDN and Hugging Face); the real app can serve the files itself.
-4. **Speech recognition for accented English.** Test with a Hebrew speaker's English before building Drills around "Did you mean...?".
-5. **Matching Hebrew and English answers by code.** Speech recognition may return a form that is not in the stored list, for example with an article ("the book") or a different spelling. Answers are normalized in code first; what happens when there is still no match is an open question.
+4. **Speech recognition for accented English.** Test with a Hebrew speaker's English. When it mishears, a right answer is called wrong, so the learner can always say it again or tap "I said it right" (section 6.7).
+5. **Matching Hebrew and English answers by code.** Speech recognition may return a form that is not in the stored list, for example with an article ("the book") or a different spelling. Answers are normalized in code first. When there is still no match, the answer is not right, no AI is asked, and the learner can try again (sections 6.2 and 6.7).
 6. **Dictionary content.** The dictionary and frequency sources are chosen (section 3.3). Still to do: the build step must form the synonym groups, add labels and fill missing nikkud, and the most common few thousand words need a human check.
 7. **Levantine Arabic quality.** Check whether voices sound natural in a Levantine dialect and whether recognition handles a learner's speech. Test before starting the Arabic pack, and decide which voice and recognition services to use.
 8. **Mixed text direction.** Hebrew and Arabic (right-to-left) and English (left-to-right) share one screen, and a Hebrew UI adds more mixing, so layout needs care.
@@ -300,8 +303,6 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 - Which speech recognition to use in the real app, for English and for Hebrew: browser recognition, ElevenLabs Scribe, Whisper or another.
 - How the algorithm picks a new group and a word inside it: randomly or in some order.
-- Articles in answers: whether "a book" or "the book" is accepted for ספר, and whether הספר is accepted for "book".
-- When speech recognition returns a form that is not in the stored list, whether the AI is asked as a fallback, or the answer goes straight to "Did you mean...?".
 - Fallback for any word a respelling can't fix: recording those few words once and storing them.
 - How the exercise type and direction are chosen: random or repetitive.
 - How many sentences to generate, the chunk size, and who triggers a new chunk: the owner by command, the model when the bank runs low, or both.
@@ -323,9 +324,12 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 - In Chat and Guide, the tutor and the user speak English. Hebrew appears through the translation buttons and "How do I say it?".
 - Guide uses predefined exercise types that the model navigates freely during a conversation. Guide is built after Chat.
 - Drills is one mode with mixed exercises and push-to-talk. It is a full vocabulary course that always introduces new words; weak words from Drills, Chat and Guide get extra weight, and known words return less often.
-- Drills run on stored data: two word dictionaries with all accepted translations, and sentences stored as text. Word answers are checked in code; sentence answers are checked by the AI.
+- Drills run on stored data: two word dictionaries with all accepted translations, and sentences stored with their right answers. All answers are checked in code. Drills use no AI.
 - The next drill is chosen by an algorithm in code, not by the AI.
-- AI usage is kept to the conversation modes, sentence-answer checking, and generating content ahead of time.
+- In Drills, grammar counts, not only meaning.
+- In Drills, an answer must be in the form that was asked for: "to go back" is only לַחֲזֹר, and "the book" is not accepted for סֵפֶר.
+- In Drills, a new word is learned without a test first, and a wrong answer can be tried again before the right one is shown.
+- AI usage is kept to the conversation modes and to generating content ahead of time.
 - Spaced repetition applies to flagged words and is mixed with new words.
 - The tutor handles transcription errors, so the user does not edit transcripts.
 - Subtitles are a Show or Hide setting for the target language and for the native language.
@@ -374,3 +378,37 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 * **v3.9:** spaced repetition counted in drills, not days; verb answers: the infinitive accepts the present tense, future and command forms only point at the infinitive when tapped; past-only verbs ("deserved" = הִגִּיעַ לוֹ); adjective forms never guessed; everyday full spelling accepted; Hebrew synonyms in a group.
 
 - **v3.10:** labels are written in the entry's own language (Hebrew labels for Hebrew entries), so a label never gives away the translation; Hebrew entries that differ by part of speech are labeled with it in Hebrew (מֵת (עבר), מֵת (תואר)).
+
+* **v3.11:** Drills: each sentence is stored with its right answers and checked in code first, and the AI is asked only about an answer the code cannot settle; grammar counts, not only meaning, and grammar mistakes are saved as weak spots; a new word is learned with "Next", without a test first; a wrong answer can be tried again before the right one is shown; "Skip"; an infinitive accepts only the infinitive; "the book" is not accepted for סֵפֶר. Added the suggestions that are not decided (section 16).
+
+- **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,858 groups in each language, and the sentences to 1,811.
+- **v3.13:** "I have", "he has" and "I had" are entries (section 3.3, Verbs).
+
+## 16. Suggestions (not decided)
+
+Ideas for later, written down so they are not lost. **None of them is decided,** and none is part of the build order (section 11). An idea is built only after the owner chooses it and it moves into the sections above. The first idea in each list is the one to start with.
+
+**Drills**
+
+1. Better speech recognition, because a misheard answer is unfairly called wrong. Groq offers one (https://console.groq.com/docs/speech-to-text). It needs a test with a Hebrew speaker's English first. (Section 13 has the open question.)
+2. Sentences chosen by the learner's weak grammar. (There are now 1,878 sentences, 87 of them in the future tense.)
+3. A list of the answers marked "I said it right", so right answers that are missing from the stored ones can be added.
+4. An example sentence for each new word.
+5. A choice of session length, an "only my weak words" option, and a progress page.
+
+**Chat**
+
+1. A way to cancel a misheard message and say it again before it is sent. The user still does not edit the text (section 14).
+2. Grammar mistakes made in Chat saved under "Grammar to work on" too.
+3. A "give me an idea" button and topic suggestions. (Section 13 has an open question about topic cards.)
+4. Hands-free talking. (Already planned for after the first build, section 5.4.)
+
+**Guide**
+
+1. Real lessons with a chosen subject, a start, exercises and a recap. Today the AI improvises everything.
+2. Exercises with known answers, checked as strictly as in Drills.
+3. A lesson list that remembers what was finished.
+
+**Everywhere**
+
+1. A small server that holds the AI key, so other people do not need their own. (Already part of the architecture, section 3.2. When to build it is an open question, section 13.)

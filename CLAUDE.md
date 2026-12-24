@@ -44,11 +44,48 @@
 - `node tools/browser-check.mjs` clicks through the whole app with a pretend AI, microphone and
   voice (it needs Playwright). Run it after changing a screen or `services.js`.
 - `drills.js` is the Drills logic; `drill-screen.js` is its screen and `drill-data.js` connects it to
-  the dictionary files and My words. `drills.test.mjs` tests it. Run `node --test`
+  the dictionary files and My words. Drills use no AI (the owner's decision, spec 3.3 and 6.2):
+  `answers.js` checks the answers in code (words, and sentences against their stored right answers), and
+  `mistakes.js` names what is wrong in a sentence. An answer in other words is not called wrong ("That is
+  not the answer I have"). `weak-spots.js` keeps the grammar missed in sentences. Run `node --test`
   after any change to it or to any other file with a `.test.mjs` partner. Choices for the spec's open questions are marked `DEFAULT (open question)`.
 - The dictionary and sentences are built from `packs/en-he/drills/source/` by
   `tools/build-dictionary.py` and `tools/build-sentences.py` (see `docs/drills-data-format.md`).
   Edit the source files, not the JSON, then run both scripts and `node tools/validate-drills.js`.
+  A right answer that is marked wrong: add it to `answers.txt` (words) or to the `=` line of the
+  sentence in `sentences.txt`, or to `packs/en-he/hearing.js` if speech recognition wrote it oddly.
+  New sentences go at the end of `sentences.txt`, because a sentence's id follows its place there.
+  In a Hebrew answer the pronoun and the verb must fit each other: write (אתה תגיע|את תגיעי).
+- An entry with a label takes only the meaning in its brackets: "to lose (no longer have)" is לאבד, not
+  להפסיד. In `answers.txt`, never give one entry the answer of another entry with the same spelling,
+  unless people really use both ("free (not busy)" is פנוי or חופשי). The app then says "Another meaning
+  of this word" (`checkWordAnswer`, `answers.js`). When a label changes, the keys in `answers.txt`,
+  `say-as.txt`, `rarer-meanings.txt` and `sentences.txt` change with it; the build names the ones that do not fit.
+  The app shows a label only when another entry has the same spelling. When it does not show it ("to fire", "bat"),
+  the learner cannot know which meaning is asked, so the other common meanings are right too (לירות, מחבט).
+- A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in
+  `packs/en-he/hearing.js`), but "to look for" is not "to look". A Hebrew past that looks like the present says "(עבר)".
+- "I have" = יש לי, "he has" = יש לו and "I had" = היה לי are three entries of one verb, each with one person
+  (`person`, the owner's decision, spec 3.3). They are made in `tools/build-dictionary.py` (`PERSON`), not like
+  other verbs. In a sentence "has" is the entry "he has", but in "I have seen him" it only helps another verb and
+  is no entry: `{-}` in `sentences.txt`, and `helps` in `dictionary.js` for the chat. Noun + יש and every אין לו
+  need the entry as a label: `לאחי יש{יֵשׁ לוֹ} כלב`.
+- New words come in the order of real use. A phrase is counted as a whole (`phrase-counts.txt`, written by
+  `tools/count-phrases.py`), and a rare meaning of a common word gets only its part (`rarer-meanings.txt`).
+- Drills vary by themselves (`drills.js`): a sentence that was never asked comes first, the same one waits
+  `SENTENCE_GAP` drills, and at most `MAX_WAITING` new words wait for their first test.
+- The English voice misreads some words when they stand alone ("few", "ago"). `source/say-as.txt` has
+  spellings it reads right; play a dictionary word with `spokenText` or `spokenWord`, never its text.
+- Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`
+  (`tutor.js`) keeps a long conversation small, and when one model has reached its limit the next one
+  answers (`services.js`).
+- In Chat and Guide with live corrections, the AI writes the learner's sentence without its mistakes in
+  "fix" before it answers, and the app shows and says it ("We say: ..."; `checkFix`, `tutor.js`). Left to
+  the AI alone, corrections were often forgotten. The AI also lists words the learner "did not know" too
+  easily, so one is saved only when the learner asked about it or used another word in its place
+  (`notKnown`, `dictionary.js`).
+- Speech recognition stops by itself after a pause; `listen` (`services.js`) starts it again until the
+  learner taps, as spec 5.5 asks.
 - English voice: Phonon (`phonon-tts`, pinned to an exact version) running in the browser.
   Hebrew voice and speech recognition: the browser's own.
 - Phonon's speaking rate (`duration_delta`) is fixed when the model loads, so changing speed

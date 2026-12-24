@@ -67,6 +67,65 @@ test('a reply survives the round trip into the conversation history', () => {
   assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
 });
 
+test('with live corrections a reminder to look for mistakes stands next to the learner\'s words', () => {
+  const opener = { role: 'user', content: '(The learner has just opened the app in the evening and is waiting for you.) Start.' };
+  const said = [opener, { role: 'assistant', content: '{}' }, { role: 'user', content: 'okay I ready' }];
+  const sent = T.withReminder(said, { corrections: 'live' });
+  assert.match(sent[2].content, /^okay I ready\n\(.*"fix"/);
+  assert.equal(said[2].content, 'okay I ready'); // the conversation itself stays as it was
+  assert.deepEqual(T.withReminder(said, { corrections: 'end' }), said);
+  assert.deepEqual(T.withReminder([opener], { corrections: 'live' }), [opener]); // nothing said yet
+});
+
+test('with live corrections the tutor writes the corrected sentence first', () => {
+  for (const mode of ['chat', 'guide']) {
+    assert.match(T.tutorPrompt(pack, {}, { corrections: 'live' }, mode), /\{"fix":/);
+    assert.match(T.tutorPrompt(pack, {}, {}, mode), /\{"fix":/); // the default
+    for (const corrections of ['end', 'off']) assert.ok(!T.tutorPrompt(pack, {}, { corrections }, mode).includes('"fix"'));
+  }
+  const r = T.parseReply(pack, '{"fix":" I went home. ","fix_he":"הלכתי הביתה.","sentences":[{"en":"Was it late?","he":"היה מאוחר?"}]}');
+  assert.deepEqual(r.fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  assert.match(T.replyToHistory(pack, r), /^\{"fix":"I went home\.","fix_he":"הלכתי הביתה\."/); // kept in the history, still first
+  assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
+  const none = T.parseReply(pack, '{"fix":"","fix_he":"","sentences":[{"en":"Hi."}]}');
+  assert.equal(none.fix, null);
+  assert.match(T.replyToHistory(pack, none), /^\{"fix":""/);
+  assert.ok(!('fix' in T.parseReply(pack, '{"sentences":[{"en":"Hi."}]}')));
+});
+
+test('the app says the correction, only when there was a mistake, and only once', () => {
+  const letters = x => x.toLowerCase().replace(/[^a-z]/g, ''), has = (a, b) => letters(a).includes(letters(b));
+  const read = d => T.parseReply(pack, JSON.stringify(d)), ask = { en: 'Was it late?', he: 'היה מאוחר?' };
+  const kept = T.checkFix(pack, read({ fix: 'I went home.', fix_he: 'הלכתי הביתה.', sentences: [{ en: 'We say: I went home.', he: '' }, { en: 'I went home, too.', he: '' }, ask] }), 'I goed home', has);
+  assert.deepEqual(T.fixSentence(pack, kept.fix), { target: 'We say: I went home.', native: 'אומרים: הלכתי הביתה.', words: [] });
+  assert.deepEqual(kept.sentences.map(s => s.target), ['I went home, too.', 'Was it late?']); // the tutor's own repeat is left out
+  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. I went home, too\. Was it late\?$/);
+  /* the model wrote the app's words itself */
+  assert.deepEqual(read({ fix: 'We say: I went home', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  /* the same sentence with a comma is not a correction, and neither is anything before the learner speaks */
+  assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', has).fix, null);
+  assert.equal(T.checkFix(pack, read({ fix: 'I like it.', sentences: [ask] }), 'yes I like it it is good', has).fix, null); // only a part of it
+  assert.equal(T.checkFix(pack, read({ fix: 'Hello!', sentences: [ask] }), undefined, has).fix, null);
+  /* a reply that is nothing but the correction still counts */
+  assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', has).fix.target, 'I went home.');
+  assert.throws(() => read({ fix: '', sentences: [] }), /empty/);
+});
+
+test('what shows which words the learner did not know', () => {
+  const reply = d => ({ role: 'assistant', content: T.replyToHistory(pack, T.parseReply(pack, JSON.stringify(d))) }), said = content => ({ role: 'user', content });
+  const { asked, fixed } = T.askedAndFixed(pack, [
+    said('(The learner has just opened the app.) Start.'), reply({ fix: '', sentences: [{ en: 'Hello! What is new?' }] }),
+    said('What means borrow'), reply({ fix: 'What does borrow mean?', sentences: [{ en: 'To take something for a short time.' }] }),
+    said('how do you say the thing for the rain'), reply({ fix: '', sentences: [{ en: 'It is an umbrella.' }] }),
+    said('I goed home'), reply({ fix: 'I went home.', sentences: [{ en: 'When?' }] }),
+    said('at five'), reply({ sentences: [{ en: 'Good.' }] }),
+  ]);
+  assert.deepEqual(asked, ['What means borrow', 'It is an umbrella.']); // a word asked for is in the answer
+  assert.deepEqual(fixed, [{ said: 'What means borrow', better: 'What does borrow mean?' }, { said: 'I goed home', better: 'I went home.' }]);
+  for (const v of ['to be', 'was', 'could']) assert.match(v, pack.tutor.helpers);
+  for (const v of ['to borrow', 'to believe', 'handle']) assert.doesNotMatch(v, pack.tutor.helpers);
+});
+
 test('How do I say it: prompt and reply', () => {
   assert.ok(T.howDoISayPrompt(pack).includes('"phrase"'));
   assert.equal(T.parsePhrase('{"phrase":" I would like a coffee "}'), 'I would like a coffee');
@@ -134,6 +193,22 @@ test('Guide mode adds the teacher instructions and exercise types', () => {
   for (const x of pack.guide.exercises) assert.ok(guide.includes(x.name));
 });
 
+test('a long conversation: the last replies are sent in full, and what came before as short text', () => {
+  const reply = n => T.replyToHistory(pack, { sentences: [{ target: `Reply ${n}.`, native: 'שלום', words: [{ w: 'reply', d: 'reply', m: 'תְּשׁוּבָה' }] }], struggled: [] });
+  const msgs = [{ role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' }];
+  for (let n = 1; n <= 40; n++) {
+    msgs.push({ role: 'assistant', content: reply(n) }, { role: 'user', content: `Answer ${n}` });
+    const sent = T.recentMessages(pack, msgs);
+    if (n <= 2) { assert.deepEqual(sent, msgs); continue; }
+    assert.equal(sent.length, 5);
+    assert.deepEqual(sent.slice(1), msgs.slice(-4)); // the last two replies, and the answers to them
+    assert.match(sent[0].content, new RegExp(`Tutor: Reply ${n - 2}\\.\\nThen the learner said:\\)\\nAnswer ${n - 2}$`));
+    assert.equal(sent[0].content.includes('Learner: Answer 1\n'), n > 3 && n <= 33); // very old messages are left out
+    assert.ok(!sent[0].content.includes('just opened'));
+  }
+  assert.ok(JSON.stringify(T.recentMessages(pack, msgs)).length < 3000);
+});
+
 test('the end-of-session summary: transcript, prompt and reply', () => {
   const msgs = [
     { role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' },
@@ -151,9 +226,8 @@ test('the end-of-session summary: transcript, prompt and reply', () => {
   });
 });
 
-test('Drills: checking a sentence by meaning', () => {
-  assert.ok(T.sentenceCheckPrompt(pack).includes('"correct"'));
-  assert.ok(T.sentenceCheckMessage('I want water.', 'אני רוצה מים', 'Hebrew').includes('אני רוצה מים'));
-  assert.deepEqual(T.parseCheck('{"correct":true,"better":"אני רוצה מים","note":""}'), { correct: true, better: 'אני רוצה מים', note: '' });
-  assert.equal(T.parseCheck('{"correct":"yes"}').correct, false);
+test('only the newest weak spots are given to the tutor', () => {
+  const p = T.tutorPrompt(pack, { weakSpots: Array.from({ length: 12 }, (_, i) => `spot${i};`) });
+  assert.ok(p.includes('spot11;') && p.includes('spot4;'));
+  assert.ok(!p.includes('spot3;'));
 });

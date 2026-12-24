@@ -5,23 +5,24 @@
    Plain code with no screen, tested by drill-data.test.mjs. */
 import { wordKey, entryAt } from './drills.js';
 
-/* files = { target, native, sentences } as stored; target and native are the dictionary files. */
-export function toDrillsData(files) {
+/* files = { target, native, sentences } as stored; target and native are the dictionary files.
+   hearing: the pack's table of how speech recognition writes things (answers.js). */
+export function toDrillsData(files, hearing = {}) {
   const T = files.target.language, N = files.native.language;
   const dicts = { [T]: {}, [N]: {} }, where = {};
   for (const [lang, file] of [[T, files.target], [N, files.native]]) {
     for (const g of file.groups) {
       dicts[lang][g.id] = g.words.map((w, i) => {
         where[w.id] = { group: String(g.id), word: i };
-        return { id: w.id, text: w.text, rank: w.rank, forms: w.accepted, sayAs: w.sayAs, pos: g.pos, verbForm: g.verbForm };
+        return { id: w.id, text: w.text, rank: w.rank, forms: w.accepted, seenAs: w.seenAs, alsoRight: w.alsoRight, otherKind: w.otherKind, sayAs: w.sayAs, pos: g.pos, verbForm: g.verbForm, otherForm: g.otherForm, person: g.person };
       });
     }
   }
   const sentences = ((files.sentences && files.sentences.sentences) || []).map(s => ({
-    id: s.id, lang: s.language, text: s.text, difficulty: s.difficulty,
+    id: s.id, lang: s.language, text: s.text, difficulty: s.difficulty, tenses: s.tenses, answers: s.answers,
     tags: s.tags.filter(t => where[t.word]).map(t => Object.assign({ text: t.text, id: t.word }, where[t.word])),
   }));
-  return { target: T, native: N, dicts, sentences, where };
+  return { target: T, native: N, dicts, sentences, where, hearing };
 }
 
 export { entryAt };
@@ -29,9 +30,9 @@ export { entryAt };
 /* Records saved before Drills counted in drills stored "due" as a time; those are due now. */
 const countBased = rec => rec.due > 1e9 ? Object.assign({}, rec, { due: 0 }) : rec;
 
-/* My words records -> drills.js profile ({ progress: { 'group:word': { understand, say } }, count }).
-   count: drills answered so far (stored separately). */
-export function progressFromWords(data, records, count = 0) {
+/* My words records -> drills.js profile ({ progress: { 'group:word': { understand, say } }, count, asked }).
+   count: drills answered so far; asked: the sentences asked so far (both stored separately). */
+export function progressFromWords(data, records, count = 0, asked = {}) {
   const progress = {};
   for (const r of records) {
     const at = r.entry && data.where[r.entry];
@@ -41,7 +42,7 @@ export function progressFromWords(data, records, count = 0) {
     if (r.say) p.say = countBased(r.say);
     progress[wordKey(at)] = p;
   }
-  return { progress, count };
+  return { progress, count, asked };
 }
 
 /* After a drill: the My words records to save for the words whose progress changed.

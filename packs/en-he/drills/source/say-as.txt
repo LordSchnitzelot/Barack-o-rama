@@ -1,0 +1,292 @@
+# How to spell a word for the English voice (spec 3.3, "say as").
+#
+#   the entry as it is shown | how to spell it for the voice
+#
+# The voice (Phonon) reads sentences well, but it misreads some words when they stand alone, as they
+# do in Drills: "few" came out as "fewa" and "ago" as "uggo". Here are spellings it reads right. They
+# are only sent to the voice, never shown. A label in brackets is spoken too, so it stays.
+#
+# How they were chosen: every entry was spoken by the default voice and checked by a program that
+# writes down the sounds it hears. For the ones that came out wrong, several spellings were tried
+# with the default voice at all three speeds and with three other voices (Harper, Easton, Maeve), and
+# the chosen ones were checked again with a second program, which writes down the words it hears.
+# A mark at the end, as in "trap!" or "us,", is sometimes all the voice needs.
+# To fix another word, add a line here and run tools/build-dictionary.py.
+abuse | abuse!
+across | across,
+ad | ad!
+addicted | addicted,
+adorable | a dorable
+afforded | a forded
+ago | a go
+all | aull
+allowed (adjective) | aloud (adjective)
+although | although,
+among | among!
+analysis | a nalysis
+any | any,
+app | app!
+appearance | a peerance
+appointment | a pointment
+argued | arg-yood
+ashamed | a shamed
+at all | at awl
+ate | eight
+authority | a thority
+awfully | awfely
+background | back ground
+bag | bagg
+beer | beerr
+begged | begd
+blessed | blest
+bowl | bole
+boy | boyy
+breathed | breethed
+broke | broke,
+brought | brawt
+budget | budget!
+bully | bull-ee
+buried | berry'd
+bush | bush,
+busy | bizzy
+butcher | butch-er
+can | can!
+carpenter | carpen-ter
+caused | kawzd
+changed (become different) | chainged (become different)
+changed (make different) | chainged (make different)
+cheated | cheeted
+cheek | cheek!
+closet | closit
+clothes | cloze
+clothing | clothing,
+coal | coal,
+colonel | curnel
+competed | compeeted,
+congratulations | kengrachelayshenz
+conscience | konshens
+cooked (past tense) | cookd
+cooperated | co operated
+copied | coppeed
+couch | couch!
+crow | kroh
+cupboard | cubberd
+damaged | dammaged
+date (day of the month) | dait (day of the month)
+dawn | dawn!
+dealt | delt
+dealt with | delt with
+dear | dihr
+debt | dett
+decade | deck-ade
+deleted | dileeted
+delicate | dellicut
+dessert | dizert
+dialed | die-uld
+doll | doll!
+dough | doe
+drawer | draur
+dress | drehss
+drug | drug!
+dry | dry!
+dull | dull,
+earned | urned
+earring | eering
+easily | easilee
+effective | eefektiv
+efficient | ifishent
+eighth | aitth
+elbow | el-bow
+employee | employ-ee
+end | end!
+endured | indurd,
+erased | ee-raced
+eraser | ee-racer
+eternity | eternity!
+everybody | every-body
+favorite | fayvrut
+feedback | feedback,
+fell | fel
+fever | fever,
+few | phew
+figured out | figgered out
+floated | floated!
+flow | flo
+for | forr
+forbade | ferbaid
+foreigner | forriner
+forgave | fergayv
+fought | fought,
+fuel | fuel,
+garage | guhrazh
+gesture | jestcher
+goodbye | good bye
+got off | got awff
+got over | got ohver
+grandma | grand ma
+grandpa | grand pa
+grandson | grandsun
+guaranteed | gerenteed
+guest | gest
+guitar | guitar,
+hall | haull
+have to | hav to
+headache | head-ake
+heard | herd
+heated | heetid
+heir | airr
+hers | hers!
+hid (put out of sight) | he hid (put out of sight)
+hid (so nobody finds you) | hidd (so nobody finds you)
+hook | whook
+hoped | hoapt
+hot | hott
+how old | how oald
+humid | hugh-mid
+hundred | hundrid
+idiot | idiot!
+ill | il,
+illness | ilness
+impression | impreshen
+into | in too
+invited | invightid
+iron | eyernn
+jam | jam!
+jar | jarr
+jewelry | jooelree
+joked | joaked
+judged | judged!
+kindergarten | kinder-garten
+laugh (noun) | laf (noun)
+laughed | lafd
+laughter | lafter
+league | leegue
+led | led!
+liked | liked!
+loser | loozer
+lousy | lowzie
+map | mapp
+me | me!
+meal | miel
+meant | ment
+meeting (noun) | meeting. noun
+meter | meeter
+mind | mined
+mine | myne
+missile | missile,
+modest | modest!
+monk | monk,
+month | munth
+muscle | mussul
+musician | musician,
+mustache | muss tash
+naughty | naughtee
+nearby | near by
+net | net,
+ninety | nighntee
+ninth | nighnth
+nobody | no-body
+normally | normely
+obeyed | owe bayed
+obviously | obveeusly
+ocean | ocean,
+odd | awd
+odds | ods!
+offense | uh-fence
+offered | awferd
+often | awften
+OK | OK,
+okay | okay,
+onion | unnion
+opened | oapened
+opera | oppra
+oven | uvven
+owed | oed
+parked | parked!
+pear | pair
+perfectly | perfuktlee
+photograph | foatugraff
+pin | pin,
+pit | pitt
+pizza | peetsuh
+pleased | pleezd
+plug | plug!
+poem | poem!
+pole | poal
+potato | putaytoh
+prayer | prair
+profile | pro-file
+protested | prutestid
+pulled | pulled,
+read (past tense) | red (past tense)
+right away | right uhway
+ring (noun) | wring (noun)
+row | roe
+said | sed
+sank | sangk
+saw | saw!
+separate (adjective) | seprit
+severe | severe!
+sewed | sowed
+shook | shuk
+should | shouldd
+sinned | sinned,
+sixth | sixth,
+slow | sloe
+slowed down | slowed, down
+snow | snoe
+society | so-ciety
+sold | soald
+somebody | some body
+soul | sole!
+sour | sauer
+species | speesheez
+stared | stare'd
+stuck (adjective) | stucke
+sugar | shuugar
+sweated | swetid
+sweetheart | sweet heart
+swimsuit | swimsuit,
+synagogue | sinagog
+tall | tawle
+taught | taught!
+tense | tense!
+tent | tent!
+threat | thrett
+threatened | threttend
+to cook | to cook,
+to dig | to dig!
+to erase | to e-race
+to gather | to gather!
+to lean | to lean,
+to mean | to meen
+to point out | to poynt out
+to pull | to pulle
+to spill | to spill,
+to want | to wannt
+to yell | to yell,
+ton | tun
+tone | toan
+took a look | took a luk
+took care of | took care of!
+tool | toole
+towel | towel!
+trap | trap!
+tube | toob
+us | us,
+van | van,
+volcano | volkaynoh
+wall | walll
+washed (clothes) | wahsht (clothes)
+washed (not clothes) | wahsht (not clothes)
+went away | went away!
+went up | went upp
+whatever | what ever
+whole | hohl
+whom | hoom
+wicked | wicked!
+wind | winnd
+wiped | wighpt
+wolf | woollf
+wool | wull
+wrong | rawng

@@ -14,11 +14,12 @@
   const POS = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction',
     'determiner', 'number', 'question', 'modal', 'interjection'];
   const VERB_FORMS = ['past', 'infinitive'];
+  const PERSON_FORMS = ['present', 'past'];   // "I have", "he has", "I had"
   const TENSES = ['present', 'past', 'future', 'imperative'];
 
-  const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'words'];
-  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs'];
-  const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty'];
+  const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'person', 'words'];
+  const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs', 'alsoRight', 'otherKind'];
+  const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty', 'answers'];
 
   // Hebrew points (nikkud), cantillation marks and Hebrew punctuation.
   const HEBREW_MARKS = /[֑-ׇ]/g;
@@ -44,6 +45,23 @@
   function splitLabel(text) {
     const m = /^(.*?) \(([^()]*)\)$/.exec(text);
     return m ? { bare: m[1], label: m[2] } : { bare: text, label: null };
+  }
+
+  // Letters of each language, to catch an answer stored in the wrong one.
+  const LETTERS = { en: /[a-z]/i, he: /[\u05d0-\u05ea]/ };
+
+  // The right answers of a sentence: "(a|b) c [d] / e". Returns what is wrong, or null.
+  function answersProblem(text, lang) {
+    if (typeof text !== 'string' || text.trim() === '') return 'must be non-empty text';
+    const open = [];
+    for (const c of text) {
+      if (c === '(' || c === '[') open.push(c);
+      else if ((c === ')' && open.pop() !== '(') || (c === ']' && open.pop() !== '[')) return 'has a bracket that does not match';
+    }
+    if (open.length) return 'has a bracket that is not closed';
+    if (text.split(' / ').some(a => normalize(a) === '')) return 'has an empty answer';
+    for (const l of Object.keys(LETTERS)) if (l !== lang && LETTERS[l].test(text)) return 'must be in the other language ("' + lang + '")';
+    return null;
   }
 
   // A sentence split into normalized words.
@@ -114,7 +132,11 @@
         else index[lang].groups.set(g.id, g);
 
         if (!POS.includes(g.pos)) err(G, '"pos" must be one of: ' + POS.join(', '));
-        if (g.pos === 'verb') {
+        if (g.person !== undefined && (g.person !== true || g.pos !== 'verb')) err(G, '"person" is only for a verb shown with a person ("I have"), and is then true');
+        if (g.pos === 'verb' && g.person) {
+          if (!PERSON_FORMS.includes(g.verbForm)) err(G, 'a verb shown with a person needs "verbForm": "present" or "past"');
+          if (!Array.isArray(g.otherForm) || !g.otherForm.length || g.otherForm.includes(g.id)) err(G, 'a verb shown with a person needs "otherForm": a list with the ids of its other entries');
+        } else if (g.pos === 'verb') {
           if (!VERB_FORMS.includes(g.verbForm)) err(G, 'a verb group needs "verbForm": "past" or "infinitive"');
           // A past verb with no Hebrew infinitive ("deserved" = הִגִּיעַ לוֹ) may have no other form.
           if (!Number.isInteger(g.otherForm) && !(g.verbForm === 'past' && g.otherForm === undefined)) err(G, 'a verb group needs "otherForm": the id of the group with its other verb form');
@@ -169,7 +191,8 @@
             for (const p of parts) {
               if (!ENGLISH_WORD.test(p)) err(W, '"' + p + '" must be English letters only');
             }
-            if (/^(the|a|an) /i.test(bare)) err(W, 'entries are in dictionary form, without "the", "a" or "an"');
+            // "a few" and "the day after tomorrow" are fixed expressions; a noun is stored without its article.
+            if (g.pos === 'noun' && /^(the|a|an) /i.test(bare)) err(W, 'nouns are in dictionary form, without "the", "a" or "an"');
           }
 
           // Frequency rank.
@@ -201,8 +224,12 @@
             if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'infinitive' && !normalize(bare).startsWith('ל')) {
               err(W, 'a Hebrew infinitive starts with ל');
             }
-            if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'past' && seen.size < 7) {
+            if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'past' && !g.person && seen.size < 7) {
               err(W, 'a Hebrew past verb accepts every person and gender (at least 7 different spellings), found ' + seen.size);
+            }
+            // "I have" is "have" in a sentence ("We have a problem").
+            if (g.person && lang === 'en' && !(w.seenAs || []).includes(normalize(bare).split(' ').pop())) {
+              err(W, 'the verb without its person ("' + normalize(bare).split(' ').pop() + '") must be listed in "seenAs"');
             }
             if (g.pos === 'adjective' && lang === 'he' && seen.size < 3) {
               err(W, 'a Hebrew adjective accepts every gender and number (at least 3 different spellings), found ' + seen.size);
@@ -210,12 +237,33 @@
           }
 
           // Optional "seen as": spellings that point at this entry in sentences and in the chat
-          // (Hebrew future and command forms) but are not accepted as answers.
+          // (other forms of the word: "going", "books", the Hebrew future) but are not right answers.
           if (w.seenAs !== undefined) {
             if (!Array.isArray(w.seenAs)) err(W, '"seenAs" must be a list');
             else for (const a of w.seenAs) {
               if (typeof a !== 'string' || normalize(a) !== a) err(W, 'seen-as form "' + a + '" must be stored normalized');
               else if ((w.accepted || []).includes(a)) err(W, 'seen-as form "' + a + '" is already an accepted answer');
+            }
+          }
+
+          // Optional "also right": answers in the other language that are right when this entry is
+          // the question, besides the words of its partner group.
+          if (w.alsoRight !== undefined) {
+            if (!Array.isArray(w.alsoRight) || !w.alsoRight.length) err(W, '"alsoRight" must be a list with at least one answer');
+            else for (const a of w.alsoRight) {
+              if (typeof a !== 'string' || a === '' || normalize(a) !== a) err(W, 'also-right answer "' + a + '" must be stored normalized');
+              else if (!LETTERS[other] ? false : !LETTERS[other].test(a)) err(W, 'also-right answer "' + a + '" must be in the other language ("' + other + '")');
+            }
+            if (Array.isArray(w.alsoRight) && new Set(w.alsoRight).size !== w.alsoRight.length) err(W, 'an also-right answer is listed twice');
+          }
+
+          // Optional "other kind": answers for the same spelling as another kind of word (לעבוד for
+          // "work (noun)"): the right word in another form, never a right answer.
+          if (w.otherKind !== undefined) {
+            if (!Array.isArray(w.otherKind) || !w.otherKind.length) err(W, '"otherKind" must be a list with at least one answer');
+            else for (const a of w.otherKind) {
+              if (typeof a !== 'string' || a === '' || normalize(a) !== a) err(W, 'other-kind answer "' + a + '" must be stored normalized');
+              else if ((w.alsoRight || []).includes(a)) err(W, 'other-kind answer "' + a + '" is also listed as right');
             }
           }
 
@@ -259,10 +307,19 @@
         }
       }
 
-      // Past and infinitive point at each other inside one dictionary.
+      // Past and infinitive point at each other inside one dictionary, and so do "I have", "he has" and "I had".
       for (const g of dict.groups) {
-        if (!g || g.pos !== 'verb' || !Number.isInteger(g.otherForm)) continue;
+        if (!g || g.pos !== 'verb') continue;
         const G = D + ' group ' + g.id;
+        if (Array.isArray(g.otherForm)) {
+          for (const id of g.otherForm) {
+            const o = index[lang].groups.get(id);
+            if (!o) err(G, '"otherForm" points at group ' + id + ', which does not exist');
+            else if (!o.person || !Array.isArray(o.otherForm) || [g.id, ...g.otherForm].some(x => x !== o.id && !o.otherForm.includes(x))) err(G, 'group ' + o.id + ' must be another person of the same verb, with "otherForm" pointing at all the others');
+          }
+          continue;
+        }
+        if (!Number.isInteger(g.otherForm)) continue;
         const o = index[lang].groups.get(g.otherForm);
         if (!o) { err(G, '"otherForm" points at group ' + g.otherForm + ', which does not exist'); continue; }
         if (o.pos !== 'verb' || o.verbForm === g.verbForm) err(G, '"otherForm" must point at a verb group with the other form (past/infinitive)');
@@ -283,8 +340,15 @@
           if ((g.verbForm || null) !== (partner.verbForm || null)) {
             err(G, 'is "' + (g.verbForm || g.pos) + '" but its partner in ' + y + ' is "' + (partner.verbForm || partner.pos) + '"; a past form translates only to a past form, an infinitive only to an infinitive');
           }
-          if (g.pos === 'verb' && partner.pos === 'verb' && g.otherForm !== partner.otherForm) {
+          if (g.pos === 'verb' && partner.pos === 'verb' && String(g.otherForm) !== String(partner.otherForm)) {
             err(G, 'its other verb form is group ' + g.otherForm + ' but in ' + y + ' it is group ' + partner.otherForm + '; they must match');
+          }
+          for (const [from, to] of [[g, partner], [partner, g]]) {
+            const known = new Set((to.words || []).flatMap(w => (w && w.accepted) || []));
+            for (const w of from.words || []) for (const x of (w && Array.isArray(w.alsoRight) && w.alsoRight) || [])
+              if (known.has(x)) err(G, 'the also-right answer "' + x + '" of "' + w.text + '" is already accepted by its partner group');
+            for (const w of from.words || []) for (const x of (w && Array.isArray(w.otherKind) && w.otherKind) || [])
+              if (known.has(x)) err(G, 'the other-kind answer "' + x + '" of "' + w.text + '" is accepted by its partner group');
           }
           if (g.pos !== partner.pos) warn(G, 'part of speech "' + g.pos + '" differs from its partner\'s "' + partner.pos + '"');
         }
@@ -323,6 +387,9 @@
         if (typeof s.text !== 'string' || s.text.trim() === '') { err(W, '"text" must be non-empty'); return; }
         if (s.language === 'he' && /[a-z]/i.test(s.text)) err(W, 'a Hebrew sentence must not contain English letters');
         if (s.language !== 'he' && /[֐-׿]/.test(s.text)) err(W, 'an English sentence must not contain Hebrew');
+
+        const wrong = answersProblem(s.answers, langs.find(l => l !== s.language));
+        if (wrong) err(W, '"answers" ' + wrong);
 
         const words = tokens(s.text);
         let maxRank = 0;

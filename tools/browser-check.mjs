@@ -17,6 +17,12 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
 import { extname, join, normalize as normPath } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { plainAnswer, checkSentenceAnswer, checkWordAnswer, stripLabel } from '../answers.js';
+import { findMistakes } from '../mistakes.js';
+import { toDrillsData } from '../drill-data.js';
+import { t as uiText } from '../strings.js';
+import { FIXED_AFTER } from '../weak-spots.js';
+import pack from '../packs/en-he/pack.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -43,18 +49,21 @@ const tutorReply = {
   sentences: [
     { en: 'Hello! It is nice to meet you.', he: 'שלום! נעים להכיר אותך.', words: [{ w: 'nice', d: 'nice', m: 'נֶחְמָד' }, { w: 'meet', d: 'to meet', m: 'לִפְגּוֹשׁ' }] },
     { en: 'Did you give up coffee?', he: 'ויתרת על קפה?', words: [{ w: 'give', d: 'to give', m: 'לְוַתֵּר' }, { w: 'up', d: 'up', m: 'לְוַתֵּר' }, { w: 'coffee', d: 'coffee', m: 'קָפֶה' }] },
-    /* "to be heavy" is the mistake a real model made for "heavier": the code must still find "heavy". */
-    { en: 'Your bag is heavier now.', he: 'התיק שלך כבד יותר עכשיו.', words: [{ w: 'bag', t: 'התיק', d: 'bag', m: 'תִּיק' }, { w: 'heavier', t: 'כבד יותר', d: 'to be heavy', m: 'כבד' }, { w: 'now', d: 'now', m: 'עַכְשָׁו' }] },
+    /* "to be heavy" is the mistake a real model made for "heavier": the code must still find "heavy". "Has" is an
+       entry ("he has"), and "have" is not one here: it only helps "seen". */
+    { en: 'Your bag is heavier now, and I have seen that my friend has a bag.', he: 'התיק שלך כבד יותר עכשיו, וראיתי שלחברה שלי יש תיק.', words: [{ w: 'have', t: 'ראיתי', d: 'to have', m: 'לְהַחְזִיק' }, { w: 'has', t: 'יש', d: 'to have', m: 'לְהַחְזִיק' }, { w: 'bag', t: 'התיק', d: 'bag', m: 'תִּיק' }, { w: 'heavier', t: 'כבד יותר', d: 'to be heavy', m: 'כבד' }, { w: 'now', d: 'now', m: 'עַכְשָׁו' }] },
   ],
-  struggled: [{ w: 'water', d: 'water', m: 'מַיִם' }],
+  /* "goed" is a grammar mistake: the app must not save "to go" as a word the learner did not know. */
+  struggled: [{ w: 'water', d: 'water', m: 'מַיִם' }, { w: 'goed', d: 'to go', m: 'לָלֶכֶת' }],
 };
 function aiReply(system, messages) {
   const last = messages[messages.length - 1].content;
-  if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', d: 'house', m: 'בַּיִת' }] };
+  if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }, { said: 'I have a big home', better: 'I have a big house' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', d: 'house', m: 'בַּיִת' }, { w: 'plan', d: 'plan', m: 'תָּכְנִית' }] };
   if (/"phrase"/.test(system)) return { phrase: 'I want water' };
   if (/Pick the dictionary entry/.test(system)) return { choice: 1 };
-  if (/check a language learner's spoken translation/.test(system)) return { correct: !/wrong/.test(last), better: 'אני רוצה ללכת הביתה', note: /wrong/.test(last) ? 'You said something else.' : '' };
-  return tutorReply;
+  /* A mistake: the tutor writes the corrected sentence in "fix", and the app says it. */
+  if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', fix_he: 'הלכתי הביתה אתמול.', ...tutorReply };
+  return /"fix"/.test(system) ? { fix: '', fix_he: '', ...tutorReply } : tutorReply;
 }
 
 /* ---------- The stand-in Phonon ----------
@@ -87,22 +96,31 @@ async function main() {
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', acceptDownloads: true });
-  const aiCalls = [];
+  const aiCalls = [], busy = new Set(); // busy: the models that have reached their free limit
   await context.route('https://cdn.jsdelivr.net/npm/phonon-tts@0.5.0/+esm', r => r.fulfill({ body: FAKE_PHONON, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
   await context.route('https://huggingface.co/**', r => r.abort());
   await context.route('https://api.groq.com/**', async r => {
     const url = r.request().url();
-    if (url.endsWith('/models')) return r.fulfill({ json: { data: [{ id: 'llama-3.3-70b-versatile' }] } });
+    if (url.endsWith('/models')) return r.fulfill({ json: { data: ['whisper-large-v3', 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b'].map(id => ({ id })) } });
     const body = JSON.parse(r.request().postData());
+    if (busy.has(body.model)) return r.fulfill({ status: 429, json: { error: { message: 'Rate limit reached for model ' + body.model + ' on tokens per minute (TPM): Limit 8000. Please try again in 1m7.5s.' } } });
     const system = body.messages[0].content, messages = body.messages.slice(1);
-    aiCalls.push({ system, messages });
+    aiCalls.push({ system, messages, model: body.model });
     return r.fulfill({ json: { choices: [{ message: { content: JSON.stringify(aiReply(system, messages)) } }] } });
   });
   /* The pretend microphone and voice, installed before the app's own code runs. */
   await context.addInitScript(() => {
-    window.__say = '';
+    window.__say = ''; window.__micError = '';
+    window.__phrases = null; // a list: a browser that stops by itself after every phrase, as on Android
     class FakeRecognition {
-      start() { this.timer = setTimeout(() => this.onresult && this.onresult({ results: [Object.assign([{ transcript: window.__say }], { isFinal: true })] }), 30); }
+      start() {
+        if (window.__micError) return void setTimeout(() => { this.onerror({ error: window.__micError }); this.onend(); }, 20);
+        const phrases = window.__phrases, said = phrases ? phrases.shift() : window.__say;
+        this.timer = setTimeout(() => {
+          if (said !== undefined && this.onresult) this.onresult({ results: [Object.assign([{ transcript: said }], { isFinal: true })] });
+          if (said !== undefined && phrases) this.stop();
+        }, 30);
+      }
       stop() { clearTimeout(this.timer); setTimeout(() => this.onend && this.onend(), 10); }
       abort() { this.stop(); }
     }
@@ -137,6 +155,7 @@ async function main() {
   });
 
   const page = await context.newPage();
+  page.setDefaultTimeout(8000); // a check that is stuck stops soon
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (process.env.DEBUG) page.on('console', m => console.log('  [page] ' + m.text()));
@@ -166,10 +185,12 @@ async function main() {
   check('Chat: the Hebrew translation is shown', (await page.textContent('.line.he .t')).includes('שלום'));
   /* The tutor's sentences play in full, one after the other, and the later ones are made while
      the first plays (spec 3.2, Streaming by sentence). */
-  await page.waitForFunction(() => window.__audio.filter(x => x === 'end').length >= 3, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => window.__audio.slice(window.__audio.indexOf('play')).filter(x => x === 'end').length >= 3, null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(300);
   const audio = await page.evaluate(() => ({ played: window.__audio.slice(), synth: window.__tts.synth.slice(-3) }));
-  check('Chat: every sentence plays to the end, in order', audio.played.filter(x => x !== 'late end').join() === 'play,end,play,end,play,end', audio.played.join(', '));
+  /* An "end" before the first "play" belongs to the moment of silence played by the first tap. */
+  audio.played = audio.played.slice(audio.played.indexOf('play')).filter(x => x !== 'late end');
+  check('Chat: every sentence plays to the end, in order', audio.played.join() === 'play,end,play,end,play,end', audio.played.join(', '));
   check('Chat: the later sentences are prepared while the first plays', audio.synth.map(x => x.text).join('|') === tutorReply.sentences.map(x => x.en).join('|') && audio.synth[2].at - audio.synth[0].at < 600);
   /* Stopping: the mic stops the tutor, and a sentence still being made is not played afterwards. */
   await page.evaluate(() => { window.__audio.length = 0; });
@@ -190,9 +211,15 @@ async function main() {
   check('Chat: "heavier" shows as written, with its meaning there and its dictionary entry', /heavier/.test(heavier) && heavier.includes('כבד יותר') && /heavy = כָּבֵד/.test(heavier) && /Saved to My words/.test(heavier), heavier.replace(/\s+/g, ' ').slice(0, 90));
   await shot('03b-heavier');
   await page.click('#wd .close');
+  const tapped = async w => { await page.click(`.w[data-w="${w}"]`); await page.click('#wy'); await page.waitForTimeout(200); const said = (await page.textContent('#wd')).replace(/\s+/g, ' '); await shot('03c-' + w); await page.click('#wd .close'); return said; };
+  const has = await tapped('has'), have = await tapped('have');
+  check('Chat: "has" saves "he has", and "have" in "I have seen" is only a helper', /he has = יֵשׁ לוֹ/.test(has) && /Saved to My words/.test(has) && /only helps another verb/.test(have) && !/Saved/.test(have), have.slice(0, 90));
   await speak('I goed home yesterday', '#mic');
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
-  check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content === 'I goed home yesterday')));
+  const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));
+  check('Chat: a mistake is said right first, with words to tap', fixes.length === 1 && fixes[0] === 'We say: I went home yesterday. | אומרים: הלכתי הביתה אתמול. | true | went home yesterday', fixes.join(' // '));
+  await shot('03c-correction');
+  check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content.startsWith('I goed home yesterday'))));
   await speak('אני רוצה מים', '#say');
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });
   check('Chat: How do I say it? shows the English phrase', (await page.textContent('.msg.say .big')) === 'I want water');
@@ -205,9 +232,11 @@ async function main() {
   check('Chat: after the summary the app is back home', await page.evaluate(() => document.body.dataset.view === 'home'));
 
   /* My words */
-  await page.click('#wb');
+  await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const listed = await page.$$eval('#wl .row b', bs => bs.map(b => b.textContent));
   check('My words lists the saved words', listed.includes('coffee') && listed.length >= 3, listed.join(', '));
+  check('My words does not blame a word for a grammar mistake ("goed")', listed.some(w => /^water\b/.test(w)) && !listed.some(w => /^to go\b/.test(w)), listed.join(', '));
+  check('My words gets a word from the summary only when there is a reason', listed.includes('house') && !listed.some(w => /plan/.test(w)));
   await shot('06-mywords');
   await page.click('#wl .close');
 
@@ -223,100 +252,262 @@ async function main() {
   if (await page.$eval('#sum', d => d.open)) await page.click('#sum .close');
 
   /* Drills */
+  const json = async f => JSON.parse(await readFile(join(ROOT, 'packs/en-he/drills', f), 'utf8'));
+  const dicts = { en: await json('dictionary-en.json'), he: await json('dictionary-he.json') }, { sentences } = await json('sentences.json');
+  /* Everything in one of the app's stores on the device. */
+  const saved = store => page.evaluate(name => new Promise(ok => {
+    const r = indexedDB.open('speaking-app');
+    r.onsuccess = () => { const q = r.result.transaction(name).objectStore(name).getAll(); q.onsuccess = () => { r.result.close(); ok(q.result); }; };
+  }), store);
+  const keep = (store, record) => page.evaluate(([name, value]) => new Promise(ok => {
+    const r = indexedDB.open('speaking-app');
+    r.onsuccess = () => { const t = r.result.transaction(name, 'readwrite'); t.objectStore(name).put(value); t.oncomplete = () => { r.result.close(); ok(); }; };
+  }), [store, record]);
+  const text = sel => page.textContent(sel);
+  /* The drill on screen: { kind: 'new', 'word' or 'sentence', lang, text }, or null on the last card. */
+  const drill = async () => {
+    await page.waitForSelector('#drills .prompt, #dagain', { timeout: 5000 });
+    return page.evaluate(() => {
+      const q = x => document.querySelector('#drills ' + x);
+      if (q('#dagain')) return null;
+      return { kind: q('#dknow') ? 'new' : q('.tok') ? 'sentence' : 'word', lang: q('.prompt').closest('[lang]').lang, text: q('.prompt').textContent };
+    });
+  };
+  /* The group of a word on screen, in the other language, and a right answer to a drill. */
+  const partners = d => dicts[d.lang === 'en' ? 'he' : 'en'].groups.find(x => x.id === dicts[d.lang].groups.find(g => g.words.some(w => w.text === d.text)).id).words;
+  const rightAnswer = d => d.kind === 'sentence' ? plainAnswer(sentences.find(x => x.text === d.text).answers) : partners(d)[0].accepted[0];
+  const answer = async said => { await speak(said, '#dmic'); await page.waitForSelector('#dres .verdict', { timeout: 5000 }); };
+  const weakWords = async () => (await saved('words')).filter(w => [w.understand, w.say].some(r => r && r.weak)).map(w => w.text).sort().join();
+  const settled = () => page.waitForTimeout(120); // the time to save a drill
+  /* The right answer with one word left out, when that is one certain mistake in the grammar:
+     { said, kind }, or undefined. */
+  const drillsData = toDrillsData({ target: dicts.en, native: dicts.he, sentences: { sentences } }, pack.drills.hearing);
+  const spoil = d => {
+    const s = drillsData.sentences.find(x => x.text === d.text), words = rightAnswer(d).split(' ');
+    return words.map((_, i) => words.filter((_, j) => j !== i).join(' ')).map(said => ({ said, found: findMistakes(drillsData, pack, s, said) }))
+      .filter(x => !checkSentenceAnswer(drillsData, s, x.said) && x.found.sure && x.found.mistakes.length === 1 && (d.lang === 'he' || pack.grammar[x.found.mistakes[0].kind].heard))
+      .map(x => ({ said: x.said, kind: x.found.mistakes[0].kind }))[0];
+  };
+  /* The answer for another meaning of the word on screen: "להפסיד" for "to lose (no longer have)", or undefined. */
+  const otherMeaning = d => {
+    const bare = stripLabel(d.text), { groups } = dicts[d.lang], own = groups.find(g => g.words.some(w => w.text === d.text));
+    const prompt = { lang: d.lang, group: String(own.id), word: own.words.findIndex(w => w.text === d.text) };
+    return bare === d.text ? undefined : groups.flatMap(g => g.words).filter(w => stripLabel(w.text) === bare)
+      .flatMap(w => partners({ lang: d.lang, text: w.text }).map(p => p.accepted[0])).find(said => checkWordAnswer(drillsData, prompt, said).result === 'meaning');
+  };
+  let spoiled = null; // the mistake that was made, for the checks after Drills
+  const callsBefore = aiCalls.length;
+
+  /* What to try, one thing for each drill of its kind; every other drill is answered right. Each one
+     ends by leaving the drill, and returns 'skipped' or 'known' when the drill was not tested. fits:
+     which drills it can be tried on. */
+  const todo = {
+    new: [
+      async d => {
+        await shot('08-drill-new');
+        check('Drills, new word: Next is the main button, and there is no test and no Skip', await page.$eval('#dnext', b => b.className === 'main') && !(await page.$('#dskip')), d.text);
+        check('Drills: the most common words are not taught as new (intermediate level)', !/^(you|I|me|to be|was)\b/.test(d.text));
+        await speak(d.text.replace(/ \(.*/, ''), '#dmic');
+        await page.waitForSelector('#dv.ok', { timeout: 3000 });
+        await page.click('#dnext'); await settled();
+        const r = (await saved('words')).find(w => w.text === d.text), next = await drill();
+        check('Drills, new word: Next marks it as learned, without testing it', !!r && r.understand.level === 1 && r.say.level === 1 && r.understand.right === 0 && next.text !== d.text);
+      },
+      async d => {
+        await page.click('#dknow'); await settled();
+        const r = (await saved('words')).find(w => w.text === d.text);
+        check('Drills, new word: "I already know this word" moves it far ahead', !!r && r.understand.level === 4 && r.say.level === 4);
+        return 'known';
+      },
+    ],
+    word: [
+      async d => {
+        const before = JSON.stringify(await saved('words')), right = rightAnswer(d);
+        await shot('09-drill-word');
+        await answer('xyz');
+        await shot('10-drill-wrong');
+        const card = await text('#drills .card');
+        check('Drills: a wrong answer is only called wrong, and the right one stays hidden', /Not quite/.test(card) && /xyz/.test(card) && partners(d).every(w => !card.includes(w.text)), `${d.text}: ${right}`);
+        check('Drills: nothing is saved while the learner can still try again', JSON.stringify(await saved('words')) === before && !(await page.$('#dnext')));
+        await answer(right);
+        check('Drills: saying it again, right, counts as right', !!(await page.$('#dres .verdict.ok')));
+        await shot('10b-drill-right');
+        await page.click('#dnext'); await settled();
+      },
+      async d => {
+        await answer('xyz');
+        await page.click('#dshow');
+        await shot('10c-drill-shown');
+        check('Drills: Show the answer shows it', (await text('#dres')).includes(partners(d)[0].text));
+        await page.click('#dnext'); await settled();
+        check('Drills: moving on from a shown answer marks the word as weak', (await weakWords()).split(',').some(w => w === d.text || partners(d).some(p => p.text === w)));
+        return 'wrong';
+      },
+      async d => {
+        const before = JSON.stringify(await saved('words'));
+        await page.click('#dskip'); await settled();
+        const next = await drill();
+        check('Drills: Skip moves on and saves nothing', JSON.stringify(await saved('words')) === before && (!next || next.text !== d.text));
+        return 'skipped';
+      },
+      async () => {
+        await page.click('#dshow');
+        check('Drills: "I said it right" is only offered after an answer', !(await page.$('#dright')));
+        await page.click('#dnext'); await settled();
+        return 'wrong';
+      },
+      async () => {
+        const before = await weakWords();
+        await answer('xyz');
+        await page.click('#dshow'); await page.click('#dright'); await settled();
+        check('Drills: "I said it right" counts as right', (await weakWords()).split(',').every(w => before.split(',').includes(w)));
+      },
+      Object.assign(async d => {
+        const said = otherMeaning(d);
+        await answer(said);
+        const card = await text('#dres');
+        check('Drills: the answer for another meaning of the word says so', card.includes(uiText('drills.meaningTitle')) && card.includes(uiText('drills.meaning')), `${d.text} <- ${said}`);
+        await shot('10d-drill-other-meaning');
+        await answer(rightAnswer(d));
+        await page.click('#dnext'); await settled();
+      }, { fits: d => !!otherMeaning(d) }),
+    ],
+    sentence: [
+      Object.assign(async d => {
+        const before = await weakWords(), label = uiText('grammar.' + (spoiled = spoil(d)).kind);
+        await shot('19-drill-sentence');
+        await answer(spoiled.said);
+        const card = await text('#drills .card');
+        check('Drills, sentence: a grammar mistake makes it wrong, and nothing is given away yet', /Not quite/.test(card) && !card.includes(rightAnswer(d)) && !card.includes(label), `${d.text} <- ${spoiled.said}`);
+        await page.click('#dshow');
+        await shot('19b-drill-sentence-shown');
+        const shown = await text('#dres');
+        check('Drills, sentence: then the answer and what to practice are shown', shown.toLowerCase().includes(rightAnswer(d).toLowerCase()) && shown.includes(label), label);
+        await page.click('#dnext'); await settled();
+        const spot = (await saved('notes')).find(n => n.grammar === spoiled.kind);
+        check('Drills, sentence: the grammar is saved as a weak spot, and no word is blamed', !!spot && spot.said === spoiled.said && (await weakWords()) === before);
+        return 'wrong';
+      }, { fits: d => !!spoil(d) }),
+      async () => {
+        const before = await weakWords(), notes = JSON.stringify(await saved('notes'));
+        await answer('another way to say it');
+        const card = await text('#dres');
+        check('Drills, sentence: an answer in other words is not called wrong', /not the answer I have/.test(card) && !/Not quite/.test(card));
+        await shot('19c-drill-sentence-other');
+        await page.click('#dshow'); await page.click('#dright'); await settled();
+        check('Drills, sentence: "I said it right" counts as right, and saves no weak spot', (await weakWords()).split(',').every(w => before.split(',').includes(w)) && JSON.parse(notes).length === (await saved('notes')).length);
+      },
+      async d => {
+        await page.click('#drills .tok');
+        await page.waitForSelector('#wd[open]', { timeout: 3000 });
+        const mean = (await text('#wd .mean')).trim();
+        await page.click('#wd .close');
+        await settled();
+        const tapped = (await saved('words')).sort((a, b) => b.modified - a.modified)[0].text;
+        await answer(rightAnswer(d));
+        await page.click('#dnext'); await settled();
+        check('Drills, sentence: a tapped word shows its meaning, and counts as not known', !!mean && (await weakWords()).split(',').includes(tapped), `${tapped} = ${mean}`);
+      },
+    ],
+  };
   await page.click('[data-go="drills"]');
   await page.click('#dgo');
-  await page.waitForSelector('#drills .card .kind', { timeout: 5000 });
-  let rounds = 0, intros = 0, words = 0, sentences = 0, knowIt = '';
-  while (rounds < 12) {
-    const kind = await page.textContent('#drills .card .kind').catch(() => '');
-    if (!kind) break;
-    if (/New word|מילה חדשה/.test(kind)) {
-      intros++;
-      if (intros === 1) { await shot('08-drill-intro'); knowIt = await page.textContent('#drills .prompt'); await page.click('#dknow'); await page.waitForTimeout(150); continue; }
-      await page.click('#dnext'); continue;
-    }
-    rounds++;
-    const isSentence = /sentence|משפט/i.test(kind);
-    if (isSentence) sentences++; else words++;
-    if (rounds === 2) await shot('09-drill');
-    /* Answer the first word right, by saying an accepted answer, and the second wrong. */
-    const answer = await page.evaluate(() => window.__answer || '');
-    await speak(isSentence ? (rounds % 2 ? 'I want to go home' : 'wrong') : answer || 'xyz', '#dmic');
-    await page.waitForSelector('#dnext, #dyes', { timeout: 5000 });
-    if (await page.$('#dyes')) await page.click('#dyes');
-    await page.waitForSelector('#dnext', { timeout: 5000 });
-    if (rounds === 1) await shot('10-drill-feedback');
-    await page.click('#dnext');
-    await page.waitForTimeout(50);
-    if (await page.$('#dagain')) break;
-  }
-  check('Drills: a session runs to the end', !!(await page.$('#dagain')), `${rounds} drills, ${intros} intros, ${words} word, ${sentences} sentence`);
-  await shot('11-drill-done');
-  check('Drills: "I already know this word" skips the word and keeps 10 drills', !!knowIt && rounds === 10, knowIt);
-  check('Drills: the most common words are not taught as new (intermediate level)', !/^(you|I|me|to be|was)\b/.test(knowIt));
-  check('Drills: the drill count is saved', await page.evaluate(async () => {
-    const db = await new Promise(ok => { const r = indexedDB.open('speaking-app'); r.onsuccess = () => ok(r.result); });
-    return new Promise(ok => { const q = db.transaction('meta').objectStore('meta').get('drills'); q.onsuccess = () => ok((q.result && q.result.value) > 0); });
-  }));
-
-  /* More sessions, answering every word right, the way a learner who knows them would. Words
-     become known, and sentence drills appear once every word of a sentence is known (spec 6.5). */
-  const dicts = {};
-  for (const l of ['en', 'he']) dicts[l] = JSON.parse(await readFile(join(ROOT, `packs/en-he/drills/dictionary-${l}.json`), 'utf8'));
-  const answerFor = (text, lang) => {
-    const other = lang === 'en' ? 'he' : 'en';
-    for (const g of dicts[lang].groups) if (g.words.some(w => w.text === text)) return dicts[other].groups.find(x => x.id === g.id).words[0].accepted[0];
-    return null;
-  };
-  const tally = { sessions: 0, words: 0, right: 0, sentences: 0, hintShown: false, hintFlagged: false, sentenceShot: false };
-  while (tally.sessions < 20 && tally.sentences < 3) {
-    tally.sessions++;
-    await page.click('#dagain');
-    await page.waitForSelector('#dagain', { state: 'detached', timeout: 5000 });
-    for (let guard = 0; guard < 30; guard++) {
-      await page.waitForSelector('#drills .card .kind, #dagain', { timeout: 5000 });
-      if (await page.$('#dagain')) break;
-      const kind = await page.textContent('#drills .card .kind');
-      if (/New word/.test(kind)) { await page.click('#dnext'); continue; }
-      const prompt = await page.$eval('#drills .line', l => ({ text: l.querySelector('.prompt').textContent, lang: l.lang }));
-      if (/sentence/.test(kind)) {
-        tally.sentences++;
-        if (!tally.sentenceShot) { tally.sentenceShot = true; await shot('19-drill-sentence'); }
-        /* Tap a word before answering, for its meaning (spec 6.6). */
-        const tok = await page.$('#drills .tok');
-        if (tok) {
-          await tok.click();
-          await page.waitForSelector('#wd[open]', { timeout: 3000 });
-          tally.hintShown = tally.hintShown || !!(await page.textContent('#wd .mean')).trim();
-          await page.click('#wd .close');
-          tally.hintFlagged = tally.hintFlagged || !!(await page.$('#drills .tok.hinted'));
-        }
-        await speak('my translation of ' + prompt.text, '#dmic');
-      } else {
-        tally.words++;
-        await speak(answerFor(prompt.text, prompt.lang) || 'xyz', '#dmic');
+  let sessions = 0, tested = 0, firstLength = 0;
+  while (sessions < 25 && Object.values(todo).some(list => list.length)) {
+    const count = { right: 0, wrong: 0, skipped: 0 };
+    let d, length = 0;
+    while ((d = await drill()) && length < 30) {
+      const at = todo[d.kind].findIndex(x => !x.fits || x.fits(d)), step = at < 0 ? null : todo[d.kind].splice(at, 1)[0];
+      let done = step ? await step(d) : null;
+      if (!step) {
+        if (d.kind !== 'new') { await answer(rightAnswer(d)); if (!(await page.$('#dres .verdict.ok'))) check('Drills: a right answer is marked right', false, `${d.text}: ${rightAnswer(d)}`); tested++; }
+        await page.click('#dnext');
       }
-      await page.waitForSelector('#dnext, #dyes', { timeout: 5000 });
-      if (await page.$('#dyes')) await page.click('#dyes');
-      await page.waitForSelector('#dnext', { timeout: 5000 });
-      if (await page.$('#dres .verdict.ok')) tally.right++;
-      await page.click('#dnext');
+      if (done === 'known') continue; // another drill takes its place
+      length++;
+      if (d.kind !== 'new') count[done || 'right']++;
     }
+    sessions++;
+    if (sessions === 1) {
+      firstLength = length;
+      await shot('11-drill-done');
+      const end = await text('#drills .card');
+      check('Drills: the last card counts only the drills that were tested', end.includes(`${count.right} of ${count.right + count.wrong} right`) && (!count.skipped || end.includes(`Skipped: ${count.skipped}`)), JSON.stringify(count));
+    }
+    await page.click('#dagain');
+    await page.waitForSelector('#dagain', { state: 'detached' });
   }
-  check('Drills: every word said right is marked right', tally.right === tally.words + tally.sentences, `${tally.right} right of ${tally.words} words and ${tally.sentences} sentences in ${tally.sessions} sessions`);
-  check('Drills: sentence drills appear once their words are known', tally.sentences > 0);
-  check('Drills: tapping a word in a sentence shows its meaning and marks it', tally.hintShown && tally.hintFlagged);
-  check('Drills: the AI checks sentence answers', aiCalls.some(c => /spoken translation/.test(c.system)));
-  await page.click('#wb');
-  check('My words: Drills fill the score dots', (await page.textContent('#wl')).includes('●'));
+  check('Drills: a session has 10 drills', firstLength === 10, String(firstLength));
+  check('Drills: everything was tried, and right answers are marked right', Object.values(todo).every(list => !list.length), `${sessions} sessions, ${tested} more answers`);
+  check('Drills: the AI was never asked', aiCalls.length === callsBefore, `${sessions} sessions`);
+  check('Drills: the drill count is saved', (await saved('meta')).some(m => m.id === 'drills' && m.value > 0));
+  check('Drills: the sentences asked are saved, so other ones come first next time', (await saved('meta')).some(m => m.id === 'asked' && Object.keys(m.value).length > 0));
+  /* Three right answers in a row with the same grammar close a weak spot, and that may have happened
+     above. Then it is not shown any more; it is opened again for the checks that follow. */
+  const spot = (await saved('notes')).find(n => n.grammar === spoiled.kind);
+  if (spot.right >= FIXED_AFTER) {
+    await page.click('#back'); await page.click('#wb'); await page.waitForSelector('#wl[open]');
+    check('My words: grammar that was practiced enough is not shown any more', !(await text('#wl')).includes(uiText('grammar.' + spoiled.kind)));
+    await keep('notes', { ...spot, right: 0 });
+    await page.click('#wl .close');
+  } else await page.click('#back');
+  await page.click('#wb'); await page.waitForSelector('#wl[open]');
+  const mine = await text('#wl');
+  check('My words: Drills fill the score dots', mine.includes('●'));
+  check('My words: shows the grammar to work on', mine.includes(uiText('grammar.' + spoiled.kind)) && mine.includes("The tutor's notes"));
+  await shot('06b-mywords-grammar');
   await page.click('#wl .close');
 
-  /* Leaving while the microphone is on: what was heard must not reach the next screen. */
+  /* Drills need no API key. */
+  await page.click('#sb'); await page.fill('#rk', ''); await page.click('#save');
+  await page.click('[data-go="drills"]');
+  await page.selectOption('#dm', 'sentences');
+  await page.click('#dgo');
+  for (let d, tries = 0; (d = await drill()) && tries < 12; tries++) {
+    if (d.kind !== 'sentence') { if (d.kind === 'word') await answer(rightAnswer(d)); await page.click('#dnext'); continue; }
+    await answer('something else');
+    check('Drills, no key: an answer in other words is not called wrong', /not the answer I have/.test(await text('#dres')), (await text('#dres')).slice(0, 60));
+    await shot('19d-drill-no-key');
+    await answer(rightAnswer(d));
+    check('Drills, no key: a stored answer is right', !!(await page.$('#dres .verdict.ok')));
+    break;
+  }
   await page.click('#back');
+  await page.click('[data-go="drills"]');
+  await page.selectOption('#dm', 'mixed');
+  await page.click('#sb'); await page.fill('#rk', 'test-key'); await page.click('#save');
+
+  /* Leaving at once, before the first drill is there: it must not start behind the home screen. */
+  const spokenBefore = await page.evaluate(() => { const n = window.__spoken.length + window.__tts.synth.length; document.querySelector('#dgo').click(); document.querySelector('#back').click(); return n; });
+  await page.waitForTimeout(200);
+  check('Drills: leaving while it loads starts nothing', await page.evaluate(n => document.querySelector('#drills').innerHTML === '' && window.__spoken.length + window.__tts.synth.length === n, spokenBefore));
+
+  /* The microphone is blocked, or hears nothing: the message says which. */
   await page.click('[data-go="drills"]');
   await page.click('#dgo');
   await page.waitForSelector('#dmic');
-  if (await page.$('#dnext') && /New word/.test(await page.textContent('#drills .kind'))) await page.click('#dnext');
+  const micSays = async (error, mic) => {
+    await page.evaluate(e => { window.__micError = e; document.querySelector('#toast').textContent = ''; }, error);
+    await page.click(mic);
+    await page.waitForFunction(() => document.querySelector('#toast').textContent);
+    await page.waitForTimeout(60);
+    await page.evaluate(() => { window.__micError = ''; });
+    return text('#toast');
+  };
+  const blocked = await micSays('not-allowed', '#dmic'), silent = await micSays('no-speech', '#dmic');
+  check('Drills: a blocked microphone and an empty recording each get their own message', /Microphone blocked/.test(blocked) && /Didn't catch that/.test(silent), blocked + ' | ' + silent);
+
+  /* After a pause the browser stops listening by itself: a word is then checked, a sentence waits for the tap. */
+  const now = await drill();
+  await page.evaluate(() => { window.__phrases = ['xyz']; });
+  await page.click('#dmic');
+  await page.waitForTimeout(200);
+  check('Drills: a word ends the recording by itself, a sentence waits for the tap', await page.$eval('#dmic', b => b.classList.contains('rec')) === (now.kind === 'sentence'), now.kind);
+  await page.evaluate(() => { window.__phrases = null; });
+  await page.click('#back'); await page.click('[data-go="drills"]'); await page.click('#dgo');
+
+  /* Leaving while the microphone is on: what was heard must not reach the next screen. */
+  await page.waitForSelector('#dmic');
   await page.evaluate(() => { window.__say = 'house'; });
   await page.click('#dmic');
   await page.click('#back');
@@ -326,11 +517,33 @@ async function main() {
   await page.click('[data-go="chat"]');
   await page.click('#go');
   await page.waitForSelector('.msg.tutor', { timeout: 5000 });
+  /* The free limit of one AI model is reached: the next one answers. When all are, the message says how long to wait. */
+  const used = () => aiCalls[aiCalls.length - 1].model, first = used();
+  busy.add('openai/gpt-oss-120b');
+  await speak('hello again', '#mic');
+  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2);
+  check('Chat: when an AI model reaches its free limit, the next one answers', /gpt-oss-120b/.test(first) && /llama-3.3/.test(used()), first + ' | ' + used());
+  busy.add('llama-3.3-70b-versatile');
+  await speak('are you there', '#mic');
+  await page.waitForFunction(() => /limit/.test(document.querySelector('#toast').textContent));
+  check('Chat: when every model has, the message says how long to wait', /Try again in 68 seconds/.test(await text('#toast')), await text('#toast'));
+  busy.clear();
+  const chatMic = await micSays('network', '#mic');
+  check('Chat: with no internet for the microphone, the message says so', /needs an internet connection/.test(chatMic) && !(await page.$('.live')), chatMic);
+  await page.evaluate(() => { window.__phrases = ['I went', 'to the beach']; });
+  await page.click('#mic');
+  await page.waitForTimeout(250);
+  const listening = await page.$eval('#mic', b => b.classList.contains('rec'));
+  await page.click('#mic');
+  await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 3);
+  await page.evaluate(() => { window.__phrases = null; });
+  check('Chat: a pause does not end the recording, and the parts are joined', listening && aiCalls[aiCalls.length - 1].messages.some(m => m.content.startsWith('I went to the beach\n')));
   await page.evaluate(() => { window.__say = 'this should not be sent'; });
   await page.click('#mic');
   await page.click('#back');
   await page.waitForTimeout(300);
   if (await page.$eval('#sum', d => d.open)) await page.click('#sum .close');
+  check('Chat: the tutor is told about the grammar weak spot from Drills', [pack.grammar[spoiled.kind].about, pack.grammar[spoiled.kind].heard].some(x => x && aiCalls[before].system.includes(x)));
   check('Chat: leaving while recording sends nothing to the tutor', !aiCalls.slice(before).some(c => c.messages.some(m => m.content === 'this should not be sent')));
 
   /* Settings: the voice list, and the interface in Hebrew (spec 9). */

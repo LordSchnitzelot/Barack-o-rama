@@ -8,7 +8,8 @@
        created, modified }
    A saved word is always a dictionary entry and uses the entry's id, so Drills (build step 7)
    can pick it up. (wordId still accepts plain text, for records saved before that rule.) */
-import { normalize, newRecord, flagDirections, markFlagged, INTERVALS } from './drills.js';
+import { normalize } from './answers.js';
+import { newRecord, flagDirections, markFlagged, INTERVALS } from './drills.js';
 
 export const wordId = (text, entry) => entry ? entry.id : 't:' + normalize(text);
 

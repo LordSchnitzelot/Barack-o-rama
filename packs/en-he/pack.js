@@ -5,6 +5,8 @@
 
    "target" is the language being learned, "native" is the learner's own (spec section 2). */
 
+import hearing from './hearing.js';
+
 export default {
   id: 'en-he',
   target: {
@@ -58,6 +60,45 @@ export default {
   drills: {
     dictionaries: { en: 'packs/en-he/drills/dictionary-en.json', he: 'packs/en-he/drills/dictionary-he.json' },
     sentences: 'packs/en-he/drills/sentences.json',
+    /* How speech recognition may write an answer: short forms, digits, words that sound the same. */
+    hearing,
+    /* An example of each verb form, for the hint "right verb, wrong form", in both languages. */
+    forms: { infinitive: { en: 'to eat', he: 'לֶאֱכֹל' }, past: { en: 'ate', he: 'אָכַל' } },
+  },
+
+  /* The kinds of grammar mistakes the app finds in a Drills sentence (mistakes.js) and remembers as
+     weak spots (spec 8; weak-spots.js).
+       about    what it is, for the tutor
+       uses     how to see that an English sentence uses this grammar: a pattern, or one of the
+                tenses stored with the sentence
+       heard    what it is in a Hebrew answer, for grammar that can also be misunderstood
+       words    the small words of this kind, by the language of the answer
+       form     how to see one form of a verb, by the language of the answer
+       before, otherwise   the kind holds only before such a word, or only in a question; otherwise
+                the mistake is of the other kind: "to" in "to eat" and in "to school"
+     Their names for the learner are in strings.js ("grammar.be"). */
+  grammar: {
+    be: { about: 'a form of "to be" (am, is, are, was, were) that is missing, extra or wrong', uses: /\b(am|is|are|was|were|be)\b/i, words: { en: 'am is are was were be been being' } },
+    present: { about: 'the present simple and the present continuous mixed up, or a present form built wrong', uses: 'present', heard: 'a present sentence understood as another time', form: { en: /ing$/ } },
+    past: { about: 'the past tense missing or built wrong', uses: 'past', heard: 'a past sentence understood as another time', words: { he: 'היה הייתה היו הייתי היית היינו הייתם הייתן' } },
+    future: { about: 'the future missing or built wrong', uses: 'future', heard: 'a future sentence understood as another time', words: { en: 'will would', he: 'יהיה תהיה יהיו אהיה נהיה תהיו תהיי' }, form: { he: /^(?!יש$)[אתינ]/ } },
+    agreement: { about: 'a verb that does not fit its subject', uses: /\b(he|she|it|nobody|someone|(my|the) (?!children|parents)\w+) (never |always |really )?(?!is\b|was\b)\w+s\b/i },
+    articles: { about: '"a", "an" or "the" missing, extra or mixed up', uses: /\b(an?|the)\b/i, words: { en: 'a an the' } },
+    prepositions: { about: 'a preposition missing, extra or wrong', uses: /\b(in|on|at|to (?=the|my|me|you|a)|for|from|of|with|about|after|by)\b/i, words: { en: 'in on at for from of with about by into onto', he: 'של עם על אל את' } },
+    order: { about: 'words in the wrong order', uses: /(\S+ ){4,}/ },
+    questions: { about: 'a question built wrong', uses: /\?\s*$/, heard: 'a question understood as a statement, or a statement as a question', words: { en: 'do does did', he: 'האם' }, otherwise: 'negatives' },
+    negatives: { about: 'a negative missing or built wrong', uses: /\b(not|never|nobody)\b/i, heard: '"not" missed or added', words: { en: 'not no never nobody nothing none', he: 'לא אין אף שום' } },
+    plurals: { about: 'one and many mixed up', uses: /\b(children|people|parents|we are|they are)\b/i, heard: 'one understood as many, or many as one', form: { he: /(ים|ות)$/ } },
+    pronouns: {
+      about: 'the wrong pronoun or possessive', uses: /\b(me|my|you|your|him|his|her|us|our|them|their)\b/i, heard: 'the wrong person understood, such as "he" for "she" or "my" for "your"',
+      words: {
+        en: 'i me my mine myself you your yours he him his she her hers it its we us our ours they them their theirs',
+        he: 'אני אתה הוא היא אנחנו אנו אתם אתן הם הן שלי שלך שלו שלה שלנו שלכם שלכן שלהם שלהן אותי אותך אותו אותה אותנו אתכם אותם אותן ' +
+          'לי לך לו לה לנו לכם להם להן איתי איתך איתו איתה איתנו איתכם איתם אליי אליך אליו אליה אלינו אליהם עליי עליך עליו עליה עלינו עליהם',
+      },
+    },
+    infinitives: { about: '"to" and the "-ing" ending after another verb missing or mixed up', uses: /\b(want|need|like|love|try|have|going|something) to \w+/i, words: { en: 'to' }, form: { he: /^ל/ }, before: 'verb', otherwise: 'prepositions' },
+    comparison: { about: 'a comparison built wrong', uses: /\b(better|best|more|most|\w+er than)\b/i, words: { en: 'more most better best than' } },
   },
 
   /* The tutor (spec 5.11). Each line is one instruction; tutor.js adds the learner profile,
@@ -72,7 +113,7 @@ export default {
       'If the learner seems to struggle (very short answers, confusion, many mistakes, asking what something means), simplify your English, but stay in English.',
       'Steer the conversation, naturally and without announcing it, toward situations where the learner needs their weak words and weak spots.',
       'Now and then check understanding (for example ask them to explain something back) or ask for their opinion.',
-      'The learner\'s words come from speech recognition and may contain errors (for example "sheep" for "ship"). Silently read through obvious ones. If a mistake is plausible and changes the meaning, ask "Did you mean ...?".',
+      'The learner\'s words come from speech recognition and may contain errors (for example "sheep" for "ship"). Silently read through obvious ones. If a mistake is plausible and changes the meaning, ask "Did you mean ...?". It writes no punctuation, so never comment on punctuation, capital letters or spelling.',
       'Write for the ear: no lists, no emoji, no markdown, no stage directions, no abbreviations a voice would misread.',
       'Be encouraging but not gushing. Do not praise every answer.',
     ],
@@ -82,10 +123,21 @@ export default {
       advanced: 'The learner is advanced: natural native-speed English, idioms and phrasal verbs, and more complex sentences.',
     },
     corrections: {
-      live: 'When the learner makes a grammar or word mistake, first use the correct form naturally in your reply. If the mistake matters, also add one short, friendly sentence that points out the better way to say it, then carry on.',
+      live: 'When the learner makes a grammar or word mistake, write their sentence without the mistake in "fix". The app says it to them ("We say: I always forget his name."), and you just go on with the conversation. A wrong tense, a missing "is", a missing word, a wrong word and wrong word order always count, even when you understood.',
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
+    /* How the app starts a correction (tutor.js, fixSentence). */
+    weSay: { en: 'We say:', he: 'אומרים:' },
+    /* How it sounds when the learner asks about a word. about: the word is in the question ("what
+       means borrow?"); wanted: it is in the tutor's answer ("how do you say..."). Compared without
+       capital letters and apostrophes. */
+    asking: {
+      about: /\b(mean|means|meaning|what is|whats|what are|explain|(dont|do not|didnt|did not) (know|understand|remember))\b/,
+      wanted: /\b(how (do|can|to) (i |you |we )?(say|call)|(the|a|another) word (for|that)|what do (you|we) call)\b/,
+    },
+    /* Helper verbs: leaving one out ("I ready") is a grammar mistake, not a word to practice. */
+    helpers: /^(to )?(be|am|is|are|was|were|do|does|did|have|has|had|will|would|can|could|should|may|might|must)$/,
     /* How words are written in the "d" field of a reply, so the app can find them in the
        dictionary (spec 3.3: Dictionary forms, Phrases, Verbs). */
     dictionaryForm: 'nouns singular ("cigarette"); adjectives and adverbs plain ("last"), also when the sentence compares ("heavier", "heaviest" and "more expensive" become "heavy" and "expensive"; never add "to be" to an adjective); a verb in the simple past stays in the simple past ("gave", "gave up"); every other verb form becomes "to" + the base form ("runs", "running" and "run" all become "to run"; "giving up" becomes "to give up"). ' +
@@ -125,6 +177,7 @@ export default {
     rules: [
       'One exercise step per reply: give the task or the question, then stop and let the learner answer.',
       'Use each exercise type at most twice in a row, then switch.',
+      'When a question has a right answer and the learner gets it wrong, say so kindly and let them try once more before you tell them. Never call a wrong answer right.',
     ],
     opener: 'Start the Guide lesson: greet the learner in one short sentence, name today\'s subject, and begin the first exercise.',
   },
