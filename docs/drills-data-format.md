@@ -64,7 +64,9 @@ same number**. That is how a group "points at" its partner: group 274 in the Eng
    `packs/en-he/hearing.js` lists those ways, and `answers.js` does the checking.
 3. The answer is right if it matches **any accepted form of any word in the partner group**, or one of
    the question's own `alsoRight` answers. For "large", the partner is Hebrew group 274, so גדול,
-   גדולה, גדולים or גדולות are all right.
+   גדולה, גדולים or גדולות are all right. A verb or an adjective may also be said with the small word
+   that follows it ("to talk to" for לדבר, "מוכן ל" for "ready"), unless the two are a word of their own
+   ("to look for" is not "to look"): `links` and `another` in `packs/en-he/hearing.js`.
 4. If it is another form of the right word (`seenAs`, the verb's other group, or `otherKind`), it is not
    right, and the learner is told what to change: "Say the infinitive", "Say it for one, not for many".
 5. Progress is saved per word, using its `id`, so "big" and "large" are tracked separately.
@@ -96,6 +98,8 @@ A label is needed when two entries are spelled the same but mean different thing
 the translation: English labels on English entries, Hebrew labels on Hebrew entries. When one Hebrew
 spelling has entries with different parts of speech, the build labels them with the part of speech in
 Hebrew: `מֵת (עבר)` = "died", `מֵת (תואר)` = "dead".
+A Hebrew past that is spelled like the present gets the same label, so the learner knows which one is
+asked: `גָּר (עבר)` = "lived", not "lives".
 
 In English, a label is also needed when a word is spelled like an answer of another group:
 `put (past tense)` needs a label because "put" is also an accepted answer for "to put".

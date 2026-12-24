@@ -1328,7 +1328,7 @@ he | present | 1 | הוא מנהל{לְנַהֵל} עסק קטן.
   = He (runs|manages|is running|is managing|operates) a (small|little) business
 he | past | 1 | הכלב ברח.
   = The dog (ran|has run) (away|off) / The dog [has] (escaped|fled) / The dog got away
-he | past | 1 | נגמר{נִגְמַר (לא נשאר)} לנו הזמן{זְמַן}.
+he | past | 1 | נגמר{נִגְמַר (עבר, לא נשאר)} לנו הזמן{זְמַן}.
   = We (ran|have run|are running) out of time / We are out of time / Our time (ran out|has run out|is up|is running out)
 he | imperative | 1 | אל תזוז.
   = Do not move / (Hold|Stay|Keep) still

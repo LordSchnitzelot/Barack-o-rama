@@ -61,6 +61,10 @@
   unless people really use both ("free (not busy)" is פנוי or חופשי). The app then says "Another meaning
   of this word" (`checkWordAnswer`, `answers.js`). When a label changes, the keys in `answers.txt`,
   `say-as.txt`, `rarer-meanings.txt` and `sentences.txt` change with it; the build names the ones that do not fit.
+  The app shows a label only when another entry has the same spelling. When it does not show it ("to fire", "bat"),
+  the learner cannot know which meaning is asked, so the other common meanings are right too (לירות, מחבט).
+- A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in
+  `packs/en-he/hearing.js`), but "to look for" is not "to look". A Hebrew past that looks like the present says "(עבר)".
 - New words come in the order of real use. A phrase is counted as a whole (`phrase-counts.txt`, written by
   `tools/count-phrases.py`), and a rare meaning of a common word gets only its part (`rarer-meanings.txt`).
 - Drills vary by themselves (`drills.js`): a sentence that was never asked comes first, the same one waits

@@ -730,7 +730,7 @@ def build(data):
     said, uncounted = load_phrase_counts(freq['en']), set()
     def count(lang, forms):
         best = 0
-        for f in forms:
+        for f in sorted(forms):   # in a fixed order, so that two builds never differ by a rounding
             words = f.split(' ')
             if lang == 'en' and words[0] == 'to' and len(words) > 1: continue
             if len(words) == 1: best += freq[lang].get(f, 0); continue
@@ -742,8 +742,8 @@ def build(data):
     shares, share_of, found = load_shares(), {}, set()
     for i in live:
         text = entries[i]['en_text']
-        for name in {text, '%s (%s)' % (text, en_label(i))} & set(shares):
-            share_of[i] = shares[name]; found.add(name)
+        for name in (text, '%s (%s)' % (text, en_label(i))):   # the line with the label is the more exact one
+            if name in shares: share_of[i] = shares[name]; found.add(name)
     if set(shares) - found: print('Not in the dictionary (rarer-meanings.txt):', ', '.join(sorted(set(shares) - found)))
     order = {}
     for lang, acc in (('en', 'en_acc'), ('he', 'he_acc')):
@@ -798,6 +798,12 @@ def build(data):
         for k in ks:
             if labs[he_lab[k]] > 1:
                 review['labels'].append('%s (%s): several Hebrew entries with the same spelling and label — give each its own Hebrew label in words.txt' % (bare, he_lab[k]))
+
+    # גָּר and נִכְנַס are "lived" and "came in", but also "lives" and "comes in": such a past verb says that it is the past.
+    for k in keys:
+        first = entries[groups[k][0]]
+        if first['verbForm'] == 'past' and first['pair'] is not None and normalize(he_text[k]) in entries[first['pair']].get('he_form', set()) and HE_POS['past'] not in (he_lab.get(k) or ''):
+            he_lab[k] = ', '.join(filter(None, [HE_POS['past'], he_lab.get(k)]))
 
     # Permanent ids: reuse the starter set's id for the same text, so saved progress is kept.
     old_ids = {}

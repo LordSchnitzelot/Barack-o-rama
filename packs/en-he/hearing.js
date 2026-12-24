@@ -17,6 +17,18 @@
      some      words for "some" that everyday speech adds to a sentence (ראיתי איזה סרט)
      pointing  words that keep their "the" in that check: "ספר זה" is another way to say "הספר הזה"
      attached  letters written together with the next word (Hebrew), to find a word inside a sentence
+     links     small words that may follow a verb or an adjective that was asked for alone: "to talk to" for
+               לדבר, "מוכן ל" for "ready"
+     of        the one that may follow any word: "a piece of" for חתיכה
+     objects   words for "someone" and "something" after a verb: "to help someone" for לעזור
+     another   pairs that are a word of their own, so the small word is not ignored: "to put on" is not
+               "to put". A pair that is in the dictionary ("to look for") need not be listed
+     passive   what a past verb looks like when nobody says who did it (מוזמן or נסגר for "invited" and
+               "closed"): the right verb, but not the form that is asked for. The root letters stand in
+               round brackets; then what the verb itself has before them (הזמין) and after them (קנה)
+     ends      endings of those forms
+     silent    letters that are not counted when two such roots are compared
+     finals    letters with another shape at the end of a word
      vowels    letters that may be left out inside a word, when that is not another word (חיכיתי, חכיתי)
      grown     endings of a word's forms, to know a form that is not in the dictionary ("goed")
 
@@ -101,6 +113,17 @@ export default {
     the: 'the',
     infinitive: 'to',
     small: 'a an the',
+    links: 'to at for with about of on in from against',
+    of: 'of',
+    objects: 'someone somebody something anyone anybody anything',
+    another: 'put on, take on, take in, take for, try on, get on, get in, get at, get to, get with, get of, get about, go on, ' +
+      'go in, go for, go at, go about, carry on, hold on, hang on, move on, move in, come on, come in, come at, come about, ' +
+      'keep on, keep at, keep to, keep from, pass on, pass for, turn on, turn in, call for, call on, call in, look for, look on, ' +
+      'look to, look about, see to, see about, ask for, stand for, fall for, bring in, bring on, bring about, break in, ' +
+      'break with, give in, let in, let on, let of, pick on, pick at, settle for, set in, set on, set about, set to, sign in, ' +
+      'sign on, sign for, check in, catch on, fill in, hand in, kick in, throw in, drop in, fit in, cut in, pull in, log in, ' +
+      'log on, trade in, cash in, tune in, pitch in, close in, sink in, step in, deal in, care for, provide for, answer for, ' +
+      'account for, wait on, tell on, hit on, feel for, grow on, count on, used to, sick of, kind of, sort of',
     grown: 'ing ed d es s er est',
   },
   he: {
@@ -144,6 +167,14 @@ export default {
     subjects: 'אני אתה את הוא היא אנחנו אנו אתם אתן הם הן זה',
     the: 'ה',
     small: 'את',
+    links: 'ל ב מ ש כ את על עם אל של נגד אחרי',
+    of: 'של',
+    objects: 'מישהו מישהי משהו',
+    another: 'לעבור על, לעמוד על, לרדת על, ללכת על',
+    passive: [['מו(..?.?)', 'ה'], ['הו(..?.?)', 'ה'], ['מ(.)ו(..?.)'], ['(.)ו(..)'], ['(..)ו(.)'], ['(..)וי', '', 'ה'], ['נ(...)']],
+    ends: 'ת ה ים ות ו תי נו תם תן',
+    silent: 'ו י',
+    finals: 'םמ ןנ ץצ ףפ ךכ',
     some: 'איזה איזו איזשהו איזושהי',
     pointing: 'הזה הזאת הזו האלה האלו ההוא ההיא ההם ההן',
     attached: 'ו ה ב ל מ כ ש וה וב ול ומ וש שה שב של כש מה',

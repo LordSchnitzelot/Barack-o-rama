@@ -2183,23 +2183,10 @@ Wiktionary has these letters only as another part of speech, so the nikkud comes
 - line 3777: punch = אֶגְרוֹף — Wiktionary has it as a noun: "fist punch"
 - line 3874: take a look = מַבָּט — Wiktionary has it as a noun: "glance, look (the act of looking) gaze, look (the way someone looks at"
 
-## Extra answers with no past form (13)
+## Extra answers with no past form (0)
 
 The build found no past forms for these verbs of answers.txt, so they count only for the infinitive.
 
-- line 3746: calm — no past forms found for להשקיט
-- line 3750: stick — no past forms found for להיצמד
-- line 3763: trick — no past forms found for להערים
-- line 3763: trick — no past forms found for לתחמן
-- line 3775: concern — no past forms found for לעניין
-- line 3786: brush — no past forms found for להבריש
-- line 3786: brush — no past forms found for להסתרק
-- line 3787: leak — no past forms found for לנזול
-- line 3787: leak — no past forms found for לטפטף
-- line 3787: leak — no past forms found for להדליף
-- line 3872: turn out — no past forms found for להסתבר
-- line 3908: fly — no past forms found for להתעופף
-- line 3911: last — no past forms found for לארוך
 
 ## Labels to improve (0)
 

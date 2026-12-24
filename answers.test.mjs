@@ -265,6 +265,35 @@ test('words: the answer for another meaning of a word is not right, and says so'
   assert.equal(c(ask('en', 'to lose (no longer have)'), 'לשתות'), 'wrong');
 });
 
+test('words: a verb or an adjective may be said with the small word that follows it', () => {
+  const c = checker(real), all = (want, list) => { for (const [lang, text, ...answers] of list) for (const a of answers) assert.equal(c(question(lang, text), a), want, `${text}: ${a}`); };
+  all('right', [
+    ['he', 'to agree', 'to agree with'], ['he', 'to help', 'to help with', 'to help someone'], ['he', 'to pay', 'pay for'], ['he', 'to escape', 'to run away from'],
+    ['en', 'to help', 'לעזור ל', 'לעזור למישהו'], ['en', 'to touch', 'לגעת ב'], ['en', 'to choose', 'לבחור ב'], ['en', 'to look (at something)', 'להסתכל על', 'להסתכל על משהו'],
+    ['he', 'looked (at something)', 'looked at'], ['en', 'ready', 'מוכן ל'], ['he', 'proud', 'proud of'], ['he', 'piece', 'a piece of'],
+  ]);
+  /* ...but not when the two are another word, or when nothing else was right */
+  all('wrong', [
+    ['he', 'to look (at something)', 'to look for', 'to look on'], ['he', 'looked (at something)', 'looked for'], ['he', 'to put', 'to put on'], ['he', 'to try', 'to try on'],
+    ['en', 'to go out', 'לצאת עם'], ['en', 'to return (come back)', 'לחזור על'], ['he', 'nice', 'kind of'], ['he', 'piece', 'piece for', 'of'], ['en', 'to help', 'לשתות ל'],
+  ]);
+  all('form:infinitive', [['en', 'to help', 'עוזר ל']]);
+});
+
+test('words: "invited" said as מוזמן is the right verb in another form', () => {
+  const c = checker(real);
+  for (const [text, ...answers] of [['invited', 'מוזמן', 'הוזמנתי'], ['arrested', 'נעצר', 'עצור'], ['bought', 'קנוי', 'נקנה'], ['glued', 'מודבק'], ['fixed', 'מתוקן', 'תוקנו']])
+    for (const a of answers) assert.equal(c(question('en', text), a), 'form:past', `${text}: ${a}`);
+  /* another verb with the same root letters, and words that only look like such a form */
+  for (const [text, a] of [['ate', 'האכיל'], ['was', 'מוות'], ['told', 'מונית']]) assert.equal(c(question('en', text), a), 'wrong', `${text}: ${a}`);
+});
+
+test('words: a Hebrew past that looks like the present says so', () => {
+  const he = real.dicts.he, past = Object.values(he).flat().filter(w => w.verbForm === 'past').map(w => w.text);
+  for (const text of ['גָּר (עבר)', 'בָּא (עבר)', 'נִכְנַס (עבר)', 'נִשְׁאַר (עבר)']) assert.ok(past.includes(text), text);
+  for (const text of ['הָלַךְ', 'נָפַל', 'נִצֵּחַ', 'כָּתַב']) assert.ok(past.includes(text), text);
+});
+
 test('every shown answer of every sentence is accepted', () => {
   for (const s of real.sentences) for (const a of A.plainAnswers(s.answers, 50)) assert.ok(A.checkSentenceAnswer(real, s, a), `${s.text}: ${a}`);
 });

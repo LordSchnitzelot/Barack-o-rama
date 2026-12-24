@@ -53,6 +53,9 @@ export function ear(data, lang) {
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), infinitive: T.infinitive, attached: list(T.attached),
     grown: list(T.grown), small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
+    links: new Set(list(T.links)), of: new Set(list(T.of)), objects: new Set(list(T.objects)), another: null,
+    passive: (T.passive || []).map(([form, before = '', after = '']) => ({ form: new RegExp(`^${form}(?:${list(T.ends).join('|')})?$`), before, after })),
+    silent: list(T.silent), finals: new Map(list(T.finals).map(x => [x[0], x[1]])),
     stored: new Map(),
   };
   /* For whole sentences, where a word may be written without a vowel letter (respelled)... */
@@ -276,6 +279,34 @@ function madeOf(E, forms, words) {
    "a" and "an" are ignored ("a book" is סֵפֶר); "the" is another form, since "the book" is הַסֵּפֶר.
    The same goes for ה in Hebrew. No AI is asked about a word. */
 export function checkWordAnswer(data, prompt, answer) {
+  const first = checkWord(data, prompt, answer);
+  const short = first.result === 'right' ? null : withoutLink(data, prompt, answer);
+  if (!short) return first;
+  const then = checkWord(data, prompt, short);
+  return then.result === 'right' || first.result === 'wrong' ? then : first;
+}
+/* "to talk to" for לדבר, "מוכן ל" for "ready", "to help someone": a verb or an adjective may be said with
+   the small word that usually follows it, unless the two are a word of their own: "to look for" is not
+   "to look". Returns the answer without it, or null. */
+function withoutLink(data, prompt, answer) {
+  const lang = otherLang(data, prompt.lang), E = ear(data, lang), dict = data.dicts[lang];
+  const { pos, verbForm, otherForm } = (dict[prompt.group] || [])[0] || {}, any = ['verb', 'adjective', 'modal'].includes(pos);
+  const words = normalize(answer).split(' '), last = () => words[words.length - 1];
+  const object = any && words.length > 1 && ['', ...E.attached].some(p => last().startsWith(p) && E.objects.has(last().slice(p.length)));
+  if (object) words.pop();
+  if (words.length < 2 || !(any ? E.links : E.of).has(last())) return object ? words.join(' ') : null;
+  const base = verbForm === 'past' ? (dict[otherForm] || []).flatMap(e => acceptedForms(E, e, lang)) : [];
+  const pairs = E.another || (E.another = pairsIn(data, lang)), said = words[0] === E.infinitive ? words.slice(1) : words;
+  if ([said.join(' '), ...base.map(b => b + ' ' + last())].some(p => pairs.has(p))) return null;
+  return words.slice(0, -1).join(' ');
+}
+/* The entries of several words ("look for", without "to"), and the pack's list of such pairs. */
+function pairsIn(data, lang) {
+  const E = ear(data, lang), list = (((data.hearing || {})[lang] || {}).another || '').split(',').map(normalize);
+  const several = Object.values(data.dicts[lang]).flat().filter(e => stripLabel(e.text).split(' ').filter((w, i) => i || w !== E.infinitive).length > 1);
+  return new Set(list.concat(several.flatMap(e => acceptedForms(E, e, lang))));
+}
+function checkWord(data, prompt, answer) {
   const lang = otherLang(data, prompt.lang), E = ear(data, lang);
   const group = data.dicts[lang][prompt.group] || [];
   const asked = (data.dicts[prompt.lang][prompt.group] || [])[prompt.word] || {};
@@ -298,6 +329,7 @@ export function checkWordAnswer(data, prompt, answer) {
   const other = otherForm === undefined ? [] : data.dicts[lang][otherForm] || [];
   const near = new Set(group.flatMap(e => e.seenAs || []).concat(other.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
   if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(verbForm || (pos === 'noun' ? 'singular' : 'basic'));
+  if (verbForm === 'past' && said.some(w => w.length === 1 && passiveOf(E, w[0], group))) return form(verbForm);
   /* The same English word as another kind of word: לעבוד for "work (noun)", עבודה for "to work",
      "to help" for עֶזְרָה. */
   if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(verbForm || 'notVerb');
@@ -309,6 +341,16 @@ export function checkWordAnswer(data, prompt, answer) {
     if (plain.some(w => madeOf(E, others, w))) return { result: 'meaning', matched: null, want: null };
   }
   return { result: 'wrong', matched: null, want: null };
+}
+
+/* Is this one of the verbs, said without who did it? "Invited" alone may also be מוזמן or הוזמן. The verbs
+   are compared by their root letters: מוזמן and הזמין are both זמנ. */
+function passiveOf(E, word, verbs) {
+  const root = w => [...w].filter(x => !E.silent.includes(x)).map(x => E.finals.get(x) || x).join('');
+  return E.passive.some(({ form, before, after }) => {
+    const m = word.match(form), letters = m ? root(m.slice(1).join('') + after) : '';
+    return letters.length > 1 && verbs.map(e => normalize(stripLabel(e.text))).some(v => v.startsWith(before) && root(v.slice(before.length)) === letters);
+  });
 }
 
 /* Was this very entry said? For repeating a new word, where a synonym is not what was asked. */
