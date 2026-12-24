@@ -81,7 +81,7 @@ export default {
     write: {
       "i'm": 'i am', im: 'i am', "can't": 'can not', cant: 'can not', cannot: 'can not', "won't": 'will not', wont: 'will not', dont: 'do not',
       doesnt: 'does not', didnt: 'did not', isnt: 'is not', arent: 'are not', wasnt: 'was not', werent: 'were not', "ain't": 'is not/am not',
-      ive: 'i have', "let's": 'let us', lets: 'let us/lets', gonna: 'going to', wanna: 'want to', gotta: 'got to', gimme: 'give me', lemme: 'let me',
+      ive: 'i have', "let's": 'let us', lets: 'let us/lets', gonna: 'going to', wanna: 'want to', gotta: 'have got to/got to', outta: 'out of', lotta: 'lot of', ya: 'you', gimme: 'give me', lemme: 'let me',
       dunno: 'do not know', kinda: 'kind of', "y'all": 'you all', "'cause": 'because', cuz: 'because', "it's": 'it is/it has/its', its: 'its/it is',
       alright: 'all right', everyday: 'every day/everyday', anymore: 'any more/anymore', awhile: 'a while', alot: 'a lot',
       "we'll": 'we will/wheel', "he'll": 'he will/heel', "you're": 'you are/your', your: 'your/you are', "they're": 'they are/their', "we're": 'we are/were', whats: 'what is', thats: 'that is',
@@ -125,7 +125,14 @@ export default {
       'מדי מידי, להישאר להשאר, להיזכר להזכר, להיפרד להפרד, להיפגש להפגש, להיפטר להפטר, ' +
       'להיכנע להכנע, תהיה תיהיה, תראה תיראה, תראי תיראי, תראו תיראו, תשמע תישמע, תשמעי תישמעי, תשמעו תישמעו, תפתח תיפתח, ' +
       'תפתחי תיפתחי, תפתחו תיפתחו',
-    write: { ככ: 'כל כך', כלכך: 'כל כך', בדכ: 'בדרך כלל', אחכ: 'אחר כך', ביהס: 'בית הספר', ביהח: 'בית החולים', 'או קיי': 'אוקיי', 'או קי': 'אוקיי', ok: 'אוקיי', okay: 'אוקיי' },
+    write: { ככ: 'כל כך', כלכך: 'כל כך', בדכ: 'בדרך כלל', אחכ: 'אחר כך', ביהס: 'בית הספר', לביהס: 'לבית הספר', בביהס: 'בבית הספר', מביהס: 'מבית הספר', ביהח: 'בית החולים',
+      לביהח: 'לבית החולים', בביהח: 'בבית החולים', מביהח: 'מבית החולים', סופש: 'סוף שבוע', הסופש: 'סוף השבוע', בסופש: 'בסוף השבוע/בסוף שבוע',
+      לסופש: 'לסוף השבוע/לסוף שבוע', סופשבוע: 'סוף שבוע', הסופשבוע: 'סוף השבוע', בסופשבוע: 'בסוף השבוע/בסוף שבוע', לסופשבוע: 'לסוף השבוע/לסוף שבוע',
+      /* the bookish "not", which has the person inside */
+      אינני: 'אני לא', איני: 'אני לא', אינך: 'אתה לא/את לא', איננו: 'אנחנו לא/הוא לא/לא', אינו: 'הוא לא/לא', אינה: 'היא לא/לא', איננה: 'היא לא/לא',
+      אינם: 'הם לא/לא', אינן: 'הן לא/לא', אינכם: 'אתם לא', אינכן: 'אתן לא',
+      בנאדם: 'בן אדם', הבנאדם: 'הבן אדם', הזאתי: 'הזאת', זאתי: 'זאת',
+      'או קיי': 'אוקיי', 'או קי': 'אוקיי', ok: 'אוקיי', okay: 'אוקיי' },
     numbers: {
       0: 'אפס', 1: 'אחת/אחד', 2: 'שתיים/שניים/שני/שתי', 3: 'שלוש/שלושה', 4: 'ארבע/ארבעה', 5: 'חמש/חמישה', 6: 'שש/שישה', 7: 'שבע/שבעה', 8: 'שמונה', 9: 'תשע/תשעה',
       10: 'עשר/עשרה', 11: 'אחת עשרה/אחד עשר', 12: 'שתים עשרה/שנים עשר',

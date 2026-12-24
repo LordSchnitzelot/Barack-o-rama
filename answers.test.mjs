@@ -180,6 +180,19 @@ test('sentences: times, numbers with an attached letter, and Hebrew abbreviation
   assert.ok(says('he', 'I do not smoke anymore')("I don't smoke any more"));
 });
 
+test('sentences: everyday short forms in both languages, and the bookish Hebrew "not"', () => {
+  const he = (answers, said) => A.checkSentenceAnswer(sample(), { lang: 'en', answers }, said);
+  assert.ok(says('he', 'I (must|have got to) go now')('I gotta go now'));
+  assert.ok(says('he', 'You have got to see this')("You've gotta see this"));
+  assert.ok(says('he', 'Get out of here')('Get outta here'));
+  assert.ok(!says('he', 'I have got to go')('I gonna go'));
+  assert.ok(he('אני הולך לבית הספר', 'אני הולך לביה"ס'));
+  assert.ok(he('נתראה בסוף השבוע', 'נתראה בסופ"ש'));
+  assert.ok(he('הוא אדם טוב / הוא בן אדם טוב', 'הוא בנאדם טוב'));
+  for (const [answers, said] of [['אני לא יודע', 'אינני יודע'], ['הוא לא בבית', 'הוא אינו בבית'], ['היא לא בבית', 'איננה בבית']]) assert.ok(he(answers, said), said);
+  for (const [answers, said] of [['אני יודע', 'אינני יודע'], ['הוא לא בבית', 'אינני בבית'], ['היא בבית', 'היא אינה בבית']]) assert.ok(!he(answers, said), said);
+});
+
 test('sentences: a word may be written without one י, unless that is another word', () => {
   const he = (text, said) => A.checkSentenceAnswer(real, sentence(text), said);
   assert.ok(he('I waited a whole week.', 'חיכיתי שבוע שלם'));
@@ -273,12 +286,16 @@ test('the sentences for the new words: another tense, person or small word is a 
     ['הרכבת הגיעה בזמן.', 'the train came on time'], ['אין לנו זמן.', "we don't have any time"], ['הוא נכנס לחדר.', 'he walked into the room'],
     ['בוא נלך הביתה.', "let's go home"], ['ההופעה מתחילה בתשע.', 'the show starts at 9:00'], ['של מי התיק הזה?', "whose bag is this"],
     ['We are on the way.', 'אנחנו בדרך'], ['He is always late.', 'הוא תמיד מאחר'], ['The dog ran away.', 'הכלב ברח'], ['I will pay.', 'אני אשלם'],
+    ['You will get used to it.', 'את תתרגלי לזה'], ['They are in love.', 'הן מאוהבות'], ['I have to go now.', 'אני צריכה ללכת עכשיו'], ['But I want to stay.', 'אולם אני רוצה להישאר'],
+    ['אני חייב ללכת עכשיו.', 'I gotta go now'], ['סוף סוף הבנתי.', 'I finally realized'], ['אתה תתרגל לזה.', "you'll become accustomed to it"], ['אין מצב!', 'absolutely not'],
   ];
   const bad = [
     ['הרכבת הגיעה בזמן.', 'the train arrives on time'], ['הרכבת הגיעה בזמן.', 'train arrived on time'], ['אין לנו זמן.', "they don't have time"],
     ['הכלב ברח.', 'a dog ran away'], ['הוא יותר גבוה ממני.', 'he is tall than me'], ['הוא יותר גבוה ממני.', 'he is more tall than me'],
     ['קיבלתי את ההודעה שלך.', 'I gotten your message'], ['תביא מים, בבקשה.', 'bring the water please'], ['הבחור הזה חבר שלי.', 'that guy is my friend'],
     ['We are on the way.', 'אנחנו בדרך שלנו הביתה'], ['He is always late.', 'הוא תמיד איחר'], ['The dog ran away.', 'כלב ברח'], ['I will pay.', 'שילמתי'], ['Those are my keys.', 'אלה מפתחות שלי'],
+    ['You will get used to it.', 'אתה תתרגלי לזה'], ['They are in love.', 'הם מאוהבות'], ['When will you arrive?', 'מתי את תגיע'], ['How are you?', 'איך אתה מרגישה'],
+    ['He went into the house.', 'הוא נכנס לתוך בית'], ['She asked me a question.', 'היא שאלה אותי את השאלה'], ['אל תברח.', 'do not run'], ['הלכנו לאיבוד בעיר.', 'we lost in the city'],
   ];
   for (const [text, a] of good) assert.ok(right(text, a), `${text} = ${a}`);
   for (const [text, a] of bad) assert.ok(!right(text, a), `${text} is not ${a}`);
