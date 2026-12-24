@@ -2,7 +2,7 @@
    compared, word by word, with the stored right answer that is nearest to it. Each difference is a
    kind of grammar mistake (the pack's grammar table), or a word that is missing or another one.
    Plain code with no screen, tested by mistakes.test.mjs. */
-import { ear, otherLang, sentenceReadings, storedWays, sameWord, acceptedForms, normalize, onlyThe } from './answers.js';
+import { ear, otherLang, sentenceReadings, isQuestion, storedWays, sameWord, acceptedForms, normalize, stripLabel, onlyThe } from './answers.js';
 
 /* DEFAULT: how much a difference counts when the nearest right answer is looked for: a word left out
    or added, another form of the same word ("go" for "went", "he" for "she"), and another word. */
@@ -14,16 +14,26 @@ const MAX_MISSED = 2, MAX_SURE = 2;
 
 /* ---------- The words of one language ---------- */
 
-/* What each written form is in the dictionary: "went" -> [{ word: the verb "to go", pos, past }]. */
+/* Which entry of a verb's other group is the same verb: "talked" is "to talk", and "spoke" is "to
+   speak". The two that begin most alike go together. Returns the place of each past verb's base. */
+export function sameVerbs(bases, pasts) {
+  const text = e => normalize(stripLabel(e.text)).replace(/^to /, '');
+  const alike = (a, b) => { let i = 0; while (a[i] && a[i] === b[i]) i++; return i; };
+  const all = pasts.flatMap((p, i) => bases.map((b, j) => [alike(text(p), text(b)), i, j])).sort((a, b) => b[0] - a[0]), out = [];
+  for (const [, i, j] of all) if (out[i] === undefined && !out.includes(j)) out[i] = j;
+  return out;
+}
+/* What each written form is in the dictionary: "went" -> [{ word: the verb "to go", pos, past }]. Two
+   words of one group, such as "talk" and "speak", are two words. */
 const lexicons = new WeakMap();
 function lexicon(data, lang) {
   if (!lexicons.has(data)) lexicons.set(data, {});
   const all = lexicons.get(data);
   if (all[lang]) return all[lang];
-  const E = ear(data, lang), out = all[lang] = new Map();
-  for (const [group, entries] of Object.entries(data.dicts[lang])) for (const e of entries) {
-    const past = e.verbForm === 'past', other = e.otherForm;
-    const is = { word: past && other !== undefined ? String(other) : group, pos: e.pos, past };
+  const E = ear(data, lang), out = all[lang] = new Map(), dict = data.dicts[lang];
+  for (const [group, entries] of Object.entries(dict)) for (const [i, e] of entries.entries()) {
+    const past = e.verbForm === 'past', bases = past && dict[e.otherForm];
+    const is = { word: bases ? e.otherForm + ':' + sameVerbs(bases, entries)[i] : group + ':' + i, pos: e.pos, past };
     for (const f of new Set([...acceptedForms(E, e, lang), ...(e.seenAs || []).map(normalize)])) {
       if (f.includes(' ')) continue;
       const seen = out.get(f) || [];
@@ -127,12 +137,13 @@ export function findMistakes(data, pack, sentence, answer) {
   if (onlyThe(data, sentence, answer)) return { sure: true, mistakes: [{ kind: 'articles', said: '', better: '' }] };
   const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang), { E } = T, ways = storedWays(E, sentence.answers);
   let best = null;
-  for (const words of sentenceReadings(E, answer)) {
+  const question = isQuestion(sentence);
+  for (const words of sentenceReadings(E, answer, question)) {
     const x = nearest(T, ways, words);
     if (!best || x.cost < best.cost) best = x;
   }
   if (!best) return nothing;
-  const question = /\?\s*$/.test(sentence.text), tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || 'present';
+  const tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || 'present';
   const wanted = best.pairs.map(p => p[1]).filter(Boolean);
   const near = best.pairs.filter(([a, b]) => a && b && (sameWord(E, b, a) || T.shared(a, b) || T.kindOf(a, b))).length;
   if (near * 2 < wanted.length) return nothing;
@@ -156,7 +167,8 @@ export function findMistakes(data, pack, sentence, answer) {
     const next = (best.pairs.slice(i + 1).find(p => p[1]) || [])[1], before = (best.pairs.slice(0, i).reverse().find(p => p[1]) || [])[1];
     const both = said && want ? T.shared(said, want) : null, small = said && want && T.kindOf(said, want);
     if (small === 'be' || (small && !both)) return say(small, said, want);
-    if (both) return attachedOnly(E, said, want) ? say(E.the.has(attachedOnly(E, said, want)) ? 'articles' : 'prepositions', said, want) : say(formKind(T, both, [said, want], before, tenses, tense), said, want);
+    const letter = both && attachedOnly(E, said, want, both.pos);
+    if (both) return say(letter ? (E.the.has(letter) ? 'articles' : 'prepositions') : formKind(T, both, [said, want], before, tenses, tense), said, want);
     const needed = want && smallKind('', want, next), added = said && smallKind(said, '', next);
     if (needed) say(needed, '', want);
     else if (want) { sure = false; missed++; return say('word', said, want); }
@@ -165,8 +177,13 @@ export function findMistakes(data, pack, sentence, answer) {
   });
   return missed > MAX_MISSED ? nothing : { sure: sure && mistakes.length <= MAX_SURE, mistakes };
 }
-/* The letter that is attached to only one of two forms of the same word: הבית, בית -> ה. */
-function attachedOnly(E, a, b) {
+/* The letter that is attached to only one of two forms of the same word: הבית, בית -> ה. Two forms of a
+   noun may also have another letter each: הבית, לבית -> הל. */
+function attachedOnly(E, a, b, pos) {
   const [long, short] = a.length > b.length ? [a, b] : [b, a];
-  return E.attached.find(p => long === p + short) || '';
+  const one = E.attached.find(p => long === p + short);
+  if (one || pos !== 'noun') return one || '';
+  const base = (w, p) => w.startsWith(p) && w.length > p.length + 1 ? w.slice(p.length) : '';
+  for (const p of E.attached) for (const q of E.attached) if (p !== q && base(a, p) && base(a, p) === base(b, q)) return p + q;
+  return '';
 }

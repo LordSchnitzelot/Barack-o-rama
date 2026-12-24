@@ -50,7 +50,7 @@ export function ear(data, lang) {
   const phrases = Object.keys(T.write || {}).filter(k => k.includes(' '));
   const e = made[lang] = {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
-    fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
+    fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)), asked: list(T.asked),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), infinitive: T.infinitive, attached: list(T.attached),
     grown: list(T.grown), small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
     links: new Set(list(T.links)), of: new Set(list(T.of)), objects: new Set(list(T.objects)), another: null,
@@ -129,9 +129,10 @@ function readings(E, text) {
 }
 
 /* The ways to read a whole sentence: also without a word for "some" that everyday speech adds, as in
-   ראיתי איזה סרט טוב, נפגשנו באיזו מסיבה. A question with "which" keeps its איזה in the stored answers. */
-export function sentenceReadings(E, text) {
-  return readings(E, text).flatMap(words => {
+   ראיתי איזה סרט טוב, נפגשנו באיזו מסיבה. A question with "which" keeps its איזה in the stored answers.
+   question: everyday Hebrew leaves out who is asked, so שותה יין? is also אתה שותה יין? */
+export function sentenceReadings(E, text, question = false) {
+  const all = readings(E, text).flatMap(words => {
     const out = [];
     let before = '';
     words.forEach((w, i) => {
@@ -140,7 +141,9 @@ export function sentenceReadings(E, text) {
     });
     return out.length < words.length ? [words, out] : [words];
   });
+  return question ? all.concat(E.asked.flatMap(you => all.map(words => [you, ...words]))) : all;
 }
+export const isQuestion = sentence => /\?\s*$/.test(sentence.text || '');
 
 /* ---------- Stored answers ---------- */
 
@@ -170,11 +173,16 @@ export function parse(pattern) {
   return tree;
 }
 
-/* The pattern for comparing with what was said: its short forms are read as the learner's are. */
+/* The pattern for comparing with what was said: its short forms are read as the learner's are. who: the
+   את of (אתה רוצה|את רוצה) is "you", and not the small word before "the". */
 export function storedWays(E, pattern) {
   if (!E.stored.has(pattern)) {
-    const read = ways => ways.map(parts => parts.map(p => p.ways ? { ...p, ways: read(p.ways) }
-      : p.text.includes("'") ? { ways: readings(E, p.text).map(r => r.map(word => ({ word, text: word }))) } : p));
+    const read = ways => {
+      const who = ways.some(([p]) => p && E.subjects.has(p.word) && !E.small.has(p.word));
+      return ways.map(parts => parts.map((p, i) => p.ways ? { ...p, ways: read(p.ways) }
+        : p.text.includes("'") ? { ways: readings(E, p.text).map(r => r.map(word => ({ word, text: word }))) }
+          : who && !i ? { ...p, who } : p));
+    };
     E.stored.set(pattern, read(parse(pattern)));
   }
   return E.stored.get(pattern);
@@ -186,7 +194,7 @@ function endsOf(E, ways, words, from) {
   for (const parts of ways) {
     let at = new Set([from]);
     for (const p of parts) {
-      if (p.word === '' || (E.noThe && E.small.has(p.word))) continue; // punctuation on its own
+      if (p.word === '' || (E.noThe && E.small.has(p.word) && !p.who)) continue; // punctuation on its own
       const next = new Set(p.optional ? at : []);
       for (const i of at) {
         if (p.ways) for (const e of endsOf(E, p.ways, words, i)) next.add(e);
@@ -228,7 +236,7 @@ export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / 
 export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
   const E = ear(data, otherLang(data, sentence.lang)).whole, ways = storedWays(E, sentence.answers);
-  return sentenceReadings(E, answer).some(words => covers(E, ways, words));
+  return sentenceReadings(E, answer, isQuestion(sentence)).some(words => covers(E, ways, words));
 }
 
 /* Is the answer right but for "a" and "the", as זה בית שלי is for "This is my house"? The stored answers
@@ -236,7 +244,7 @@ export function checkSentenceAnswer(data, sentence, answer) {
 export function onlyThe(data, sentence, answer) {
   if (!sentence.answers || checkSentenceAnswer(data, sentence, answer)) return false;
   const E = ear(data, otherLang(data, sentence.lang)), ways = storedWays(E, sentence.answers);
-  return sentenceReadings(E, answer).some(words => covers(E.apart, ways, words.filter(w => !E.small.has(w))));
+  return sentenceReadings(E, answer).some(words => covers(E.apart, ways, words.filter((w, i) => !E.small.has(w) || (!i && E.subjects.has(w)))));
 }
 
 /* ---------- Words ---------- */

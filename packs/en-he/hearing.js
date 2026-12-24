@@ -9,6 +9,8 @@
      numbers   digits and the words they stand for
      fillers   sounds that are not part of an answer
      subjects  words that may stand before a past verb: "he went" for הָלַךְ
+     asked     the words for "you", which everyday speech leaves out of a question: שותה יין? for
+               "Do you drink wine?"
      articles  words ignored at the start of a one-word answer: "a dog" for כֶּלֶב
      the       the word or letter for "the": a one-word answer is asked for without it
      infinitive  the word before a verb: "to help" is the verb, not the noun "help"
@@ -97,6 +99,8 @@ export default {
       dunno: 'do not know', kinda: 'kind of', "y'all": 'you all', "'cause": 'because', cuz: 'because', "it's": 'it is/it has/its', its: 'its/it is',
       alright: 'all right', everyday: 'every day/everyday', anymore: 'any more/anymore', awhile: 'a while', alot: 'a lot',
       "we'll": 'we will/wheel', "he'll": 'he will/heel', "you're": 'you are/your', your: 'your/you are', "they're": 'they are/their', "we're": 'we are/were', whats: 'what is', thats: 'that is',
+      "he's": 'he is/he has', "she's": 'she is/she has', "that's": 'that is/that has', "there's": 'there is/there has', "here's": 'here is',
+      "what's": 'what is/what has', "who's": 'who is/who has', "where's": 'where is/where has', "how's": 'how is/how has', "when's": 'when is',
     },
     /* Endings of short forms: he's -> he is, he has, or "his friend's". */
     endings: { "n't": ' not', "'re": ' are', "'ve": ' have', "'ll": ' will', "'d": ' would/ had/ did', "'s": ' is/ has/s', "'m": ' am' },
@@ -165,6 +169,7 @@ export default {
     },
     fillers: 'אממ אהה אמממ',
     subjects: 'אני אתה את הוא היא אנחנו אנו אתם אתן הם הן זה',
+    asked: 'אתה את אתם אתן',
     the: 'ה',
     small: 'את',
     links: 'ל ב מ ש כ את על עם אל של נגד אחרי',

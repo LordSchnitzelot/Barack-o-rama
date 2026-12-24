@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as A from './answers.js';
-import { findMistakes } from './mistakes.js';
+import { findMistakes, sameVerbs } from './mistakes.js';
 import { toDrillsData } from './drill-data.js';
 import { addMistakes } from './weak-spots.js';
 import pack from './packs/en-he/pack.js';
@@ -73,13 +73,26 @@ test('every kind of mistake can become a weak spot, or is about a word', () => {
 
 /* One mistake at a time in the shown answer of every Hebrew sentence. A changed answer that is still
    right is left out. */
+test('a noun with another attached letter is a small word, not a plural', () => {
+  assert.deepEqual(check(sentence('What is the cause of the fire?'), 'מה הסיבה השריפה').kinds, ['prepositions']);
+});
+
+test('two words with one meaning are two words, not two forms of one', () => {
+  const verbs = s => s.split(' ').map(text => ({ text }));
+  assert.deepEqual(sameVerbs(verbs('speak talk'), verbs('talked spoke')), [1, 0]);
+  assert.deepEqual(sameVerbs(verbs('go walk'), verbs('went walked')), [0, 1]);
+  assert.deepEqual(sameVerbs(verbs('do make'), verbs('did made')), [0, 1]);
+  const { sure, kinds } = check(sentence('אנחנו מדברים אנגלית.'), 'we talk English');
+  assert.deepEqual([sure, kinds], [false, ['word']]); // it may be another way to say it
+  assert.deepEqual(check(sentence('אנחנו מדברים אנגלית.'), 'we speaks English').kinds, ['agreement']);
+});
+
 test('one mistake in any sentence: its kind is found, and grammar never blames a word', () => {
   const BE = /^(am|is|are|was|were)$/, SWAP = { he: 'she', she: 'he', we: 'they', they: 'we', his: 'her', my: 'your', your: 'my', him: 'them' };
   const past = new Map(), nouns = [];
-  for (const g of Object.values(data.dicts.en)) for (const e of g) {
-    const w = A.normalize(A.stripLabel(e.text)), others = e.verbForm === 'past' && e.otherForm !== undefined ? data.dicts.en[e.otherForm] : [];
-    const other = others.map(o => A.normalize(A.stripLabel(o.text)).replace(/^to /, '')).find(o => !o.includes(' ')); // one word for one word
-    if (other) past.set(w, other);
+  for (const g of Object.values(data.dicts.en)) for (const [i, e] of g.entries()) {
+    const w = A.normalize(A.stripLabel(e.text)), bases = e.verbForm === 'past' && data.dicts.en[e.otherForm];
+    if (bases) { const base = A.normalize(A.stripLabel(bases[sameVerbs(bases, g)[i]].text)).replace(/^to /, ''); if (!base.includes(' ')) past.set(w, base); }
     if (e.pos === 'noun' && !w.includes(' ')) nouns.push(w);
   }
   let all = 0, found = 0, blamed = [], n = 0;
