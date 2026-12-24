@@ -56,7 +56,7 @@ export function ear(data, lang) {
     links: new Set(list(T.links)), of: new Set(list(T.of)), objects: new Set(list(T.objects)), another: null,
     passive: (T.passive || []).map(([form, before = '', after = '']) => ({ form: new RegExp(`^${form}(?:${list(T.ends).join('|')})?$`), before, after })),
     silent: list(T.silent), finals: new Map(list(T.finals).map(x => [x[0], x[1]])),
-    helpers: list(T.helpers), helped: helpedVerbs(data, lang, T),
+    helpers: list(T.helpers), owns: T.owns, helped: helpedVerbs(data, lang, T),
     stored: new Map(),
   };
   /* For whole sentences, where a word may be written without a vowel letter (respelled)... */

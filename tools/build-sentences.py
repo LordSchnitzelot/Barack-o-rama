@@ -27,6 +27,7 @@ UNTAGGED = {'en': ['the', 'a', 'an', 'is', 'am', 'are', 'it', 'and', 'in', 'at',
             'he': ['את', 'של', 'אל', 'יש', 'אין', 'לי', 'לך', 'לו', 'לה', 'לנו', 'לכם', 'להם', 'בי', 'בך', 'בה', 'אליי', 'אליך',
                    'עליי', 'עליך', 'על', 'להפוך', 'צדק', 'בעוד']}
 PREFIXES = ['ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש', 'וה', 'וב', 'ול', 'ומ', 'וכ', 'וש', 'שה', 'שב', 'של', 'כש', 'מה', 'לה', 'בה', 'כה']
+PERSONS = 'לי לך לו לה לנו לכם לכן להם להן'.split()   # after יש and אין: who has it
 MAX_WORDS = 4
 # Words that may stand between a helper and its verb: "I have never seen him", "Has she called?"
 BETWEEN = 'not never ever always already just only also really still finally i you he she it we they'.split()
@@ -97,6 +98,8 @@ def tag(lang, text, hints, by_form, by_text, tenses):
             if i in hints:
                 if hints[i] not in by_text: raise ValueError('the label {%s} on "%s" is no entry' % (hints[i], raw[i]))
                 tags.append({'text': raw[i], 'word': by_text[hints[i]]['id']})
+            elif toks[i] == 'אין' and i + 1 < len(toks) and toks[i + 1] in PERSONS:
+                raise ValueError('"%s %s" is no form of an entry: add {יֵשׁ לִי}, {יֵשׁ לוֹ} or {-} to "%s"' % (raw[i], raw[i + 1], raw[i]))
             i += 1; continue
         n, cands = hit
         # Helper verbs stay untagged, and so do לך "to you" and בי "in me", which are not "go!" and "bye"

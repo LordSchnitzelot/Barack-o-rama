@@ -9,7 +9,7 @@ import { ear, otherLang, sentenceReadings, asksYou, isQuestion, storedWays, same
 const LEFT_OUT = 1, FORM = 0.6, OTHER = 1.4;
 /* DEFAULT: with more missed words than this, or with less than half of the right answer said, the
    answer is too far off to tell what the mistake was (or it was misheard), so nothing is named.
-   With more small differences than MAX_SURE it may be another way to say the sentence. */
+   With more kinds of small differences than MAX_SURE it may be another way to say the sentence. */
 const MAX_MISSED = 2, MAX_SURE = 2;
 
 /* ---------- The words of one language ---------- */
@@ -35,10 +35,10 @@ function lexicon(data, lang, persons) {
   for (const [group, entries] of Object.entries(dict)) for (const [i, e] of entries.entries()) {
     const past = e.verbForm === 'past', bases = past && !e.person && dict[e.otherForm];
     const word = e.person ? [+group, ...e.otherForm].sort().join() : bases ? e.otherForm + ':' + sameVerbs(bases, entries)[i] : group + ':' + i;
-    const is = { word, pos: e.pos, past };
+    const is = { word, pos: e.pos, person: e.person, past };
     for (const form of new Set([...acceptedForms(E, e, lang), ...(e.seenAs || []).map(normalize)])) {
       const f = e.person ? form.split(' ').filter(w => !persons.has(w)).join(' ') : form;
-      if (!f || f.includes(' ')) continue;
+      if (!f || f.includes(' ') || (e.person && f === E.owns)) continue; // "it's got" makes no form of "got"
       const seen = out.get(f) || [];
       if (!seen.some(x => x.word === is.word && x.past === past)) out.set(f, [...seen, is]);
     }
@@ -46,8 +46,8 @@ function lexicon(data, lang, persons) {
   return out;
 }
 
-/* Everything needed to compare answers in one language. */
-function tools(data, pack, lang) {
+/* Everything needed to compare the answers of one sentence. lang: the language they are in. */
+function tools(data, pack, lang, sentence) {
   const E = ear(data, lang), G = pack.grammar, memo = new Map(), small = {};
   for (const [kind, g] of Object.entries(G)) small[kind] = new Set(((g.words || {})[lang] || '').split(' ').filter(Boolean));
   const L = lexicon(data, lang, small.pronouns);
@@ -61,13 +61,17 @@ function tools(data, pack, lang) {
     memo.set(w, is);
     return is;
   };
-  /* The word two forms share, when there is one: went, go -> the verb "to go". past: can the form be
-     a past form, and can it be another one? (גרה is "she lives" and "she lived") */
+  /* The word two forms share, when there is one: went, go -> the verb "to go". Two forms may share several
+     words ("question" and "questions": the noun or the verb): then the one the sentence is tagged with. past:
+     can the form be a past form, and can it be another one? (גרה is "she lives" and "she lived") */
+  const tagged = new Set((sentence.tags || []).flatMap(tag => [tag.group, ...[].concat(((data.dicts[lang][tag.group] || [])[0] || {}).otherForm ?? [])]).map(String));
   const shared = (a, b) => {
-    const found = look(a).flatMap(x => look(b).filter(y => y.word === x.word).map(y => [x, y]));
-    if (!found.length) return null;
+    const all = look(a).flatMap(x => look(b).filter(y => y.word === x.word).map(y => [x, y]));
+    if (!all.length) return null;
+    const here = all.filter(p => p[0].word.split(/[:,]/).some(g => tagged.has(g))), found = here.length ? here : all;
     const can = i => ({ past: found.some(p => p[i].past), other: found.some(p => !p[i].past) });
-    return { pos: (found.find(p => p[0].pos === 'verb') || found[0])[0].pos, said: can(0), want: can(1) };
+    const { pos, person } = (found.find(p => p[0].pos === 'verb') || found[0])[0];
+    return { pos, person, said: can(0), want: can(1) };
   };
   /* The kind of small word that both are ("he", "she"), or that one is when the other is missing. */
   const kindOf = (a, b) => Object.keys(small).find(k => (!a || small[k].has(a)) && (!b || small[k].has(b)));
@@ -118,14 +122,16 @@ function formKind(T, is, [said, want], before, tenses, tense) {
   if (is.pos === 'noun') return 'plurals';
   if (is.pos !== 'verb') return 'comparison';
   const past = form => form.past && (tenses.includes('past') || !form.other);
-  if (past(is.want)) return past(is.said) ? 'pronouns' : 'past'; // הלכתי, הלכת: who did it
+  /* הלכתי, הלכת: who did it. But היה לי, הייתה לי is the same person, with a thing of another kind. */
+  const who = is.person ? 'agreement' : 'pronouns';
+  if (past(is.want)) return past(is.said) ? who : 'past';
   if (past(is.said)) return T.small.infinitives.has(before) ? 'infinitives' : tense; // I want to went, I did not went
   const form = kind => (T.G[kind].form || {})[T.lang], differ = kind => !!form(kind) && form(kind).test(said) !== form(kind).test(want);
   if (differ('infinitives')) return 'infinitives'; // ללכת, הולך
   if (differ('present')) return T.small.infinitives.has(before) ? 'infinitives' : tense; // forgetting, forget
   if (differ('future')) return tense; // אלך, הולך
   if (differ('plurals')) return 'plurals'; // הולך, הולכים
-  return form('future') ? 'pronouns' : 'agreement'; // אלך, תלך; want, wants
+  return form('future') ? who : 'agreement'; // אלך, תלך; want, wants
 }
 
 /* The mistakes in a wrong answer to a sentence. sentence = { lang, text, tenses, answers }. Returns
@@ -138,7 +144,7 @@ export function findMistakes(data, pack, sentence, answer) {
   const nothing = { sure: false, mistakes: [] };
   if (!sentence.answers) return nothing;
   if (onlyThe(data, sentence, answer)) return { sure: true, mistakes: [{ kind: 'articles', said: '', better: '' }] };
-  const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang), { E } = T, ways = storedWays(E, sentence.answers);
+  const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang, sentence), { E } = T, ways = storedWays(E, sentence.answers);
   let best = null;
   for (const words of sentenceReadings(E, answer, asksYou(E, sentence))) {
     const x = nearest(T, ways, words);
@@ -177,7 +183,7 @@ export function findMistakes(data, pack, sentence, answer) {
     if (added) say(added, said, '');
     else if (said) { sure = false; say('other', said, ''); }
   });
-  return missed > MAX_MISSED ? nothing : { sure: sure && mistakes.length <= MAX_SURE, mistakes };
+  return missed > MAX_MISSED ? nothing : { sure: sure && new Set(mistakes.map(m => m.kind)).size <= MAX_SURE, mistakes };
 }
 /* The letter that is attached to only one of two forms of the same word: הבית, בית -> ה. Two forms of a
    noun may also have another letter each: הבית, לבית -> הל. */

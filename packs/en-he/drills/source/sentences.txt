@@ -293,7 +293,7 @@ en | present | 1 | This is for you{one person}.
 en | present | 1 | I am just tired.
   = אני (רק|פשוט|סתם|בסך הכל) (עייף|עייפה) / (סתם|פשוט) (עייף|עייפה)
 en | present | 1 | He lives{have a home} there.
-  = הוא (גר|חי|מתגורר) שם / שם הוא (גר|חי|מתגורר)
+  = הוא (גר|חי|מתגורר) (שם|שמה) / (שם|שמה) הוא (גר|חי|מתגורר)
 en | present | 1 | It is like{similar to} a dream{noun}.
   = זה (כמו חלום|כחלום|כמו בחלום)
 en | present | 1 | I get up early{early (adverb)}.
@@ -303,7 +303,7 @@ en | imperative | 1 | Come in, please.
 en | present | 1 | I am not hungry at all.
   = אני (בכלל|כלל|ממש) לא (רעב|רעבה) / אני לא (רעב|רעבה) (בכלל|כלל) / (אינני|איני) (רעב|רעבה) (כלל|בכלל) / (בכלל|כלל) לא (רעב|רעבה)
 en | present | 1 | Who is that man?
-  = מי (האיש|הגבר|האדם|הבחור|הבן אדם) (ההוא|הזה) [שם] / (מי זה|מי זהו|מי הוא|מיהו) (האיש|הגבר|האדם|הבחור|הבן אדם) (ההוא|הזה) [שם]
+  = מי (האיש|הגבר|האדם|הבחור|הבן אדם) (ההוא|הזה) [שם|שמה] / (מי זה|מי זהו|מי הוא|מיהו) (האיש|הגבר|האדם|הבחור|הבן אדם) (ההוא|הזה) [שם|שמה]
 en | present | 1 | Why are you{one person} sad?
   = (למה|מדוע) (אתה עצוב|את עצובה|אתם עצובים|אתן עצובות)
 en | present | 1 | Yes, I know{a fact}.
@@ -1963,7 +1963,7 @@ en | present | 1 | The course starts{to start} today.
 en | present | 1 | We have enough{determiner} food.
   = יש לנו (מספיק|די) (אוכל|מזון) / יש לנו (אוכל|מזון) (מספיק|בשפע)
 en | present | 1 | I have three children.
-  = יש לי שלושה ילדים / לי יש שלושה ילדים / יש לי שלוש ילדות
+  = יש לי שלושה ילדים / לי יש שלושה ילדים
 en | future | 1 | What is going to happen?
   = מה (הולך לקרות|יקרה|עומד לקרות|יהיה|הולך להיות|הולך להתרחש|עומד להתרחש|יתרחש)
 en | imperative | 1 | Do not miss{not catch} the train{noun}.
@@ -2325,7 +2325,7 @@ he | present | 1 | הקורס מתחיל היום.
 he | present | 1 | יש לנו מספיק{כמת} אוכל{אֹכֶל}.
   = We (have|have got) ((enough|sufficient) food|food enough|enough to eat)
 he | present | 1 | יש לי שלושה ילדים.
-  = I (have|have got) three (children|kids|sons|boys)
+  = I (have|have got) three (children|kids|boys)
 he | future | 1 | מה הולך לקרות?
   = What (is going to|will) happen
 he | imperative | 1 | אל תפספס את הרכבת{רַכֶּבֶת}.
@@ -2611,7 +2611,7 @@ en | present | 1 | How does the story end{to end}?
 en | present | 1 | You{one person} talk{to talk} too much.
   = (אתה מדבר|את מדברת|אתם מדברים|אתן מדברות) (יותר מדי|הרבה מדי|יותר מדי הרבה)
 en | present | 1 | Who is that man over there?
-  = (מי|מי זה|מיהו) (האיש|הגבר|הבן אדם|האדם) (ההוא|הזה|) (שם|ששם|שנמצא שם|שעומד שם)
+  = (מי|מי זה|מיהו) (האיש|הגבר|הבן אדם|האדם) (ההוא|הזה|) (שם|שמה|ששם|שנמצא שם|שעומד (שם|שמה))
 en | present | 1 | It's okay to cry.
   = (זה|) (בסדר|בסדר גמור|אוקיי) לבכות / מותר לבכות
 en | imperative | 1 | Sit over here.
@@ -2693,7 +2693,7 @@ en | past | 1 | The attack{noun} started at night.
 en | past | 1 | We walked to the beach.
   = [אנחנו|אנו] (הלכנו [ברגל]|צעדנו|פסענו) (לחוף|אל החוף|לחוף הים|אל חוף הים|לים)
 en | past | 1 | I lived{have a home} there for a while.
-  = [אני] (גרתי|התגוררתי|חייתי) שם (לזמן מה|זמן מה|במשך זמן מה|תקופה [מסוימת]|לתקופה [מסוימת]|לתקופת מה|תקופת מה|קצת זמן|כמה זמן|איזה זמן|איזו תקופה|איזשהו זמן)
+  = [אני] (גרתי|התגוררתי|חייתי) (שם|שמה) (לזמן מה|זמן מה|במשך זמן מה|תקופה [מסוימת]|לתקופה [מסוימת]|לתקופת מה|תקופת מה|קצת זמן|כמה זמן|איזה זמן|איזו תקופה|איזשהו זמן)
 en | present | 1 | This is my stop{noun}.
   = (זאת|זו|זה|זוהי) (התחנה שלי|תחנתי)
 en | imperative | 1 | Get down from there!
@@ -2745,7 +2745,7 @@ en | past | 1 | He kept{not give away} his promise{noun}.
 en | present | 1 | She is dating a doctor.
   = (היא|) (יוצאת|מתראה|נפגשת) עם (רופא|רופאה|דוקטור) / (היא|) יוצאת לדייטים עם (רופא|רופאה) / (היא|) (בקשר|בזוגיות) עם (רופא|רופאה)
 en | future | 1 | I will be there, no matter what.
-  = (אני|) אהיה שם, (לא משנה מה [קורה|יקרה|יהיה]|לא חשוב מה [יקרה|יהיה]|מה שלא יהיה|מה שלא יקרה|ויהי מה|בכל מקרה|יהי מה) / (לא משנה מה [קורה|יקרה|יהיה]|מה שלא יהיה|מה שלא יקרה|בכל מקרה), (אני|) אהיה שם
+  = (אני|) אהיה (שם|שמה), (לא משנה מה [קורה|יקרה|יהיה]|לא חשוב מה [יקרה|יהיה]|מה שלא יהיה|מה שלא יקרה|ויהי מה|בכל מקרה|יהי מה) / (לא משנה מה [קורה|יקרה|יהיה]|מה שלא יהיה|מה שלא יקרה|בכל מקרה), (אני|) אהיה (שם|שמה)
 en | present | 1 | I see, that is the problem.
   = (הבנתי|אני מבין|אני מבינה|אה הבנתי), (זאת|זו|זה|זוהי) הבעיה
 en | present | 1 | There is a secret{adjective} door here.
@@ -3320,8 +3320,8 @@ he | imperative | 1 | תצייר קו ישר{קו}.
   = Draw a straight line
 he | past | 1 | אכלתי את השאר{שְׁאָר}.
   = I (ate|have eaten) (the rest [of it|of them]|the remainder|what was left|the others)
-he | present | 1 | אין לו מקום{פנוי} פה{כָּאן}.
-  = There is (no|not any) (room|space|place) for him here / He has no (place|room|space) here / He does not have [a|any] (place|room|space) here / He does not belong here
+he | present | 1 | אין{יֵשׁ לוֹ} לו מקום{פנוי} פה{כָּאן}.
+  = There is (no|not any) (room|space|place) for him here / He (has|has got) no (place|room|space) here / He (does not have|has not got) [a|any] (place|room|space) here / He does not belong here
 he | present | 1 | יש לה אופי חזק.
   = She (has|has got) a strong (character|personality) / She has strong character
 he | present | 1 | בחוץ שלושים מעלות{מַעֲלָה}.
@@ -3673,3 +3673,138 @@ he | present | 1 | הוא תמיד אומר את זה.
   = He always says (that|this|it) / He is always saying (that|this|it)
 he | past | 1 | לא{שלילה} רציתי לבוא.
   = I did not (want|wish) to come
+# ---------- "Has" and "had" ----------
+en | present | 1 | He has a dog.
+  = (יש לו|לו יש) (כלב|כלבה)
+en | present | 1 | She has two children.
+  = (יש לה|לה יש) שני ילדים / היא (אמא|אם) (לשני ילדים|לשניים)
+en | present | 1 | He has time{duration} now.
+  = (יש לו|לו יש) זמן (עכשיו|כעת|כרגע) / (יש לו|לו יש) (עכשיו|כעת|כרגע) זמן / (עכשיו|כעת|כרגע) (יש לו|לו יש) זמן
+en | present | 1 | What does he have there?
+  = מה (יש לו|הוא מחזיק) (שם|שמה)
+en | present | 1 | He does not have it.
+  = (אין לו|לו אין) (את זה|אותו|אותה) / (זה|הוא|היא) (לא|אינו|איננו|אינה|איננה) [נמצא|נמצאת] אצלו
+en | present | 1 | She has more time{duration} now.
+  = (יש לה|לה יש) (יותר|עוד) זמן (עכשיו|כעת|כרגע) / (יש לה|לה יש) (עכשיו|כעת|כרגע) (יותר|עוד) זמן / (עכשיו|כעת|כרגע) (יש לה|לה יש) (יותר|עוד) זמן
+en | present | 1 | She has no time{duration} for me.
+  = (אין לה|לה אין) [שום] זמן (בשבילי|עבורי|בעבורי|לי|אליי) / (אין לה|לה אין) (בשבילי|עבורי|בעבורי) [שום] זמן
+en | present | 1 | My sister has a new phone.
+  = (לאחות שלי|לאחותי) יש (טלפון|פלאפון|נייד|טלפון נייד|סמארטפון) חדש / יש (לאחות שלי|לאחותי) (טלפון|פלאפון|נייד|טלפון נייד|סמארטפון) חדש
+en | present | 1 | My brother has a car.
+  = (לאח שלי|לאחי) יש (מכונית|אוטו|רכב) / יש (לאח שלי|לאחי) (מכונית|אוטו|רכב)
+en | present | 1 | She has a big family.
+  = (יש לה|לה יש) משפחה גדולה / (המשפחה שלה|משפחתה) [היא] גדולה
+en | present | 1 | My friend has a problem.
+  = (לחבר|לחברה|לידיד|לידידה) שלי יש בעיה / יש (לחבר|לחברה|לידיד|לידידה) שלי בעיה / (לחברי|לחברתי) יש בעיה / יש (לחברי|לחברתי) בעיה
+en | present | 1 | He has a question{noun}.
+  = (יש לו|לו יש) שאלה
+en | present | 1 | He has everything.
+  = (יש לו|לו יש) [את] הכל / הכל יש לו
+en | present | 1 | She has many friends.
+  = (יש לה|לה יש) ((הרבה|המון|מלא) (חברים|חברות)|חברים רבים|חברות רבות)
+en | present | 1 | Everyone has problems.
+  = (לכולם|לכל אחד) יש (בעיות|צרות) / יש (לכולם|לכל אחד) (בעיות|צרות) / לכל אחד יש (בעיות משלו|הבעיות שלו|את הבעיות שלו) / לכולם יש [את] הבעיות שלהם
+en | present | 1 | Who has the key?
+  = למי יש [את] המפתח / (אצל|בידי) מי [נמצא] המפתח / אצל מי המפתח נמצא / המפתח אצל מי / (מי מחזיק|מי מחזיקה) (את המפתח|במפתח)
+en | present | 1 | Does he have a car?
+  = [האם] (יש לו|לו יש) (מכונית|אוטו|רכב)
+en | present | 1 | The house has three rooms{in a house}.
+  = (בבית|לבית) (יש|) שלושה חדרים / יש (בבית|לבית) שלושה חדרים / יש שלושה חדרים (בבית|לבית) / הבית ([הוא] (בן|בעל|עם)|כולל|מכיל) שלושה חדרים
+en | present | 1 | He has blue eyes.
+  = (יש לו|לו יש) עיניים כחולות / (העיניים שלו|עיניו) [הן] כחולות / הוא (בעל|עם) עיניים כחולות / הוא כחול (עיניים|העיניים)
+en | present | 1 | He has the same{the same one} problem.
+  = (יש לו|לו יש) ([את] אותה (הבעיה|בעיה)|בעיה זהה)
+en | present | 1 | My son has a fever.
+  = (לבן שלי|לבני) יש חום / יש (לבן שלי|לבני) חום / הבן שלי עם חום
+en | present | 1 | He has an important meeting{meeting (noun)} today.
+  = (יש לו|לו יש) ((פגישה|ישיבה|אסיפה) חשובה|מפגש חשוב) היום / (יש לו|לו יש) היום ((פגישה|ישיבה|אסיפה) חשובה|מפגש חשוב) / היום (יש לו|לו יש) ((פגישה|ישיבה|אסיפה) חשובה|מפגש חשוב)
+en | present | 1 | My mother has a beautiful garden.
+  = (לאמא שלי|לאימי) יש (גינה (יפה|יפהפייה|יפיפייה|מקסימה)|גן (יפה|יפהפה|יפיפה|מקסים)) / יש (לאמא שלי|לאימי) (גינה (יפה|יפהפייה|יפיפייה|מקסימה)|גן (יפה|יפהפה|יפיפה|מקסים))
+en | present | 1 | This room{in a house} has no windows.
+  = (בחדר הזה|לחדר הזה|בחדר זה|לחדר זה) אין (חלונות|חלון|שום חלונות|שום חלון|אף חלון) / אין (בחדר הזה|לחדר הזה|בחדר זה) (חלונות|חלון|שום חלונות|שום חלון|אף חלון) / אין (חלונות|חלון|שום חלונות|שום חלון|אף חלון) (בחדר הזה|לחדר הזה|בחדר זה) / (החדר הזה|חדר זה) [הוא] (ללא|בלי) (חלונות|חלון)
+en | present | 1 | Everything has a price.
+  = (לכל דבר|להכל|לכל) (יש|) מחיר / (לכל דבר|להכל|לכל) יש (את המחיר שלו|מחיר משלו) / יש (לכל דבר|להכל|לכל) מחיר / יש מחיר (לכל דבר|להכל|לכל)
+en | present | 1 | I want to have a dog.
+  = (אני|) רוצה (כלב|כלבה|שיהיה לי כלב|שתהיה לי כלבה|(לגדל|להחזיק) (כלב|כלבה)) / בא לי (כלב|כלבה|שיהיה לי כלב|שתהיה לי כלבה)
+en | future | 1 | We will have a big house.
+  = (יהיה לנו|לנו יהיה) בית גדול
+en | past | 1 | We had time{duration}.
+  = (היה לנו|לנו היה) זמן / הספקנו
+en | past | 1 | He had something for me.
+  = (היה לו|לו היה) משהו (בשבילי|עבורי|בעבורי|לי) / (היה לו|לו היה) (בשבילי|עבורי|בעבורי|לי) משהו
+en | past | 1 | I had a good day.
+  = (היה לי|לי היה|עבר עליי) יום (טוב|מוצלח) / היום שלי היה (טוב|מוצלח)
+en | past | 1 | We had a problem.
+  = (הייתה לנו|לנו הייתה) בעיה
+en | past | 1 | They had no money.
+  = לא היה (להם|להן) [שום] כסף / (להם|להן) לא היה [שום] כסף
+en | past | 1 | He had a red car.
+  = (הייתה לו|לו הייתה) מכונית אדומה / (היה לו|לו היה) (אוטו|רכב) אדום
+en | past | 1 | She had long hair.
+  = (היה לה|לה היה) שיער ארוך / (היו לה|לה היו) שערות ארוכות / (השיער שלה|שערה|שיערה) היה ארוך / השערות שלה היו ארוכות / היא הייתה (עם|בעלת) שיער ארוך
+en | past | 1 | I had no choice.
+  = לא (הייתה|נותרה|נשארה) לי [שום|כל] (ברירה|ברירה אחרת|אפשרות אחרת|בחירה|אפשרות|אלטרנטיבה) / לי לא הייתה (ברירה|בחירה|אפשרות)
+en | past | 1 | My grandmother had five children.
+  = (לסבתא שלי|לסבתי) היו חמישה ילדים / היו (לסבתא שלי|לסבתי) חמישה ילדים
+en | past | 1 | My father had a small shop{noun}.
+  = (לאבא שלי|לאבי) הייתה חנות קטנה / הייתה (לאבא שלי|לאבי) חנות קטנה
+he | present | 1 | יש לו כלב.
+  = He (has|has got|owns) a dog
+he | present | 1 | יש לו זמן עכשיו.
+  = He (has|has got) [some] time (now|right now|at the moment) / (Now|Right now|At the moment), he (has|has got) [some] time
+he | present | 1 | למי יש{יֵשׁ לוֹ} זמן?
+  = Who (has|has got) [the|some|any] time
+he | present | 1 | מה יש לה שם{שָׁם}?
+  = What (does she have|has she got) [over] there
+he | present | 1 | גם לו יש{יֵשׁ לוֹ} אחד.
+  = He (has|has got) one (too|also|as well) / He also (has|has got) one / He has also got one / He too (has|has got) one
+he | present | 1 | יש לה שני{שְׁנַיִם} ילדים.
+  = She (has|has got) two (children|kids|boys) / She is (a|the) mother of two [children|kids]
+he | present | 1 | לאחות{משפחה} שלי יש{יֵשׁ לוֹ} טלפון חדש.
+  = My sister (has|has got) a new (phone|telephone|cell phone|cellphone|mobile phone|mobile|cell)
+he | present | 1 | לאח שלי יש{יֵשׁ לוֹ} מכונית.
+  = My brother (has|has got|owns) a car
+he | present | 1 | יש לו מכונית?
+  = (Does he have|Does he own|Has he got) a car
+he | present | 1 | יש לה משפחה גדולה.
+  = She (has|has got) a (big|large) family / Her family is (big|large)
+he | present | 1 | לחבר{ידיד} שלי יש{יֵשׁ לוֹ} בעיה.
+  = My (friend|boyfriend) (has|has got) (a problem|an issue) / A friend of mine (has|has got) (a problem|an issue)
+he | present | 1 | יש לה הרבה חברים{ידיד}.
+  = She (has|has got) (a lot of|lots of|many|plenty of|loads of|tons of) friends
+he | present | 1 | אין{יֵשׁ לוֹ} לה זמן עכשיו.
+  = She (does not have|has not got) [any|the] time (now|right now|at the moment) / She (has|has got) no time (now|right now|at the moment) / (Now|Right now|At the moment), she (does not have|has not got) [any|the] time / (Now|Right now|At the moment), she (has|has got) no time
+he | present | 1 | לכולם יש{יֵשׁ לוֹ} בעיות.
+  = (Everyone|Everybody) (has|has got) (problems|issues) / (We|They) all (have|have got) (problems|issues) / All of (us|them) (have|have got) (problems|issues) / All people have (problems|issues)
+he | present | 1 | לאף אחד אין{יֵשׁ לוֹ} זמן.
+  = (Nobody|No one) (has|has got) [any|the] time
+he | present | 1 | יש לו עבודה טובה{תואר}.
+  = He (has|has got) a good job
+he | present | 1 | יש לה עיניים כחולות.
+  = She (has|has got) blue eyes / Her eyes are blue
+he | present | 1 | יש לה קול יפה.
+  = She (has|has got) a (beautiful|nice|lovely|pretty) voice / Her voice is (beautiful|nice|lovely|pretty)
+he | present | 1 | לכלב שלי יש{יֵשׁ לוֹ} שם{שֵׁם} מצחיק.
+  = My dog (has|has got) a funny name / (My dog's name|The name of my dog) is funny
+he | present | 1 | לאמא שלי יש{יֵשׁ לוֹ} גינה קטנה.
+  = My (mother|mom|mommy|mama) (has|has got) a (small|little) (garden|yard)
+he | present | 1 | הוא הולך לעבודה כל יום.
+  = He (goes|walks) to work (every day|each day|daily|every single day) / (Every|Each) day, he (goes|walks) to work
+he | present | 2 | אני רוצה שיהיה לי כלב.
+  = I (want|would like) (to (have|own|get) a dog|a dog)
+he | future | 1 | יהיה לי זמן מחר.
+  = I (will|am going to) have [the|some] time tomorrow / Tomorrow I (will|am going to) have [the|some] time
+he | past | 1 | לא{שלילה} היה לי זמן.
+  = I (did not have|had not got|have not had) [any|the] time / I (had|have had) no time
+he | past | 1 | היה לי יום טוב{תואר}.
+  = I (had|have had) a (good|nice) day / My day (was|has been) (good|nice) / My day went well
+he | past | 1 | הייתה לנו בעיה.
+  = We (had|have had) (a problem|an issue)
+he | past | 1 | לא{שלילה} היה להם כסף{תשלום}.
+  = They (did not have|had not got) [any|the] money / They (had|had got) no money
+he | past | 1 | היה לה שיער ארוך.
+  = She (had|used to have) long hair / Her hair (was|used to be) long
+he | past | 1 | הייתה לו מכונית אדומה.
+  = He (had|used to have|owned|used to own) a red car
+he | past | 1 | היו לנו הרבה שאלות.
+  = We (had|have had) (a lot of|lots of|many|plenty of|loads of|tons of) questions
