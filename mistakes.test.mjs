@@ -77,8 +77,9 @@ test('one mistake in any sentence: its kind is found, and grammar never blames a
   const BE = /^(am|is|are|was|were)$/, SWAP = { he: 'she', she: 'he', we: 'they', they: 'we', his: 'her', my: 'your', your: 'my', him: 'them' };
   const past = new Map(), nouns = [];
   for (const g of Object.values(data.dicts.en)) for (const e of g) {
-    const w = A.normalize(A.stripLabel(e.text)), other = e.otherForm !== undefined && data.dicts.en[e.otherForm][0];
-    if (e.verbForm === 'past' && other) past.set(w, A.normalize(A.stripLabel(other.text)).replace(/^to /, ''));
+    const w = A.normalize(A.stripLabel(e.text)), others = e.verbForm === 'past' && e.otherForm !== undefined ? data.dicts.en[e.otherForm] : [];
+    const other = others.map(o => A.normalize(A.stripLabel(o.text)).replace(/^to /, '')).find(o => !o.includes(' ')); // one word for one word
+    if (other) past.set(w, other);
     if (e.pos === 'noun' && !w.includes(' ')) nouns.push(w);
   }
   let all = 0, found = 0, blamed = [], n = 0;

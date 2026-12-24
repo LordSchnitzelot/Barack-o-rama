@@ -221,7 +221,7 @@ recognize|v|להכיר|identify, detect
 think|v|לסבור|
 want|v|לחפוץ|wish
 see|v||watch
-look|v|להביט, להתבונן|look at, watch, gaze, glance
+look (at something)|v|להביט, להתבונן|look at, watch, gaze, glance
 watch|v|לראות, להסתכל, להתבונן, להשגיח, לשמור|view
 tell|v|להגיד, לומר|
 say|v|להגיד|tell
@@ -239,17 +239,17 @@ help|v|לסייע, להועיל|assist, aid
 happen|v|להתרחש|occur, take place
 work|v|לפעול, לתפקד|
 wait + wait for|v|להמתין|await
-stop|v|להפסיק, להיעצר, לחדול|halt, come to a stop
+stop (not move)|v|להפסיק, להיעצר, לחדול|halt, come to a stop
 leave (go away from)|v|לצאת, ללכת|abandon, go away, depart
 quit (stop doing a job)|v|להתפטר, לפרוש, להפסיק, לוותר|
-keep|v|להשאיר, להמשיך, להחזיק|save, preserve, maintain, retain, hold on to, store
+keep (not give away)|v|להשאיר, להמשיך, להחזיק|save, preserve, maintain, retain, hold on to, store
 put|v|להניח|place, set, lay
 start|v|לפתוח, להתניע|commence
 begin|v|לפתוח|
 stay|v|לשהות, להתארח|be left
 live (have a home)|v|להתגורר|reside, dwell
 live (be alive)|v||be alive, exist
-meet|v|להיפגש, להכיר, להיתקל|encounter, run into, meet up
+meet (see someone)|v|להיפגש, להכיר, להיתקל|encounter, run into, meet up
 listen|v|לשמוע, להאזין|listen to
 hear|v||listen, listen to
 understand|v||comprehend, grasp
@@ -262,7 +262,7 @@ try|v|להשתדל, להתאמץ|attempt, try out
 move (change position)|v|להזיז, לנוע|budge, shift
 move (to a new home)|v|להעתיק מגורים|relocate, move house, move home, move apartments
 hold|v|לאחוז, לתפוס|keep, hold on, grasp
-play|v|לנגן|act
+play (a game)|v|לנגן|act
 believe|v||have faith
 remember|v|להיזכר|recall, recollect
 hope|v|לייחל|
@@ -274,7 +274,7 @@ sleep|v||be asleep
 eat|v|לסעוד|
 sit|v|להתיישב|sit down
 stand|v||stand up
-change|v|להשתנות, להחליף, להתחלף|alter, modify
+change (make different)|v|להשתנות, להחליף, להתחלף|alter, modify
 close|v||shut
 open|v|להיפתח|
 hurt (cause pain)|v|להכאיב, לכאוב, לפצוע, להזיק|harm, hit, injure, offend, damage, wound, insult
@@ -302,7 +302,7 @@ pick|v|לקטוף, לברור|
 choose|v|לברור|select, elect
 promise|v|להתחייב|guarantee, assure
 throw|v|להשליך, להטיל, להעיף|toss, throw away, throw out, cast
-win|v|לזכות|
+win (beat the others)|v|לזכות|
 beat (defeat)|v|להביס, לגבור|defeat
 fall|v|לצנוח|
 drive|v|לנסוע, להסיע|
@@ -325,7 +325,7 @@ drop|v|לשמוט|knock down, knock over, bring down, overthrow, throw down, mak
 wear|v|לנעול, לחבוש, להרכיב, לענוד, לגרוב|
 put on (clothes)|v|לנעול, לחבוש, להרכיב, לענוד, לגרוב, לשים, להלביש|get dressed in, dress in
 enjoy|v|להינות, לאהוב|have fun, have a good time
-return|v|לשוב, להחזיר|get back
+return (come back)|v|לשוב, להחזיר|get back
 come back + go back|v|לשוב|
 offer|v||propose
 suggest|v|להמליץ|
@@ -336,7 +336,7 @@ grow up|v|להתבגר|
 notice|v|להבחין|
 pay attention|v|להקשיב, להתרכז|take notice, note
 wake up|v|לקום, להעיר|wake, awaken, awake
-hide|v|להתחבא, להסתיר, להחביא|be hidden
+hide (so nobody finds you)|v|להתחבא, להסתיר, להחביא|be hidden
 finish|v|לגמור, להשלים|end, complete, conclude
 cry|v||weep
 become|v|להפוך, להיעשות|turn into, get, turn, change into
@@ -357,7 +357,7 @@ relax|v|לנוח, להשתחרר, להרגיע|chill, chill out, cool down, sett
 calm down|v|להרגיע|
 teach|v|להורות|instruct, educate, tutor
 taste|v||try, sample
-serve|v|לשרת|submit, hand in, present, file, hand over
+serve (food or drinks)|v|לשרת|submit, hand in, present, file, hand over
 accept|v|להסכים|agree to
 burn|v|להישרף, לבעור, לצרוב, לבער|
 appreciate|v|להוקיר|estimate, value, evaluate, respect, assess, admire, esteem
@@ -366,13 +366,13 @@ joke|v|להתבדח, להתלוצץ, לספר בדיחה, לספר בדיחות|
 destroy|v|להשמיד, להחריב|demolish, wreck, damage, spoil
 ruin|v|לקלקל, להחריב|
 refuse|v|לדחות|decline
-wash|v|לרחוץ, לכבס, להתרחץ, להתקלח|rinse
+wash (not clothes)|v|לרחוץ, לכבס, להתרחץ, להתקלח|rinse
 cook|v|להתבשל|
 add|v|לחבר|
 consider|v|להתחשב, לקחת בחשבון, להחשיב, להתייחס|weigh
 build|v|להקים|construct
-lose|v|להפסיד|misplace
-fly|v|לעוף, להטיס|
+lose (no longer have)|v|להפסיד|misplace
+fly (by plane)|v|לעוף, להטיס|
 smell|v|להסריח, לרחרח|sniff
 forgive|v|למחול|pardon, excuse
 decide|v|להכריע|
@@ -387,7 +387,7 @@ come in|v|לבוא|
 allow|v|לאפשר, להתיר|permit, let, authorize
 vote|v|לבחור|cast a vote
 copy|v|לחקות, לשכפל, להכין עותק|duplicate
-raise|v|לגדל, להעלות|
+raise (lift)|v|לגדל, להעלות|
 pick up (lift)|v|לאסוף|hold up
 pick up (collect someone)|v|לקחת|gather, assemble
 collect|v|לגבות, לקבץ|
@@ -416,7 +416,7 @@ blow|v|לפוצץ, לנשב, לתקוע|exhale, blow out, breathe out
 lead|v|להנהיג, לנהל|guide, transport, conduct
 join|v|לחבר, לצרף, להתחבר|join in, accompany
 handle|v|להתמודד, להסתדר, להתעסק|
-treat|v|להתייחס|
+treat (give medical care)|v|להתייחס|
 take care of|v|לדאוג ל, לשמור על, לטפל ב, לדאוג, לשמור|care for, deal with, look after, nurse
 arrest|v|לאסור|detain
 escape + run away|v|להימלט|flee, get away, run off
@@ -428,7 +428,7 @@ waste|v||squander, spend
 guard|v|להגן, לאבטח, לשמור על|protect, watch over, keep, watch, defend
 protect|v|לשמור, לשמור על|defend, guard
 practice|v|לתרגל, לעסוק|
-train|v|לאמן|exercise
+train (practice a skill)|v|לאמן|exercise
 work out (exercise)|v|להתעמל, לעשות כושר, לעשות ספורט, לעשות אימון|
 ride|v|לנסוע|
 climb|v|לעלות|
@@ -641,7 +641,7 @@ tool|n|מכשיר, כלי עבודה|instrument, utensil, vessel, dish
 paper|n|דף, עיתון|
 letter (of the alphabet)|n||sign, signal
 letter (a message)|n|איגרת|
-card|n|קלף, כרטיס ביקור|
+card (to pay with)|n|קלף, כרטיס ביקור|
 ticket|n|דוח, קנס|
 newspaper|n|עתון|paper
 magazine|n|ירחון, כתב עת, מחסנית|
@@ -681,7 +681,7 @@ cake|n||pie
 # ---------- Nouns: places ----------
 place|n|מיקום, לשים|location, site, spot, room, space
 country|n|ארצות|land, state
-state|n|מצב, להצהיר|country, nation
+state (country)|n|מצב, להצהיר|country, nation
 city|n|כרך|town
 town|n|עיר, עיר קטנה|small town, small city
 street|n||road
@@ -690,7 +690,7 @@ way|n|אופן, שיטה|road, path, route
 school|n|בית הספר|
 university|n||uni
 college|n|אוניברסיטה|
-class|n|שיעור, מעמד, קורס, מחלקה, סוג|classroom, grade, class room
+class (group of students)|n|שיעור, מעמד, קורס, מחלקה, סוג|classroom, grade, class room
 office|n||bureau, ministry
 store|n|לאחסן, מחסן|
 market|n|שוק מקומי|bazaar
@@ -741,7 +741,7 @@ plant|n|מפעל|
 wood (material)|n|קרש|timber, lumber
 iron|n|מגהץ|
 oil|n|נפט|
-gas|n|דלק, גז בישול|
+gas (like air)|n|דלק, גז בישול|
 
 # ---------- Nouns: animals ----------
 animal|n|בעל חיים, חייה, בהמה|beast, pet
@@ -819,7 +819,7 @@ horn|n|צופר, שופר|
 fund|n|קופה, לממן|foundation, funds
 show|n|תוכנית, מופע, הצגה|
 performance|n|ביצוע, מופע, הצגה, ביצועים|appearance, concert, gig
-party|n|מפלגה, חגיגה|celebration
+party (celebration)|n|מפלגה, חגיגה|celebration
 marriage|n|חתונה, נישואין|matrimony, wedding
 wedding|n|נישואין, נישואים|marriage
 meeting|n|ישיבה, מפגש|appointment, date, encounter, get together
@@ -904,7 +904,7 @@ pleasure|n|עונג, תענוג|enjoyment, delight, fun
 laugh|n||laughter
 tear|n|קרע|teardrop, tear drop
 hug|n||embrace
-rest|n|שאר, השאר|break, relaxation
+rest (time to relax)|n|שאר, השאר|break, relaxation
 silence|n|דממה, שתיקה|quiet
 fire (a fire that burns things)|n|אש, מדורה|
 car|n|אוטו, רכב|vehicle, automobile, auto
@@ -1268,7 +1268,7 @@ body|n|גופה|
 head|n||chief, top
 finger|n||toe
 bone|n||object
-room|n|מקום|
+room (in a house)|n|מקום|
 bedroom|n|חדר השינה|
 chair|n|כסא|seat
 plate|n||dish
@@ -1318,7 +1318,7 @@ hole|n|בור|
 trick|n|תעלול, קסם, להטוט, מתיחה, תחבולה, תרגיל|
 support|n|סיוע, עזרה, גיבוי|backing, help, assistance
 duty|n|מחויבות, משמרת, תפקיד, אחריות|obligation, must, compulsory, mandatory, required
-race|n|גזע, מירוץ, תחרות, ריצה|running, run, racing, contest
+race (contest)|n|גזע, מירוץ, תחרות, ריצה|running, run, racing, contest
 board|n|קרש, מועצה, ועדה|calendar, blackboard, chart, tablet, bulletin board, whiteboard, panel, chalkboard
 ghost|n|רוח, שד|spirit, phantom, spook
 magic|n|כישוף, קסמים, כשפים|charm, spell, magic trick, trick, enchantment
@@ -1332,7 +1332,7 @@ band|n|תזמורת|group, troupe, flock, pack
 loss|n|הפסד, אבדן, אבדה, אבידה|losing
 crowd|n|המון|audience, public, spectators
 camp|n|קייטנה|campsite
-character|n|אופי, אישיות, תו|figure, image
+character (in a story)|n|אופי, אישיות, תו|figure, image
 pressure|n||stress
 detail|n||individual, item
 fan (person)|n|אוהד, מעריצה, אוהדת|admirer
@@ -3337,3 +3337,38 @@ it's okay|intj|זה אוקיי, הכול בסדר, בסדר, אין בעיה|it 
 who cares|intj|את מי זה מעניין, אז מה, למי זה אכפת|
 see you soon|intj|להתראות בקרוב, נתראה, להתראות|see you shortly, we'll meet soon
 I see (I understand)|intj|אני מבין, אני מבינה, הבנו, אה|I understand, I got it, got it, I understood, understood, I get it
+
+# ---------- Second meanings of very common words ----------
+look (seem)|v|להיראות כמו|appear, look like, be visible
+leave (not take with you)|v|להותיר|leave behind, leave over, keep
+lose (not win)|v||be defeated, get beaten, miss out
+play (music)|v|לנגן בכלי נגינה, לנגן מוזיקה|play music, play an instrument, make music
+stop (no longer do)|v|לחדול|quit, cease, stop doing
+pass (give)|v|למסור, להגיש, להושיט, לתת|hand, hand over, give, transfer, move
+win (get a prize)|v||gain, earn, win a prize
+change (become different)|v|להתחלף|be changed, vary, transform
+treat (behave toward someone)|v|לנהוג, להתנהג|relate, refer, regard, behave toward
+raise (bring up children)|v|לגדל ילדים|bring up, grow, rear
+meet (for the first time)|v|להיפגש, לפגוש|get to know, be introduced, know
+charge (ask for money)|v|לחייב, לקחת כסף, לבקש כסף, לקחת תשלום|collect, bill, collect money, take payment
+serve (in the army)|v|לעשות צבא, לשרת בצבא, לעשות שירות|serve in the army, do service
+keep (not stop doing)|v|לא להפסיק, להתמיד|keep on, keep going, carry on, go on, proceed
+fly (like a bird)|v|להתעופף, לרחף|fly away
+train (teach a skill)|v|להכשיר, לאלף, לתרגל|coach, teach
+wash (clothes)|v|לעשות כביסה, לכבס בגדים|do laundry, do the laundry, launder
+last|v|לארוך, להחזיק מעמד, להחזיק|continue, go on, take time, be attracted
+hide (put out of sight)|v|להסתיר, להטמין|conceal, cover up
+return (give back)|v|להשיב, לתת בחזרה|give back, bring back, put back, take back, restore
+free (not busy)|adj|זמין, חופשי, לא עסוק|available, vacant
+party (in politics)|n|מפלגה פוליטית|political party
+class (a lesson)|n|הרצאה|lesson
+state (condition)|n|סטטוס|condition, situation, status, position
+race (group of people)|n||breed, trunk
+card (for playing games)|n|קלף משחק|playing card
+line (a long thin mark)|n|פס|stripe
+rest (what is left)|n|השאר, יתר, היתר, שארית, מה שנשאר|remainder, others, the others, the rest
+pretty|adv|למדי|quite, rather, fairly, kind of
+room (free space)|n|חלל, רווח|space, place, spot
+character (personality)|n|אישיות, טבע|personality, nature
+degree (of temperature)|n|מעלות|advantage, virtue
+gas (for a car)|n|בנזין, סולר|fuel, petrol, gasoline

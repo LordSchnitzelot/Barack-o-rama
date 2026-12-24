@@ -245,7 +245,7 @@ recognize | v | זיהה / לזהות
 think | v | חשב / לחשוב
 want | v | רצה / לרצות
 see | v | ראה / לראות
-look | v | הסתכל / להסתכל
+look | v | הסתכל / להסתכל | at something
 watch | v | צפה / לצפות (לראות)
 tell | v | סיפר / לספר
 say | v | אמר / לומר
@@ -266,16 +266,16 @@ help | v | עזר / לעזור
 happen | v | קרה / לקרות
 work | v | עבד / לעבוד
 wait | v | חיכה / לחכות
-stop | v | עצר / לעצור (תנועה)
+stop | v | עצר / לעצור (תנועה) | not move
 leave | v | עזב / לעזוב | go away from
-keep | v | שמר / לשמור (להחזיק)
+keep | v | שמר / לשמור (להחזיק) | not give away
 put | v | שם / לשים
 start | v | התחיל / להתחיל
 begin | v | התחיל / להתחיל
 stay | v | נשאר / להישאר
 live | v | גר / לגור | have a home
 live | v | חי / לחיות | be alive
-meet | v | פגש / לפגוש
+meet | v | פגש / לפגוש | see someone
 listen | v | הקשיב / להקשיב
 hear | v | שמע / לשמוע
 understand | v | הבין / להבין
@@ -288,7 +288,7 @@ try | v | ניסה / לנסות
 move | v | זז / לזוז | change position
 move | v | עבר / לעבור (דירה) | to a new home
 hold | v | החזיק / להחזיק
-play | v | שיחק / לשחק
+play | v | שיחק / לשחק | a game
 believe | v | האמין / להאמין
 remember | v | זכר / לזכור
 forget | v | שכח / לשכוח
@@ -302,7 +302,7 @@ eat | v | אכל / לאכול
 drink | v | שתה / לשתות
 sit | v | ישב / לשבת
 stand | v | עמד / לעמוד
-change | v | שינה / לשנות (שינוי)
+change | v | שינה / לשנות (שינוי) | make different
 pay | v | שילם / לשלם
 close | v | סגר / לסגור
 open | v | פתח / לפתוח
@@ -332,7 +332,7 @@ pick | v | בחר / לבחור
 choose | v | בחר / לבחור
 promise | v | הבטיח / להבטיח
 throw | v | זרק / לזרוק
-win | v | ניצח / לנצח
+win | v | ניצח / לנצח | beat the others
 fall | v | נפל / ליפול
 drive | v | נהג / לנהוג
 touch | v | נגע / לגעת
@@ -353,7 +353,7 @@ learn | v | למד / ללמוד
 study | v | למד / ללמוד
 wear | v | לבש / ללבוש
 enjoy | v | נהנה / ליהנות
-return | v | חזר / לחזור (למקום)
+return | v | חזר / לחזור (למקום) | come back
 offer | v | הציע / להציע
 pass | v | עבר / לעבור (ליד) | go past
 clean | v | ניקה / לנקות
@@ -361,7 +361,7 @@ sell | v | מכר / למכור
 grow | v | גדל / לגדול
 notice | v | שם לב / לשים לב
 wake up | v | התעורר / להתעורר
-hide | v | הסתתר / להסתתר
+hide | v | הסתתר / להסתתר | so nobody finds you
 finish | v | סיים / לסיים
 cry | v | בכה / לבכות
 become | v | נהיה / להיות (שינוי)
@@ -383,7 +383,7 @@ fix | v | תיקן / לתקן
 relax | v | נרגע / להירגע
 teach | v | לימד / ללמד
 taste | v | טעם / לטעום
-serve | v | הגיש / להגיש
+serve | v | הגיש / להגיש | food or drinks
 accept | v | קיבל / לקבל (הסכמה)
 burn | v | שרף / לשרוף
 cost | v | עלה / לעלות (מחיר) | have a price
@@ -397,13 +397,13 @@ quit | v | עזב / לעזוב | stop doing a job
 steal | v | גנב / לגנוב
 kick | v | בעט / לבעוט
 refuse | v | סירב / לסרב
-wash | v | שטף / לשטוף
+wash | v | שטף / לשטוף | not clothes
 cook | v | בישל / לבשל
 add | v | הוסיף / להוסיף
 consider | v | שקל / לשקול
 build | v | בנה / לבנות
-lose | v | איבד / לאבד
-fly | v | טס / לטוס
+lose | v | איבד / לאבד | no longer have
+fly | v | טס / לטוס | by plane
 smell | v | הריח / להריח
 forgive | v | סלח / לסלוח
 decide | v | החליט / להחליט
@@ -420,7 +420,7 @@ allow | v | הרשה / להרשות
 vote | v | הצביע / להצביע (בבחירות)
 copy | v | העתיק / להעתיק
 lock | v | נעל / לנעול
-raise | v | הרים / להרים
+raise | v | הרים / להרים | lift
 lift | v | הרים / להרים
 hire | v | שכר / לשכור (עובד)
 rent | v | שכר / לשכור (דירה)
@@ -455,7 +455,7 @@ lead | v | הוביל / להוביל
 join | v | הצטרף / להצטרף
 sell | v | מכר / למכור
 handle | v | טיפל / לטפל
-treat | v | טיפל / לטפל
+treat | v | טיפל / לטפל | give medical care
 take care of | v | טיפל / לטפל
 arrest | v | עצר / לעצור (משטרה)
 escape | v | ברח / לברוח
@@ -472,7 +472,7 @@ guard | v | שמר / לשמור (להגן)
 protect | v | הגן / להגן
 study | v | למד / ללמוד
 practice | v | התאמן / להתאמן
-train | v | התאמן / להתאמן
+train | v | התאמן / להתאמן | practice a skill
 ride | v | רכב / לרכוב
 climb | v | טיפס / לטפס
 swim | v | שחה / לשחות
@@ -732,7 +732,7 @@ noise | n | רעש
 # ---------- Nouns: home and things ----------
 house | n | בית
 home | n | בית
-room | n | חדר
+room | n | חדר | in a house
 bedroom | n | חדר שינה
 bathroom | n | חדר אמבטיה
 kitchen | n | מטבח
@@ -784,7 +784,7 @@ pencil | n | עיפרון
 book | n | ספר
 letter | n | מכתב | a message
 letter | n | אות | of the alphabet
-card | n | כרטיס (אשראי)
+card | n | כרטיס (אשראי) | to pay with
 ticket | n | כרטיס (כניסה)
 newspaper | n | עיתון
 magazine | n | מגזין
@@ -861,7 +861,7 @@ menu | n | תפריט
 place | n | מקום (אתר)
 world | n | עולם
 country | n | ארץ, מדינה
-state | n | מדינה
+state | n | מדינה | country
 city | n | עיר
 town | n | עיירה
 village | n | כפר
@@ -871,7 +871,7 @@ way | n | דרך
 school | n | בית ספר
 university | n | אוניברסיטה
 college | n | מכללה
-class | n | כיתה
+class | n | כיתה | group of students
 office | n | משרד
 shop | n | חנות
 store | n | חנות
@@ -951,7 +951,7 @@ gold | n | זהב
 silver | n | כסף (מתכת) | metal
 iron | n | ברזל
 oil | n | שמן
-gas | n | גז
+gas | n | גז | like air
 
 # ---------- Nouns: animals ----------
 animal | n | חיה
@@ -1078,7 +1078,7 @@ ray | n | קרן (אור)
 horn | n | קרן (בעל חיים)
 fund | n | קרן (כספים)
 show | n | הופעה
-party | n | מסיבה
+party | n | מסיבה | celebration
 wedding | n | חתונה
 marriage | n | נישואים
 meeting | n | פגישה
@@ -1187,7 +1187,7 @@ kiss | n | נשיקה
 hug | n | חיבוק
 sleep | n | שינה
 dream | n | חלום
-rest | n | מנוחה
+rest | n | מנוחה | time to relax
 noise | n | רעש
 silence | n | שקט
 fire | n | שריפה | a fire that burns things
@@ -1502,7 +1502,7 @@ support | n | תמיכה
 support | v | תמך / לתמוך
 spot | n | נקודה
 duty | n | חובה
-race | n | מרוץ
+race | n | מרוץ | contest
 board | n | לוח
 ghost | n | רוח רפאים
 stuck | adj | תקוע
@@ -1521,7 +1521,7 @@ camp | n | מחנה
 apart | adv | בנפרד
 earlier | adv | קודם
 double | adj | כפול
-character | n | דמות
+character | n | דמות | in a story
 opportunity | n | הזדמנות
 pressure | n | לחץ
 detail | n | פרט
@@ -3828,7 +3828,7 @@ over there | adv | שם
 over here | adv | כאן, פה
 what if | conj | מה אם
 so what | intj | אז מה
-that's all | intj | זה הכול
+that's all | intj | זה הכול, זה הכל
 that's right | intj | נכון (הסכמה)
 too much | adv | יותר מדי
 too many | adv | יותר מדי
@@ -3857,7 +3857,7 @@ it doesn't matter | intj | זֶה לֹא מְשַׁנֶּה, זה לא משנה
 in the morning | adv | בבוקר
 in the evening | adv | בערב
 at night | adv | בַּלַּיְלָה, בלילה
-after all | adv | אחרי הכול
+after all | adv | אחרי הכול, אחרי הכל
 at home | adv | בבית
 at work | adv | בעבודה
 every time | adv | בכל פעם, כל פעם
@@ -3890,3 +3890,38 @@ it's okay | intj | זה בסדר
 who cares | intj | למי אכפת
 see you soon | intj | נתראה בקרוב
 I see | intj | הבנתי | I understand
+# ---------- Second meanings of very common words ----------
+look | v | נראה / להיראות | seem
+leave | v | השאיר / להשאיר | not take with you
+lose | v | הפסיד / להפסיד | not win
+play | v | ניגן / לנגן | music
+stop | v | הפסיק / להפסיק | no longer do
+pass | v | העביר / להעביר | give
+win | v | זכה / לזכות | get a prize
+change | v | השתנה / להשתנות | become different
+treat | v | התייחס / להתייחס | behave toward someone
+raise | v | גידל / לגדל | bring up children
+meet | v | הכיר / להכיר | for the first time
+charge | v | גבה / לגבות | ask for money
+serve | v | שירת / לשרת | in the army
+keep | v | המשיך / להמשיך | not stop doing
+fly | v | עף / לעוף | like a bird
+train | v | אימן / לאמן | teach a skill
+wash | v | כיבס / לכבס | clothes
+last | v | נמשך / להימשך
+hide | v | החביא / להחביא | put out of sight
+return | v | החזיר / להחזיר | give back
+free | adj | פנוי | not busy
+glass | n | זכוכית | the material
+party | n | מפלגה | in politics
+class | n | שיעור | a lesson
+state | n | מצב | condition
+race | n | גזע | group of people
+card | n | קלף | for playing games
+line | n | קו | a long thin mark
+rest | n | שאר | what is left
+pretty | adv | די
+room | n | מקום (פנוי) | free space
+character | n | אופי | personality
+degree | n | מעלה | of temperature
+gas | n | דלק | for a car

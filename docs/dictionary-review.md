@@ -9,7 +9,7 @@ Fix a line in `packs/en-he/drills/source/words.txt` and run the build again.
 These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dicta's nikkud model, checked by a person) or choose another Hebrew word.
 
 
-## Translation not confirmed by Wiktionary (635)
+## Translation not confirmed by Wiktionary (641)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -648,6 +648,12 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 3890: who cares = לְמִי אִכְפַּת
 - line 3891: see you soon = נִתְרָאֶה בְּקָרוֹב
 - line 3892: I see = הֵבַנְתִּי
+- line 3905: charge = גָּבָה
+- line 3907: keep = הִמְשִׁיךְ
+- line 3909: train = אִמֵּן
+- line 3910: wash = כִּבֵּס
+- line 3917: class = שִׁעוּר
+- line 3923: pretty = דַּי
 
 ## Nikkud put together word by word (43)
 
@@ -744,7 +750,7 @@ Check these extra forms and spellings.
 - line 3634: allowed = מֻתָּר — other forms or spellings written by hand in words.txt: מותר, מותרת, מותרים, מותרות
 - line 3641: American = אמריקאי — other forms or spellings written by hand in words.txt: אמריקני
 
-## Adjective forms from forms.txt (166)
+## Adjective forms from forms.txt (167)
 
 Feminine and plural forms given by the owner; the masculine plurals there were added by Claude.
 
@@ -914,8 +920,9 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3809: locked = נָעוּל — forms from forms.txt
 - line 3813: convinced = מְשֻׁכְנָע — forms from forms.txt
 - line 3871: in a hurry = מְמַהֵר — forms from forms.txt
+- line 3914: free = פָּנוּי — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (1124)
+## Nikkud written by hand (nikkud.txt) (1143)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -2043,8 +2050,27 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 3890: who cares = לְמִי אִכְפַּת
 - line 3891: see you soon = נִתְרָאֶה בְּקָרוֹב
 - line 3892: I see = הֵבַנְתִּי
+- line 3894: look = נִרְאָה / לְהֵרָאוֹת (verbs.txt)
+- line 3895: leave = הִשְׁאִיר / לְהַשְׁאִיר (verbs.txt)
+- line 3896: lose = הִפְסִיד / לְהַפְסִיד (verbs.txt)
+- line 3897: play = נִגֵּן / לְנַגֵּן (verbs.txt)
+- line 3898: stop = הִפְסִיק / לְהַפְסִיק (verbs.txt)
+- line 3899: pass = לְהַעֲבִיר
+- line 3900: win = זָכָה / לִזְכּוֹת (verbs.txt)
+- line 3901: change = הִשְׁתַּנָּה / לְהִשְׁתַּנּוֹת (verbs.txt)
+- line 3902: treat = לְהִתְיַחֵס
+- line 3903: raise = גִּדֵּל / לְגַדֵּל (verbs.txt)
+- line 3904: meet = לְהַכִּיר
+- line 3905: charge = גָּבָה / לִגְבּוֹת (verbs.txt)
+- line 3906: serve = שֵׁרֵת / לְשָׁרֵת (verbs.txt)
+- line 3908: fly = עָף / לָעוּף (verbs.txt)
+- line 3909: train = אִמֵּן / לְאַמֵּן (verbs.txt)
+- line 3910: wash = כִּבֵּס / לְכַבֵּס (verbs.txt)
+- line 3911: last = נִמְשַׁךְ / לְהִמָּשֵׁךְ (verbs.txt)
+- line 3912: hide = הֶחְבִּיא / לְהַחְבִּיא (verbs.txt)
+- line 3913: return = לְהַחְזִיר
 
-## Several Hebrew spellings to choose from (46)
+## Several Hebrew spellings to choose from (49)
 
 The build picked one; check it is the right word.
 
@@ -2094,6 +2120,9 @@ The build picked one; check it is the right word.
 - line 3777: punch = נתן — chose נָתַן from several spellings (נִתַּן)
 - line 3837: get back = חזר — chose חָזַר from several spellings (חִזֵּר)
 - line 3847: kind of = די — chose דַּי from several spellings (דֵּי)
+- line 3923: pretty = די — chose דַּי from several spellings (דֵּי)
+- line 3924: room = מקום — chose מָקוֹם from several spellings (מִקּוּם)
+- line 3927: gas = דלק — chose דֶּלֶק from several spellings (דָּלָק)
 
 ## Another word with the same letters (12)
 
@@ -2154,7 +2183,7 @@ Wiktionary has these letters only as another part of speech, so the nikkud comes
 - line 3777: punch = אֶגְרוֹף — Wiktionary has it as a noun: "fist punch"
 - line 3874: take a look = מַבָּט — Wiktionary has it as a noun: "glance, look (the act of looking) gaze, look (the way someone looks at"
 
-## Extra answers with no past form (11)
+## Extra answers with no past form (13)
 
 The build found no past forms for these verbs of answers.txt, so they count only for the infinitive.
 
@@ -2169,6 +2198,8 @@ The build found no past forms for these verbs of answers.txt, so they count only
 - line 3787: leak — no past forms found for לטפטף
 - line 3787: leak — no past forms found for להדליף
 - line 3872: turn out — no past forms found for להסתבר
+- line 3908: fly — no past forms found for להתעופף
+- line 3911: last — no past forms found for לארוך
 
 ## Labels to improve (0)
 

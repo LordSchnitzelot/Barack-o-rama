@@ -53,7 +53,6 @@ butcher | butch-er
 can | can!
 carpenter | carpen-ter
 caused | kawzd
-changed | changed,
 cheated | cheeted
 cheek | cheek!
 closet | closit
@@ -137,7 +136,6 @@ heard | herd
 heated | heetid
 heir | airr
 hers | hers!
-hid | hidd!
 hook | whook
 hoped | hoapt
 hot | hott
@@ -275,7 +273,6 @@ us | us,
 van | van,
 volcano | volkaynoh
 wall | walll
-washed | wahsht
 went away | went away!
 went up | went uhp
 whatever | what ever
