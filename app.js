@@ -3,7 +3,7 @@
    lives in shell.js. */
 import { $, esc, attrs, icon, S, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
 import { t } from './strings.js';
-import { LOOKS, showLook, picture } from './looks.js';
+import { LOOKS, isLook, showLook, picture } from './looks.js';
 import * as Words from './words.js';
 import * as Backup from './backup.js';
 import { MODES } from './drills.js';
@@ -134,7 +134,7 @@ function validSettings(incoming) {
     out[k] = v;
   }
   if (MODES.includes(incoming.drillMode)) out.drillMode = incoming.drillMode; // chosen on the Drills screen
-  if (LOOKS[incoming.look]) out.look = incoming.look; // chosen by its picture
+  if (isLook(incoming.look)) out.look = incoming.look; // chosen by its picture
   return out;
 }
 $('#bimp').onclick = () => $('#bfile').click();

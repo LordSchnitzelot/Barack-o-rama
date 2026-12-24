@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { posix } from 'node:path';
-import { LOOKS, DEFAULT_LOOK, picture } from './looks.js';
+import { LOOKS, DEFAULT_LOOK, isLook, picture } from './looks.js';
 import { STRINGS } from './strings.js';
 
 const html = readFileSync('index.html', 'utf8'), names = Object.keys(LOOKS);
@@ -25,6 +25,11 @@ test('every look has a name in both languages, a picture and a status bar color'
     assert.match(picture(name), /^<svg[^>]*>.+<\/svg>$/);
     assert.match(LOOKS[name].bar, /^#[0-9A-F]{6}$/);
   }
+});
+
+test('only the names of the looks are looks (a backup file may hold anything)', () => {
+  for (const name of names) assert.ok(isLook(name));
+  for (const name of [undefined, '', 'retro', 'constructor', 0]) assert.ok(!isLook(name), String(name));
 });
 
 test('the status bar and the manifest have the colors of the default look', () => {

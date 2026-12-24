@@ -6,6 +6,8 @@
 @font-face{font-family:Caveat;src:url(../fonts/caveat-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:"Special Elite";src:url(../fonts/special-elite-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:"Gveret Levin";src:url(../fonts/gveret-levin-hebrew.woff2) format("woff2");font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+/* The dots and commas of the Hebrew handwriting: those of Caveat are too thin to see. */
+@font-face{font-family:"Gveret Levin";src:url(../fonts/special-elite-latin.woff2) format("woff2");font-display:swap;unicode-range:U+2C,U+2E,U+3A-3B}
 @font-face{font-family:"Miriam Libre";src:url(../fonts/miriam-libre-hebrew.woff2) format("woff2");font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 :root{
   --pen:#2340b0;--red:#c92c24;--green:#17705a;--mark:#e8806a;

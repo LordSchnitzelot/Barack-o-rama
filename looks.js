@@ -22,12 +22,13 @@ export const LOOKS = {
   brutal: { bar: '#B9A3FF', scene: false },
 };
 export const DEFAULT_LOOK = Object.keys(LOOKS)[0];
+export const isLook = name => Object.keys(LOOKS).includes(name);
 
 let leave = null, turn = 0;
 /* Switches the whole app to a look, at once. Returns the look that is shown: the default one when the name
    is not known (for example from a backup of a newer version). */
 export function showLook(name) {
-  const id = LOOKS[name] ? name : DEFAULT_LOOK, my = ++turn;
+  const id = isLook(name) ? name : DEFAULT_LOOK, my = ++turn;
   window.useLook(id); // in index.html, because it also runs before the page is drawn
   document.querySelector('meta[name="theme-color"]').content = LOOKS[id].bar;
   if (leave) leave();
