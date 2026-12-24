@@ -262,7 +262,7 @@ he | past | 1 | היא מצאה את המפתח{מַפְתֵּחַ}.
 he | past | 1 | שכחתי את השם{שֵׁם} שלו{שֶׁלּוֹ}.
   = I (forgot|have forgotten) (his name|what his name is|what his name was|what he is called)
 he | past | 1 | ישנתי טוב{תואר הפועל} מאוד.
-  = I slept (very|really|so|extremely|super) well / I had a (very|really) good (sleep|night of sleep)
+  = I [have] slept (very|really|so|extremely|super) well / I had a (very|really) good (sleep|night of sleep)
 he | past | 1 | הילדים צחקו{צחוק}.
   = The (children|kids|boys) (laughed|were laughing)
 he | present | 2 | אני חושב שאתה צודק.
@@ -633,7 +633,7 @@ en | present | 1 | Do you{one person} have a question{noun}?
 en | present | 1 | I do not have money.
   = אין לי כסף / לי אין כסף
 en | imperative | 1 | Let{to let} me help{to help} you{one person}.
-  = (תן|תני|תנו|תרשה|תרשי|תרשו|הרשה|הרשי|הרשו) לי לעזור (לך|לכם|לכן)
+  = (תן|תני|תנו|תרשה|תרשי|תרשו|הרשה|הרשי|הרשו) לי לעזור (לך|לכם|לכן) / (בוא|בואי|בואו) [אני] אעזור (לך|לכם)
 en | imperative | 1 | Let's{when you suggest something} go home.
   = (בוא|בואי|בואו|) (נלך|נחזור|ניסע|נזוז) הביתה
 en | future | 1 | I will take it.
@@ -881,7 +881,7 @@ en | present | 1 | You{one person} should rest{to rest}.
 en | present | 1 | The hotel is close{close (adjective)} to the beach.
   = (המלון|בית המלון) [נמצא] (קרוב|סמוך) (לחוף|לחוף הים|לים) / (המלון|בית המלון) [נמצא] ליד (החוף|חוף הים|הים)
 en | past | 1 | It was fun{fun}.
-  = (זה|) היה (כיף|מהנה)
+  = (זה|) היה (כיף|כיפי|כייפי|מהנה)
 en | present | 1 | I am not against you{one person}.
   = (אני|) לא (נגדך|נגדכם|נגדכן)
 en | present | 1 | I have a strange feeling{noun}.
@@ -913,7 +913,7 @@ en | present | 1 | He is in trouble.
 en | present | 1 | You{one person} are supposed to be at school.
   = (אתה אמור|את אמורה|אתם אמורים|אתן אמורות|אתה צריך|את צריכה|אתם צריכים|אתן צריכות) להיות (בבית הספר|בבית ספר)
 en | present | 1 | The war is over{finished}.
-  = המלחמה (נגמרה|הסתיימה|תמה)
+  = המלחמה (נגמרה|הסתיימה|תמה) / (נגמרה|הסתיימה|תמה) המלחמה
 en | present | 1 | The phone is ringing.
   = (הטלפון|הפלאפון|הנייד) מצלצל
 en | imperative | 1 | Pick a number.
@@ -923,7 +923,7 @@ en | present | 1 | I trust{to trust} you{one person}.
 en | present | 1 | He is standing behind me.
   = הוא עומד (מאחוריי|מאחורי)
 en | present | 1 | I am almost ready.
-  = (אני|) כמעט (מוכן|מוכנה)
+  = (אני|) כמעט (מוכן|מוכנה) / (אני עוד מעט|עוד מעט אני) (מוכן|מוכנה)
 en | present | 1 | I hate{to hate} to wait.
   = (אני|) (שונא|שונאת) (לחכות|להמתין)
 en | present | 1 | We are a good team.
@@ -1049,7 +1049,7 @@ en | past | 1 | I completely forgot.
 en | present | 1 | The situation is difficult.
   = המצב [הוא] קשה / הסיטואציה [היא] קשה
 en | present | 1 | My computer is broken{broken (adjective)}.
-  = המחשב שלי [הוא] (שבור|מקולקל|לא עובד|התקלקל|נשבר|הרוס|דפוק)
+  = המחשב שלי [הוא] (שבור|מקולקל|לא עובד|התקלקל|נשבר|הרוס|דפוק) / (התקלקל|נשבר|נהרס) לי המחשב
 en | present | 1 | It is dangerous.
   = (זה|) מסוכן
 en | present | 1 | It is not fair.
@@ -1167,7 +1167,7 @@ en | imperative | 1 | Get off at the next station.
 en | present | 1 | How about a coffee?
   = מה (דעתך|דעתכם|אתה אומר|את אומרת) על [כוס] קפה / מה (עם|לגבי) [כוס] קפה / (בא לך|רוצה) [כוס] קפה / אולי [כוס] קפה
 en | past | 1 | The price went up.
-  = המחיר (עלה|התייקר)
+  = המחיר (עלה|התייקר) / (עלה|התייקר) המחיר
 en | present | 1 | You{one person} look like your{one person} father.
   = (אתה נראה|את נראית) כמו (אבא שלך|אביך) / (אתם נראים|אתן נראות) כמו (אבא שלכם|אבא שלכן|אביכם) / (אתה|את) דומה (לאבא שלך|לאביך) / אתם דומים (לאבא שלכם|לאביכם) / אתן דומות לאבא שלכן
 en | future | 1 | From now on I will listen.
@@ -1893,7 +1893,7 @@ en | past | 1 | I could not sleep{to sleep}.
 en | imperative | 2 | Make sure the door is closed{adjective}.
   = (תוודא|תוודאי|תוודאו|ודא|ודאי|ודאו|תבדוק|תבדקי|תבדקו) שהדלת סגורה / (תדאג|תדאגי|תדאגו|תוודא|תוודאי|תוודאו) שהדלת תהיה סגורה
 en | present | 1 | No way!
-  = אין (מצב|סיכוי) / בשום (אופן|פנים ואופן|פנים) / לא יכול להיות / (ממש|בחיים) לא
+  = אין (מצב|סיכוי) / בשום (אופן|פנים ואופן|פנים) [לא] / לא (יכול להיות|ייתכן) / (ממש|בחיים) לא
 en | imperative | 1 | Do not look{at something} down.
   = (אל (תסתכל|תסתכלי|תסתכלו|תביט|תביטי|תביטו)|לא להסתכל|לא להביט) (למטה|מטה|כלפי מטה)
 en | present | 1 | I believe in love.
@@ -2015,7 +2015,7 @@ en | past | 1 | I got used to the noise.
 en | past | 1 | I knew{a person} your{one person} father.
   = [אני] הכרתי את (אבא שלך|אביך|האבא שלך|אבא שלכם)
 en | present | 1 | Hold on, I am coming.
-  = (רגע|רגע אחד|חכה|חכי|חכו|חכה רגע|חכי רגע|שנייה|שנייה אחת|דקה), אני (בא|באה|מגיע|מגיעה)
+  = ([רק] רגע|רגע אחד|חכה|חכי|חכו|חכה רגע|חכי רגע|שנייה|שנייה אחת|דקה), אני (בא|באה|מגיע|מגיעה)
 en | past | 1 | I never saw such a dog.
   = [אני] (אף פעם|מעולם|בחיים) לא ראיתי כלב (כזה|שכזה|כמוהו) / לא ראיתי כלב (כזה|שכזה) (אף פעם|מעולם|בחיים) / לא ראיתי (אף פעם|מעולם|בחיים) כלב (כזה|שכזה) / [אני] (אף פעם|מעולם|בחיים) לא ראיתי כזה כלב / לא ראיתי (אף פעם|מעולם|בחיים) כזה כלב / לא ראיתי כזה כלב (אף פעם|מעולם|בחיים)
 en | imperative | 1 | Do not laugh{to laugh} at me.
@@ -2175,7 +2175,7 @@ en | present | 1 | He has a lot of power.
 en | past | 1 | They got married in the summer.
   = (הם|הן|) (התחתנו|נישאו) בקיץ / בקיץ (הם|הן|) (התחתנו|נישאו)
 en | past | 1 | The break{noun} is over{finished}.
-  = ההפסקה (נגמרה|הסתיימה|תמה)
+  = ההפסקה (נגמרה|הסתיימה|תמה) / (נגמרה|הסתיימה) ההפסקה
 en | present | 1 | You{one person} can't save{rescue} everyone.
   = (אתה לא יכול|את לא יכולה|אתה לא מסוגל|את לא מסוגלת|אתם לא יכולים|אי אפשר|לא ניתן) להציל את כולם / (אתה לא תוכל|את לא תוכלי|אתם לא תוכלו|לא תוכל|לא תוכלי|לא תוכלו) להציל את כולם
 en | present | 1 | It is a long walk{noun}.
@@ -2669,7 +2669,7 @@ en | present | 1 | Can I take a look?
 en | present | 1 | What else do you{one person} want?
   = מה עוד (אתה רוצה|את רוצה|אתם רוצים|אתן רוצות) / מה (אתה רוצה|את רוצה|אתם רוצים|אתן רוצות) (עוד|חוץ מזה) / איזה דבר נוסף (אתה רוצה|את רוצה)
 en | present | 1 | There are so many people{noun} here.
-  = (יש|ישנם) (פה|כאן) כל כך הרבה אנשים / (יש|ישנם) כל כך הרבה אנשים (פה|כאן) / (פה|כאן) יש כל כך הרבה אנשים / כל כך הרבה אנשים (פה|כאן)
+  = (יש|ישנם) (פה|כאן) (כל כך הרבה|המון) אנשים / (יש|ישנם) (כל כך הרבה|המון) אנשים (פה|כאן) / (פה|כאן) יש (כל כך הרבה|המון) אנשים / (כל כך הרבה|המון) אנשים (פה|כאן)
 en | past | 1 | I kept{not give away} a copy{noun} of the letter{a message}.
   = [אני] (שמרתי|השארתי) (עותק|העתק) (של המכתב|מהמכתב|מן המכתב)
 en | present | 1 | I want something else.
@@ -2783,7 +2783,7 @@ en | present | 1 | He wants to rule{to rule} the world.
 en | past | 1 | The search{noun} went on all night.
   = (החיפוש (נמשך|המשיך|ארך)|החיפושים (נמשכו|המשיכו|ארכו)) (כל הלילה|במשך כל הלילה|לאורך כל הלילה|לילה שלם)
 en | past | 1 | The sun came out.
-  = השמש (יצאה|זרחה|הופיעה|הגיחה|עלתה)
+  = השמש (יצאה|זרחה|הופיעה|הגיחה|עלתה) / (יצאה|זרחה) השמש
 en | present | 2 | Who cares what they think?
   = למי (אכפת|משנה|חשוב) (מה (הם חושבים|הן חושבות)|ממה (שהם חושבים|שהן חושבות)) / את מי (מעניין|זה מעניין) מה (הם חושבים|הן חושבות)
 en | present | 1 | The door is locked{adjective}.

@@ -21,6 +21,7 @@ import { plainAnswer, checkSentenceAnswer, checkWordAnswer, stripLabel } from '.
 import { findMistakes } from '../mistakes.js';
 import { toDrillsData } from '../drill-data.js';
 import { t as uiText } from '../strings.js';
+import { FIXED_AFTER } from '../weak-spots.js';
 import pack from '../packs/en-he/pack.js';
 
 const require = createRequire(import.meta.url);
@@ -254,6 +255,10 @@ async function main() {
     const r = indexedDB.open('speaking-app');
     r.onsuccess = () => { const q = r.result.transaction(name).objectStore(name).getAll(); q.onsuccess = () => { r.result.close(); ok(q.result); }; };
   }), store);
+  const keep = (store, record) => page.evaluate(([name, value]) => new Promise(ok => {
+    const r = indexedDB.open('speaking-app');
+    r.onsuccess = () => { const t = r.result.transaction(name, 'readwrite'); t.objectStore(name).put(value); t.oncomplete = () => { r.result.close(); ok(); }; };
+  }), [store, record]);
   const text = sel => page.textContent(sel);
   /* The drill on screen: { kind: 'new', 'word' or 'sentence', lang, text }, or null on the last card. */
   const drill = async () => {
@@ -433,7 +438,15 @@ async function main() {
   check('Drills: the AI was never asked', aiCalls.length === callsBefore, `${sessions} sessions`);
   check('Drills: the drill count is saved', (await saved('meta')).some(m => m.id === 'drills' && m.value > 0));
   check('Drills: the sentences asked are saved, so other ones come first next time', (await saved('meta')).some(m => m.id === 'asked' && Object.keys(m.value).length > 0));
-  await page.click('#back');
+  /* Three right answers in a row with the same grammar close a weak spot, and that may have happened
+     above. Then it is not shown any more; it is opened again for the checks that follow. */
+  const spot = (await saved('notes')).find(n => n.grammar === spoiled.kind);
+  if (spot.right >= FIXED_AFTER) {
+    await page.click('#back'); await page.click('#wb'); await page.waitForSelector('#wl[open]');
+    check('My words: grammar that was practiced enough is not shown any more', !(await text('#wl')).includes(uiText('grammar.' + spoiled.kind)));
+    await keep('notes', { ...spot, right: 0 });
+    await page.click('#wl .close');
+  } else await page.click('#back');
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const mine = await text('#wl');
   check('My words: Drills fill the score dots', mine.includes('●'));
