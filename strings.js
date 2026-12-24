@@ -19,9 +19,7 @@ export const STRINGS = {
     'lang.ar': 'Arabic',
 
     'app.title': 'Speaking',
-    'app.talk': 'Talk',
     'app.back': 'Back to home',
-    'app.backArrow': '←',
     'app.words': 'My words ({n})',
     'app.settings': 'Settings',
 
@@ -33,7 +31,7 @@ export const STRINGS = {
     'home.drillsDesc': 'Spoken practice of words and sentences, both ways. New words every session.',
 
     'common.close': 'Close',
-    'common.hear': '▶ Hear it',
+    'common.hear': 'Hear it',
     'common.noMic': 'This browser has no speech recognition. Use Chrome or Edge.',
     'common.notCaught': "Didn't catch that. Try again.",
     'common.needKey': 'Add your API key in Settings first.',
@@ -65,6 +63,11 @@ export const STRINGS = {
     'talk.nowSay': 'Now say it in the conversation.',
     'talk.summarizing': 'Writing your summary…',
     'talk.ended': 'Session ended.',
+
+    'look.tides': 'Two tides',
+    'look.scrapbook': 'Scrapbook',
+    'look.aurora': 'Aurora glass',
+    'look.brutal': 'Neo\u00ADbrutalism',
 
     'speed.slow': 'Slow',
     'speed.easy': 'Easy',
@@ -162,11 +165,11 @@ export const STRINGS = {
     'drills.repeat': 'Repeat',
     'drills.knowIt': 'I already know this word',
     'drills.check': ' · quick check',
-    'drills.good': '✓ Good',
+    'drills.good': 'Good',
     'drills.heard': 'I heard: {t}. Try again, or go on.',
     'drills.answer': 'Tap to answer',
     'drills.iHeard': 'I heard:',
-    'drills.right': '✓ Right',
+    'drills.right': 'Right',
     'drills.wrong': 'Not quite',
     'drills.unsure': 'That is not the answer I have',
     'drills.sayOther': 'Say it another way, or see the answer.',
@@ -207,6 +210,7 @@ export const STRINGS = {
     'grammar.comparison': 'comparing (better, the best)',
 
     'set.title': 'Settings',
+    'set.look': 'Look',
     'set.learning': 'Learning',
     'set.uiLang': 'Interface language',
     'set.languages': 'Languages',
@@ -236,7 +240,7 @@ export const STRINGS = {
     'set.voiceUK': 'British',
     'set.woman': 'woman',
     'set.man': 'man',
-    'set.tryVoice': '▶ Try this voice',
+    'set.tryVoice': 'Try this voice',
     'set.ai': 'AI',
     'set.provider': 'AI provider',
     'set.groqFree': 'Groq (free)',
@@ -274,9 +278,7 @@ export const STRINGS = {
     'lang.ar': 'ערבית',
 
     'app.title': 'מדברים',
-    'app.talk': 'דיבור',
     'app.back': 'חזרה למסך הבית',
-    'app.backArrow': '→',
     'app.words': 'המילים שלי ({n})',
     'app.settings': 'הגדרות',
 
@@ -288,7 +290,7 @@ export const STRINGS = {
     'home.drillsDesc': 'תרגול בעל פה של מילים ומשפטים, בשני הכיוונים. מילים חדשות בכל סבב.',
 
     'common.close': 'סגירה',
-    'common.hear': '▶ השמעה',
+    'common.hear': 'השמעה',
     'common.noMic': 'בדפדפן הזה אין זיהוי דיבור. נסו Chrome או Edge.',
     'common.notCaught': 'לא שמעתי. נסו שוב.',
     'common.needKey': 'קודם צריך להוסיף מפתח API בהגדרות.',
@@ -320,6 +322,11 @@ export const STRINGS = {
     'talk.nowSay': 'עכשיו אמרו את זה בשיחה.',
     'talk.summarizing': 'כותבים את הסיכום…',
     'talk.ended': 'השיחה הסתיימה.',
+
+    'look.tides': 'שני גלים',
+    'look.scrapbook': 'מחברת',
+    'look.aurora': 'זוהר צפוני',
+    'look.brutal': 'נאו-ברוטליזם',
 
     'speed.slow': 'איטי',
     'speed.easy': 'נוח',
@@ -417,11 +424,11 @@ export const STRINGS = {
     'drills.repeat': 'חזרו בקול',
     'drills.knowIt': 'המילה הזאת כבר מוכרת לי',
     'drills.check': ' · בדיקה מהירה',
-    'drills.good': '✓ יפה',
+    'drills.good': 'יפה',
     'drills.heard': 'שמעתי: {t}. נסו שוב, או המשיכו.',
     'drills.answer': 'הקישו וענו',
     'drills.iHeard': 'שמעתי:',
-    'drills.right': '✓ נכון',
+    'drills.right': 'נכון',
     'drills.wrong': 'לא בדיוק',
     'drills.unsure': 'זאת לא התשובה שיש לי',
     'drills.sayOther': 'אמרו את זה בדרך אחרת, או הציגו את התשובה.',
@@ -462,6 +469,7 @@ export const STRINGS = {
     'grammar.comparison': 'השוואה (better, the best)',
 
     'set.title': 'הגדרות',
+    'set.look': 'עיצוב',
     'set.learning': 'למידה',
     'set.uiLang': 'שפת הממשק',
     'set.languages': 'שפות',
@@ -491,7 +499,7 @@ export const STRINGS = {
     'set.voiceUK': 'בריטי',
     'set.woman': 'אישה',
     'set.man': 'גבר',
-    'set.tryVoice': '▶ להשמיע את הקול',
+    'set.tryVoice': 'להשמיע את הקול',
     'set.ai': 'AI',
     'set.provider': 'ספק ה-AI',
     'set.groqFree': 'Groq (חינם)',

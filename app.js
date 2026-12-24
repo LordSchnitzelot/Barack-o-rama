@@ -1,8 +1,9 @@
 /* The app's entry: the home screen with its three modes (spec 4), Settings (spec 9) and My words.
    The screens live in talk.js (Chat and Guide) and drill-screen.js (Drills); what they share
    lives in shell.js. */
-import { $, esc, attrs, S, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
+import { $, esc, attrs, icon, S, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
 import { t } from './strings.js';
+import { LOOKS, showLook, picture } from './looks.js';
 import * as Words from './words.js';
 import * as Backup from './backup.js';
 import { MODES } from './drills.js';
@@ -13,8 +14,13 @@ import { openDrills, closeDrills, relabelDrills } from './drill-screen.js';
 speech.load();
 
 /* ---------- Moving between screens ---------- */
-const TITLES = { home: 'app.title', talk: 'app.talk', drills: 'drills.title' };
-function show(view) { document.body.dataset.view = view; $('#title').textContent = t(TITLES[view]); }
+const TITLES = { home: 'app.title', drills: 'drills.title' }; // the conversation screen names itself Chat or Guide
+function show(view) {
+  document.body.dataset.view = view;
+  if (TITLES[view]) $('#title').textContent = t(TITLES[view]);
+  /* My words and Settings: at the end of the home screen, and at the top of the others. */
+  $(view === 'home' ? '#home' : 'header').append($('#tools'));
+}
 function goHome() { stopAudio(); closeDrills(); show('home'); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   const m = b.dataset.go;
@@ -40,7 +46,7 @@ $('#wb').onclick = async () => {
     section(t('words.notes'), '', notes.map(n => `<span ${attrs(T)}>${esc(n.note)}</span>`)) +
     `<h3>${esc(t('words.title'))}</h3>` + (list.length
     ? `<p class="note">${esc(t('words.help'))}</p>` +
-      list.map(x => `<div class="row"><span><b ${attrs(T)}>${esc(x.text)}</b><br><small ${attrs(N)}>${esc(x.meaning)}</small><br><small class="sc">${esc(t('words.understands'))} ${scoreHtml(x.understand)} · ${esc(t('words.canSay'))} ${scoreHtml(x.say)}</small></span><button class="ic" data-id="${esc(x.id)}" aria-label="${esc(t('words.hear', { w: x.text }))}">▶</button></div>`).join('')
+      list.map(x => `<div class="row"><span><b ${attrs(T)}>${esc(x.text)}</b><br><small ${attrs(N)}>${esc(x.meaning)}</small><br><small class="sc">${esc(t('words.understands'))} ${scoreHtml(x.understand)} · ${esc(t('words.canSay'))} ${scoreHtml(x.say)}</small></span><button class="ic" data-id="${esc(x.id)}" aria-label="${esc(t('words.hear', { w: x.text }))}">${icon('play')}</button></div>`).join('')
     : `<p class="note">${esc(t('words.empty'))}</p>`) +
     `<button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`;
   $('#wl').querySelectorAll('.ic').forEach(b => b.onclick = () => playWord(W.get(b.dataset.id)));
@@ -67,9 +73,14 @@ function relabel() {
   applyUiLang();
   setStatus('');
   show(document.body.dataset.view);
-  countWords(); fillVoices(); relabelTalk(); relabelDrills(); fillStats();
+  countWords(); fillVoices(); fillLooks(); relabelTalk(); relabelDrills(); fillStats();
 }
-fillVoices();
+/* The look: a picture for each one. Tapping it changes the app at once, and it is kept without Save. */
+function fillLooks() {
+  $('#lk').innerHTML = Object.keys(LOOKS).map(id => `<label><input type="radio" name="look" value="${id}"${id === S.look ? ' checked' : ''}>${picture(id)}<span>${esc(t('look.' + id))}</span></label>`).join('');
+}
+$('#lk').onchange = e => saveSettings({ look: showLook(e.target.value) });
+fillVoices(); fillLooks();
 $('#sb').onclick = () => { fill(); fillStats(); $('#set').showModal(); };
 $('#save').onclick = () => {
   const c = {};
@@ -77,10 +88,11 @@ $('#save').onclick = () => {
   c.model = c.model || S.model;
   applySettings(c); $('#set').close();
 };
-/* Saves changed settings and updates what depends on them: the interface language and the voice. */
+/* Saves changed settings and updates what depends on them: the look, the interface language and the voice. */
 function applySettings(c) {
-  const relang = c.ui && c.ui !== S.ui;
+  const relang = c.ui && c.ui !== S.ui, relook = c.look && c.look !== S.look;
   saveSettings(c);
+  if (relook) { showLook(S.look); fillLooks(); }
   if (relang) relabel();
   fill(); speech.load();
 }
@@ -121,6 +133,7 @@ function validSettings(incoming) {
     out[k] = v;
   }
   if (MODES.includes(incoming.drillMode)) out.drillMode = incoming.drillMode; // chosen on the Drills screen
+  if (LOOKS[incoming.look]) out.look = incoming.look; // chosen by its picture
   return out;
 }
 $('#bimp').onclick = () => $('#bfile').click();

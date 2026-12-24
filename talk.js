@@ -7,7 +7,7 @@ import { phrasesInText, wordsInPhrase, wordsToTap, wordIn, spokenWord, notKnown 
 import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
-import { pack, $, esc, attrs, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
+import { pack, $, esc, attrs, icon, label, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
 
 let mode = 'chat', msgs = [], rec = null, liveEl = null;
 /* What happened this session, for the summary: words saved, and what the learner said. */
@@ -25,25 +25,26 @@ export function openTalk(m) {
   mode = m; msgs = []; session = { flagged: new Map(), turns: 0 }; talkId++;
   stopAudio();
   document.body.dataset.mode = m;
-  modeLabel(); showEmpty();
+  title(); showEmpty();
   ui();
 }
-const modeLabel = () => { $('#mode').textContent = t(mode === 'guide' ? 'talk.guide' : 'talk.chat'); };
+const title = () => { $('#title').textContent = t(mode === 'guide' ? 'talk.guide' : 'talk.chat'); };
 function showEmpty() {
-  $('#chat').innerHTML = `<div class="empty" id="empty"><p>${esc(t(mode === 'guide' ? 'talk.guideIntro' : 'talk.chatIntro'))}</p><p>${esc(t('talk.orStart'))}</p><button class="pill" id="go">${esc(t('talk.start'))}</button></div>`;
+  $('#chat').innerHTML = `<div class="empty" id="empty"><p>${esc(t(mode === 'guide' ? 'talk.guideIntro' : 'talk.chatIntro'))}</p><p>${esc(t('talk.orStart'))}</p><button class="main" id="go">${esc(t('talk.start'))}</button></div>`;
   $('#go').onclick = start;
 }
 const isOpen = () => document.body.dataset.view === 'talk';
 /* After the interface language changes: the texts that are not part of the conversation. */
 export function relabelTalk() {
   if (!session) return;
-  modeLabel();
+  if (isOpen()) title();
   if ($('#empty')) showEmpty();
   ui();
 }
 
 /* ---------- Rendering ---------- */
-function add(el) { const e = $('#empty'); if (e) e.remove(); $('#chat').appendChild(el); $('#chat').scrollTop = 1e9; return el; }
+const toEnd = () => { $('#chat').scrollTop = 1e9; };
+function add(el) { const e = $('#empty'); if (e) e.remove(); $('#chat').appendChild(el); toEnd(); return el; }
 function addUser(text, live) { const d = document.createElement('div'); d.className = 'msg user' + (live ? ' live' : ''); d.dir = 'auto'; d.lang = T.code; d.textContent = text; return add(d); }
 function wrap(text, words) {
   return markWords(text, words).map(p => p.word
@@ -54,8 +55,8 @@ function addTutor(sentences) {
   const box = document.createElement('div'); box.className = 'msg tutor';
   sentences.forEach(s => {
     const d = document.createElement('div'); d.className = 'sent' + (s.fix ? ' fix' : ''); d.dataset.target = s.target; d.dataset.native = s.native;
-    d.innerHTML = `<div class="line en ${S.en}" ${attrs(T)}><span class="t">${wrap(s.target, s.words)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.replay'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div>` +
-      (s.native ? `<div class="line he ${S.he}" ${attrs(N)}><span class="t">${esc(s.native)}</span><button class="ic" data-a="native" aria-label="${esc(t('talk.playNative'))}">▶</button></div>` : '');
+    d.innerHTML = `<div class="line en ${S.en}" ${attrs(T)}><span class="t">${wrap(s.target, s.words)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.replay'))}">${icon('play')}</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button></div>` +
+      (s.native ? `<div class="line he ${S.he}" ${attrs(N)}><span class="t">${esc(s.native)}</span><button class="ic" data-a="native" aria-label="${esc(t('talk.playNative'))}">${icon('play')}</button></div>` : '');
     box.appendChild(d);
   });
   add(box);
@@ -83,12 +84,12 @@ async function profile() {
   return { level: S.level, words: byNewest().reverse().map(r => ({ w: r.text, m: r.meaning })), weakSpots: (await weakSpots()).map(n => n.note) };
 }
 function ui() {
-  const m = rec && rec.mode;
-  $('#mic').className = m === 'talk' ? 'rec' : '';
-  const busy = isBusy();
-  $('#mic').textContent = t(m === 'talk' ? 'talk.send' : busy ? 'talk.thinking' : 'talk.talk');
-  $('#say').className = 'pill' + (m === 'say' ? ' rec' : '');
-  $('#say').textContent = t(m === 'say' ? 'talk.sayDone' : 'talk.say');
+  const m = rec && rec.mode, busy = isBusy();
+  document.body.dataset.mic = m === 'talk' ? 'rec' : m === 'say' ? 'say' : busy ? 'busy' : '';
+  $('#mic').classList.toggle('rec', m === 'talk');
+  label($('#mic'), t(m === 'talk' ? 'talk.send' : busy ? 'talk.thinking' : 'talk.talk'));
+  $('#say').classList.toggle('rec', m === 'say');
+  label($('#say'), t(m === 'say' ? 'talk.sayDone' : 'talk.say'));
   $('#mic').disabled = busy || m === 'say';
   $('#say').disabled = busy || m === 'talk';
   $('#end').disabled = busy || !!m;
@@ -102,10 +103,21 @@ async function run(task, id = talkId) {
   catch (e) { if (id === talkId) { toast(e.message); setStatus(t('talk.stopped', { e: e.message })); } }
   working.splice(working.indexOf(id), 1); ui();
 }
+/* Three dots while the tutor thinks. The Start card steps aside for them, and comes back after a problem. */
+function thinking() {
+  const card = $('#empty'), dots = document.createElement('div');
+  dots.className = 'msg wait'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = '<i></i><i></i><i></i>';
+  if (card) card.hidden = true;
+  $('#chat').appendChild(dots); toEnd();
+  return () => { dots.remove(); if (card) card.hidden = false; };
+}
 /* Sends the conversation to the tutor, then shows and speaks its reply. */
 async function askTutor(id) {
   setStatus(t('talk.asking', { ai: ai.name() })); const t0 = Date.now();
-  const text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), withReminder(recentMessages(pack, msgs), S));
+  const done = thinking();
+  let text;
+  try { text = await ai.complete(tutorPrompt(pack, await profile(), S, mode), withReminder(recentMessages(pack, msgs), S)); }
+  finally { done(); }
   if (id !== talkId) return; // the session ended while the tutor was answering
   const said = learnerSaid(msgs.slice(-1));
   const reply = checkFix(pack, parseReply(pack, text), said[0], (words, part) => hasText({ hearing: pack.drills.hearing }, T.code, words, part));
@@ -135,20 +147,20 @@ function toggle(kind) {
   stopAudio();
   if (kind === 'talk') liveEl = addUser('…', true);
   else {
-    liveEl = document.createElement('div'); liveEl.className = 'msg say';
+    liveEl = document.createElement('div'); liveEl.className = 'msg say live';
     liveEl.innerHTML = `<p class="note">${esc(t('talk.sayPrompt', { done: t('talk.sayDone') }))}</p><p class="he-live" ${attrs(N)}>…</p>`;
     add(liveEl);
   }
   const id = talkId;
   try {
     rec = listen(kind === 'say' ? N : T, {
-      onText: text => { (liveEl.querySelector('.he-live') || liveEl).textContent = text || '…'; $('#chat').scrollTop = 1e9; },
+      onText: text => { (liveEl.querySelector('.he-live') || liveEl).textContent = text || '…'; toEnd(); },
       onError: toast,
       onEnd: heard => { rec = null; if (id !== talkId) return; run(() => kind === 'say' ? sayFlow(heard, id) : talkFlow(heard, id)); },
     });
     rec.mode = kind;
   } catch (e) { rec = null; liveEl.remove(); toast(e.message); }
-  ui();
+  ui(); toEnd();
 }
 async function talkFlow(text, id) {
   if (!text) return liveEl.remove();
@@ -161,6 +173,7 @@ async function talkFlow(text, id) {
 async function sayFlow(he, id) {
   const c = liveEl;
   if (!he) return c.remove();
+  c.classList.remove('live');
   c.querySelector('.note').textContent = t('talk.finding');
   let en;
   try { en = parsePhrase(await ai.complete(howDoISayPrompt(pack), [{ role: 'user', content: he }])); }
@@ -172,8 +185,8 @@ async function sayFlow(he, id) {
   /* An answer that is one word on its own may need a respelling for the voice. */
   const say = spokenWord(en, link(en, he));
   const note = found.length ? t('talk.savedList', { list: found.map(e => e.text).join(', ') }) : t('talk.nothingSaved');
-  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">▶</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">🐢</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
-  $('#chat').scrollTop = 1e9; play(say, 'target');
+  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-target="${esc(en)}" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">${icon('play')}</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
+  toEnd(); play(say, 'target');
 }
 /* Starting a session (spec 5.3): the tutor opens, using the learner profile. */
 function start() {
