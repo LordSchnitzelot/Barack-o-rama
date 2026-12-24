@@ -143,6 +143,8 @@ body:not([data-view=home]) #st{padding-inline-start:calc(var(--side) + var(--in)
 .say:not(.live){animation:stick .4s steps(5)}
 .say .note{color:var(--ink);font-size:15px}
 .say .he-live{color:var(--pen);font-size:27px;line-height:1.3}
+/* A new word is written, from the side where its language begins. */
+.heard{animation:write .2s steps(4) backwards}[lang=he]>.heard{animation-name:write-rtl}
 .say .sent .big{font-size:21px}
 .plane{position:absolute;width:112px;height:92px;background:var(--plane) no-repeat;animation:fly .46s steps(8) both}
 @keyframes fly{0%{translate:330px -230px;rotate:-200deg;scale:.7}50%{translate:120px -20px;rotate:-168deg;scale:1}100%{translate:0 0;rotate:-192deg;scale:1.1}}
@@ -204,7 +206,9 @@ button.mic{gap:11px}
 .verdict.maybe{font-size:29px;color:var(--red)}
 #dv{justify-content:center}#dv.ok{color:var(--green)}#dv.maybe{font:400 16px/1.35 var(--font);color:var(--ink);rotate:none;text-align:center}
 #dv .i{width:34px;height:28px}
-@keyframes write{0%{clip-path:inset(-30% 100% -30% -5%)}}
+[dir=rtl] :is(.verdict.bad,.verdict.maybe){animation-name:write-rtl}
+@keyframes write{0%{clip-path:inset(-30% 105% -30% -5%)}100%{clip-path:inset(-30% -8% -30% -5%)}}
+@keyframes write-rtl{0%{clip-path:inset(-30% -5% -30% 105%)}100%{clip-path:inset(-30% -5% -30% -8%)}}
 #dres .note{color:var(--ink);text-align:start}#dres :is(.note,.line){padding-inline-start:var(--in)}
 .do .ends{padding-inline-start:var(--in)}#dlow{padding-inline-start:4px!important}
 /* "Right", in the teacher's green pen. */

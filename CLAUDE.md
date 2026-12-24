@@ -46,6 +46,9 @@
   screens: it follows what happens through attributes on `<body>` such as `data-mic` (the list is in `looks.js`).
 - The owner's wishes for the looks: no pencil in Scrapbook; the lights of Aurora are slow and soft and never
   flicker, also while someone speaks; no retro-futurism.
+- The learner's words come in one by one while they speak, each look in its own way (`showHeard` in `shell.js`,
+  `.heard` in `looks/<look>.css`). The tutor's words do not light up while they are read aloud: Phonon does not
+  tell when each word starts, so it would be a guess (the owner asked for the learner's words only).
 - In the style files: no rule inside another rule (older iPhones drop it), `button.mic` for the microphone button
   (its icon has the class `mic` too), `[lang=he]` for Hebrew content (`:lang(he)` is also true for the Hebrew
   interface), and `:where()` when a group of selectors has an id in it, or it wins over the rules after it.

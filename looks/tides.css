@@ -106,11 +106,15 @@ h1{letter-spacing:-.035em;font-size:28px}
 .wait i{display:none}
 .wait::before{content:"";position:absolute;inset:14px -40px 14px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='26' fill='none'%3E%3Cpath d='M-20 13q10 15 20 0t20 0 20 0 20 0' stroke='%232A3FE5' stroke-width='4'/%3E%3C/svg%3E") repeat-x;animation:drift 1s linear infinite}
 @keyframes drift{to{transform:translateX(-40px)}}
-/* While the learner speaks, their words are written large on their sea. */
-#chat .live{margin-top:auto;position:relative;z-index:3;align-self:stretch;max-width:none;background:none;border-radius:0;padding:26px 8px 6px;overflow-wrap:break-word}
+/* While the learner speaks, their words are written large on their sea. Above them there is water for one more line:
+   when a new line begins, the words move up at once and the sea follows. */
+#chat .live{margin-top:auto;position:relative;z-index:3;align-self:stretch;max-width:none;background:none;border-radius:0;padding:60px 8px 6px;overflow-wrap:break-word}
 .user.live{color:#fff;font:800 clamp(28px,8.8vw,36px)/1.1 var(--head);letter-spacing:-.03em}
 .say.live{color:var(--ink)}.say.live .note{color:inherit}
 .say.live .he-live{font-size:clamp(32px,10vw,40px);line-height:1.18;font-weight:600}
+/* A new word comes up out of the water. */
+.heard{animation:surf .42s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes surf{from{opacity:0;transform:translateY(26px) rotate(5deg)}}
 /* "How do I say it?": what was said on the orange, and how to say it on the blue. */
 .say:not(.live){border-radius:26px;overflow:hidden;background:var(--sand);gap:0;width:min(86%,440px)}
 .say:not(.live) .he-live{padding:13px 18px 16px;font-weight:600}

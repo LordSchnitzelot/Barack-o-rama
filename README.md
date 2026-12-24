@@ -46,7 +46,7 @@ so GitHub Pages serves it as is.
 Run all the automated tests with `node --test`.
 
 `node tools/browser-check.mjs` clicks through the whole app in a real browser, with a pretend AI,
-microphone and voice, and checks about 85 things, also without internet. `--look scrapbook` (or `aurora`,
+microphone and voice, and checks about 90 things, also without internet. `--look scrapbook` (or `aurora`,
 `brutal`) does the same in another look, and `--shots` saves screenshots in `tools/shots/`. It needs
 Playwright with Chromium, so it is a tool for whoever works on the code.
 

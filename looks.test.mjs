@@ -50,6 +50,13 @@ test('every look opens offline: its style file, scene and fonts are saved', () =
   for (const dir of ['looks', 'fonts']) for (const f of readdirSync(dir)) if (/\.(css|js|woff2)$/.test(f)) assert.ok(used.has(`${dir}/${f}`), `${dir}/${f} is used by no look`);
 });
 
+test('in every look, a new word that the learner says comes in with an effect', () => {
+  for (const name of names) {
+    const effect = css(name).match(/\.heard\{animation:([\w-]+) [^}]*backwards\}/);
+    assert.ok(effect && css(name).includes(`@keyframes ${effect[1]}{`), name);
+  }
+});
+
 test('the license of every font is in the project', () => {
   const text = readFileSync('fonts/LICENSES.txt', 'utf8');
   for (const name of names) for (const m of css(name).matchAll(/@font-face\s*{[^}]*font-family:\s*["']?([^;"'}]+)/g)) assert.ok(text.includes(m[1].trim() + ': '), m[1]);

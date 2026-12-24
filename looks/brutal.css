@@ -96,6 +96,9 @@ body:not([data-view=home]) #st{padding-top:6px;color:var(--k)}body[data-view=tal
 .user.live::after,.say.live .he-live::after{content:"";display:inline-block;width:11px;height:19px;margin-inline-start:5px;vertical-align:-2px;background:var(--hot);animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 @keyframes hit{from{transform:scale(1.5) rotate(5deg)}60%{transform:scale(.95)}}
+/* A new word is stamped on: for a moment it is a black block. */
+.heard{animation:stamp .42s steps(1) backwards}
+@keyframes stamp{0%{opacity:0}1%{opacity:1;transform:translateY(-4px) rotate(-5deg);background:var(--k);color:var(--lime);box-shadow:3px 0 0 var(--k),-3px 0 0 var(--k)}22%{transform:none}}
 .wait{border:var(--edge);background:var(--lil);box-shadow:5px 5px 0 var(--k);padding:26px 14px 12px}
 .wait i{width:18px;height:18px;border-radius:0;animation:hop .8s steps(2) infinite}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-14px)}}

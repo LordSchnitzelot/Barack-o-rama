@@ -12,7 +12,7 @@ import * as A from './answers.js';
 import { addMistakes, addRight } from './weak-spots.js';
 import { findMistakes } from './mistakes.js';
 import { listen, canListen } from './services.js';
-import { pack, langOf, $, esc, attrs, icon, label, micButton, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
+import { pack, langOf, $, esc, attrs, icon, label, showHeard, micButton, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
 import { t, langName } from './strings.js';
 import * as store from './store.js';
 
@@ -214,7 +214,7 @@ function record(lang, done) {
   try {
     rec = listen(lang, {
       once: drill.type === 'word',
-      onText: text => { if (live) { live.textContent = text; $('#dsaid').hidden = !text; } },
+      onText: text => { if (live) { showHeard(live, text); $('#dsaid').hidden = !text; } },
       onError: toast,
       onEnd: heard => { stopped(); if (heard) done(heard); },
     });

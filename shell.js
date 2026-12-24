@@ -47,6 +47,25 @@ export const icon = k => `<i class="i ${k}"></i>`;
 /* A microphone button. Its text is changed with label(), so the drawing in it stays. */
 export const micButton = (id, text, cls = '') => `<button class="mic ${cls}" id="${id}"><span class="knob">${icon('mic')}<i class="vu"></i></span><span class="lb">${esc(text)}</span></button>`;
 export const label = (button, text) => { button.querySelector('.lb').textContent = text; };
+/* What the learner says, while the microphone listens. The browser sends the whole text again and again, each time
+   with a few more words, and it may correct the ones before. So every word has its own element: a new word comes in
+   with the effect of the look (.heard in looks/<look>.css), and the words that were already there stay still. */
+let lastIn = 0; // when the newest word comes in
+export function showHeard(el, text, empty = '') {
+  const words = text.split(/\s+/).filter(Boolean), shown = el.children, now = performance.now();
+  if (!words.length || !shown.length) el.textContent = words.length ? '' : empty;
+  while (shown.length > words.length) { el.lastChild.remove(); el.lastChild.remove(); } // a word, and the space before it
+  words.forEach((word, i) => {
+    if (shown[i]) { if (shown[i].textContent !== word) shown[i].textContent = word; return; }
+    const w = document.createElement('span');
+    w.className = 'heard'; w.textContent = word;
+    /* Words that are heard together come in one after the other, but never more than half a second late. */
+    lastIn = Math.min(Math.max(now, lastIn + 70), now + 500);
+    w.style.animationDelay = Math.round(lastIn - now) + 'ms';
+    w.onanimationend = () => w.removeAttribute('class'); // or it would come in again when the look changes
+    el.append(...(i ? [' ', w] : [w]));
+  });
+}
 
 export const setStatus = text => { const el = $('#st'); if (el) el.textContent = text; };
 /* A short message over the screen: red for problems, green with good: true.

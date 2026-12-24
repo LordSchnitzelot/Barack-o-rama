@@ -165,6 +165,8 @@ async function main() {
     window.__phrases = null; // a list: a browser that stops by itself after every phrase, as on Android
     class FakeRecognition {
       start() {
+        /* For hear(), below: a part of a sentence that is not finished yet. */
+        window.__hear = said => this.onresult({ results: [Object.assign([{ transcript: said }], { isFinal: false })] });
         if (window.__micError) return void setTimeout(() => { this.onerror({ error: window.__micError }); this.onend(); }, 20);
         const phrases = window.__phrases, said = phrases ? phrases.shift() : window.__say;
         this.timer = setTimeout(() => {
@@ -236,6 +238,27 @@ async function main() {
       return out;
     })).map(x => name + ': ' + x));
     if (SHOTS) { await mkdir(join(ROOT, 'tools/shots', LOOK), { recursive: true }); await page.screenshot({ path: join(ROOT, 'tools/shots', LOOK, name + '.png') }); }
+  };
+  /* Speaks a few words at a time, as a phone hears them. parts: [what was heard so far, the words that are new in it].
+     A new word comes in with the effect of the look, after the one before it. The words that were there stay still,
+     also when one of them is corrected. Returns what went wrong. */
+  const hear = async (button, box, parts) => {
+    const wrong = [];
+    await page.evaluate(() => { window.__say = undefined; window.__words = []; });
+    await page.click(button);
+    for (const [said, fresh] of parts) {
+      const is = await page.evaluate(([said, box]) => {
+        window.__hear(said);
+        const el = document.querySelector(box), words = [...el.children], now = words.filter(w => w.className === 'heard'), late = now.map(w => parseFloat(w.style.animationDelay));
+        const still = window.__words.every((w, i) => !words[i] || words[i] === w);
+        window.__words = words;
+        return { text: el.textContent, fresh: now.map(w => w.textContent).join(' '), still, moves: now.every(w => w.getAnimations().length === 1), turns: late.every((x, i) => x <= 500 && (!i || x > late[i - 1])) };
+      }, [said, box]);
+      const done = await page.waitForFunction(() => !document.querySelector('.heard'), null, { timeout: 3000 }).then(() => true, () => false);
+      if (is.text !== said || is.fresh !== fresh || !is.still || !is.moves || !is.turns || !done) wrong.push(JSON.stringify({ said, ...is, done }));
+    }
+    await page.click(button);
+    return wrong;
   };
   const speak = async (text, button) => { await page.evaluate(t => { window.__say = t; }, text); await page.click(button); await page.waitForTimeout(80); await page.click(button); };
 
@@ -313,13 +336,15 @@ async function main() {
   const tapped = async w => { await page.click(`.w[data-w="${w}"]`); await page.click('#wy'); await page.waitForTimeout(200); const said = (await page.textContent('#wd')).replace(/\s+/g, ' '); await shot('03c-' + w); await page.click('#wd .close'); return said; };
   const has = await tapped('has'), have = await tapped('have');
   check('Chat: "has" saves "he has", and "have" in "I have seen" is only a helper', /he has = יֵשׁ לוֹ/.test(has) && /Saved to My words/.test(has) && /only helps another verb/.test(have) && !/Saved/.test(have), have.slice(0, 90));
-  await speak('I goed home yesterday', '#mic');
+  const heard = await hear('#mic', '.user.live', [['I', 'I'], ['I go', 'go'], ['I goed to my', 'to my'], ['I goed', ''], ['I goed home yesterday', 'home yesterday']]);
+  check('Chat: each new word comes in with the effect of the look, and the others stay still', !heard.length, heard.join(' | '));
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
   const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));
   check('Chat: a mistake is said right first, with words to tap', fixes.length === 1 && fixes[0] === 'We say: I went home yesterday. | אומרים: הלכתי הביתה אתמול. | true | went home yesterday', fixes.join(' // '));
   await shot('03c-correction');
   check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content.startsWith('I goed home yesterday'))));
-  await speak('אני רוצה מים', '#say');
+  const heardHe = await hear('#say', '.say.live .he-live', [['אני', 'אני'], ['אני רוצה מים', 'רוצה מים']]);
+  check('Chat: the Hebrew words of How do I say it? come in the same way', !heardHe.length, heardHe.join(' | '));
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });
   check('Chat: How do I say it? shows the English phrase', (await page.textContent('.msg.say .big')) === 'I want water');
   await shot('04-howdoisay');
@@ -423,7 +448,9 @@ async function main() {
       async d => {
         const before = JSON.stringify(await saved('words')), right = rightAnswer(d);
         await shot('09-drill-word');
-        await answer('xyz');
+        const heard = await hear('#dmic', '#dheard', [['xyz', 'xyz'], ['xyz abc', 'abc']]);
+        check('Drills: the words of an answer come in the same way', !heard.length, heard.join(' | '));
+        await page.waitForSelector('#dres .verdict', { timeout: 5000 });
         await shot('10-drill-wrong');
         const card = await text('#drills .card');
         check('Drills: a wrong answer is only called wrong, and the right one stays hidden', /Not quite/.test(card) && /xyz/.test(card) && partners(d).every(w => !card.includes(w.text)), `${d.text}: ${right}`);

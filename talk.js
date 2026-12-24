@@ -7,7 +7,7 @@ import { phrasesInText, wordsInPhrase, wordsToTap, wordIn, spokenWord, notKnown 
 import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
-import { pack, $, esc, attrs, icon, label, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
+import { pack, $, esc, attrs, icon, label, showHeard, S, setStatus, toast, needKey, ai, stopAudio, play, playAll, getDict, link, meaning, flag, byNewest, openWord, weakSpots } from './shell.js';
 
 let mode = 'chat', msgs = [], rec = null, liveEl = null;
 /* What happened this session, for the summary: words saved, and what the learner said. */
@@ -154,7 +154,7 @@ function toggle(kind) {
   const id = talkId;
   try {
     rec = listen(kind === 'say' ? N : T, {
-      onText: text => { (liveEl.querySelector('.he-live') || liveEl).textContent = text || '…'; toEnd(); },
+      onText: text => { showHeard(liveEl.querySelector('.he-live') || liveEl, text, '…'); toEnd(); },
       onError: toast,
       onEnd: heard => { rec = null; if (id !== talkId) return; run(() => kind === 'say' ? sayFlow(heard, id) : talkFlow(heard, id)); },
     });
