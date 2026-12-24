@@ -155,7 +155,9 @@ order. Speech recognition can write the same words in several ways, and these co
 - short forms: "I'm" is "I am", "gonna" is "going to", אחה"צ is אחר הצהריים, אינני is אני לא;
 - digits: "3" is "three", 8:00 is "eight", ב-9 is בתשע;
 - "um" and אה, a word said twice in a row, and the whole sentence said twice;
-- a Hebrew word for "some" that everyday speech adds: ראיתי איזה סרט.
+- a Hebrew word for "some" that everyday speech adds: ראיתי איזה סרט;
+- a Hebrew question without its "you", which everyday speech leaves out: שותה יין? for "Do you drink
+  wine?".
 
 The words that sound the same, the short forms and the digits are listed in `packs/en-he/hearing.js`.
 A stored answer may be written with a short form too, so that it is shown that way: "Let's go home".

@@ -10,7 +10,7 @@
      fillers   sounds that are not part of an answer
      subjects  words that may stand before a past verb: "he went" for הָלַךְ
      asked     the words for "you", which everyday speech leaves out of a question: שותה יין? for
-               "Do you drink wine?"
+               "Do you drink wine?". The first one is in the stored answers of every such question
      articles  words ignored at the start of a one-word answer: "a dog" for כֶּלֶב
      the       the word or letter for "the": a one-word answer is asked for without it
      infinitive  the word before a verb: "to help" is the verb, not the noun "help"

@@ -2,7 +2,7 @@
    compared, word by word, with the stored right answer that is nearest to it. Each difference is a
    kind of grammar mistake (the pack's grammar table), or a word that is missing or another one.
    Plain code with no screen, tested by mistakes.test.mjs. */
-import { ear, otherLang, sentenceReadings, isQuestion, storedWays, sameWord, acceptedForms, normalize, stripLabel, onlyThe } from './answers.js';
+import { ear, otherLang, sentenceReadings, asksYou, isQuestion, storedWays, sameWord, acceptedForms, normalize, stripLabel, onlyThe } from './answers.js';
 
 /* DEFAULT: how much a difference counts when the nearest right answer is looked for: a word left out
    or added, another form of the same word ("go" for "went", "he" for "she"), and another word. */
@@ -137,13 +137,12 @@ export function findMistakes(data, pack, sentence, answer) {
   if (onlyThe(data, sentence, answer)) return { sure: true, mistakes: [{ kind: 'articles', said: '', better: '' }] };
   const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang), { E } = T, ways = storedWays(E, sentence.answers);
   let best = null;
-  const question = isQuestion(sentence);
-  for (const words of sentenceReadings(E, answer, question)) {
+  for (const words of sentenceReadings(E, answer, asksYou(E, sentence))) {
     const x = nearest(T, ways, words);
     if (!best || x.cost < best.cost) best = x;
   }
   if (!best) return nothing;
-  const tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || 'present';
+  const question = isQuestion(sentence), tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || 'present';
   const wanted = best.pairs.map(p => p[1]).filter(Boolean);
   const near = best.pairs.filter(([a, b]) => a && b && (sameWord(E, b, a) || T.shared(a, b) || T.kindOf(a, b))).length;
   if (near * 2 < wanted.length) return nothing;

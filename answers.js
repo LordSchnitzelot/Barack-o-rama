@@ -130,8 +130,8 @@ function readings(E, text) {
 
 /* The ways to read a whole sentence: also without a word for "some" that everyday speech adds, as in
    ראיתי איזה סרט טוב, נפגשנו באיזו מסיבה. A question with "which" keeps its איזה in the stored answers.
-   question: everyday Hebrew leaves out who is asked, so שותה יין? is also אתה שותה יין? */
-export function sentenceReadings(E, text, question = false) {
+   you: everyday Hebrew leaves out who is asked, so שותה יין? is also אתה שותה יין? (asksYou) */
+export function sentenceReadings(E, text, you = false) {
   const all = readings(E, text).flatMap(words => {
     const out = [];
     let before = '';
@@ -141,9 +141,11 @@ export function sentenceReadings(E, text, question = false) {
     });
     return out.length < words.length ? [words, out] : [words];
   });
-  return question ? all.concat(E.asked.flatMap(you => all.map(words => [you, ...words]))) : all;
+  return you ? all.concat(E.asked.flatMap(who => all.map(words => [who, ...words]))) : all;
 }
 export const isQuestion = sentence => /\?\s*$/.test(sentence.text || '');
+/* Is "you" asked something? The stored answers have the first word of "asked" (אתה) then. */
+export const asksYou = (E, sentence) => isQuestion(sentence) && !!E.asked[0] && sentence.answers.includes(E.asked[0]);
 
 /* ---------- Stored answers ---------- */
 
@@ -236,7 +238,7 @@ export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / 
 export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
   const E = ear(data, otherLang(data, sentence.lang)).whole, ways = storedWays(E, sentence.answers);
-  return sentenceReadings(E, answer, isQuestion(sentence)).some(words => covers(E, ways, words));
+  return sentenceReadings(E, answer, asksYou(E, sentence)).some(words => covers(E, ways, words));
 }
 
 /* Is the answer right but for "a" and "the", as זה בית שלי is for "This is my house"? The stored answers

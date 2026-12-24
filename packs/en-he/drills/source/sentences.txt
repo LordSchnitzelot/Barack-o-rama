@@ -1371,7 +1371,7 @@ he | past | 1 | פגשתי אותו{כינוי גוף} פעם אחת.
 he | imperative | 1 | שב, בבקשה{בְּבַקָּשָׁה}.
   = (Sit down|Sit|Have a seat|Take a seat|Be seated), please / Please (sit down|sit|have a seat|take a seat|be seated)
 he | past | 1 | אהבתי את הסוף של הסרט{קולנוע}.
-  = I (liked|loved|enjoyed) the (end|ending) of the (movie|film)
+  = I (liked|loved|enjoyed) (the (end|ending) of the (movie|film)|the (movie's|film's) (ending|end))
 he | present | 1 | זה לוקח שעה.
   = (It|This|That) takes (an|one) hour
 he | past | 1 | השתמשתי בטלפון{טֶלֶפוֹן} שלך.
@@ -1739,7 +1739,7 @@ he | future | 1 | הם יחזרו{למקום} מחר.
 he | future | 1 | הכל{הַכֹּל} יהיה בסדר.
   = (Everything|It|It all|All) (will|is going to) be (okay|fine|all right|good|well)
 he | future | 1 | אני אהיה מוכן{ערוך} בעוד חמש דקות.
-  = I (will|am going to) be ready in five minutes / In five minutes I (will|am going to) be ready
+  = I (will|am going to) be ready (in [another]|within) five minutes / In five minutes I (will|am going to) be ready
 he | future | 1 | תעזור לי?
   = (Will|Would|Could|Can) you help me [out] / Are you going to help me
 he | future | 1 | היא לא{שלילה} תבוא.
@@ -2211,7 +2211,7 @@ he | present | 1 | המחירים עולים{למעלה} כל שנה{שָׁנָ�
 he | present | 2 | אני מדבר{לְדַבֵּר} לאט כדי שתבין.
   = I (speak|talk|am speaking|am talking) slowly (so [that] you [can|will|may] understand|for you to understand)
 he | future | 1 | אתה תקבל{משהו} את הכסף{תשלום} מחר.
-  = You (will|are going to) (get|receive|have) the money tomorrow / Tomorrow you (will|are going to) (get|receive) the money
+  = You (will|are going to) (get|receive|have) the money tomorrow / Tomorrow you (will|are going to) (get|receive) the money / You are getting the money tomorrow
 he | present | 1 | יש לך זכות לדעת.
   = You have (the|a) right to know
 he | present | 1 | זאת היד הימנית שלי.

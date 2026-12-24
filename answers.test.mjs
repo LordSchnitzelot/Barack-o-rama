@@ -222,6 +222,7 @@ test('sentences: a Hebrew question may leave out who is asked', () => {
   for (const said of ['שותה יין', 'שותים יין', 'אתה שותה יין']) assert.ok(ask('Do you drink wine?', wine, said), said);
   assert.ok(!ask('You drink wine.', wine, 'שותה יין')); // not a question
   assert.ok(!ask('Do you drink wine?', wine, 'שותה מים'));
+  assert.ok(!ask('Who cares?', 'את מי זה מעניין', 'מי זה מעניין')); // nobody is asked with "you"
   assert.ok(!A.checkSentenceAnswer(sample(), { lang: 'he', text: 'אתה שותה יין?', answers: 'do you drink wine' }, 'drink wine'));
   /* the את of "you" is not the small word before "the" */
   assert.ok(!A.onlyThe(sample(), { lang: 'en', answers: '(אתה יכול|את יכולה) להישאר' }, 'יכולה להישאר'));
