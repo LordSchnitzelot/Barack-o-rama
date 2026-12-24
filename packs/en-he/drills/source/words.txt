@@ -786,7 +786,7 @@ book | n | ספר
 letter | n | מכתב | a message
 letter | n | אות | of the alphabet
 card | n | כרטיס (אשראי) | to pay with
-ticket | n | כרטיס (כניסה)
+ticket | n | כרטיס (כניסה) | that you buy
 newspaper | n | עיתון
 magazine | n | מגזין
 gift | n | מתנה
@@ -4171,3 +4171,4 @@ I mean | intj | כלומר
 I guess | intj | אני מניח, אני מניחה
 I wish | intj | הלוואי
 a couple of | det | כמה (מעט)
+ticket | n | דוח (משטרה) | from the police

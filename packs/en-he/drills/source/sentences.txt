@@ -1090,7 +1090,7 @@ en | present | 1 | How often do you{one person} run{move fast on foot}?
   = (באיזו תדירות|באיזה תדירות|כל כמה זמן|כמה פעמים) (אתה רץ|את רצה|אתם רצים|אתן רצות)
 en | present | 1 | What is the difference?
   = (מה|מהו) (ההבדל|השוני)
-en | past | 1 | I bought two tickets.
+en | past | 1 | I bought two tickets{ticket (that you buy)}.
   = [אני] (קניתי|רכשתי) שני כרטיסים
 en | past | 1 | We decided to stay.
   = [אנחנו|אנו] החלטנו להישאר

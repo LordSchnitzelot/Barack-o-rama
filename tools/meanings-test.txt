@@ -474,3 +474,4 @@ spoiled (adjective) | He is a spoiled child. | הוא ילד מפונק.
 opposite (adjective) | They went in opposite directions. | הם הלכו בכיוונים הפוכים.
 sentence (words) | Write a short sentence. | כתוב משפט קצר.
 ruler (for drawing lines) | I need a ruler and a pencil. | אני צריך סרגל ועיפרון.
+ticket (from the police) | I got a ticket because I parked here. | קיבלתי דוח כי חניתי כאן.

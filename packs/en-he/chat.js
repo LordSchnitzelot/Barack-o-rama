@@ -18,6 +18,9 @@
      names     dictionary words that are also somebody's name: "my friend Mark" is not סימן. nameWords: such words that
                may begin a sentence as themselves, too ("Hope is important"). nameThen: what follows a name there
      language  a language that is nearly always meant, also before a noun: "an English lesson"
+     vague     the brackets of an entry name what it goes with: "I wear glasses" is "to wear (glasses)", and "the trunk of the
+               car" is "trunk (of a car)". These nouns say nothing there. notThis: brackets with this word say what is not
+               meant. someone: "it worries me" is "to worry (trouble someone)"
      person    the end of the label of an entry that is only said about a person: "you are right" is אתה צודק, and "that is
                right" is זה נכון. things: words for something, not somebody. between: what may stand between "are" and "right"
      owner     what "my" and "your" put at the end of a Hebrew noun: אחותי, אחותך, and ילדיו for "his children"
@@ -73,6 +76,7 @@ export default {
   loose: 'one ones own past thing things',
   names: 'mark bill rose sue pearl ray rob drew grant hunter chase angel penny cliff rich gene melody miss', nameWords: 'hope joy faith dawn', nameThen: 'is was has had and',
   language: 'english',
+  vague: 'noun verb past tense person people thing things way kind part', notThis: 'not', someone: 'me you him her us them someone somebody everyone everybody',
   person: 'of a person', things: 'it this that these those what something anything nothing everything', between: 'not so very really too also probably completely totally absolutely quite pretty always never still just',
   verbAttached: 'ו ש וש כש',
   itself: 'become open, become closed, become broken, come to an end, be on fire, feel pain',

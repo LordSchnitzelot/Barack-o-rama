@@ -633,7 +633,7 @@ paper (to write on)|n|דף|
 letter (of the alphabet)|n||sign, signal
 letter (a message)|n|איגרת|
 card (to pay with)|n|כרטיס אשראי|
-ticket|n|דוח, קנס|
+ticket (from the police)|n|קנס, דוח תנועה, דוח חניה|fine
 newspaper|n|עתון|paper
 magazine|n|ירחון, כתב עת, מחסנית|
 gift + present|n|שי|

@@ -54,14 +54,23 @@ export function buildIndex(target, native, pack = {}) {
   for (const k of ['between', 'asks', 'articles', 'subjects']) helper[k] = set(hearing[k]);
   const C = pack.chat || {};
   const chat = {
-    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', things: '', between: '', trips: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language things between trips loose closes then goesOn of') }),
+    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', vague: '', notThis: '', someone: '', things: '', between: '', trips: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language vague notThis someone things between trips loose closes then goesOn of') }),
     do: sets({ forms: '', ...C.do }), inside: sets({ objects: '', starts: '', words: 0, ...C.inside }), notPhrase: sets(C.notPhrase), before: sets(C.before),
     after: sets(C.after), alone: phrases(C.alone), noObject: phrases(C.noObject), itself: phrases(C.itself), travel: phrases(C.travel), particles: new Set((pack.target && pack.target.particles) || []),
     write: hearing.write || {}, endings: Object.entries(hearing.endings || {}), infinitive: hearing.infinitive, fillers: set(hearing.fillers),
     attached: list(pack.native && (tables[pack.native.code] || {}).attached), verbAttached: list(C.verbAttached),
   };
+  /* The brackets often name what a meaning goes with: "to wear (glasses)", "trunk (of a car)". Its nouns, for ranked. */
+  const isNoun = w => (byForm.get(w) || []).some(e => e.pos === 'noun');
+  for (const [id, m] of more) {
+    const label = normalize((byId.get(id).text.match(/\(([^)]*)\)/) || [])[1] || '').split(' ');
+    m.goesWith = label.some(w => chat.notThis.has(w)) ? [] : label.filter(w => isNoun(w) && !chat.vague.has(w));
+    m.toSomeone = label.length === 2 && chat.someone.has(label[1]);
+  }
   return { byForm, byId, partners, more, longest, withPerson, helper, chat };
 }
+/* The same noun, also when one of them is plural: "a hat" and "hats". */
+const sameNoun = (a, b) => [a, a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a);
 const phrases = s => new Set((s || '').split(', ').map(normalize)), pick = (o, keys) => Object.fromEntries(list(keys).filter(k => k in o).map(k => [k, o[k]]));
 
 /* A word as people write it, without the small signs: לְהִשָּׁמַע is להישמע. The dictionary has it first. */
@@ -342,12 +351,21 @@ function fitsHere(index, e, tokens, i, n) {
     default: return 0;
   }
 }
+/* Is what the brackets of an entry name in the sentence? "I wear glasses" is "to wear (glasses)", and "it worries me" is "to
+   worry (trouble someone)". But "certain foods make me sick" is not "to make (food)": there the verb has another object. */
+function goesWith(index, e, tokens, { at, n }) {
+  const { inside, someone, of } = index.chat, next = tokens[at + n], more = index.more.get(e.id), is = (t, pos) => !!t && (index.byForm.get(t.form) || []).some(x => x.pos === pos);
+  if (more.toSomeone && [at + 1, at + n].some(k => tokens[k] && someone.has(tokens[k].form) && !(of.has(tokens[k].form) && !tokens[k].stops && (is(tokens[k + 1], 'noun') || is(tokens[k + 1], 'adjective'))))) return true;
+  const from = e.pos === 'verb' && next && inside.objects.has(next.form) ? at : 0;
+  return more.goesWith.some(w => tokens.some((t, k) => (k < at || k >= at + n) && k >= from && sameNoun(w, t.form)));
+}
 /* The entries of a word, the one that is meant first: [ { entry, sure } ], with sure as inTranslation gives it. */
 const ranked = (index, hit, tokens, said) => hit.found.map(entry => {
   const sure = inTranslation(index, entry, said);
   const fits = fitsHere(index, entry, tokens, hit.at, hit.n);
   const own = index.more.get(entry.id).own.has(formOf(tokens.slice(hit.at, hit.at + hit.n))) ? .4 : 0; // "glasses" are משקפיים before they are several כוסות
-  return { entry, sure, fits, score: (sure + fits + own) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
+  const beside = goesWith(index, entry, tokens, hit) ? 1 : 0;
+  return { entry, sure, fits, score: (sure + fits + own + beside) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
 }).sort((a, b) => b.score - a.score);
 
 /* ---------- What a word means in its sentence ---------- */

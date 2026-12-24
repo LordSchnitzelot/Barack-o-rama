@@ -431,6 +431,7 @@ tapped | 50
 tear (noun) | 45
 thin (not thick) | 31
 thought (noun) | 15
+ticket (from the police) | 15
 time (on the clock) | 3
 tip | 40
 tip (the end) | 12

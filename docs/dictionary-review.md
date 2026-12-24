@@ -9,7 +9,7 @@ Fix a line in `packs/en-he/drills/source/words.txt` and run the build again.
 These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dicta's nikkud model, checked by a person) or choose another Hebrew word.
 
 
-## Translation not confirmed by Wiktionary (721)
+## Translation not confirmed by Wiktionary (722)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -734,6 +734,7 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 4170: I mean = כְּלוֹמַר
 - line 4171: I guess = אֲנִי מַנִּיחַ
 - line 4173: a couple of = כַּמָּה
+- line 4174: ticket = דּוּחַ
 
 ## Nikkud put together word by word (46)
 

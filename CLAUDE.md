@@ -90,6 +90,8 @@
   use into `rarer-meanings.txt`, and one everyday sentence into `tools/meanings-test.txt`; the older entry then needs a
   label too. "Stranger (person)" has one because "stranger" is also "strange" = מוזר יותר. Keep a label short: the voice
   reads it too, and a long one takes a line of its own in Drills, where it is half the size of the word (`.which`).
+  Name in it what the meaning goes with, "to wear (glasses)": in the chat the code takes that entry when the sentence has
+  this word (`goesWith`, `dictionary.js`).
 - The first `accepted` spelling of a Hebrew entry is the one people use (בעיה, not בעייה; `everyday` in
   `tools/build-dictionary.py`), because the app gives that one to the AI. The others are right answers in Drills.
 - A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in

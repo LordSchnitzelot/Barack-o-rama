@@ -212,6 +212,18 @@ test('"First, …" is קודם, and "go to Eilat" is לנסוע', () => {
   for (const [text, want] of [['I go to the store.', 'לָלֶכֶת'], ["I went to Danny's house.", 'הָלַךְ'], ['Did you go to school?', 'לָלֶכֶת'], ['I went on Monday.', 'הָלַךְ']]) assert.equal(goes(text), want, text);
 });
 
+test('the brackets name what a meaning goes with, and that decides', () => {
+  const entry = (text, word) => wordsToTap(ix, text, '').find(w => (w.whole || w.text) === word).entry.text;
+  for (const [text, word, want] of [
+    ['I wear glasses.', 'wear', 'to wear (glasses)'], ['He always wears a hat.', 'wears', 'to wear (a hat)'], ['She wears a dress.', 'wears', 'to wear (clothes)'],
+    ['We sat on the bank of the river.', 'bank', 'bank (of a river)'], ['The bank is closed today.', 'bank', 'bank (for money)'],
+    ['I have to wash my clothes.', 'wash', 'to wash (clothes)'], ['I have to wash my hands.', 'wash', 'to wash (not clothes)'],
+    ['Certain foods make me sick.', 'make', 'to make (do or create)'], // the food is not what is made
+    ['It worries me.', 'worries', 'to worry (trouble someone)'], ['She worries a lot.', 'worries', 'to worry (think about problems)'],
+    ['Can you drive me home?', 'drive', 'to drive (take someone)'], ['Can you drive her car?', 'drive', 'to drive (a car)'],
+  ]) assert.equal(entry(text, word), want, text);
+});
+
 test('names, capital letters and languages', () => {
   const shown = (text, native) => Object.keys(taps(text, native));
   assert.deepEqual(shown('My friend Mark has a dog.', 'לחבר שלי מארק יש כלב'), ['friend', 'has', 'dog']);
