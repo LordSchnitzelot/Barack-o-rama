@@ -146,6 +146,9 @@ button.mic{display:grid;justify-items:center;gap:8px;min-width:96px;text-align:c
    long sentence is smaller (--n is its letters). drill-screen.js, sized. */
 .prompt{font:800 clamp(26px,calc((100vw - 2*var(--side) - 8px)/(var(--w,6)*var(--em))),var(--big,64px))/1.08 var(--head);overflow-wrap:anywhere}
 .prompt[lang=he],[lang=he]>.prompt{font-family:var(--read)}
+/* The brackets of a word, "bat (sports)": beside the word, or together on a line of their own below it. */
+.which{display:inline-block;font-size:.5em;font-weight:600;letter-spacing:0;line-height:1.2}
+.prompt:has(>.which){display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em .26em}
 .sentence .ask .prompt{--big:clamp(30px,calc(62px - var(--n)*.55px),50px);line-height:1.16}
 .ask>.line,.ask>.prompt{align-self:stretch}
 .ask .line .t{padding:0}

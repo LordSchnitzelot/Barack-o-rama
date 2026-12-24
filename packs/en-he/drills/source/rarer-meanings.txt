@@ -7,168 +7,328 @@
 # Rough numbers are enough (written by Claude). An entry that is not here gets the whole count.
 about (approximately) | 5
 act (noun) | 30
+acted (behave) | 40
+acted (in a film) | 5
+alarm (to wake you up) | 12
 allowed (past tense) | 8
+appeared (seem) | 50
+application (a request) | 45
 approach (noun) | 35
+argument (a reason) | 21
 arrest (noun) | 25
 attack (noun) | 45
 attempt (try) | 80
+baby (a person you love) | 28
 back (noun) | 4
 back (the back door) | 3
+ball (a dance) | 3
+bank (of a river) | 2
 bat (animal) | 35
+bat (sports) | 60
 bear (noun) | 30
-beat (past tense) | 20
+beat (hit hard, past tense) | 2
+beat (win against, past tense) | 20
 bet (noun) | 8
 bet (past tense) | 3
 bill | 40
+bill (a plan for a law) | 6
+bill (paper money) | 5
 bite (noun) | 35
 blame (noun) | 15
+blew (of the wind) | 3
+block (between two streets) | 35
+body (of a dead person) | 39
 bow | 30
+branch (of a bank or a shop) | 25
+bright (clever) | 20
+broke (become broken) | 3
+broken (not working) | 8
+bug (in a program) | 13
 burn (noun) | 8
+burned (be on fire) | 12
 call (noun) | 25
+can (of food or drink) | 1
 card (for playing games) | 30
+care (noun) | 4
+case (for the police or a court) | 28
+case (to put something in) | 3
 cause (noun) | 35
+certain (some) | 30
+chance (how likely it is) | 25
 change (money back) | 4
 changed (become different) | 35
+changed (take another one) | 10
 character (personality) | 35
+charge (of a crime) | 30
 charged (ask for money) | 15
 chase (noun) | 30
 chat (noun) | 30
 check (from a bank) | 8
+check (in a restaurant) | 2
 chicken (animal) | 20
+Chinese (the language) | 40
 claim (noun) | 35
 class (a lesson) | 40
-closed (past tense) | 35
+clear (water, glass or the sky) | 10
+cleared | 10
+closed (become closed) | 2
+closed (something) | 35
 cold (illness) | 8
 commercial (adjective) | 40
 committed (adjective) | 35
+committed (promise) | 35
+common (shared) | 44
+condition (what must be true) | 35
 connected (past tense) | 10
 control (noun) | 60
 cook (noun) | 15
 cool (a little cold) | 3
 cool (great) | 90
 cost (past tense) | 25
+counted (be important) | 10
+country (not the city) | 4
 course | 4
+course (of a meal) | 3
+court (for tennis or basketball) | 5
 cover (noun) | 25
 covered (adjective) | 30
+cream (for the skin) | 25
 cross (noun) | 30
+cup (a prize) | 10
 cut (noun) | 10
 cut (past tense) | 20
 dance (noun) | 30
-dark (adjective) | 75
 dark (noun) | 25
+dark (of a color) | 14
+dark (with little light) | 60
 date (day of the month) | 25
 deal (noun) | 65
 degree (of temperature) | 40
 demand (noun) | 35
+direct (adjective) | 53
+director (of a company) | 55
 drink (noun) | 45
 drop (noun) | 10
+drove (go by car) | 12
+drove (take someone) | 5
+drug (medicine) | 18
+either (in a sentence with not) | 40
+either (with or) | 30
+ended (something) | 10
+English (from England) | 35
 escape (noun) | 30
 excuse | 8
+experience (what happened to you) | 18
+fair (with games and rides) | 5
 fall (season) | 3
 fan (for air) | 8
 far (adjective) | 40
+fasted | 1
 fat (noun) | 12
-fight (noun) | 35
+field (for sports) | 10
+field (of work or study) | 4
+fight (a battle) | 20
+fight (angry words or hitting) | 35
 figure | 8
+file (papers) | 45
 final (adjective) | 80
 final (noun) | 12
 fine (money you must pay) | 1
+finished (come to an end) | 3
 fire (a fire that burns things) | 30
 fire (noun) | 45
+fired (a gun) | 35
+first (before the rest) | 14
 fitted | 5
+flat (a home) | 17
+flew (be the pilot) | 5
 flew (like a bird) | 30
 floor (level of a building) | 25
 fly (noun) | 8
+form (a shape or a kind) | 40
+fought (argue) | 5
 free (costs nothing) | 15
 free (not busy) | 15
+French (the language) | 50
+fries (potatoes) | 60
+funny (strange) | 8
 gas (for a car) | 45
 general (adjective) | 15
 general (noun) | 70
+German (the language) | 40
+girl (young woman) | 30
 glass (the material) | 30
+goal (in soccer) | 28
 got (arrive) | 15
+got (become) | 5
+got (bring) | 4
+got (understand) | 4
+grade (a year at school) | 40
+great (big or important) | 15
+grew (plants) | 5
 guess (noun) | 3
+hall (in a house) | 30
 handle (noun) | 5
+hard (with force) | 7
 hate (noun) | 6
 hid (put out of sight) | 45
 hit (a big success) | 4
-hit (past tense) | 35
+hit (a person, past tense) | 35
+hit (crash into, past tense) | 7
+holiday (time off) | 26
+honey (a person you love) | 80
+honey (from bees) | 20
 honor (noun) | 60
 hope (noun) | 12
+horn (in a car) | 27
+hot (spicy) | 3
 human (adjective) | 45
 human (noun) | 45
 hunt (noun) | 15
-hurt (past tense) | 20
+hurt (cause pain, past tense) | 20
+hurt (feel pain, past tense) | 5
+I mean | 25
 I see | 15
+improved (get better) | 40
+increased (get bigger) | 25
 inside (the inner part) | 5
 insult (noun) | 40
+intelligence (secret information) | 48
+interest (on a loan) | 6
 involved (past tense) | 5
 iron (noun) | 70
+issue (a problem) | 60
+Italian (the language) | 40
 jam | 20
 jump (noun) | 10
+just (a moment ago) | 5
+just (exactly) | 5
+just (simply) | 23
 kept (not stop doing) | 40
 kick (noun) | 15
+kidded | 10
 kind (friendly) | 8
 knock (noun) | 8
 laugh (noun) | 12
 lay (lie down) | 30
 least | 15
-left (direction) | 10
 left (not take with you) | 15
+left (still there) | 19
+left (the left hand or foot) | 10
+left (the left side) | 8
+lesson (that life teaches you) | 32
 let (past tense) | 5
 letter (of the alphabet) | 8
 lie (noun) | 25
-lift (noun) | 8
+lift (a ride) | 3
+lift (in a building) | 8
 light (not heavy) | 10
+light (of a color) | 3
 line (a long thin mark) | 25
 line (of text) | 15
 line (waiting people) | 10
+live (not recorded) | 5
 locked (adjective) | 40
 look (noun) | 8
 looked (seem) | 25
 lost (adjective) | 35
 lost (not win) | 20
+mad (crazy) | 18
+made (cause) | 6
+made (food) | 3
+made up (be friends again) | 15
+managed (do it without help) | 10
+marched | 35
 mark | 15
+mark (at school) | 5
 married (past tense) | 15
 match (for fire) | 8
 match (sports game) | 40
+matched | 50
 matter (noun) | 30
 May (month) | 3
 mean (not kind) | 4
+meant (have a meaning) | 15
+medicine (what doctors study) | 23
 met (for the first time) | 45
 mind | 40
+minded | 26
+mine (for gold or coal) | 2
 mixed (past tense) | 20
+model (in fashion) | 31
+more (one more) | 35
 most (of) | 45
 most (the most) | 55
 move (noun) | 15
+moved (something) | 7
 moved (to a new home) | 30
+must (I'm almost sure) | 24
 need (noun) | 5
+neither (also not) | 50
+next (after that) | 5
+nuts (crazy) | 33
+officer (of the police) | 45
+oil (from the ground) | 33
+on (not off) | 2
+once (as soon as) | 18
+once (in the past) | 31
 only (the only one) | 10
+opened (become open) | 5
+operated (on a patient) | 30
+operation (by the army or police) | 48
 opposite (adjective) | 45
 opposite (noun) | 45
 order (arrangement) | 20
+order (from a commander) | 22
 order (in a shop) | 10
+ordered (give a command) | 15
+owned | 8
 paint (noun) | 35
+painted (a picture) | 40
+paper (a newspaper) | 19
+part (in a film or a play) | 4
 party (in politics) | 8
 passed (give) | 8
+past (later than) | 5
 peel (noun) | 35
+period (at the end of a sentence) | 19
+period (every month) | 18
+picked (flowers or fruit) | 3
+plant (a factory) | 14
 play (in a theater) | 8
 played (music) | 15
+point (a reason to do something) | 8
+pole (north or south) | 22
+pool (a game) | 7
+poor (that you feel sorry for) | 34
+positive (sure) | 14
+power (electricity) | 7
 practice (noun) | 45
 prepared (adjective) | 50
+present (here) | 5
 present (noun) | 40
 present (now) | 10
 press (newspapers) | 35
 pretty (adverb) | 55
+program (on a computer) | 6
 promise (noun) | 20
 protest (noun) | 45
+pupil (of the eye) | 45
 put (past tense) | 30
-put on (past tense) | 20
-quit (past tense) | 25
+put on (clothes, past tense) | 20
+put on (glasses or a hat, past tense) | 6
+put on (shoes, past tense) | 1
+quit (a job, past tense) | 25
+quit (stop doing, past tense) | 10
 race (group of people) | 15
+raise (more pay) | 3
 raised (bring up children) | 45
 read (past tense) | 20
+reception (for a phone) | 27
+reception (in a hotel) | 25
 record (music) | 10
 record (the best result) | 15
+record (written information) | 15
 regret (noun) | 15
 reply (noun) | 45
 rescue (noun) | 45
@@ -178,29 +338,54 @@ rest (what is left) | 40
 returned (give back) | 15
 ride (noun) | 40
 right (correct, of an answer) | 35
-right (direction) | 5
 right (something you may do) | 3
+right (the right hand or foot) | 5
+right (the right side) | 4
 rock | 50
+rock (music) | 25
 room (free space) | 8
+rough (difficult) | 48
 rule (noun) | 55
+ruler (a king or a leader) | 45
 run (noun) | 6
+Russian (the language) | 40
+safe (a box for money) | 7
+sale (lower prices) | 10
+saved (keep for later) | 5
 saved (money) | 12
 scared (past tense) | 10
+scene (of a crime) | 45
 scratch (noun) | 25
 scream (noun) | 20
 search (noun) | 35
 second (number two in order) | 35
 secret (adjective) | 25
+sense (seeing, hearing or humor) | 30
 sentence | 25
+sentence (for a crime) | 34
 served (in the army) | 45
-set (past tense) | 30
+set (decide, past tense) | 30
+set (of the sun, past tense) | 1
+set (the table, past tense) | 1
 set (things that belong together) | 8
 set up (past tense) | 40
+shame (something sad) | 50
+shape (how fit you are) | 20
 share (noun) | 25
-shot (noun) | 45
-shot (past tense) | 50
+sheet (of paper) | 20
+shock (noun) | 42
+short (not tall) | 8
+shot (a bullet from a gun) | 45
+shot (a film) | 3
+shot (medicine from a doctor) | 5
+shot (with a gun) | 50
+show (on TV) | 10
 shut (past tense) | 8
 shut up (past tense) | 1
+sign (that something is true) | 35
+signal (for a phone) | 6
+since (because) | 7
+single (only one) | 40
 sink (noun) | 25
 slap (noun) | 40
 sleep (noun) | 15
@@ -209,38 +394,71 @@ smile (noun) | 35
 smoke (noun) | 35
 so that | 35
 sound (noun) | 25
+Spanish (the language) | 50
 spell (noun) | 45
 split (past tense) | 25
+spot (a place) | 40
 spread (past tense) | 25
 spring | 45
+spring (of metal) | 4
+spring (of water) | 7
+square (a shape) | 13
+stage (a step) | 35
 start (noun) | 10
+started (a car) | 2
 state (condition) | 20
+stay (noun) | 3
 stick (noun) | 20
+stock (in a company) | 36
+stood (accept something bad) | 4
 stop (noun) | 6
 stopped (no longer do) | 45
 strike | 15
+struggled | 50
 study (noun) | 20
+subject (at school) | 8
+sucked (be very bad) | 60
 supposed | 5
 surprised (past tense) | 12
 suspect (noun) | 60
 sweat (noun) | 55
 swing (noun) | 35
+swore (use bad words) | 8
 talk (noun) | 10
+tank (for water, gas or fish) | 30
+tape (sticky) | 8
+tapped | 50
 tear (noun) | 45
+thin (not thick) | 31
 thought (noun) | 15
+time (on the clock) | 3
 tip | 40
+tip (the end) | 12
+tissue (of the body) | 45
+title (of a champion) | 20
 to abuse | 25
+to act (behave) | 40
+to act (in a film) | 5
+to appear (seem) | 50
 to attempt | 10
 to be wrong | 35
 to bear | 35
+to beat (hit hard) | 10
+to blow (of the wind) | 3
 to bomb | 20
 to book | 2
+to break (become broken) | 3
+to burn (be on fire) | 12
 to call (name or shout) | 25
 to calm | 10
 to change (become different) | 25
+to change (take another one) | 10
 to charge | 5
 to charge (ask for money) | 40
+to clear | 10
 to close | 45
+to close (become closed) | 3
+to commit (promise) | 35
 to complete | 25
 to concern | 35
 to contact | 35
@@ -248,6 +466,7 @@ to control | 40
 to cook | 60
 to correct | 15
 to cost | 60
+to count (be important) | 10
 to crash | 35
 to curse | 20
 to damage | 15
@@ -257,30 +476,49 @@ to defeat | 45
 to divorce | 25
 to dream | 25
 to dress | 25
+to drive (go by car) | 12
+to drive (take someone) | 5
 to drop | 70
 to dry | 40
 to end | 30
+to end (something) | 10
 to exercise | 25
 to experience | 10
 to express | 40
 to face | 15
+to fast | 1
+to fight (argue) | 5
 to film | 8
+to finish (come to an end) | 3
 to fire | 25
+to fire (a gun) | 35
 to fish | 10
+to fly (be the pilot) | 5
 to fly (like a bird) | 25
 to free | 10
 to function | 45
 to get (arrive) | 15
+to get (become) | 5
+to get (bring) | 4
+to get (understand) | 4
 to glue | 15
+to go (by car, bus or train) | 10
+to go on (happen) | 25
+to grow (plants) | 5
 to guide | 45
 to hand | 5
 to harm | 25
 to hide (put out of sight) | 40
 to hint | 25
+to hit (crash into) | 20
 to honor | 12
+to hurt (feel pain) | 24
+to improve (get better) | 40
+to increase (get bigger) | 25
 to iron | 3
 to judge | 15
 to keep (not stop doing) | 45
+to kid | 10
 to land | 35
 to last | 5
 to leak | 35
@@ -291,19 +529,37 @@ to limit | 20
 to look (seem) | 15
 to look up | 40
 to lose (not win) | 25
+to make (cause) | 6
+to make (food) | 3
+to make up (be friends again) | 15
+to manage (do it without help) | 10
+to march | 35
+to match | 50
+to mean (have a meaning) | 15
 to meet (for the first time) | 30
+to mind | 26
+to move (something) | 7
 to move (to a new home) | 15
 to murder | 15
 to object | 35
+to open (become open) | 5
+to operate (on a patient) | 30
 to order | 40
+to order (give a command) | 15
+to own | 8
+to paint (a picture) | 40
 to pass (give) | 12
 to pet | 10
+to pick (flowers or fruit) | 3
 to plant | 40
 to play (music) | 15
 to point | 15
 to post | 20
 to present | 15
+to put on (glasses or a hat) | 30
+to put on (shoes) | 5
 to question | 5
+to quit (stop doing) | 40
 to rain | 35
 to raise (bring up children) | 30
 to record | 30
@@ -316,9 +572,13 @@ to ring | 30
 to rule | 20
 to run (be in charge of) | 10
 to sacrifice | 35
+to save (keep for later) | 5
 to save (money) | 12
 to serve (in the army) | 25
 to set | 40
+to set (of the sun) | 2
+to set (the table) | 4
+to shoot (a film) | 3
 to shop | 12
 to shower | 12
 to sign | 50
@@ -328,49 +588,92 @@ to snow | 10
 to sort | 3
 to spend (money) | 30
 to spread | 60
+to stand (accept something bad) | 4
+to start (a car) | 2
 to step | 45
 to stop (no longer do) | 50
+to struggle | 50
+to suck (be very bad) | 60
+to suck (with your mouth) | 40
 to suit | 12
 to suspect | 30
+to swear (use bad words) | 8
 to take off (clothes) | 30
 to take off (plane) | 30
+to tap | 50
+to tell (say to someone) | 45
 to test | 25
 to text | 25
+to track | 35
 to trade | 45
 to train | 45
 to train (teach a skill) | 15
 to trap | 15
+to travel (from place to place) | 45
 to treat (behave toward someone) | 50
 to trick | 15
+to turn (become) | 15
 to type | 12
 to value | 12
 to warm | 10
 to wash (clothes) | 20
+to watch (look after) | 8
 to water | 1
 to wave | 40
+to wear (a hat) | 2
+to wear (a ring or a watch) | 6
+to wear (glasses) | 2
+to wear (shoes) | 3
 to win (get a prize) | 15
 to work out | 45
+to work out (end well) | 60
+to worry (trouble someone) | 5
 to wound | 15
+toast (to drink to someone) | 30
+told (say to someone) | 45
+top (the highest) | 15
 touch (noun) | 20
 track | 40
+tracked | 35
 trained (teach a skill) | 45
+traveled (from place to place) | 45
 treated (behave toward someone) | 45
+trunk (of a tree) | 10
+trunk (of an elephant) | 3
 trust (noun) | 20
+Turkey (the country) | 60
 turn (my turn) | 15
+turned (become) | 15
 type (noun) | 75
 use (noun) | 25
 used (not new) | 2
 used (past tense) | 35
+view (an opinion) | 10
 visit (noun) | 25
 vote (noun) | 35
 walk (noun) | 10
 washed (clothes) | 15
 waste (noun) | 45
 watch (on the wrist) | 5
+watched (look after) | 8
+well (for water) | 1
+well (to begin a sentence) | 40
+went (by car, bus or train) | 10
+went on (happen) | 25
+wheel (for driving) | 20
 whistle (noun) | 35
 win (noun) | 5
 wish (noun) | 12
 won (get a prize) | 15
 wonder (noun) | 8
-worried (past tense) | 4
+wore (a hat) | 2
+wore (a ring or a watch) | 6
+wore (glasses) | 2
+wore (shoes) | 3
+worked out (end well) | 60
+worried (think about problems) | 4
+worried (trouble someone) | 1
 worry (noun) | 5
+wrong (not okay) | 22
+wrong (of a person) | 20
+yet (in a question) | 14

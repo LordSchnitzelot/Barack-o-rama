@@ -83,8 +83,15 @@
   unless people really use both ("free (not busy)" is פנוי or חופשי). The app then says "Another meaning
   of this word" (`checkWordAnswer`, `answers.js`). When a label changes, the keys in `answers.txt`,
   `say-as.txt`, `rarer-meanings.txt` and `sentences.txt` change with it; the build names the ones that do not fit.
-  The app shows a label only when another entry has the same spelling. When it does not show it ("to fire", "bat"),
-  the learner cannot know which meaning is asked, so the other common meanings are right too (לירות, מחבט).
+  The app shows a label only when another entry has the same spelling. When it does not show it ("shift", "bow"),
+  the learner cannot know which meaning is asked, so the other common meanings are right too (שינוי, קידה).
+- Every common meaning of a word is an entry of its own, as spec 3.3 says: "bat (animal)" = עטלף and "bat (sports)" = מחבט,
+  "more (than)" = יותר and "more (one more)" = עוד. A new one goes at the end of `words.txt` with a label, its part of the
+  use into `rarer-meanings.txt`, and one everyday sentence into `tools/meanings-test.txt`; the older entry then needs a
+  label too. "Stranger (person)" has one because "stranger" is also "strange" = מוזר יותר. Keep a label short: the voice
+  reads it too, and a long one takes a line of its own in Drills, where it is half the size of the word (`.which`).
+- The first `accepted` spelling of a Hebrew entry is the one people use (בעיה, not בעייה; `everyday` in
+  `tools/build-dictionary.py`), because the app gives that one to the AI. The others are right answers in Drills.
 - A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in
   `packs/en-he/hearing.js`), but "to look for" is not "to look". A Hebrew past that looks like the present says "(עבר)".
 - "Most" is two entries: "most (of)" = רוב and "most (the most)" = הכי. "Least" = הכי פחות. In the chat "more careful" and
@@ -106,10 +113,13 @@
 - In Chat and Guide a tapped word shows the dictionary's translation, found in code (`wordsToTap`, `dictionary.js`).
   The owner wants no AI there, except for a word that is not in the dictionary. So the tutor's AI answers in English
   only and says nothing about words. What a chat sentence needs and the dictionary does not have (small grammar words,
-  how "heavier" is said) is written by hand in `packs/en-he/chat.js`. `dictionary.test.mjs` counts how often the
-  right meaning is picked, on all the stored sentences.
+  how "heavier" is said, words that are also names, like "Mark") is written by hand in `packs/en-he/chat.js`.
+  When a word has several entries, the code takes the one whose Hebrew is in the translation of the sentence, and
+  without a translation the one that fits between the words around it. `dictionary.test.mjs` counts how often that is
+  right, on all the stored sentences and on `tools/meanings-test.txt`.
 - A whole sentence needs the AI, because Hebrew words change with it. `translate.js` asks for it in a second, small
-  request, tells the AI the dictionary's word for every word, and asks once more when one is missing (`leftOut`).
+  request, tells the AI the dictionary's word for every word (all of them, "מחבט / עטלף", when it has several entries:
+  the AI picks), and asks once more when one is missing (`leftOut`).
   Another word is not accepted, even a right one: נעים for "nice" is not the נחמד that a tap on it shows.
 - The Hebrew translation is hidden until it is tapped (the owner's decision). Settings from before that change once
   (`v`, `shell.js`). In Drills a Hebrew question is always shown: it is the question, not a translation.

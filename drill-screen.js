@@ -104,17 +104,22 @@ function progress() {
   const i = session.history.length, n = session.size;
   return `<div class="prog"><span class="pips" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < i - 1 ? 'did' : k === i - 1 ? 'now' : ''}"></i>`).join('')}</span><span class="progress">${esc(t('drills.progress', { i, n }))}</span></div>`;
 }
+/* A word of the dictionary. Its brackets only say which meaning is asked for, so they are smaller than the word:
+   "bat (sports)". SMALL is their size beside the word, as in looks/base.css (.which). */
+const SMALL = .5, BRACKETS = /\([^)]*\),?/g;
+const wordHtml = text => esc(text).replace(BRACKETS, x => `<span class="which">${x}</span>`);
 /* The size of a prompt: --w is the letters of its longest word, so that word stays on one line, and --n all its
    letters, so a long sentence is smaller (looks/base.css). The vowel points of Hebrew take no room. */
 function sized(text) {
-  const plain = text.replace(/[\u0591-\u05C7]/g, '');
-  return ` style="--w:${Math.max(...plain.split(/\s+/).map(w => w.length))};--n:${plain.length}"`;
+  const plain = text.replace(/[\u0591-\u05C7]/g, ''), which = (plain.match(BRACKETS) || []).join(' '), word = plain.replace(BRACKETS, '');
+  const longest = s => Math.max(...s.split(/\s+/).map(w => w.length));
+  return ` style="--w:${Math.max(longest(word), Math.ceil(longest(which) * SMALL))};--n:${Math.round(word.length + which.length * SMALL)}"`;
 }
 /* The prompt text follows the subtitle settings: a hidden line is revealed by tapping it (spec 6). */
 function promptLine() {
   /* Only an English question can be hidden. A Hebrew one is the question itself, not the translation of anything. */
   const p = drill.prompt, hidden = p.lang === data.target && S.en === 'hide';
-  let text = esc(p.text);
+  let text = wordHtml(p.text);
   if (drill.type === 'sentence') {
     /* Any word can be tapped for its meaning (spec 6.6). */
     let rest = p.text, html = '';
@@ -142,9 +147,9 @@ const nextButton = () => `<button class="main" id="dnext">${esc(t('drills.next')
 function showIntro() {
   const e = DD.entryAt(data, drill.item), mean = partner(drill.item.group).map(x => x.text).join(', ');
   box().innerHTML = `${progress()}<div class="card drill new"><div class="ask"><span class="kind">${esc(t('drills.newWord'))}</span>
-    <p class="prompt" ${attrs(data.target)}${sized(e.text)}>${esc(e.text)}</p>
+    <p class="prompt" ${attrs(data.target)}${sized(e.text)}>${wordHtml(e.text)}</p>
     ${playButtons(true, pack.target)}<p class="note">${esc(t('drills.listenRepeat'))}</p></div>
-    <div class="do"><p class="prompt" ${attrs(data.native)}${sized(mean)}>${esc(mean)}</p>
+    <div class="do"><p class="prompt" ${attrs(data.native)}${sized(mean)}>${wordHtml(mean)}</p>
     <p class="verdict" id="dv" role="status" dir="auto"></p>
     ${micButton('dmic', t('drills.repeat'), 'soft')}
     <div class="ends"><button class="quiet" id="dknow">${esc(t('drills.knowIt'))}</button>${nextButton()}</div></div></div>`;
@@ -278,7 +283,7 @@ function reveal() {
   const words = practice.words.map(r => `<span ${attrs(data.target)}>${esc(DD.entryAt(data, r).text)}</span>`).concat(practice.grammar.map(k => esc(t('grammar.' + k))));
   stage('shown');
   card(`<p class="note">${esc(t('drills.answerIs'))}</p>
-    <div class="line"><p class="prompt t" ${attrs(lang)}${sized(list.map(x => x.text).join(', '))}>${esc(list.map(x => x.text).join(', '))}</p><button class="ic" id="dpc" aria-label="${esc(t('drills.playRight'))}">${icon('play')}</button></div>
+    <div class="line"><p class="prompt t" ${attrs(lang)}${sized(list.map(x => x.text).join(', '))}>${wordHtml(list.map(x => x.text).join(', '))}</p><button class="ic" id="dpc" aria-label="${esc(t('drills.playRight'))}">${icon('play')}</button></div>
     ${drill.type === 'sentence' && words.length ? `<p class="note">${esc(t('drills.toPractice'))} ${words.join(', ')}</p>` : ''}
     ${drill.type === 'sentence' ? `<p class="note">${esc(t('drills.tapWords'))}</p>` : ''}
     <div class="ends">${last ? `<button class="quiet" id="dright">${esc(t('drills.saidRight'))}</button>` : ''}${nextButton()}</div>`);

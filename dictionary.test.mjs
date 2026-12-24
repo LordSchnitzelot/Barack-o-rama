@@ -173,12 +173,67 @@ test('the right entry: a word with several is told by the translation, and else 
   assert.ok(words > 3000 && right / words > .985, `${right} of ${words}`);
 });
 
+/* tools/meanings-test.txt has one everyday sentence for every meaning of a word that has several. */
+test('every meaning of a word is found when the sentence has its translation', () => {
+  const byText = new Map([...ix.byId.values()].map(e => [e.text, e])), wrong = [];
+  for (const line of readFileSync(new URL('./tools/meanings-test.txt', import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+    const [want, text, native] = line.split(' | '), e = byText.get(want);
+    assert.ok(e, 'not in the dictionary: ' + want);
+    if (!wordsToTap(ix, text, native).some(w => w.entry && (w.entry.id === e.id || [].concat(e.otherForm ?? []).includes(w.entry.group)))) wrong.push(line);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('a comparative that is spelled like another word: "stranger" and "cleaner"', () => {
+  const tap = (word, text, native) => { const w = wordsToTap(ix, text, native).find(x => x.text === word); return [w.entry.text, w.meaning]; };
+  assert.deepEqual(tap('stranger', 'Do not talk to a stranger.', 'אל תדבר עם זר'), ['stranger (person)', 'זָר']);
+  assert.deepEqual(tap('stranger', 'This one is stranger than the last one.', 'זה מוזר יותר מהקודם'), ['strange', 'מוּזָר יוֹתֵר']);
+  assert.deepEqual(tap('cleaner', 'The cleaner comes on Monday.', 'המנקה בא ביום שני'), ['cleaner (person)', 'מְנַקֶּה']);
+  assert.deepEqual(tap('cleaner', 'The kitchen is cleaner now.', 'המטבח נקי יותר עכשיו'), ['clean (adjective)', 'נָקִי יוֹתֵר']);
+  assert.deepEqual(dictionaryWords(ix, 'It is stranger.')[0].native.sort(), ['זר', 'מוזר יותר']); // the AI is offered both
+});
+
+test('names, capital letters and languages', () => {
+  const shown = (text, native) => Object.keys(taps(text, native));
+  assert.deepEqual(shown('My friend Mark has a dog.', 'לחבר שלי מארק יש כלב'), ['friend', 'has', 'dog']);
+  assert.deepEqual(shown('Mark is here.', 'מארק כאן'), ['here']);
+  assert.deepEqual(shown('Hope is important.', 'תקווה היא דבר חשוב'), ['Hope', 'important']);
+  assert.equal(taps('We went to Turkey in May.', 'נסענו לטורקיה במאי').Turkey, 'טוּרְקִיָּה');
+  assert.equal(taps('We went to Turkey in May.').May, 'מַאי');
+  assert.equal(taps('We eat turkey.').turkey, 'הוֹדוּ');
+  assert.equal(taps('I speak French.').French, 'צָרְפָתִית');
+  assert.equal(taps('He is a French actor.', 'הוא שחקן צרפתי').French, 'צָרְפָתִי');
+  assert.equal(taps('I have an English lesson.').English, 'אַנְגְּלִית');
+});
+
+test('said of a person or of a thing: "you are right" and "that is right"', () => {
+  const entry = (word, text) => wordsToTap(ix, text).find(x => x.text === word || x.whole === word).entry.text;
+  assert.equal(entry('right', 'You are right.'), 'right (correct, of a person)');
+  assert.equal(entry('right', 'That is right.'), 'right (correct, of an answer)');
+  assert.equal(entry('is wrong', 'I think she is wrong.'), 'to be wrong');
+  assert.equal(entry('is wrong', 'That is wrong.'), 'wrong (not correct)');
+  assert.equal(entry('are late', 'You are late.'), 'to be late');
+  assert.match(entry('is late', 'It is late.'), /^late/);
+});
+
+test('"he needs help" is "need", and "go on a trip" is not "go on"', () => {
+  assert.equal(wordsToTap(ix, 'He needs help.').find(w => w.text === 'needs').meaning, 'צָרִיךְ');
+  assert.equal(taps('We want to go on a trip.', 'אנחנו רוצים לצאת לטיול')['go on'], undefined);
+  assert.equal(taps('Please go on.', 'תמשיך בבקשה')['go on'], 'לְהַמְשִׁיךְ');
+  assert.equal(taps('The bank opens at nine.')['opens'], 'לְהִפָּתַח');
+  assert.equal(taps('She opens the door.')['opens'], 'לִפְתֹּחַ');
+});
+
 /* ---------- The translation of a whole sentence ---------- */
 
 test('the AI gets the words of the dictionary for a sentence, without nikkud', () => {
   assert.deepEqual(dictionaryWords(ix, 'That sounds nice!'), [{ word: 'sounds', native: ['להישמע', 'צליל'] }, { word: 'nice', native: ['נחמד'] }]);
   assert.deepEqual(dictionaryWords(ix, 'It is heavier, so turn the light off.').map(x => `${x.word} = ${x.native[0]}`), ['heavier = כבד יותר', 'turn … off = לכבות', 'light = אור']);
-  assert.deepEqual(dictionaryWords(ix, 'We made a sandcastle.'), [{ word: 'made', native: ['עשה'] }, { word: 'sandcastle', native: [] }]); // not in the dictionary
+  assert.deepEqual(dictionaryWords(ix, 'We bought a sandcastle.'), [{ word: 'bought', native: ['קנה'] }, { word: 'sandcastle', native: [] }]); // not in the dictionary
+  assert.deepEqual(dictionaryWords(ix, 'He bought a bat.'), [{ word: 'bought', native: ['קנה'] }, { word: 'bat', native: ['מחבט', 'עטלף'] }]); // the AI picks one of them
+  assert.deepEqual(dictionaryWords(ix, 'My friend Mark is in Turkey.').map(x => x.word), ['friend', 'Turkey']); // a name needs no word
+  /* Written as people write it: "problem" is בעיה, not בעייה. */
+  for (const [word, spelled] of [['problem', 'בעיה'], ['arrived', 'הגיע'], ['grateful', 'אסיר תודה'], ['interesting', 'מעניין']]) assert.deepEqual(dictionaryWords(ix, word)[0].native, [spelled]);
   assert.deepEqual(dictionaryWords(ix, 'I have been there, and it is not mine.'), []); // only grammar words
   assert.deepEqual(dictionaryWords(null, 'No dictionary.'), []);
 });

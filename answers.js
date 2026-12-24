@@ -375,9 +375,9 @@ function checkWord(data, prompt, answer) {
      "to help" for עֶזְרָה. And יש for "I have", without the person. */
   if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(person ? 'person' : verbForm || 'notVerb');
   if (!verbForm && after(new Set([E.infinitive])).some(w => madeOf(E, right, w))) return form('notVerb');
-  const bare = stripLabel(asked.text || '');
+  const bare = stripLabel(asked.text || ''), same = e => stripLabel(e.text).toLowerCase() === bare.toLowerCase(); // Turkey and turkey sound the same
   if (bare !== asked.text) for (const [g, entries] of Object.entries(data.dicts[prompt.lang])) {
-    if (!entries.some(e => stripLabel(e.text) === bare)) continue;
+    if (!entries.some(same)) continue;
     const others = new Set((data.dicts[lang][g] || []).flatMap(e => acceptedForms(E, e, lang)));
     if (plain.some(w => madeOf(E, others, w))) return { result: 'meaning', matched: null, want: null };
   }

@@ -54,8 +54,9 @@ Playwright with Chromium, so it is a tool for whoever works on the code.
 
 ## The dictionary and sentences
 
-`packs/en-he/drills/` holds the Drills content: 4,598 English entries in 3,861 meaning groups, and
-1,878 tagged sentences (944 English, 934 Hebrew) with their right answers. Drills need nothing else:
+`packs/en-he/drills/` holds the Drills content: 4,911 English entries in 4,036 meaning groups, and
+1,878 tagged sentences (944 English, 934 Hebrew) with their right answers. A word with several meanings
+has an entry for each, "bat (animal)" and "bat (sports)". Drills need nothing else:
 no AI and no API key. The content is built from the readable files in `packs/en-he/drills/source/` by
 `tools/build-dictionary.py` and `tools/build-sentences.py`; see
 [docs/drills-data-format.md](docs/drills-data-format.md). Entries a person should check are listed in

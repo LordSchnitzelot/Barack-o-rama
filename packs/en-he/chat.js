@@ -14,8 +14,16 @@
      quiet     kinds of words that are not underlined in a sentence. They can be tapped, too
      quietForms   more words that are not underlined
      foreign   letters of the learner's own language: such a word needs no translation
-     loose     words that a whole translation may leave out: "the old one" is הישן
-     owner     what "my" and "your" put at the end of a Hebrew noun: אחותי, אחותך
+     loose     words that a whole translation may leave out: "the old one" is הישן, "half past two" is שתיים וחצי, "poor thing" is מסכנה
+     names     dictionary words that are also somebody's name: "my friend Mark" is not סימן. nameWords: such words that
+               may begin a sentence as themselves, too ("Hope is important"). nameThen: what follows a name there
+     language  a language that is nearly always meant, also before a noun: "an English lesson"
+     person    the end of the label of an entry that is only said about a person: "you are right" is אתה צודק, and "that is
+               right" is זה נכון. things: words for something, not somebody. between: what may stand between "are" and "right"
+     owner     what "my" and "your" put at the end of a Hebrew noun: אחותי, אחותך, and ילדיו for "his children"
+     verbAttached   the letters that may be written together with a verb. The others stand only before other words
+     itself    labels of verbs that a thing does by itself, with no word after them: "the bank opens at nine" is נפתח, and
+               "I open the door" is פותח
 
    What a word is in its sentence:
      do        the verb that only helps another verb in "Do you like it?" and "I do not know". asks: words that
@@ -28,7 +36,9 @@
                of the words in "then" after them
      goesOn    words after the small word that show it is no part of a phrase: "put it on the table"
      notPhrase two words that are no phrase after these words: "what kind of music" is not "kind of nice"
-     alone     phrases only when nothing follows: "I see." is not "I see a bird"
+     alone     phrases only when nothing follows: "I see." is not "I see a bird", and "I mean, …" is not "I mean it"
+     noObject  phrases that are none before "a", "my" and the like, or before one of the words in "trips": "go on a trip", "go
+               on vacation" and "I went on Monday" are not "go on", להמשיך
      of        words that are "of somebody" before a noun, and otherwise the person: "her heart", "with her"
      before    what may stand before a word, by its kind. It decides between two entries with the same spelling
                ("sound") when the translation of the sentence does not
@@ -50,16 +60,22 @@ export default {
   none: 'a an',
   also: {
     'you (one person)': 'אַתְּ, אַתֶּם, אוֹתְךָ, לְךָ', 'you (several people)': 'אַתָּה, אַתְּ, אֶתְכֶם, לָכֶם', 'your (one person)': 'שֶׁלָּכֶם', 'your (several people)': 'שֶׁלְּךָ',
-    me: 'לִי', him: 'לוֹ', 'her (object)': 'לָהּ, שֶׁלָּהּ', 'her (possessive)': 'אוֹתָהּ, לָהּ', us: 'לָנוּ', them: 'לָהֶם', that: 'זֶה, שֶׁ־', no: 'אֵין, שׁוּם', some: 'קְצָת', well: 'וּבְכֵן',
-    as: 'כְּמוֹ, כְּשֶׁ־', on: 'בְּ־', by: 'לְיַד, בְּ־', for: 'לְ־', from: 'מִ־', than: 'מִ־',
+    me: 'לִי', him: 'לוֹ', 'her (object)': 'לָהּ, שֶׁלָּהּ', 'her (possessive)': 'אוֹתָהּ, לָהּ', us: 'לָנוּ', them: 'לָהֶם', that: 'זֶה, שֶׁ־', no: 'אֵין, שׁוּם', some: 'קְצָת',
+    'few': 'כַּמָּה', here: 'הִנֵּה', out: 'בַּחוּץ', might: 'אוּלַי', 'may (possibly)': 'אוּלַי, מֻתָּר, אֶפְשָׁר',
+    as: 'כְּמוֹ, כְּשֶׁ־', 'on (on top of)': 'בְּ־', by: 'לְיַד, בְּ־', for: 'לְ־', from: 'מִ־', than: 'מִ־',
   },
   forms: { been: 'be', being: 'be' },
   more: 'X יוֹתֵר', most: 'הֲכִי X', not: 'לֹא X', will: 'X (בֶּעָתִיד)',
   quiet: 'pronoun determiner preposition conjunction question',
   quietForms: 'am is are was were be been being not most least',
   foreign: /[א-ת]/,
-  loose: 'one ones',
-  owner: 'י ך ו ה נו כם כן ם ן',
+  loose: 'one ones own past thing things',
+  names: 'mark bill rose sue pearl ray rob drew grant hunter chase angel penny cliff rich gene melody miss', nameWords: 'hope joy faith dawn', nameThen: 'is was has had and',
+  language: 'english',
+  person: 'of a person', things: 'it this that these those what something anything nothing everything', between: 'not so very really too also probably completely totally absolutely quite pretty always never still just',
+  verbAttached: 'ו ש וש כש',
+  itself: 'become open, become closed, become broken, come to an end, be on fire, feel pain',
+  owner: 'י ך ו ה נו כם כן ם ן יך יו יה ינו יכם יהם',
 
   do: { forms: 'do does did', asks: 'what where when why how which whom', subjects: 'you we they i he she', helpers: 'will would can could should must may might shall is are was were am have has had to' },
   inside: { objects: 'it him her them me you us this that these those everything something everyone someone myself yourself himself herself ourselves themselves', starts: 'the a an my your his our their its this that these those some', words: 2 },
@@ -67,13 +83,14 @@ export default {
   then: 'and or but so because when if before after while until please now again then today tomorrow tonight yesterday for to at with',
   goesOn: 'the a an my your his her our their this that these those some any every each of which whom',
   notPhrase: { 'kind of': 'what which this that a any some every each no one same other another right new different favorite' },
-  alone: 'I see',
+  alone: 'I see, I mean',
+  noObject: 'go on, goes on, going on, went on, gone on', trips: 'vacation holiday holidays tour strike record foot monday tuesday wednesday thursday friday saturday sunday',
   of: 'her',
   before: {
     base: 'to will would can could should must may might do does did not i you we they who',
     verb: 'never always also just please and or',
     third: 'he she it that this who which what everything something nothing everyone someone nobody',
-    noun: 'a an the my your his her our their its this that these those some any no every another each of for in on at with from by about whose first last next one two three new good many much more',
+    noun: 'a an the my your his her our their its this that these those some any no every another each of for in on at with from by about whose first last next one two three new good many much more need needs needed want wants wanted',
     adjective: 'am is are was were be been very so too really pretty quite how feel feels felt look looks looked sound sounds sounded seem seems get gets got more most less least',
     like: 'look looks looked sound sounds sounded feel feels felt taste tastes smell smells be is are was just more',
     notAmount: 'the a an my your his her our their',

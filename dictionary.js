@@ -40,34 +40,32 @@ export function buildIndex(target, native, pack = {}) {
         if (g.person && !(w.seenAs || []).includes(f)) withPerson.add(f);
       }
     }
-  for (const g of native.groups)
+  const owner = ['', ...list((pack.chat || {}).owner)];
+  for (const g of native.groups) {
+    const own = new Set(g.words.flatMap(w => [stripLabel(w.text), ...(w.accepted || [])]).map(normalize));
     partners.set(g.id, {
-      text: g.words.map(w => w.text).join(', '),
-      plain: g.words.map(plainSpelling),
-      own: new Set(g.words.flatMap(w => [stripLabel(w.text), ...(w.accepted || [])]).map(normalize)),
-      forms: new Set(g.words.flatMap(w => w.seenAs || []).map(normalize)),
+      text: g.words.map(w => w.text).join(', '), plain: g.words.map(plainSpelling), own, forms: new Set(g.words.flatMap(w => w.seenAs || []).map(normalize)),
+      /* A noun of somebody or something: "my opinion" is דעתי, and "the bank of the river" is גדת הנהר. */
+      owned: new Set(g.pos === 'noun' ? [...own].flatMap(w => owner.map(end => w.replace(/ה$/, 'ת') + end)).filter(w => !own.has(w)) : []),
     });
+  }
   const verbs = target.groups.flatMap(g => g.words.map(w => ({ verbForm: g.verbForm, forms: w.accepted, seenAs: w.seenAs })));
   const helper = { third: thirdForms(verbs, hearing), owns: hearing.owns };
   for (const k of ['between', 'asks', 'articles', 'subjects']) helper[k] = set(hearing[k]);
   const C = pack.chat || {};
   const chat = {
-    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms loose closes then goesOn of') }),
+    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', things: '', between: '', trips: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language things between trips loose closes then goesOn of') }),
     do: sets({ forms: '', ...C.do }), inside: sets({ objects: '', starts: '', words: 0, ...C.inside }), notPhrase: sets(C.notPhrase), before: sets(C.before),
-    after: sets(C.after), alone: new Set((C.alone || '').split(', ').map(normalize)), particles: new Set((pack.target && pack.target.particles) || []),
+    after: sets(C.after), alone: phrases(C.alone), noObject: phrases(C.noObject), itself: phrases(C.itself), particles: new Set((pack.target && pack.target.particles) || []),
     write: hearing.write || {}, endings: Object.entries(hearing.endings || {}), infinitive: hearing.infinitive, fillers: set(hearing.fillers),
-    attached: list(pack.native && (tables[pack.native.code] || {}).attached), owner: list(C.owner),
+    attached: list(pack.native && (tables[pack.native.code] || {}).attached), verbAttached: list(C.verbAttached),
   };
   return { byForm, byId, partners, more, longest, withPerson, helper, chat };
 }
-const pick = (o, keys) => Object.fromEntries(list(keys).filter(k => k in o).map(k => [k, o[k]]));
+const phrases = s => new Set((s || '').split(', ').map(normalize)), pick = (o, keys) => Object.fromEntries(list(keys).filter(k => k in o).map(k => [k, o[k]]));
 
-/* A word as people write it, without the small signs: לְהִשָּׁמַע is להישמע. The dictionary has both spellings, and
-   the one with more vowel letters is the usual one. */
-function plainSpelling(w) {
-  const bare = normalize(stripLabel(w.text)), fuller = new RegExp('^' + [...bare].join('[וי]?') + '$');
-  return (w.accepted || []).filter(a => fuller.test(a)).reduce((a, b) => b.length > a.length ? b : a, bare);
-}
+/* A word as people write it, without the small signs: לְהִשָּׁמַע is להישמע. The dictionary has it first. */
+const plainSpelling = w => (w.accepted || [])[0] || normalize(stripLabel(w.text));
 
 /* What to send to the voice for a word on its own (spec 3.3, "say as"): the voice misreads some
    words when they stand alone, and those entries have a respelling. text is the word as shown, which
@@ -79,7 +77,7 @@ export function spokenWord(text, entry) {
   return normalize(bare(text)) === normalize(bare(entry.text)) ? bare(entry.sayAs) : text;
 }
 
-const NONE = { text: '', plain: [], own: new Set(), forms: new Set() }, partner = (index, group) => index.partners.get(group) || NONE;
+const NONE = { text: '', plain: [], own: new Set(), forms: new Set(), owned: new Set() }, partner = (index, group) => index.partners.get(group) || NONE;
 /* The meaning of an entry, from its partner group: "לְנַהֵל" for "to run (a business)". */
 export const meaningOf = (index, entry) => partner(index, entry.group).text;
 
@@ -95,7 +93,7 @@ export function findEntry(index, form, meaning) {
 
 /* ---------- Reading a sentence ---------- */
 
-const WORD = /[\p{L}\p{M}'’]+/gu, STOP = /[.,;:?!]/;
+const WORD = /[\p{L}\p{M}'’]+/gu, STOP = /[.,;:?!]/, CAPITAL = /^\p{Lu}/u;
 
 /* The words that a short form stands for: "I'm" is i am, "couldn't" is could not. Any other word is itself. */
 function inFull({ byForm, chat: { write, endings } }, raw) {
@@ -131,8 +129,13 @@ function phraseOf(index, tokens, i, n) {
   const { notPhrase, before: { base }, alone } = chat;
   if (notPhrase[form] && notPhrase[form].has(before)) return [];
   if (base && base.has(before) && found.every(e => e.pos === 'interjection')) return []; // "I want to thank you"
-  return alone.has(form) && !lastOf(part).stops ? [] : found;
+  if (alone.has(form) && !lastOf(part).stops) return [];
+  if (chat.noObject.has(form) && !lastOf(part).stops && (chat.goesOn.has(tokens[i + n].form) || chat.trips.has(tokens[i + n].form))) return []; // "go on a trip"
+  /* "To be late" is a verb in Hebrew, but only somebody can do it: "it is late" is the adjective. */
+  return isBe(index, part) && !(aboutSomebody(index, tokens, i + 1) || (part[0].form === 'be' && part[0].first)) ? [...found, ...(index.byForm.get(part[1].form) || []).filter(e => e.pos === 'adjective')] : found;
 }
+/* A form of "be" with one word after it: "is late", "was wrong". */
+const isBe = ({ chat }, part) => part.length === 2 && (chat.quietForms.has(part[0].form) || part[0].form === 'be') && !chat.particles.has(part[1].form);
 
 /* A phrase with something inside it: "give it up", "turn the light on". It is a verb, somebody or something, and
    the small word that ends the phrase. Returns { n, found } or null. */
@@ -188,11 +191,20 @@ function haveHelps({ helper: H }, before, after) {
   return is(words[next]) || ((!last || H.asks.has(normalize(last))) && !H.articles.has(words[next]) && words.slice(next, next + ASKED).some(is));
 }
 
+/* Is this dictionary word somebody's name here: "my friend Mark", "Bill's car", "Miss Cohen"? At the start of a sentence
+   every word has a capital letter, so there it is a name before another name, and when it is no thing without "a" or
+   "the": "Mark is here", but "Hope is important". */
+function isName({ chat: { names, nameWords, nameThen } }, tokens, i) {
+  const t = tokens[i], next = tokens[i + 1], word = t.full[0];
+  if (!CAPITAL.test(t.raw) || !(names.has(word) || nameWords.has(word))) return false;
+  return !t.first || /['’]s$/.test(t.raw) || (!t.stops && !!next && ((next.form !== 'i' && CAPITAL.test(next.raw)) || (names.has(word) && nameThen.has(next.form))));
+}
+
 /* One word that is no part of a phrase, or a pair of small words. */
 function oneWord(index, tokens, i, text) {
-  const { byForm, chat } = index, t = tokens[i], small = smallWords(index, tokens, i), name = /^\p{Lu}/u.test(t.raw) && (!t.first || /['’]s$/.test(t.raw));
+  const { byForm, chat } = index, t = tokens[i], small = smallWords(index, tokens, i), name = CAPITAL.test(t.raw) && (!t.first || /['’]s$/.test(t.raw));
   if (small && small.n > 1) return small;
-  if ((chat.foreign && chat.foreign.test(t.raw)) || chat.fillers.has(t.form)) return { skip: true };
+  if ((chat.foreign && chat.foreign.test(t.raw)) || chat.fillers.has(t.form) || isName(index, tokens, i)) return { skip: true };
   if (doHelps(index, tokens, i, text)) return { helper: true };
   const own = entriesOf(index, [t]);
   if (own.length) return { found: own };
@@ -206,6 +218,9 @@ function oneWord(index, tokens, i, text) {
   if (main.length) return { found: main, not, will: next === 'will' };
   return chat.small[w] ? { small: chat.small[w] } : { skip: name };
 }
+
+/* A capital letter inside a sentence, on a word that is not always written with one ("French"): a part of a name. */
+const isCapital = (h, tokens) => h.n === 1 && !tokens[h.at].first && CAPITAL.test(h.text) && !(h.found || []).some(e => CAPITAL.test(e.text));
 
 /* Reads a sentence from left to right and says what each word is, longest phrases first:
      { text, start, end, at, n }   as written, where it is, and its place among the words
@@ -243,8 +258,8 @@ function scan(index, text) {
     i += hit.n;
   }
   /* A word with a capital letter next to a name is a part of it: "New York". */
-  const capital = h => h.n === 1 && !tokens[h.at].first && /^\p{Lu}/u.test(h.text), besideName = i => [out[i - 1], out[i + 1]].some(x => x && x.skip && capital(x) && Math.abs(x.at - out[i].at) === 1);
-  out.forEach((h, i) => { if (h.found && capital(h) && !h.found.some(e => /^\p{Lu}/u.test(e.text)) && besideName(i)) { delete h.found; h.skip = true; } });
+  const capital = h => isCapital(h, tokens), besideName = i => [out[i - 1], out[i + 1]].some(x => x && x.skip && capital(x) && Math.abs(x.at - out[i].at) === 1);
+  out.forEach((h, i) => { if (h.found && capital(h) && besideName(i)) { delete h.found; h.skip = true; } });
   return { tokens, words: out };
 }
 
@@ -258,17 +273,32 @@ export const findInText = (index, text) => index ? scan(index, String(text)).wor
    every word is linked to its right entry. */
 
 const nativeWords = text => normalize(text || '').split(' ').filter(Boolean);
-/* Is this word or phrase in the translation, also after attached letters (הספר for ספר)? */
-function isThere({ chat: { attached } }, said, form) {
-  const [first, ...rest] = form.split(' '), same = (w, x) => w === x || attached.some(a => w === a + x);
-  return said.some((w, i) => (first.length > 1 ? same(w, first) : w === first) && rest.every((x, j) => said[i + 1 + j] && same(said[i + 1 + j], x)));
+/* Is this word or phrase in the translation? 1 when it is, a little less after attached letters (הספר for ספר), and 0
+   when it is not. Few letters stand before a verb: מגדלים is "we grow tomatoes", not מ and גדלים. */
+function isThere({ chat }, said, form, verb) {
+  const attached = verb ? chat.verbAttached : chat.attached;
+  const words = form.split(' '), last = words.length - 1;
+  const same = (w = '', x, i) => w === x ? 1 : (i || x.length > 1) && attached.some(a => w === a + x) || (i && i === last && x.length === 1 && w.startsWith(x)) ? .9 : 0; // "ברגע ש" in "ברגע שאתה"
+  return Math.max(0, ...said.map((_, at) => Math.min(...words.map((x, i) => same(said[at + i], x, i)))));
 }
-/* How surely an entry is in the translation: 3 for its own Hebrew, a little less for its other forms (תקווה is
-   "hope", and also "she will hope"), 2 for the verb in another time, 1 for another right translation, and 0 when
+/* How surely an entry is in the translation: 3 for its own Hebrew, a little more when that is written as in the
+   dictionary (צרפתית is "French", the language, and also the feminine of צרפתי), a little less for its other forms
+   (תקווה is "hope", and also "she will hope"), 2 for the verb in another time, 1 for another right translation, and 0 when
    it is not there. */
 function inTranslation(index, e, said) {
-  const has = forms => said.length && [...forms].some(f => isThere(index, said, f)), { own, forms } = partner(index, e.group);
-  return has(own) ? 3 : has(forms) ? 2.5 : [].concat(e.otherForm ?? []).map(g => partner(index, g)).some(p => has(p.own) || has(p.forms)) ? 2 : has(index.more.get(e.id).also) ? 1 : 0;
+  const has = forms => Math.max(0, ...[...forms].map(f => isThere(index, said, f, e.pos === 'verb'))), { plain, own, forms, owned } = partner(index, e.group), found = has(own);
+  if (found) return 2 + found + (has(plain) ? .2 : 0);
+  if (has(forms) || has(owned)) return Math.max(has(forms) + 1.4, has(owned) + 1.2);
+  return [].concat(e.otherForm ?? []).map(g => partner(index, g)).some(p => has(p.own) || has(p.forms)) ? 2 : has(index.more.get(e.id).also) ? 1 : 0;
+}
+
+/* What is said about somebody ("you are wrong", "is he right?") or about something ("that is wrong")? true, false, or
+   nothing when the words before it do not tell. */
+function aboutSomebody({ chat }, tokens, i) {
+  let from = i;
+  while (from > 0 && !tokens[from].first) from--;
+  const said = tokens.slice(from, i).flatMap(t => t.full).filter(w => !chat.between.has(w)), is = w => chat.quietForms.has(w), who = is(lastOf(said)) ? said[said.length - 2] : is(said[said.length - 2]) && lastOf(said);
+  return chat.do.subjects.has(who) || (chat.things.has(who) ? false : undefined);
 }
 
 /* Does this entry fit between the words around it? 1 when it does, less than 0 when it does not, and 0 for "cannot tell". */
@@ -277,16 +307,30 @@ function fitsHere(index, e, tokens, i, n) {
   const is = (form, pos) => (index.byForm.get(form) || []).some(x => x.pos === pos), nextIs = pos => !!next && !t.stops && is(next.form, pos);
   const described = !t.first && !!B.noun && is(tokens[i - 1].form, 'adjective') && B.noun.has(wordBefore(tokens, i - 1)); // "a strange sound"
   const after = kind => !!B[kind] && (B[kind].has(word) || (kind === 'noun' && described));
-  const verbHere = after('base') || after('verb'), other = !own.has(t.form);
+  /* "The bank opens at nine" is נפתח, and "I open the door" is פותח: only a thing opens by itself. */
+  if (e.pos === 'verb' && index.chat.itself.has((e.text.match(/\(([^,)]*)/) || [])[1]) && !after('noun')) {
+    const { objects, starts } = index.chat.inside;
+    return index.chat.do.subjects.has(word) || (!!next && !t.stops && (objects.has(next.form) || starts.has(next.form) || nextIs('noun'))) ? -1 : 1.5;
+  }
+  const verbHere = after('base') || after('verb'), other = !own.has(t.form), be = !!next && index.chat.quietForms.has(next.form);
+  /* "Turkey" and "in May" have a capital letter inside a sentence, and "turkey" and "may" never do. */
+  if (n === 1 && t.form !== 'i' && (!t.first || !CAPITAL.test(t.raw)) && CAPITAL.test(t.raw) !== CAPITAL.test(e.text)) return -2;
+  if (e.pos === 'verb' && isBe(index, tokens.slice(i, i + n))) return aboutSomebody(index, tokens, i + 1) === false ? -1 : 0; // see phraseOf
   if (after('third') && other && /s$/.test(t.form)) return e.pos === 'verb' ? 1 : -1; // "that sounds", but "that sound"
   switch (e.pos) {
     case 'verb':
       if (after('noun')) return -1;
+      if (t.first && be && !other) return -1; // "Hope is important"
       if (verbForm === 'infinitive') return verbHere || t.first || (other && /(s|ing)$/.test(t.form)) ? 1 : 0;
-      return after('base') && !index.helper.subjects.has(word) ? -1 : .5;
+      return (after('base') && !index.helper.subjects.has(word)) || t.first || tokens[i - 1].stops ? -1 : .5; // "Okay, put it here"
     case 'noun': return verbHere ? -1 : after('noun') && !nextIs('noun') ? 1 : 0;
     case 'pronoun': return of.has(stripLabel(e.text)) && /\(possessive\)/.test(e.text) === (nextIs('noun') || nextIs('adjective')) ? 1 : 0; // "her heart"
-    case 'adjective': return after('adjective') || (after('noun') && nextIs('noun')) ? 1 : 0;
+    case 'adjective':
+      if (index.chat.language.has(t.form)) return -1; // "an English lesson" is a lesson in English
+      if (index.chat.person && e.text.endsWith(index.chat.person + ')')) return { true: 1.5, false: -1 }[aboutSomebody(index, tokens, i)] || 0; // "you are right"
+      if ((after('adjective') && !(next && !t.stops && index.chat.goesOn.has(next.form))) || (after('noun') && nextIs('noun'))) return 1; // but not "it is on the table"
+      return CAPITAL.test(e.text) && !nextIs('noun') ? -1 : 0; // "I speak French"
+    case 'interjection': return t.first && lastOf(tokens.slice(i, i + n)).stops ? 1 : 0; // "Well, let's go"
     case 'preposition': return after('like') ? 1 : 0;
     case 'adverb': return after('noun') && !nextIs('adjective') ? -1 : 0; // but "the most expensive"
     case 'determiner': return after('notAmount') ? -2 : t.first || nextIs('noun') || (!!next && !!A.determiner && A.determiner.has(next.form)) ? 1 : 0; // "most people", but "the most"
@@ -296,7 +340,9 @@ function fitsHere(index, e, tokens, i, n) {
 /* The entries of a word, the one that is meant first: [ { entry, sure } ], with sure as inTranslation gives it. */
 const ranked = (index, hit, tokens, said) => hit.found.map(entry => {
   const sure = inTranslation(index, entry, said);
-  return { entry, sure, score: sure * 2 + fitsHere(index, entry, tokens, hit.at, hit.n) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
+  const fits = fitsHere(index, entry, tokens, hit.at, hit.n);
+  const own = index.more.get(entry.id).own.has(formOf(tokens.slice(hit.at, hit.at + hit.n))) ? .4 : 0; // "glasses" are משקפיים before they are several כוסות
+  return { entry, sure, fits, score: (sure + fits + own) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
 }).sort((a, b) => b.score - a.score);
 
 /* ---------- What a word means in its sentence ---------- */
@@ -342,7 +388,9 @@ export function wordsToTap(index, text, native) {
     const [best, ...rest] = ranked(index, h, tokens, said), { entry } = best, plain = e => stripLabel(meaningOf(index, e));
     let meaning = inForm(index, entry, h, plain(entry));
     if (chat.also[entry.text]) meaning = inOrder(index, meaning + ', ' + chat.also[entry.text], said);
-    const others = [...new Set(rest.filter(x => x.sure >= best.sure).map(x => plain(x.entry)))].filter(m => !meaning.includes(m));
+    /* The other meanings, when the code is not sure. But "can" is hardly ever פחית: only where a noun fits. */
+    const grammar = e => chat.quiet.has(e.pos) || e.pos === 'modal', may = x => x.sure >= best.sure && x.fits >= (grammar(entry) && !grammar(x.entry) ? 1 : 0);
+    const others = [...new Set(rest.filter(may).map(x => plain(x.entry)))].filter(m => !meaning.includes(m));
     const quiet = chat.quiet.has(entry.pos) || isQuiet(index, h, tokens) || chat.quietForms.has(entry.text);
     return { ...word, entry, meaning, ...(h.whole ? { whole: h.whole } : {}), ...(others.length ? { others } : {}), ...(quiet ? { quiet } : {}) };
   });
@@ -353,7 +401,8 @@ export function wordsToTap(index, text, native) {
    dictionary's words for it, and the code checks that it used them. */
 
 /* The words that must be in a translation. A grammar word is said in many ways, or not at all. */
-const mustBe = (index, h, tokens) => h.found && h.found.length && !h.not && !h.found[0].person && /^(noun|verb|adjective|number)$/.test(h.found[0].pos) &&
+const mustBe = (index, h, tokens) => h.found && h.found.length && !h.not && !h.found[0].person && !isCapital(h, tokens) &&
+  !(h.n === 1 && CAPITAL.test(h.text) && [index.chat.names, index.chat.nameWords].some(x => x.has(tokens[h.at].full[0]))) && /^(noun|verb|adjective|number)$/.test(h.found[0].pos) &&
   !isQuiet(index, h, tokens) && !(h.n === 1 && index.chat.loose.has(tokens[h.at].form));
 /* The dictionary's words for a sentence: [ { word: 'sounds', native: ['להישמע'] } ], with the Hebrew of every entry it
    may be. native is empty for a word that is not in the dictionary. */
@@ -371,9 +420,8 @@ export function dictionaryWords(index, text) {
 /* Is the dictionary's word for this entry in a translation? Any form of it is fine (חברה for "friend", חבר, and אחותי for
    "my sister", אחות), but another word is not, even a right one: נעים for "nice" is not what a tap on the word shows. */
 function isUsed(index, e, said) {
-  const own = [...partner(index, e.group).own], there = forms => forms.some(f => isThere(index, said, f));
-  return inTranslation(index, e, said) > 1 || there([...index.more.get(e.id).also].filter(a => own.some(o => a.includes(o)))) ||
-    (e.pos === 'noun' && there(own.flatMap(o => index.chat.owner.map(end => o.replace(/ה$/, 'ת') + end))));
+  const own = [...partner(index, e.group).own];
+  return inTranslation(index, e, said) > 1 || [...index.more.get(e.id).also].some(a => own.some(o => a.includes(o)) && isThere(index, said, a));
 }
 /* The dictionary's words that a translation left out, as dictionaryWords gives them. */
 export function leftOut(index, text, native) {

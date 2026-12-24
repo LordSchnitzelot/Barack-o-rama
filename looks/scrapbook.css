@@ -213,7 +213,7 @@ button.mic{gap:11px}
 .prompt{--big:82px;font-weight:700;line-height:1.02}
 .prompt[lang=he],[lang=he]>.prompt{font-weight:400;color:var(--pen)}
 .ask>.prompt,.ask>.line{margin-block:auto}
-.ask .prompt,.ask .line .t{padding-top:14px;text-align:center}
+.ask .prompt,.ask .line .t{padding-top:14px;text-align:center;justify-content:center}
 .sentence .ask .prompt{--big:clamp(32px,calc(64px - var(--n)*.5px),54px);line-height:1.22}
 .new .do .prompt{--big:58px}
 .tok{text-decoration-style:dotted}.tok.hinted{background:linear-gradient(transparent 55%,var(--lemon) 0 92%,transparent 0)}
@@ -221,7 +221,7 @@ button.mic{gap:11px}
 .plays .ic{width:50px;height:44px}.plays .i{width:33px;height:33px}.plays .i.slow{width:38px}
 .ask .note{align-self:center;color:var(--ink)}
 .do{padding-top:22px;gap:12px}
-.new .do .prompt{text-align:center}
+.new .do .prompt{text-align:center;justify-content:center}
 #dsaid{--paper:var(--lemon);--shape:var(--torn);padding:10px 16px 9px;margin:0 2px;rotate:.8deg}
 #dsaid .note{font-size:14px;color:var(--ink)}
 #dheard{font:700 30px/1.08 var(--head);color:var(--pen)}

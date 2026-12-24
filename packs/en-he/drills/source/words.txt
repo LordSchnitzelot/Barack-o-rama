@@ -74,7 +74,7 @@ much | det | הרבה
 few | det | מעט
 both | det | שניהם, שתיהן
 enough | det | מספיק
-more | det | יותר (כמות)
+more | det | יותר (כמות) | than
 less | det | פחות
 most | det | רוב | of
 own | adj | של עצמו, של עצמי, של עצמך, של עצמה, של עצמנו, של עצמכם, של עצמם, של עצמן | belonging to
@@ -107,7 +107,7 @@ near | prep | ליד, קרוב
 behind | prep | מאחורי
 against | prep | נגד
 until | prep | עד
-since | prep | מאז
+since | prep | מאז | from that time
 during | prep | במהלך, בזמן
 inside | adv | בפנים
 outside | adv | בחוץ
@@ -180,7 +180,7 @@ suddenly | adv | פתאום
 quickly | adv | מהר
 slowly | adv | לאט
 fast | adv | מהר
-once | adv | פעם אחת
+once | adv | פעם אחת | one time
 twice | adv | פעמיים
 ago | adv | לפני (זמן שעבר)
 instead | adv | במקום
@@ -232,8 +232,8 @@ all right | intj | בסדר
 # ---------- Verbs (past / infinitive) ----------
 be | v | היה / להיות (קיום)
 do | v | עשה / לעשות
-make | v | עשה / לעשות
-go | v | הלך / ללכת
+make | v | עשה / לעשות | do or create
+go | v | הלך / ללכת | somewhere
 come | v | בא / לבוא
 get | v | קיבל / לקבל (משהו) | receive
 get | v | הגיע / להגיע | arrive
@@ -247,9 +247,9 @@ think | v | חשב / לחשוב
 want | v | רצה / לרצות
 see | v | ראה / לראות
 look | v | הסתכל / להסתכל | at something
-watch | v | צפה / לצפות (לראות)
-tell | v | סיפר / לספר
-say | v | אמר / לומר
+watch | v | צפה / לצפות (לראות) | look at
+tell | v | סיפר / לספר | a story or news
+say | v | אמר / לומר (מילים)
 talk | v | דיבר / לדבר
 speak | v | דיבר / לדבר
 take | v | לקח / לקחת
@@ -271,7 +271,7 @@ stop | v | עצר / לעצור (תנועה) | not move
 leave | v | עזב / לעזוב | go away from
 keep | v | שמר / לשמור (להחזיק) | not give away
 put | v | שם / לשים
-start | v | התחיל / להתחיל
+start | v | התחיל / להתחיל | begin
 begin | v | התחיל / להתחיל
 stay | v | נשאר / להישאר
 live | v | גר / לגור | have a home
@@ -297,49 +297,49 @@ hope | v | קיווה / לקוות
 use | v | השתמש / להשתמש
 run | v | רץ / לרוץ | move fast on foot
 run | v | ניהל / לנהל | be in charge of
-manage | v | ניהל / לנהל
+manage | v | ניהל / לנהל | a business
 sleep | v | ישן / לישון
 eat | v | אכל / לאכול
 drink | v | שתה / לשתות
 sit | v | ישב / לשבת
-stand | v | עמד / לעמוד
+stand | v | עמד / לעמוד | on your feet
 change | v | שינה / לשנות (שינוי) | make different
 pay | v | שילם / לשלם
-close | v | סגר / לסגור
-open | v | פתח / לפתוח
+close | v | סגר / לסגור | something
+open | v | פתח / לפתוח | something
 hurt | v | פגע / לפגוע | cause pain
-hit | v | היכה / להכות
+hit | v | היכה / להכות | a person
 check | v | בדק / לבדוק
 deal | v | התמודד / להתמודד | cope
 wish | v | איחל / לאחל
 laugh | v | צחק / לצחוק (צחוק)
-fight | v | נלחם / להילחם
+fight | v | נלחם / להילחם | in a battle
 cut | v | חתך / לחתוך
 read | v | קרא / לקרוא (טקסט)
 write | v | כתב / לכתוב
-break | v | שבר / לשבור
+break | v | שבר / לשבור | something
 answer | v | ענה / לענות
 plan | v | תכנן / לתכנן
 trust | v | בטח / לבטוח
 hate | v | שנא / לשנוא
 buy | v | קנה / לקנות
-send | v | שלח / לשלוח
+send | v | שלח / לִשְׁלֹחַ
 marry | v | התחתן / להתחתן
 save | v | הציל / להציל | rescue
 save | v | חסך / לחסוך | money
 follow | v | עקב / לעקוב
 hurry | v | מיהר / למהר
-pick | v | בחר / לבחור
+pick | v | בחר / לבחור | choose
 choose | v | בחר / לבחור
 promise | v | הבטיח / להבטיח
 throw | v | זרק / לזרוק
 win | v | ניצח / לנצח | beat the others
 fall | v | נפל / ליפול
-drive | v | נהג / לנהוג
+drive | v | נהג / לנהוג | a car
 touch | v | נגע / לגעת
 dance | v | רקד / לרקוד
 sing | v | שר / לשיר
-shoot | v | ירה / לירות
+shoot | v | ירה / לירות | with a gun
 attack | v | תקף / לתקוף
 explain | v | הסביר / להסביר
 catch | v | תפס / לתפוס
@@ -347,33 +347,33 @@ continue | v | המשיך / להמשיך
 wonder | v | תהה / לתהות
 kiss | v | נישק / לנשק
 lie | v | שיקר / לשקר | say what is not true
-lie | v | שכב / לשכוב | lie down
+lie | v | שכב / לשכב | lie down
 pull | v | משך / למשוך
 drop | v | הפיל / להפיל
 learn | v | למד / ללמוד
 study | v | למד / ללמוד
-wear | v | לבש / ללבוש
+wear | v | לבש / ללבוש | clothes
 enjoy | v | נהנה / ליהנות
 return | v | חזר / לחזור (למקום) | come back
 offer | v | הציע / להציע
 pass | v | עבר / לעבור (ליד) | go past
 clean | v | ניקה / לנקות
 sell | v | מכר / למכור
-grow | v | גדל / לגדול
+grow | v | גדל / לגדול | get bigger
 notice | v | שם לב / לשים לב
 wake up | v | התעורר / להתעורר
 hide | v | הסתתר / להסתתר | so nobody finds you
-finish | v | סיים / לסיים
+finish | v | סיים / לסיים | something
 cry | v | בכה / לבכות
 become | v | נהיה / להיות (שינוי)
-swear | v | נשבע / להישבע
+swear | v | נשבע / להישבע | promise
 imagine | v | דמיין / לדמיין
 prove | v | הוכיח / להוכיח
 spend | v | בילה / לבלות | time
 spend | v | הוציא / להוציא | money
 push | v | דחף / לדחוף
 knock | v | דפק / לדפוק
-count | v | ספר / לספור
+count | v | ספר / לספור | numbers
 mention | v | הזכיר / להזכיר (לציין)
 agree | v | הסכים / להסכים
 share | v | שיתף / לשתף
@@ -386,7 +386,7 @@ teach | v | לימד / ללמד
 taste | v | טעם / לטעום
 serve | v | הגיש / להגיש | food or drinks
 accept | v | קיבל / לקבל (הסכמה)
-burn | v | שרף / לשרוף
+burn | v | שרף / לשרוף | something
 cost | v | עלה / לעלות (מחיר) | have a price
 appreciate | v | העריך / להעריך
 owe | v | היה חייב / להיות חייב
@@ -394,7 +394,7 @@ joke | v | צחק / לצחוק (בדיחה)
 smile | v | חייך / לחייך
 destroy | v | הרס / להרוס
 deserve | v | הגיע לו / -, הגיע, הגיע ל, הגיע לה, הגיע להם, הגיע להן, הגיע לי, הגיע לנו, הגיע לך, הגיע לכם, הגיע לכן
-quit | v | עזב / לעזוב | stop doing a job
+quit | v | עזב / לעזוב | a job
 steal | v | גנב / לגנוב
 kick | v | בעט / לבעוט
 refuse | v | סירב / לסרב
@@ -420,7 +420,7 @@ enter | v | נכנס / להיכנס
 allow | v | הרשה / להרשות
 vote | v | הצביע / להצביע (בבחירות)
 copy | v | העתיק / להעתיק
-lock | v | נעל / לנעול
+lock | v | נעל / לנעול (דלת)
 raise | v | הרים / להרים | lift
 lift | v | הרים / להרים
 hire | v | שכר / לשכור (עובד)
@@ -431,9 +431,9 @@ look like | v | נראה / להיראות
 bring | v | הביא / להביא
 show | v | הראה / להראות
 carry | v | נשא / לשאת
-mean | v | התכוון / להתכוון
+mean | v | התכוון / להתכוון | want to say
 care | v | היה אכפת / להיות אכפת
-worry | v | דאג / לדאוג
+worry | v | דאג / לדאוג | think about problems
 miss | v | התגעגע / להתגעגע | feel sad without
 miss | v | פספס / לפספס | not catch
 lose weight | v | רזה / לרזות
@@ -450,8 +450,8 @@ book | v | הזמין / להזמין (שירות) | reserve
 report | v | דיווח / לדווח
 record | v | הקליט / להקליט
 test | v | בדק / לבדוק
-blow | v | נשף / לנשוף
-beat | v | ניצח / לנצח | defeat
+blow | v | נשף / לנשוף | with your mouth
+beat | v | ניצח / לנצח | win against
 lead | v | הוביל / להוביל
 join | v | הצטרף / להצטרף
 sell | v | מכר / למכור
@@ -461,7 +461,7 @@ take care of | v | טיפל / לטפל
 arrest | v | עצר / לעצור (משטרה)
 escape | v | ברח / לברוח
 run away | v | ברח / לברוח
-suck | v | מצץ / למצוץ
+suck | v | מצץ / למצוץ | with your mouth
 roll | v | גלגל / לגלגל
 apologize | v | התנצל / להתנצל
 remind | v | הזכיר / להזכיר (לעורר זיכרון)
@@ -477,7 +477,7 @@ train | v | התאמן / להתאמן | practice a skill
 ride | v | רכב / לרכוב
 climb | v | טיפס / לטפס
 swim | v | שחה / לשחות
-travel | v | טייל / לטייל
+travel | v | טייל / לטייל | for fun
 cancel | v | ביטל / לבטל
 borrow | v | שאל / לשאול (השאלה)
 lend | v | השאיל / להשאיל
@@ -492,8 +492,8 @@ compare | v | השווה / להשוות
 complain | v | התלונן / להתלונן
 celebrate | v | חגג / לחגוג
 prepare | v | הכין / להכין
-improve | v | שיפר / לשפר
-increase | v | הגדיל / להגדיל
+improve | v | שיפר / לשפר | make better
+increase | v | הגדיל / להגדיל | make bigger
 reduce | v | הקטין / להקטין
 develop | v | פיתח / לפתח
 create | v | יצר / ליצור
@@ -509,7 +509,7 @@ choose | v | בחר / לבחור
 prefer | v | העדיף / להעדיף
 include | v | כלל / לכלול
 contain | v | הכיל / להכיל
-exist | v | היה קיים / להתקיים
+exist | v | היה קיים / להיות קיים
 expect | v | ציפה / לצפות (לחכות ל)
 wait for | v | חיכה / לחכות
 pray | v | התפלל / להתפלל
@@ -524,7 +524,7 @@ surprise | v | הפתיע / להפתיע
 shock | v | זעזע / לזעזע
 calm down | v | נרגע / להירגע
 cheat | v | רימה / לרמות
-lie down | v | שכב / לשכוב
+lie down | v | שכב / לשכב
 get up | v | קם / לקום
 stand up | v | קם / לקום
 sit down | v | התיישב / להתיישב
@@ -559,14 +559,14 @@ make up | v | המציא / להמציא | invent a story
 get along | v | הסתדר / להסתדר
 work out | v | התאמן / להתאמן | exercise
 run out | v | נגמר / להיגמר (לא נשאר)
-go on | v | המשיך / להמשיך
+go on | v | המשיך / להמשיך | continue
 keep going | v | המשיך / להמשיך
 carry on | v | המשיך / להמשיך
 set up | v | הקים / להקים
 check out | v | בדק / לבדוק
 fill in | v | מילא / למלא
 show up | v | הופיע / להופיע
-appear | v | הופיע / להופיע
+appear | v | הופיע / להופיע | be seen
 disappear | v | נעלם / להיעלם
 fall asleep | v | נרדם / להירדם
 fall in love | v | התאהב / להתאהב
@@ -593,8 +593,8 @@ people | n | אנשים
 child | n | ילד
 kid | n | ילד
 boy | n | ילד
-girl | n | ילדה
-baby | n | תינוק
+girl | n | ילדה | child
+baby | n | תינוק | a small child
 friend | n | חבר (ידיד)
 girlfriend | n | חברה
 boyfriend | n | חבר (בן זוג)
@@ -621,7 +621,7 @@ gentleman | n | אדון
 sir | n | אדוני
 neighbor | n | שכן
 guest | n | אורח
-stranger | n | זר
+stranger | n | זר | person
 king | n | מלך
 queen | n | מלכה
 prince | n | נסיך
@@ -641,13 +641,13 @@ nurse | n | אחות (בית חולים) | in a hospital
 teacher | n | מורה
 student | n | תלמיד | at school
 student | n | סטודנט | at university
-pupil | n | תלמיד
+pupil | n | תלמיד | at school
 lawyer | n | עורך דין
 judge | n | שופט
 police | n | משטרה
 police officer | n | שוטר
 cop | n | שוטר
-officer | n | קצין
+officer | n | קצין | in the army
 soldier | n | חייל
 army | n | צבא
 captain | n | קפטן
@@ -691,7 +691,7 @@ patient | n | מטופל
 expert | n | מומחה
 
 # ---------- Nouns: body and health ----------
-body | n | גוף
+body | n | גוף | of a living person
 head | n | ראש
 face | n | פנים
 eye | n | עין
@@ -723,7 +723,7 @@ pain | n | כאב
 headache | n | כאב ראש
 illness | n | מחלה
 disease | n | מחלה
-medicine | n | תרופה
+medicine | n | תרופה | to get well
 hospital | n | בית חולים
 breath | n | נשימה
 voice | n | קול
@@ -758,10 +758,10 @@ lamp | n | מנורה
 key | n | מפתח
 lock | n | מנעול
 box | n | קופסה
-bag | n | תיק
+bag | n | תיק (לחפצים)
 bottle | n | בקבוק
 glass | n | כוס | for drinking
-cup | n | כוס | small, with a handle
+cup | n | כוס | to drink from
 plate | n | צלחת
 knife | n | סכין
 fork | n | מזלג
@@ -779,7 +779,7 @@ radio | n | רדיו
 camera | n | מצלמה
 machine | n | מכונה
 tool | n | כלי
-paper | n | נייר
+paper | n | נייר | to write on
 pen | n | עט
 pencil | n | עיפרון
 book | n | ספר
@@ -792,7 +792,7 @@ magazine | n | מגזין
 gift | n | מתנה
 present | n | מתנה
 toy | n | צעצוע
-ball | n | כדור
+ball | n | כדור | to play with
 gun | n | אקדח
 weapon | n | נשק
 bomb | n | פצצה
@@ -800,7 +800,7 @@ money | n | כסף (תשלום)
 cash | n | מזומן
 dollar | n | דולר
 price | n | מחיר
-bill | n | חשבון (לתשלום)
+bill | n | חשבון (לתשלום) | to pay
 clothes | n | בגדים
 shirt | n | חולצה
 dress | n | שמלה
@@ -861,7 +861,7 @@ menu | n | תפריט
 # ---------- Nouns: places ----------
 place | n | מקום (אתר)
 world | n | עולם
-country | n | ארץ, מדינה
+country | n | ארץ, מדינה | like France or Israel
 state | n | מדינה | country
 city | n | עיר
 town | n | עיירה
@@ -878,7 +878,7 @@ shop | n | חנות
 store | n | חנות
 market | n | שוק
 supermarket | n | סופרמרקט
-bank | n | בנק
+bank | n | בנק | for money
 hotel | n | מלון
 church | n | כנסייה
 synagogue | n | בית כנסת
@@ -893,7 +893,7 @@ hill | n | גבעה
 forest | n | יער
 island | n | אי
 desert | n | מדבר
-field | n | שדה
+field | n | שדה | of grass
 farm | n | חווה
 airport | n | שדה תעופה
 station | n | תחנה
@@ -901,7 +901,7 @@ building | n | בניין, בנין
 bridge | n | גשר
 prison | n | כלא
 jail | n | כלא
-court | n | בית משפט
+court | n | בית משפט | of law
 museum | n | מוזיאון
 library | n | ספרייה
 theater | n | תיאטרון
@@ -913,7 +913,7 @@ side | n | צד
 middle | n | אמצע
 center | n | מרכז
 front | n | חזית
-top | n | חֵלֶק עֶלְיוֹן, חלק עליון
+top | n | חֵלֶק עֶלְיוֹן, חלק עליון | the upper part
 bottom | n | תחתית
 inside | n | פְּנִים | the inner part
 edge | n | קצה
@@ -931,27 +931,27 @@ sky | n | שמיים
 sun | n | שמש
 moon | n | ירח
 star | n | כוכב
-air | n | אוויר
+air | n | אוויר, אויר
 fire | n | אש
 ice | n | קרח
 snow | n | שלג
 rain | n | גשם
 wind | n | רוח (אוויר)
-weather | n | מזג אוויר
+weather | n | מזג אוויר, מזג אויר
 cloud | n | ענן
 storm | n | סערה
 stone | n | אבן
-rock | n | סלע
+rock | n | סלע | a big stone
 tree | n | עץ (צמח)
 flower | n | פרח
 grass | n | דשא
-plant | n | צמח
+plant | n | צמח | that grows
 leaf | n | עלה
 wood | n | עץ (חומר) | material
 gold | n | זהב
 silver | n | כסף (מתכת) | metal
 iron | n | ברזל
-oil | n | שמן
+oil | n | שמן | for cooking
 gas | n | גז | like air
 
 # ---------- Nouns: animals ----------
@@ -971,7 +971,7 @@ pig | n | חזיר
 sheep | n | כבשה
 chicken | n | תרנגולת | animal
 bat | n | עטלף | animal
-bug | n | חרק
+bug | n | חרק | an insect
 insect | n | חרק
 fly | n | זבוב
 bee | n | דבורה
@@ -989,16 +989,16 @@ week | n | שבוע
 weekend | n | סוף שבוע
 month | n | חודש
 year | n | שנה
-hour | n | שעה
+hour | n | שעה (משך זמן)
 minute | n | דקה
 second | n | שנייה
 moment | n | רגע
 century | n | מאה (תקופה) | hundred years
 age | n | גיל
 birthday | n | יום הולדת
-holiday | n | חג
+holiday | n | חג | a special day
 vacation | n | חופשה
-past | n | עבר
+past | n | עבר | the time before now
 future | n | עתיד
 present | n | הווה | now
 life | n | חיים
@@ -1007,7 +1007,7 @@ history | n | היסטוריה
 season | n | עונה
 summer | n | קיץ
 winter | n | חורף
-spring | n | אביב
+spring | n | אביב | the season
 autumn | n | סתיו
 fall | n | סתיו | season
 Sunday | n | יום ראשון
@@ -1019,7 +1019,7 @@ Friday | n | יום שישי
 Saturday | n | שבת
 January | n | ינואר
 February | n | פברואר
-March | n | מרץ
+March | n | מרץ | the month
 April | n | אפריל
 May | n | מאי | month
 June | n | יוּנִי, יוני
@@ -1036,7 +1036,7 @@ stuff | n | דברים
 word | n | מילה, מלה
 name | n | שם
 language | n | שפה (לשון) | spoken language
-English | n | אנגלית
+English | n | אנגלית | the language
 Hebrew | n | עברית
 question | n | שאלה
 answer | n | תשובה
@@ -1051,7 +1051,7 @@ news | n | חדשות
 information | n | מידע
 message | n | הודעה
 mistake | n | טעות
-chance | n | הזדמנות, סיכוי
+chance | n | הזדמנות, סיכוי | an opportunity
 choice | n | בחירה
 decision | n | החלטה
 plan | n | תוכנית
@@ -1066,7 +1066,7 @@ joy | n | שמחה
 happiness | n | אושר
 peace | n | שלום (בין עמים) | no war
 war | n | מלחמה
-fight | n | ריב
+fight | n | ריב | angry words or hitting
 game | n | משחק
 sport | n | ספורט
 music | n | מוזיקה
@@ -1076,9 +1076,9 @@ film | n | סרט (קולנוע)
 ribbon | n | סרט (קישוט)
 tablecloth | n | מפה (שולחן)
 ray | n | קרן (אור)
-horn | n | קרן (בעל חיים)
+horn | n | קרן (בעל חיים) | of an animal
 fund | n | קרן (כספים)
-show | n | הופעה
+show | n | הופעה | on a stage
 party | n | מסיבה | celebration
 wedding | n | חתונה
 marriage | n | נישואים
@@ -1099,7 +1099,7 @@ law | n | חוק
 rule | n | כלל
 crime | n | פשע
 murder | n | רצח
-case | n | מקרה
+case | n | מקרה | a situation
 accident | n | תאונה
 trouble | n | צרה
 danger | n | סכנה
@@ -1112,7 +1112,7 @@ gift | n | מתנה
 luck | n | מזל
 fun | n | כיף
 joke | n | בדיחה
-part | n | חלק
+part | n | חלק | a piece of something
 piece | n | חתיכה
 half | n | חצי
 number | n | מספר
@@ -1122,14 +1122,14 @@ line | n | תור (המתנה) | waiting people
 page | n | עמוד (בספר)
 test | n | מבחן
 exam | n | מבחן
-lesson | n | שיעור
+lesson | n | שיעור | in school
 homework | n | שיעורי בית
 example | n | דוגמה
 difference | n | הבדל
 change | n | שינוי
 result | n | תוצאה
 reason | n | סיבה
-power | n | כוח
+power | n | כוח | strength
 energy | n | אנרגיה
 health | n | בריאות
 mind | n | שכל
@@ -1137,9 +1137,9 @@ soul | n | נשמה
 spirit | n | רוח (נפש) | soul
 heart | n | לב
 feeling | n | הרגשה
-sense | n | היגיון
+sense | n | היגיון | good reasons
 memory | n | זיכרון
-experience | n | ניסיון (ידע)
+experience | n | ניסיון (ידע) | from years of work
 knowledge | n | ידע
 education | n | חינוך
 science | n | מדע
@@ -1151,7 +1151,7 @@ heaven | n | גן עדן
 hell | n | גיהנום
 nature | n | טבע
 color | n | צבע
-shape | n | צורה
+shape | n | צורה | a circle or a square
 size | n | גודל
 weight | n | משקל
 kind | n | סוג
@@ -1161,24 +1161,24 @@ way | n | אופן | manner
 side | n | צד
 step | n | צעד
 level | n | רמה
-point | n | נקודה
-goal | n | מטרה
+point | n | נקודה | a dot or a score
+goal | n | מטרה | what you want to reach
 purpose | n | מטרה
 reason | n | סיבה
 attention | n | תשומת לב
-interest | n | עניין (התעניינות)
+interest | n | עניין (התעניינות) | wanting to know more
 matter | n | עניין (נושא)
-subject | n | נושא
+subject | n | נושא | what you talk about
 topic | n | נושא
 situation | n | מצב
-condition | n | מצב
+condition | n | מצב | how something is
 position | n | עמדה
 relationship | n | קשר, מערכת יחסים (בין אנשים)
 contact | n | קשר (בין אנשים)
 respect | n | כבוד
 honor | n | כבוד
 pride | n | גאווה
-shame | n | בושה
+shame | n | בושה | a bad feeling
 pleasure | n | הנאה
 fun | n | כיף
 smile | n | חיוך
@@ -1204,7 +1204,7 @@ bicycle | n | אופניים
 truck | n | משאית
 taxi | n | מונית
 engine | n | מנוע
-wheel | n | גלגל
+wheel | n | גלגל | of a car
 flight | n | טיסה
 address | n | כתובת
 email | n | אימייל
@@ -1218,13 +1218,13 @@ service | n | שירות
 security | n | ביטחון
 evidence | n | ראיה
 report | n | דוח
-file | n | קובץ
-form | n | טופס
+file | n | קובץ | on a computer
+form | n | טופס | to fill in
 document | n | מסמך
 key | n | מפתח
 code | n | קוד
 note | n | פתק
-sign | n | שלט
+sign | n | שלט | on a road or a door
 map | n | מפה (דרכים)
 mission | n | משימה
 project | n | פרויקט
@@ -1244,22 +1244,22 @@ old | adj | ישן | not new
 old | adj | זקן | not young
 young | adj | צעיר
 long | adj | ארוך
-short | adj | קצר
+short | adj | קצר | not long
 high | adj | גבוה
 tall | adj | גבוה
 low | adj | נמוך
 wide | adj | רחב
 narrow | adj | צר
 thick | adj | עבה
-thin | adj | רזה | person
+thin | adj | רזה | of a person
 fat | adj | שמן
 heavy | adj | כבד (משקל)
 light | adj | קל (משקל) | not heavy
 easy | adj | קל (לא קשה)
-hard | adj | קשה
+hard | adj | קשה | difficult, or not soft
 difficult | adj | קשה
 simple | adj | פשוט
-hot | adj | חם
+hot | adj | חם | not cold
 warm | adj | חם
 cold | adj | קר
 cool | adj | מגניב | great
@@ -1272,11 +1272,11 @@ empty | adj | ריק
 open | adj | פתוח
 closed | adj | סגור
 right | adj | צודק | correct, of a person
-right | adj | ימני | direction
-left | adj | שמאלי | direction
+right | adj | ימני | the right hand or foot
+left | adj | שמאלי | the left hand or foot
 correct | adj | נכון
 true | adj | נכון
-wrong | adj | לא נכון, שגוי
+wrong | adj | לא נכון, לא נכונה, לא נכונים, לא נכונות | not correct
 real | adj | אמיתי
 fake | adj | מזויף
 free | adj | חופשי | not held
@@ -1296,7 +1296,7 @@ special | adj | מיוחד
 normal | adj | נורמלי, רגיל
 strange | adj | מוזר
 weird | adj | מוזר
-funny | adj | מצחיק
+funny | adj | מצחיק | it makes you laugh
 serious | adj | רציני
 interesting | adj | מעניין
 boring | adj | משעמם
@@ -1331,7 +1331,7 @@ healthy | adj | בריא
 alive | adj | חי
 dead | adj | מת
 rich | adj | עשיר
-poor | adj | עני
+poor | adj | עני | with little money
 cheap | adj | זול
 expensive | adj | יקר (מחיר)
 dear | adj | יקר (אהוב) | loved
@@ -1369,7 +1369,7 @@ pregnant | adj | בהריון, בהיריון, הרה
 drunk | adj | שיכור
 guilty | adj | אשם
 innocent | adj | חף מפשע, חפה מפשע, חפים מפשע, חפות מפשע
-fair | adj | הוגן
+fair | adj | הוגן | equal for everyone
 private | adj | פרטי
 public | adj | ציבורי
 personal | adj | אישי
@@ -1379,24 +1379,24 @@ main | adj | ראשי
 whole | adj | שלם
 entire | adj | שלם
 complete | adj | שלם
-broken | adj | שבור
+broken | adj | שבור | in pieces
 fresh | adj | טרי
 deep | adj | עמוק
-dark | adj | חשוך
-bright | adj | בהיר
+dark | adj | חשוך | with little light
+bright | adj | בהיר | full of light
 soft | adj | רך
-hard | adj | קשה | not soft
+# hard (not soft) is קשה too, so it is the same entry as "hard" above
 sharp | adj | חד
-flat | adj | שטוח
+flat | adj | שטוח | like a table
 round | adj | עגול
 straight | adj | ישר (קו) | not curved
 close | adj | קרוב
 near | adj | קרוב
 far | adj | רחוק
-next | adj | הבא
+next | adj | הבא | the one after this
 last | adj | אחרון | final
 last | adj | שעבר | most recent
-first | adj | ראשון
+first | adj | ראשון | number one
 second | adj | שני | number two in order
 third | adj | שלישי
 final | adj | סופי
@@ -1409,7 +1409,7 @@ available | adj | פנוי
 missing | adj | חסר
 extra | adj | נוסף
 certain | adj | בטוח (ודאי) | sure
-clear | adj | ברור
+clear | adj | ברור | easy to understand
 obvious | adj | ברור
 quick | adj | מהיר
 total | adj | כולל
@@ -1477,7 +1477,7 @@ while | conj | בִּזְמַן שֶׁ, כש
 walk | n | הליכה
 control | n | שליטה
 control | v | שלט / לשלוט
-act | v | פעל / לפעול
+act | v | פעל / לפעול | do something
 bet | v | התערב / להתערב (הימור)
 worth | adj | שווה
 born | adj | נולד
@@ -1492,16 +1492,16 @@ match | n | גפרור | for fire
 match | n | משחק | sports game
 doubt | n | ספק
 doubt | v | פקפק / לפקפק
-scene | n | סצנה
+scene | n | סצנה | in a film
 action | n | פעולה
 risk | n | סיכון
 track | n | מסלול
-issue | n | סוגיה
+issue | n | סוגיה | something to discuss
 hole | n | חור
 trick | n | טריק
 support | n | תמיכה
 support | v | תמך / לתמוך
-spot | n | נקודה
+spot | n | נקודה | a small round mark
 duty | n | חובה
 race | n | מרוץ | contest
 board | n | לוח
@@ -1511,7 +1511,7 @@ magic | n | קסם
 suspect | n | חשוד
 battle | n | קרב
 account | n | חשבון (בבנק)
-stage | n | במה
+stage | n | במה | in a theater
 conversation | n | שיחה
 department | n | מחלקה
 band | n | להקה
@@ -1520,7 +1520,7 @@ loss | n | אובדן
 crowd | n | קהל
 camp | n | מחנה
 apart | adv | בנפרד
-earlier | adv | קודם
+earlier | adv | קודם, מוקדם יותר (לפני כן)
 double | adj | כפול
 character | n | דמות | in a story
 opportunity | n | הזדמנות
@@ -1547,14 +1547,14 @@ willing | adj | מוכן (מסכים) | ready to
 responsible | adj | אחראי
 justice | n | צדק
 military | adj | צבאי
-common | adj | נפוץ
+common | adj | נפוץ | that you see often
 speed | n | מהירות
 request | n | בקשה
 coach | n | מאמן
 sight | n | ראייה
 gate | n | שער
 career | n | קריירה
-view | n | נוף
+view | n | נוף | what you see
 emergency | n | חירום
 clearly | adv | בבירור
 crew | n | צוות
@@ -1573,7 +1573,7 @@ powerful | adj | חזק
 suggest | v | הציע / להציע
 natural | adj | טבעי
 male | n | זכר
-operation | n | ניתוח
+operation | n | ניתוח | by a doctor
 painting | n | ציור
 wound | n | פצע
 responsibility | n | אחריות
@@ -1605,7 +1605,7 @@ comfortable | adj | נוח
 amount | n | כמות
 birth | n | לידה
 afford | v | הרשה לעצמו / להרשות לעצמו
-pool | n | בריכה
+pool | n | בריכה | to swim in
 distance | n | מרחק
 unfortunately | adv | לצערי, למרבה הצער
 speech | n | נאום
@@ -1625,7 +1625,7 @@ priest | n | כומר
 threat | n | איום
 handsome | adj | נאה
 mayor | n | ראש עיר
-paint | v | צבע / לצבוע
+paint | v | צבע / לצבוע | a wall
 official | adj | רשמי
 staff | n | צוות
 nation | n | אומה
@@ -1651,7 +1651,7 @@ chest | n | חזה
 shake | v | ניער / לנער
 naked | adj | עירום
 damage | n | נזק
-square | n | כיכר
+square | n | כיכר | in a city
 mood | n | מצב רוח
 demand | v | דרש / לדרוש
 dig | v | חפר / לחפור
@@ -1662,7 +1662,7 @@ fortune | n | הון
 shadow | n | צל
 cure | n | תרופה | for a disease
 rescue | v | חילץ / לחלץ
-period | n | תקופה
+period | n | תקופה | of time
 sentence | n | משפט (דקדוק) | words
 effort | n | מאמץ
 winner | n | מנצח
@@ -1709,7 +1709,7 @@ circle | n | עיגול
 chase | v | רדף / לרדוף
 attempt | n | ניסיון (מאמץ) | try
 eventually | adv | בסופו של דבר
-positive | adj | חיובי
+positive | adj | חיובי | good
 ashamed | adj | מתבייש
 adult | n | מבוגר
 score | n | ניקוד
@@ -1772,12 +1772,12 @@ curious | adj | סַקְרָן
 literally | adv | ממש
 border | n | גבול
 dust | n | אבק
-unbelievable | adj | לא ייאמן
+unbelievable | adj | לא ייאמן, לא יאומן, לא תיאמן
 lack | n | מחסור
 screen | n | מסך
 struggle | n | מאבק
 limit | n | גבול | the most allowed
-tip | n | טיפ
+tip | n | טיפ | advice or extra money
 possibility | n | אפשרות
 desperate | adj | נואש
 schedule | n | לוח זמנים
@@ -1814,15 +1814,15 @@ recover | v | החלים / להחלים
 failure | n | כישלון
 garage | n | מוסך
 darkness | n | חושך
-sale | n | מכירה
+sale | n | מכירה | selling
 valley | n | עמק
-grade | n | ציון
+grade | n | ציון | a mark
 require | v | דרש / לדרוש
 emotion | n | רגש
 pocket | n | כיס
 coin | n | מטבע
 smell | n | ריח
-taste | n | טעם
+taste | n | טעם (של אוכל)
 temperature | n | טמפרטורה
 fever | n | חום (מחלה) | when sick
 cough | n | שיעול
@@ -1833,7 +1833,7 @@ passport | n | דרכון
 suitcase | n | מזוודה
 luggage | n | מטען (מזוודות)
 reservation | n | הזמנה | of a room or table
-receipt | n | קבלה
+receipt | n | קבלה (על תשלום)
 discount | n | הנחה
 change | n | עודף | money back
 waiter | n | מלצר
@@ -1858,7 +1858,7 @@ neighbor | n | שכן
 can | modal | יָכוֹל, יכולה, יכולים, יכולות | be able to
 can't | modal | לא יכול, לא יכולה, לא יכולים, לא יכולות
 could | modal | היה יכול, הייתה יכולה, היתה יכולה, היו יכולים, היו יכולות, הייתי יכול, הייתי יכולה, היית יכול, היית יכולה, היינו יכולים, היינו יכולות, הייתם יכולים, הייתן יכולות
-must | modal | חייב, חייבת, חייבים, חייבות
+must | modal | חייב, חייבת, חייבים, חייבות | have to
 have to | modal | חייב, חייבת, חייבים, חייבות
 I have | v | יֵשׁ לִי, לי יש
 he has | v | יֵשׁ לוֹ, לו יש
@@ -1898,7 +1898,7 @@ ours | pron | שלנו | possessive
 hers | pron | שלה | possessive
 theirs | pron | שלהם, שלהן | possessive
 none | pron | אף אחד, אף אחת | not one
-neither | pron | אף אחד מהשניים
+neither | pron | אף אחד מהשניים | not one of the two
 either | pron | אחד מהשניים | one of two
 nor | conj | וגם לא
 others | pron | אחרים, אחרות
@@ -2078,7 +2078,7 @@ ninth | adj | תשיעי
 tenth | adj | עשירי
 # ---------- Verbs, second list ----------
 cause | v | גרם / לגרום
-set | v | קבע / לקבוע
+set | v | קבע / לקבוע | decide
 determine | v | קבע / לקבוע
 shut | v | סגר / לסגור
 survive | v | שרד / לשרוד
@@ -2212,7 +2212,7 @@ explode | v | התפוצץ / להתפוצץ
 burst | v | התפוצץ / להתפוצץ
 blow up | v | פוצץ / לפוצץ
 interfere | v | התערב / להתערב (בעניין)
-operate | v | הפעיל / להפעיל
+operate | v | הפעיל / להפעיל | a machine
 weigh | v | שקל / לשקול
 dive | v | צלל / לצלול
 negotiate | v | ניהל משא ומתן / לנהל משא ומתן
@@ -2514,7 +2514,7 @@ electrician | n | חשמלאי
 carpenter | n | נגר
 mechanic | n | מכונאי
 gardener | n | גנן, גננת
-cleaner | n | מנקה
+cleaner | n | מנקה | person
 firefighter | n | כבאי
 lifeguard | n | מציל
 accountant | n | רואה חשבון
@@ -2589,7 +2589,7 @@ clinic | n | מרפאה
 diet | n | דיאטה
 appetite | n | תיאבון
 hunger | n | רָעָב
-drug | n | סם
+drug | n | סם | illegal
 gene | n | גֵּן
 
 # ---------- Nouns, second list: home and things ----------
@@ -2606,7 +2606,7 @@ closet | n | ארון
 cupboard | n | ארון
 cabinet | n | ארון
 bench | n | ספסל
-sheet | n | סדין
+sheet | n | סדין | for a bed
 candle | n | נר
 flashlight | n | פנס
 battery | n | סוללה
@@ -2629,7 +2629,7 @@ toothbrush | n | מברשת שיניים
 toothpaste | n | משחת שיניים
 scissors | n | מספריים
 glue | n | דבק
-tape | n | קלטת
+tape | n | קלטת | to play or record
 stamp | n | בול
 envelope | n | מעטפה
 package | n | חבילה
@@ -2640,7 +2640,7 @@ diary | n | יומן
 journal | n | יומן
 calendar | n | לוח שנה
 eraser | n | מחק
-ruler | n | סרגל
+ruler | n | סרגל | for drawing lines
 glasses | n | משקפיים
 sunglasses | n | משקפי שמש
 basket | n | סל
@@ -2667,7 +2667,7 @@ tube | n | צינור
 pump | n | משאבה
 straw | n | קשית
 napkin | n | מפית
-tissue | n | טישו
+tissue | n | טישו | paper
 dishes | n | כלים | plates and cups
 furniture | n | רהיטים
 laundry | n | כביסה
@@ -2689,7 +2689,7 @@ ladder | n | סולם
 tent | n | אוהל
 steam | n | אדים
 powder | n | אבקה
-cream | n | שמנת
+cream | n | שמנת | from milk
 perfume | n | בושם
 makeup | n | איפור
 jewelry | n | תכשיטים
@@ -2731,7 +2731,7 @@ leather | n | עור
 fur | n | פרווה
 # ---------- Nouns, second list: food and drink ----------
 butter | n | חמאה
-honey | n | דבש
+honey | n | דבש | from bees
 jam | n | ריבה
 flour | n | קמח
 dough | n | בצק
@@ -2762,7 +2762,7 @@ beef | n | בשר בקר
 steak | n | סטייק
 lamb | n | כבש
 pork | n | בשר חזיר
-turkey | n | הוֹדוּ
+turkey | n | הוֹדוּ | the bird
 sausage | n | נקניקייה
 burger | n | המבורגר
 noodles | n | אטריות
@@ -2776,7 +2776,7 @@ gum | n | מסטיק
 supper | n | ארוחת ערב
 dish | n | מָנָה
 slice | n | פרוסה
-toast | n | טוסט
+toast | n | טוסט | bread
 soda | n | סודה
 whiskey | n | וויסקי
 alcohol | n | אלכוהול
@@ -2793,7 +2793,7 @@ storage | n | אחסון
 studio | n | סטודיו
 lab | n | מעבדה
 gym | n | חדר כושר
-hall | n | אולם
+hall | n | אולם | a big room
 temple | n | מקדש
 cemetery | n | בית קברות
 embassy | n | שגרירות
@@ -2904,7 +2904,7 @@ flame | n | להבה
 crystal | n | קריסטל
 species | n | מִין
 root | n | שורש
-branch | n | ענף
+branch | n | ענף | of a tree
 bush | n | שיח
 seed | n | זֶרַע
 worm | n | תולעת
@@ -2950,11 +2950,11 @@ pet | n | חיית מחמד
 beast | n | חיה
 # ---------- Nouns, second list: work, school and media ----------
 break | n | הפסקה
-interview | n | ריאיון
+interview | n | ראיון
 salary | n | משכורת
 payment | n | תשלום
 fee | n | תשלום
-profession | n | מקצוע
+profession | n | מקצוע (עבודה)
 resume | n | קורות חיים
 promotion | n | קידום
 shift | n | משמרת | at work
@@ -2978,13 +2978,13 @@ profit | n | רווח
 expense | n | הוצאה
 deposit | n | פיקדון
 credit | n | אשראי
-stock | n | מלאי
+stock | n | מלאי | in a shop
 supplies | n | ציוד
 equipment | n | ציוד
 gear | n | ציוד
 sample | n | דגימה
 delivery | n | משלוח
-application | n | יישום
+application | n | יישום | a program
 app | n | אפליקציה
 password | n | סיסמה
 keyboard | n | מקלדת
@@ -3038,7 +3038,7 @@ romance | n | רומנטיקה
 tale | n | סיפור
 legend | n | אגדה
 myth | n | מיתוס
-title | n | כותרת
+title | n | כותרת | of a book
 article | n | מאמר
 post | n | פוסט
 comment | n | הערה
@@ -3048,7 +3048,7 @@ statue | n | פֶּסֶל
 sketch | n | סקיצה
 photograph | n | תמונה
 lecture | n | הרצאה
-course | n | קורס
+course | n | קורס | lessons
 exercise | n | תרגיל
 assignment | n | מטלה
 dictionary | n | מילון
@@ -3121,7 +3121,7 @@ symbol | n | סֵמֶל
 badge | n | תג
 tag | n | תג
 label | n | תווית
-tank | n | טנק
+tank | n | טנק | in the army
 missile | n | טיל
 bullet | n | קליע
 rifle | n | רובה
@@ -3146,14 +3146,14 @@ throne | n | כס מלכות
 empire | n | אימפריה
 civilization | n | ציוויליזציה
 alert | n | התראה
-alarm | n | אזעקה
+alarm | n | אזעקה | a loud warning
 siren | n | אזעקה
-signal | n | אִיתוּת
+signal | n | אִיתוּת | a sign to someone
 
 # ---------- Nouns, second list: ideas and feelings ----------
 mess | n | בלגן
 chaos | n | כאוס
-mark | n | סִימָן
+mark | n | סִימָן | a spot or a sign
 fault | n | אשמה
 guilt | n | אשמה
 excuse | n | תירוץ
@@ -3161,8 +3161,8 @@ laughter | n | צחוק
 humor | n | הומור
 figure | n | דמות
 credit card | n | כרטיס אשראי
-program | n | תוכנית
-model | n | דגם
+program | n | תוכנית | a plan or a show
+model | n | דגם | a small copy or a type
 property | n | רכוש
 possession | n | רכוש
 estate | n | אחוזה
@@ -3205,7 +3205,7 @@ gambling | n | הימורים
 odds | n | סיכויים
 ability | n | יכולת
 wisdom | n | חוכמה
-intelligence | n | אינטליגנציה
+intelligence | n | אינטליגנציה | being clever
 vision | n | חזון
 imagination | n | דמיון
 fantasy | n | פנטזיה
@@ -3235,7 +3235,7 @@ background | n | רקע
 reputation | n | מוניטין
 response | n | תגובה
 reaction | n | תגובה
-argument | n | ויכוח
+argument | n | ויכוח | angry talk
 debate | n | ויכוח
 discussion | n | דיון
 coincidence | n | צירוף מקרים
@@ -3341,7 +3341,7 @@ hobby | n | תחביב
 weakness | n | חולשה
 feature | n | מאפיין
 relation | n | יחס
-reception | n | קבלת פנים
+reception | n | קבלת פנים | a party
 counter | n | דלפק
 layer | n | שכבה
 stain | n | כתם
@@ -3360,7 +3360,7 @@ length | n | אורך
 width | n | רוחב
 depth | n | עומק
 angle | n | זווית
-pole | n | עמוד (מוט)
+pole | n | עמוד (מוט) | a long stick
 chart | n | תרשים
 oath | n | שְׁבוּעָה
 hint | n | רמז
@@ -3504,7 +3504,7 @@ spoiled | adj | מפונק
 annoying | adj | מעצבן
 lousy | adj | גרוע
 smooth | adj | חָלָק
-rough | adj | מחוספס
+rough | adj | מחוספס | not smooth
 confident | adj | בטוח בעצמו, בטוחה בעצמה, בטוחים בעצמם, בטוחות בעצמן
 uncomfortable | adj | לא נוח, לא נוחה, לא נוחים, לא נוחות
 unfair | adj | לא הוגן, לא הוגנת, לא הוגנים, לא הוגנות
@@ -3644,13 +3644,13 @@ Muslim | adj | מוסלמי
 Israeli | adj | ישראלי
 American | adj | אמריקאי, אמריקני
 British | adj | בריטי
-French | adj | צרפתי
-Russian | adj | רוסי
-Spanish | adj | ספרדי
-German | adj | גרמני
-Italian | adj | איטלקי
-Chinese | adj | סיני
-Arab | adj | ערבי
+French | adj | צרפתי, צרפתייה, צרפתיה | from France
+Russian | adj | רוסי, רוסייה | from Russia
+Spanish | adj | ספרדי, ספרדייה, ספרדיה | from Spain
+German | adj | גרמני, גרמנייה | from Germany
+Italian | adj | איטלקי, איטלקייה, איטלקיה | from Italy
+Chinese | adj | סיני | from China
+Arab | adj | ערבי, ערבייה, ערביה
 
 # ---------- Second uses of common words: nouns ----------
 need | n | צורך
@@ -3670,7 +3670,7 @@ hit | n | להיט | a big success
 check | n | צ'ק | from a bank
 set | n | סט | things that belong together
 cut | n | חתך
-shot | n | ירייה
+shot | n | ירייה | a bullet from a gun
 trust | n | אמון
 cause | n | סיבה
 promise | n | הבטחה
@@ -3704,7 +3704,7 @@ burn | n | כווייה
 rose | n | ורד
 vote | n | הצבעה
 copy | n | עותק
-lift | n | מעלית
+lift | n | מעלית | in a building
 bite | n | ביס
 paint | n | צבע
 regret | n | חרטה
@@ -3740,7 +3740,7 @@ peel | n | קליפה
 # ---------- Second uses of common words: verbs ----------
 walk | v | הלך / ללכת
 dream | v | חלם / לחלום
-end | v | הסתיים / להסתיים
+end | v | הסתיים / להסתיים | come to an end
 face | v | התמודד / להתמודד
 free | v | שחרר / לשחרר
 light | v | הדליק / להדליק
@@ -3758,7 +3758,7 @@ contact | v | יצר קשר / ליצור קשר
 shop | v | עשה קניות / לעשות קניות
 bear | v | סבל / לסבול
 experience | v | חווה / לחוות
-complete | v | השלים / להשלים
+complete | v | השלים / להשלים (לסיים)
 bomb | v | הפציץ / להפציץ
 warm | v | חימם / לחמם
 rain | v | ירד גשם / לרדת גשם
@@ -3920,7 +3920,7 @@ glass | n | זכוכית | the material
 party | n | מפלגה | in politics
 class | n | שיעור | a lesson
 state | n | מצב | condition
-race | n | גזע | group of people
+race | n | גזע (אנשים) | group of people
 card | n | קלף | for playing games
 line | n | קו | a long thin mark
 rest | n | שאר | what is left
@@ -3931,3 +3931,243 @@ degree | n | מעלה | of temperature
 gas | n | דלק | for a car
 most | adv | הכי | the most
 least | adv | הכי פחות
+# ---------- More second meanings (December 2026) ----------
+bat | n | מחבט | sports
+more | det | עוד | one more
+tell | v | אמר / לומר (מילים) | say to someone
+mean | v | אמר / לומר (משמעות) | have a meaning
+go | v | נסע / לנסוע | by car, bus or train
+go on | v | קרה / לקרות | happen
+get | v | נהיה / להיות (שינוי) | become
+get | v | הבין / להבין | understand
+get | v | הביא / להביא | bring
+make | v | גרם / לגרום | cause
+make | v | הכין / להכין | food
+start | v | התניע / להתניע | a car
+turn | v | הפך / להפוך | become
+watch | v | שמר / לשמור (לטפל) | look after
+wear | v | נעל / לנעול (נעליים) | shoes
+wear | v | הרכיב / להרכיב | glasses
+wear | v | חבש / לחבוש | a hat
+wear | v | ענד / לענוד | a ring or a watch
+put on | v | נעל / לנעול (נעליים) | shoes
+put on | v | שם / לשים | glasses or a hat
+open | v | נפתח / להיפתח | become open
+close | v | נסגר / להיסגר | become closed
+break | v | נשבר / להישבר | become broken
+finish | v | הסתיים / להסתיים | come to an end
+end | v | סיים / לסיים | something
+burn | v | בער / לבעור | be on fire
+improve | v | השתפר / להשתפר | get better
+increase | v | גדל / לגדול | get bigger
+worry | v | הדאיג / להדאיג | trouble someone
+move | v | הזיז / להזיז | something
+change | v | החליף / להחליף | take another one
+drive | v | נסע / לנסוע | go by car
+drive | v | הסיע / להסיע | take someone
+fly | v | הטיס / להטיס | be the pilot
+grow | v | גידל / לגדל | plants
+stand | v | סבל / לסבול | accept something bad
+hit | v | פגע / לפגוע | crash into
+hurt | v | כאב / לכאוב | feel pain
+beat | v | הרביץ / להרביץ | hit hard
+fight | v | רב / לריב | argue
+fight | n | קרב | a battle
+act | v | התנהג / להתנהג | behave
+act | v | שיחק / לשחק | in a film
+blow | v | נשב / לנשוב | of the wind
+pick | v | קטף / לקטוף | flowers or fruit
+shoot | v | צילם / לצלם | a film
+save | v | שמר / לשמור (להחזיק) | keep for later
+count | v | נחשב / להיחשב | be important
+order | v | פקד / לפקוד | give a command
+fire | v | ירה / לירות | a gun
+manage | v | הסתדר / להסתדר | do it without help
+travel | v | נסע / לנסוע | from place to place
+paint | v | צייר / לצייר | a picture
+appear | v | נראה / להיראות | seem
+suck | v | ביאס / לבאס | be very bad
+commit | v | התחייב / להתחייב | promise
+operate | v | ניתח / לנתח | on a patient
+work out | v | הסתדר / להסתדר | end well
+make up | v | השלים / להשלים (אחרי ריב) | be friends again
+swear | v | קילל / לקלל | use bad words
+quit | v | הפסיק / להפסיק | stop doing
+set | v | ערך / לערוך | the table
+set | v | שקע / לשקוע | of the sun
+own | v | היה הבעלים של / להיות הבעלים של
+mind | v | היה אכפת / להיות אכפת
+clear | v | פינה / לפנות
+match | v | התאים / להתאים
+track | v | עקב / לעקוב
+struggle | v | התקשה / להתקשות
+tap | v | הקיש / להקיש
+kid | v | צחק / לצחוק (בדיחה)
+fast | v | צם / לצום
+march | v | צעד / לצעוד
+count on | v | סמך / לסמוך
+shake hands | v | לחץ ידיים / ללחוץ ידיים
+girl | n | בחורה | young woman
+baby | n | מותק | a person you love
+honey | n | מותק | a person you love
+body | n | גופה | of a dead person
+time | n | שעה (בשעון) | on the clock
+case | n | תיק (מסמכים) | for the police or a court
+case | n | נרתיק | to put something in
+show | n | תוכנית | on TV
+sign | n | סִימָן | that something is true
+point | n | טעם (סיבה) | a reason to do something
+power | n | חשמל | electricity
+safe | n | כספת | a box for money
+sense | n | חוש | seeing, hearing or humor
+shot | n | זריקה | medicine from a doctor
+scene | n | זירה | of a crime
+officer | n | שוטר | of the police
+paper | n | עיתון | a newspaper
+drug | n | תרופה | medicine
+court | n | מגרש | for tennis or basketball
+field | n | מגרש | for sports
+field | n | תחום | of work or study
+file | n | תיק (מסמכים) | papers
+form | n | צורה | a shape or a kind
+experience | n | חוויה | what happened to you
+interest | n | ריבית | on a loan
+spot | n | מקום (אתר) | a place
+order | n | פקודה | from a commander
+director | n | מנהל | of a company
+issue | n | בעיה | a problem
+condition | n | תנאי | what must be true
+woods | n | יער | a forest
+rock | n | רוק | music
+operation | n | מבצע (צבא) | by the army or police
+tape | n | נְיַר דֶּבֶק | sticky
+block | n | בלוק | between two streets
+cup | n | גביע | a prize
+hall | n | מסדרון | in a house
+shame | n | חֲבָל | something sad
+lesson | n | לקח | that life teaches you
+charge | n | אישום | of a crime
+plant | n | מפעל | a factory
+lift | n | טרמפ | a ride
+model | n | דוגמנית | in fashion
+program | n | תוכנה | on a computer
+signal | n | קליטה | for a phone
+oil | n | נפט | from the ground
+bill | n | שטר | paper money
+bill | n | הצעת חוק | a plan for a law
+record | n | רישום | written information
+subject | n | מקצוע (לימודים) | at school
+cream | n | קרם | for the skin
+pool | n | ביליארד | a game
+alarm | n | שעון מעורר | to wake you up
+medicine | n | רפואה | what doctors study
+horn | n | צופר | in a car
+sale | n | מבצע (הנחות) | lower prices
+shock | n | הלם
+wheel | n | הגה | for driving
+holiday | n | חופשה | time off
+flat | n | דירה | a home
+shape | n | כושר | how fit you are
+square | n | ריבוע | a shape
+period | n | נקודה | at the end of a sentence
+period | n | מחזור | every month
+tank | n | מיכל | for water, gas or fish
+grade | n | כיתה | a year at school
+goal | n | גול | in soccer
+bug | n | באג | in a program
+stock | n | מניה | in a company
+intelligence | n | מודיעין | secret information
+argument | n | טיעון | a reason
+title | n | תואר | of a champion
+sheet | n | דף | of paper
+course | n | מָנָה | of a meal
+trunk | n | גזע (עץ) | of a tree
+trunk | n | חדק | of an elephant
+spring | n | מַעְיָן | of water
+spring | n | קפיץ | of metal
+branch | n | סניף | of a bank or a shop
+pole | n | קוטב | north or south
+mark | n | ציון | at school
+tip | n | קצה | the end
+application | n | בקשה | a request
+reception | n | קבלה (מלון) | in a hotel
+reception | n | קליטה | for a phone
+tissue | n | רקמה | of the body
+sentence | n | גְּזַר דִּין | for a crime
+pupil | n | אישון | of the eye
+stage | n | שלב | a step
+toast | n | הרמת כוסית | to drink to someone
+part | n | תפקיד | in a film or a play
+chance | n | סיכוי | how likely it is
+country | n | כפר | not the city
+care | n | טיפול
+stay | n | שהייה
+raise | n | העלאה | more pay
+can | n | פחית | of food or drink
+mine | n | מכרה | for gold or coal
+check | n | חשבון (לתשלום) | in a restaurant
+bank | n | גדה | of a river
+well | n | באר | for water
+well | intj | ובכן | to begin a sentence
+ruler | n | שליט | a king or a leader
+ball | n | נשף | a dance
+fair | n | יריד | with games and rides
+fries | n | צ'יפס | potatoes
+a while | adv | זמן מה
+view | n | דעה | an opinion
+Turkey | n | טורקיה | the country
+French | n | צָרְפָתִית | the language
+Spanish | n | ספרדית | the language
+Russian | n | רוסית | the language
+German | n | גרמנית | the language
+Italian | n | איטלקית | the language
+Chinese | n | סינית | the language
+English | adj | אנגלי, אנגלייה | from England
+left | adj | נשאר | still there
+left | n | שמאל, שמאלה | the left side
+right | n | ימין, ימינה | the right side
+wrong | adj | לֹא בְּסֵדֶר, לא תקין, לא תקינה, לא תקינים | not okay
+wrong | adj | טועה | of a person
+poor | adj | מִסְכֵּן | that you feel sorry for
+mad | adj | משוגע | crazy
+funny | adj | מוזר | strange
+hot | adj | חָרִיף | spicy
+clear | adj | צלול | water, glass or the sky
+bright | adj | מבריק | clever
+short | adj | נמוך | not tall
+thin | adj | דק | not thick
+dark | adj | כהה | of a color
+light | adj | בהיר | of a color
+single | adj | יחיד | only one
+certain | adj | מסוים | some
+common | adj | משותף | shared
+positive | adj | בטוח (ודאי) | sure
+rough | adj | קשה | difficult
+broken | adj | מקולקל | not working
+top | adj | עליון | the highest
+live | adj | חי | not recorded
+direct | adj | ישיר
+present | adj | נוֹכֵחַ | here
+nuts | adj | משוגע | crazy
+on | adj | דולק | not off
+great | adj | גדול | big or important
+must | modal | בֶּטַח (כמעט בטוח) | I'm almost sure
+yet | adv | כבר | in a question
+either | adv | גם | in a sentence with not
+either | conj | או | with or
+neither | adv | גם לא | also not
+since | conj | כי, מפני ש, בגלל ש | because
+once | adv | פעם | in the past
+once | conj | ברגע ש | as soon as
+first | adv | קודם (לפני הכול) | before the rest
+next | adv | אחר כך, מאוחר יותר | after that
+just | adv | פשוט | simply
+just | adv | הרגע | a moment ago
+just | adv | בדיוק | exactly
+hard | adv | חזק | with force
+past | prep | אחרי | later than
+half past | adv | וחצי
+I mean | intj | כלומר
+I guess | intj | אני מניח, אני מניחה
+I wish | intj | הלוואי
+a couple of | det | כמה (מעט)
