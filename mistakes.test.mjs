@@ -30,6 +30,9 @@ const WRONG = [
   ['הוא היה כועס מאוד.', 'he is very angry', 'be'], ['אני אתקשר מחר.', 'I call tomorrow', 'future'], ['אתם רוצים לבוא?', 'you want come', 'questions infinitives'],
   ['אני רוצה להודות לאמא שלי.', 'I want thank my mom', 'infinitives'], ['שמתי את המפתח על השולחן.', 'I put the key under the table', 'prepositions other'],
   ['זה היום הכי טוב בחיים שלי.', 'this is the most good day of my life', 'comparison other'], ['מתי אתה קם?', 'when you get up', 'questions'],
+  ['יש לה עבודה חדשה.', 'she have a new job', 'agreement'], ['אין לה זמן עכשיו.', "she doesn't has time now", 'agreement'], ['אין לה זמן עכשיו.', "she don't have time now", 'agreement'],
+  ['היה לי חלום מוזר.', 'I have a weird dream', 'past'], ['יש לו כלב.', 'he had a dog', 'present'], ['לא היה לי זמן.', "I didn't had time", 'past'], ['הייתה לנו בעיה.', 'we has a problem', 'past'],
+  ['לאף אחד אין זמן.', "nobody doesn't have time", 'negatives agreement'], ['אני רוצה שיהיה לי כלב.', 'I want have a dog', 'infinitives'], ['היו לנו הרבה שאלות.', 'we had a lot of question', 'plurals'],
 ];
 test('English answers: the kind of grammar mistake is named, and no word is blamed for it', () => {
   for (const [text, answer, fair] of WRONG) {
@@ -51,6 +54,11 @@ test('Hebrew answers: what was misunderstood', () => {
   is('The children play in the park.', 'הילד משחק בפארק', ['plurals']);
   is('We ate pizza yesterday.', 'אכלנו פיצה', ['word'], ['yesterday']);
   is('I need something to eat.', 'אני צריך משהו לשתות', ['word'], ['to eat']);
+  is('She has a new job.', 'היה לה עבודה חדשה', ['present']);
+  is('We had a problem.', 'יש לנו בעיה', ['past']);
+  is('We had a problem.', 'היה לנו בעיה', ['agreement']); // a slip in Hebrew: nothing was misunderstood
+  is('He has a dog.', 'יש לה כלב', ['pronouns']);
+  is('He has a dog.', 'הוא רוצה כלב', ['pronouns', 'word'], ['has']);
 });
 
 test('an answer in other words is not called wrong for certain', () => {
@@ -117,6 +125,8 @@ test('one mistake in any sentence: its kind is found, and grammar never blames a
       if (w === 'will') one(i, [], 'future');
       if (/^(do|does|did)$/.test(w) && question) one(i, [], 'questions');
       if (past.has(w) && past.get(w) !== w && !BE.test(w)) one(i, [past.get(w)], 'past');
+      if (w === 'has') one(i, ['have'], 'agreement');
+      if (w === 'had') one(i, ['have'], 'past');
       if (nouns.includes(w)) { one(i, [nouns[(n += 97) % nouns.length]], 'word'); if (words.length > 3) one(i, [], 'word'); }
     });
   }

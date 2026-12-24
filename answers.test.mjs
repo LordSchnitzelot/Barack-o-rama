@@ -313,6 +313,34 @@ test('words: "invited" said as מוזמן is the right verb in another form', ()
   for (const [text, a] of [['ate', 'האכיל'], ['was', 'מוות'], ['told', 'מונית']]) assert.equal(c(question('en', text), a), 'wrong', `${text}: ${a}`);
 });
 
+test('words: "I have", "he has" and "I had" are three entries, and each asks for its own person', () => {
+  const c = checker(real), all = (want, list) => { for (const [lang, text, ...answers] of list) for (const a of answers) assert.equal(c(question(lang, text), a), want, `${text}: ${a}`); };
+  all('right', [
+    ['en', 'I have', 'יש לי', 'לי יש'], ['he', 'I have', 'I have', "I've got", "I've"], ['en', 'he has', 'יש לו', 'לו יש'], ['he', 'he has', 'he has', "he's got", 'it has'],
+    ['en', 'I had', 'היה לי', 'הייתה לי', 'היו לי'], ['he', 'I had', 'I had', 'I used to have'],
+  ]);
+  all('form:person', [
+    ['en', 'I have', 'יש לנו', 'יש לו', 'היה לי', 'יש'], ['he', 'I have', 'we have', 'I has', 'I had', 'to have'], ['en', 'he has', 'יש לה', 'יש לי', 'היה לו'],
+    ['he', 'he has', 'he have', 'she has', 'he had', 'has'], ['en', 'I had', 'היה לנו', 'יש לי'], ['he', 'I had', 'I have', 'he had', 'had'],
+  ]);
+  all('wrong', [
+    ['en', 'I have', 'אין לי', 'חייב'], ['he', 'I have', 'I have to', 'I got'], ['he', 'he has', "he's", 'he has to', 'he is', 'his'], ['en', 'he has', 'אין לו', 'הוא'], ['he', 'I had', 'I had to', "I'd", 'I was'],
+  ]);
+});
+
+test('sentences: "she\'s" is "she has" only when a helper verb fits there', () => {
+  assert.ok(right('יש לה עבודה חדשה.', "She's got a new job"));
+  assert.ok(!right('יש לה עבודה חדשה.', "She's a new job"));
+  assert.ok(!right('יש לו כלב.', "He's a dog"));
+  assert.ok(right('המלחמה נגמרה.', "The war's ended"));
+  assert.ok(right('המלחמה נגמרה.', "The war's over"));
+  assert.ok(!right('הייתה לנו בעיה.', "We'd a problem"));
+});
+
+test('sentences: a word with a hyphen may be written as two words or as one', () => {
+  for (const shirt of ['T-shirt', 't shirt', 'tshirt', 'shirt']) assert.ok(right('יש דם על החולצה שלך.', 'There is blood on your ' + shirt), shirt);
+});
+
 test('words: a Hebrew past that looks like the present says so', () => {
   const he = real.dicts.he, past = Object.values(he).flat().filter(w => w.verbForm === 'past').map(w => w.text);
   for (const text of ['גָּר (עבר)', 'בָּא (עבר)', 'נִכְנַס (עבר)', 'נִשְׁאַר (עבר)']) assert.ok(past.includes(text), text);

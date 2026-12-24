@@ -39,8 +39,9 @@ same number**. That is how a group "points at" its partner: group 274 in the Eng
 | --- | --- |
 | `id` | The group number. Shared with the partner group in the other dictionary. It can change when words are added, so nothing is saved against it. |
 | `pos` | Part of speech: `noun`, `verb`, `adjective`, `adverb`, `pronoun`, `preposition`, `conjunction`, `determiner`, `number`, `question`, `modal` or `interjection`. All words in a group share it. |
-| `verbForm` | Verbs only: `infinitive` or `past`. |
-| `otherForm` | Verbs only: the number of the group with the same verb's other form. "to go" points at "went" and back. |
+| `verbForm` | Verbs only: `infinitive` or `past`. The entries "I have" and "he has" are `present`. |
+| `otherForm` | Verbs only: the number of the group with the same verb's other form. "to go" points at "went" and back. With `person`, a list with the numbers of the verb's other entries. |
+| `person` | Optional, always `true`: a verb that is shown with one person, "I have" (see "Verbs" below). |
 | `words` | The words (entries) in the group. |
 
 ### Word (entry) fields
@@ -67,7 +68,7 @@ same number**. That is how a group "points at" its partner: group 274 in the Eng
    גדולה, גדולים or גדולות are all right. A verb or an adjective may also be said with the small word
    that follows it ("to talk to" for לדבר, "מוכן ל" for "ready"), unless the two are a word of their own
    ("to look for" is not "to look"): `links` and `another` in `packs/en-he/hearing.js`.
-4. If it is another form of the right word (`seenAs`, the verb's other group, or `otherKind`), it is not
+4. If it is another form of the right word (`seenAs`, the verb's other groups, or `otherKind`), it is not
    right, and the learner is told what to change: "Say the infinitive", "Say it for one, not for many".
 5. Progress is saved per word, using its `id`, so "big" and "large" are tracked separately.
 
@@ -89,6 +90,19 @@ so for הָלַךְ, "to go" is the right verb in the wrong form.
 
 Hebrew present tense (הולך, רוצה) is not a separate entry, because the spec only has past and
 infinitive entries. In sentences, present-tense words are tagged with the infinitive entry.
+
+"To have" is not a verb in Hebrew, so it has three entries, each with one person (`person`), and their
+groups point at each other with `otherForm`:
+
+| Entry | Stands for | On its card |
+| --- | --- | --- |
+| "I have" = יֵשׁ לִי | I, you, we and they have; "having", "to have"; יהיה לי | "we have" and יש לנו are "Right word, wrong form" |
+| "he has" = יֵשׁ לוֹ | he, she, it and "my brother" has | "he have" and "she has" are "Right word, wrong form" |
+| "I had" = הָיָה לִי | everyone had | "we had" and היה לנו are "Right word, wrong form" |
+
+In a sentence the entry is found by its verb: "has" in "My brother has a dog" is "he has". Where the verb only
+helps another verb ("I have seen him") it is no entry; the verb after it shows that (`between`, `third` and
+`notThird` in `packs/en-he/hearing.js`). "Have to" is another entry, and "she has to" and "I had to" belong to it.
 
 ### Labels
 
@@ -139,6 +153,10 @@ word: "did" is the verb "to do" in "I did it", and only a helper in "Did you sle
 `sentences.txt` such a word gets the label `{-}` where it needs no tag: `Did{-} you sleep?`.
 The Hebrew לך ("to you") and בי ("in me") never get a tag without a label, because without one they
 would be taken for "go!" and "bye".
+"Have", "has" and "had" lead to their entries by themselves, and so do יש לי and היה לנו. Where a helper
+seems to be one, the build stops and asks for `{-}`: `I have{-} not seen him`. A Hebrew יש or אין gets the
+entry as its label when the person is another word, or when there is none: `לאחי יש{יֵשׁ לוֹ} כלב`,
+`אין{יֵשׁ לִי} לנו זמן`.
 
 **Difficulty** starts at 1 and adds points: rarest word rank over 100 (+1), over 300 (+2), over
 1000 (+3); more than 5 words (+1), more than 8 (+2), more than 12 (+3); any tense other than present
@@ -154,7 +172,9 @@ order. Speech recognition can write the same words in several ways, and these co
 - words that sound the same ("son" and "sun"; אם and עם), British and American spelling, and both Hebrew
   spellings (מעניין, מענין). A Hebrew word may also miss one י (חכיתי for חיכיתי), but not when that is
   another word: למדתי is "I learned", לימדתי is "I taught";
-- short forms: "I'm" is "I am", "gonna" is "going to", אחה"צ is אחר הצהריים, אינני is אני לא;
+- short forms: "I'm" is "I am", "gonna" is "going to", אחה"צ is אחר הצהריים, אינני is אני לא. "She's" is
+  "she is" or "she has", but "she has" only before another verb: "She's gone", not "She's a new job";
+- a word with a hyphen, written as two words or as one: "T-shirt", "t shirt", "tshirt";
 - digits: "3" is "three", 8:00 is "eight", ב-9 is בתשע;
 - "um" and אה, a word said twice in a row, and the whole sentence said twice;
 - a Hebrew word for "some" that everyday speech adds: ראיתי איזה סרט;
@@ -189,7 +209,8 @@ The checker (`tools/validate-drills.js`) tests every rule:
   spellings). Hebrew adjectives list every gender and number (at least 3 different spellings, since
   some forms share a spelling, such as שונה).
 - Verb groups have a form (past or infinitive) and point at their other form, which points back. A
-  past group's partner is a past group, and an infinitive's partner is an infinitive.
+  past group's partner is a past group, and an infinitive's partner is an infinitive. A verb with
+  `person` is in the present or the past, points at all its other entries, and is found by its verb alone.
 - "Say as", when present, is not empty and differs from the word.
 - `alsoRight` answers are in the other language, stored normalized, and not repeated from the partner
   group. The same goes for `otherKind`.
@@ -230,7 +251,7 @@ need a person's judgment live in plain text files that anyone can read and corre
 | `packs/en-he/drills/source/phrase-counts.txt` | How often each English phrase is said in one million subtitle lines. Written by `tools/count-phrases.py`, not by hand. |
 | `packs/en-he/drills/source/rarer-meanings.txt` | Meanings that a common spelling has only part of the time ("fine", the money you pay: 1%), so they do not come too early. |
 | `packs/en-he/drills/source/say-as.txt` | Spellings for the voice (`sayAs`), for words it misreads when they stand alone. |
-| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. After two words it can name the pair without its "the": `בסוף השבוע{סוֹף שָׁבוּעַ}` is "weekend". A pair that ends in ש (`בזמן ש`, "while") is found by itself in `בזמן שהיא`. New sentences go at the end of the file. A sentence is asked only when the learner knows every word in it, so beginners depend on the easy ones: 119 sentences use only the 100 most common words. |
+| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. After two words it can name the pair without its "the": `בסוף השבוע{סוֹף שָׁבוּעַ}` is "weekend". A pair that ends in ש (`בזמן ש`, "while") is found by itself in `בזמן שהיא`. New sentences go at the end of the file. A sentence is asked only when the learner knows every word in it, so beginners depend on the easy ones: 87 sentences use only the 100 most common words. |
 
 `tools/build-dictionary.py` fills in everything else from the sources in spec 3.3: the nikkud, every
 Hebrew past form, the infinitive, present and future forms, feminine and plural forms (English

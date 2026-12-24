@@ -2,7 +2,8 @@
    Uses small made-up sample data in the stored file format (docs/drills-data-format.md). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex, findEntry, lookup, findInText, phrasesInText, wordsInPhrase, wordsToTap, meaningOf, isPhrase, spokenWord, notKnown } from './dictionary.js';
+import { readFileSync } from 'node:fs';
+import { buildIndex, findEntry, lookup, wordIn, findInText, phrasesInText, wordsInPhrase, wordsToTap, meaningOf, isPhrase, spokenWord, notKnown } from './dictionary.js';
 import pack from './packs/en-he/pack.js';
 
 const en = { groups: [
@@ -54,10 +55,10 @@ test('no clear match gives no link', () => {
   assert.equal(findEntry(null, 'cigarette', ''), null); // dictionary not loaded
 });
 
-test('the starter dictionary loads and links', async () => {
-  const fs = await import('node:fs');
-  const read = f => JSON.parse(fs.readFileSync(new URL('./packs/en-he/drills/' + f, import.meta.url)));
-  const ix = buildIndex(read('dictionary-en.json'), read('dictionary-he.json'));
+const read = f => JSON.parse(readFileSync(new URL('./packs/en-he/drills/' + f, import.meta.url)));
+const ix = buildIndex(read('dictionary-en.json'), read('dictionary-he.json'), pack.drills.hearing.en); // the real dictionary
+
+test('the starter dictionary loads and links', () => {
   assert.equal(findEntry(ix, 'to give', 'לָתֵת').text, 'to give');
   assert.equal(findEntry(ix, 'to know', 'לְהַכִּיר').text, 'to know (a person)');
   assert.equal(findEntry(ix, 'to know', 'לָדַעַת').text, 'to know (a fact)');
@@ -143,4 +144,39 @@ test('a word the learner used is not a word they did not know, unless they asked
   assert.equal(asked('borrowing', 'What means borrowing?'), true);
   assert.equal(asked('borrow', 'I don’t know borrow'), true);
   assert.equal(asked('borrow'), false); // no reason: only the AI says so
+});
+
+/* "Have", "has" and "had" are the entries "I have", "he has" and "I had" (spec 3.3, Verbs). */
+test('"have", "has" and "had" are found in a sentence, but not where they only help another verb', () => {
+  const found = text => findInText(ix, text).filter(h => h.candidates[0].person).map(h => `${h.text}: ${h.candidates[0].text}`);
+  for (const [text, want] of [
+    ['We have a problem.', 'have: I have'], ['My brother has a dog.', 'has: he has'], ['They had fun and I had a dream.', 'had: I had'], ['I want to have a dog.', 'to have: I have'],
+    ['Do you have any questions?', 'have: I have'], ['Who has my keys?', 'has: he has'], ["She's got a new car.", "She's got: he has"], ['Have you got a minute?', 'Have: I have'],
+    ['I have nothing left.', 'have: I have'], ['He had to have it.', 'have: I have'], ['Yes. I have one.', 'have: I have'],
+  ]) assert.deepEqual(found(text), [want], text);
+  for (const text of ['I have seen him.', 'I have never been there.', 'Have you ever eaten sushi?', 'How has your day been?', 'Where has your brother gone?', 'They have come home.', 'You had better go.',
+    'I should have told you.', 'I have to go now.', "I've got to go.", 'We had to wait.', 'Have fun!', 'Have a nice day!'])
+    assert.deepEqual(found(text), [], text);
+  assert.deepEqual(findInText(ix, 'She has to work.').map(h => h.candidates[0].text), ['she', 'have to', 'to work']);
+});
+
+test('a tap on "has" opens the word as written, whatever dictionary form the AI gave', () => {
+  const tap = (text, example, form = 'to have') => { const r = wordIn(ix, { text, form, meaning: '', example }); return r.entry ? r.entry.text : r.helper ? 'helper' : 'none'; };
+  assert.equal(tap('has', 'My brother has a dog.'), 'he has');
+  assert.equal(tap('had', 'We had a problem.', 'had'), 'I had');
+  assert.equal(tap('have', 'She has a dog, and I have a cat.', 'he has'), 'I have');
+  assert.equal(tap('have', 'I have seen him.'), 'helper');
+  assert.equal(tap("She's got", "She's got a dog."), 'he has');
+  assert.equal(tap('has to', 'She has to work.', 'to have to'), 'have to');
+  assert.equal(tap('heavier', 'This one is heavier.', 'to be heavy'), 'heavy'); // any other word: as before
+  assert.deepEqual(phrasesInText(ix, "She's got a dog, and I have a cat.").map(x => [x.w, x.d]), [["She's got", 'he has']]);
+  assert.deepEqual(wordsInPhrase(ix, 'I have a headache.', 'יש לי כאב ראש').map(e => e.text), ['I have', 'headache']);
+});
+
+test('"she have a dog" is a grammar mistake, not a word the learner did not know', () => {
+  const saved = (w, said, better) => { const { entry } = wordIn(ix, { text: w, form: 'to have', example: better }); return !!entry && notKnown(ix, entry, w, { asked: [], fixed: [{ said, better }] }); };
+  assert.equal(saved('has', 'she have a dog', 'She has a dog.'), false);
+  assert.equal(saved('had', 'I have a dream yesterday', 'I had a dream yesterday.'), false);
+  assert.equal(saved('have', 'I seen him', 'I have seen him.'), false);
+  assert.equal(saved('have', 'there is to me two sisters', 'I have two sisters.'), true);
 });

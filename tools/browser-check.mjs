@@ -49,8 +49,9 @@ const tutorReply = {
   sentences: [
     { en: 'Hello! It is nice to meet you.', he: 'שלום! נעים להכיר אותך.', words: [{ w: 'nice', d: 'nice', m: 'נֶחְמָד' }, { w: 'meet', d: 'to meet', m: 'לִפְגּוֹשׁ' }] },
     { en: 'Did you give up coffee?', he: 'ויתרת על קפה?', words: [{ w: 'give', d: 'to give', m: 'לְוַתֵּר' }, { w: 'up', d: 'up', m: 'לְוַתֵּר' }, { w: 'coffee', d: 'coffee', m: 'קָפֶה' }] },
-    /* "to be heavy" is the mistake a real model made for "heavier": the code must still find "heavy". */
-    { en: 'Your bag is heavier now.', he: 'התיק שלך כבד יותר עכשיו.', words: [{ w: 'bag', t: 'התיק', d: 'bag', m: 'תִּיק' }, { w: 'heavier', t: 'כבד יותר', d: 'to be heavy', m: 'כבד' }, { w: 'now', d: 'now', m: 'עַכְשָׁו' }] },
+    /* "to be heavy" is the mistake a real model made for "heavier": the code must still find "heavy". "Has" is an
+       entry ("he has"), and "have" is not one here: it only helps "seen". */
+    { en: 'Your bag is heavier now, and I have seen that my friend has a bag.', he: 'התיק שלך כבד יותר עכשיו, וראיתי שלחברה שלי יש תיק.', words: [{ w: 'have', t: 'ראיתי', d: 'to have', m: 'לְהַחְזִיק' }, { w: 'has', t: 'יש', d: 'to have', m: 'לְהַחְזִיק' }, { w: 'bag', t: 'התיק', d: 'bag', m: 'תִּיק' }, { w: 'heavier', t: 'כבד יותר', d: 'to be heavy', m: 'כבד' }, { w: 'now', d: 'now', m: 'עַכְשָׁו' }] },
   ],
   /* "goed" is a grammar mistake: the app must not save "to go" as a word the learner did not know. */
   struggled: [{ w: 'water', d: 'water', m: 'מַיִם' }, { w: 'goed', d: 'to go', m: 'לָלֶכֶת' }],
@@ -210,6 +211,9 @@ async function main() {
   check('Chat: "heavier" shows as written, with its meaning there and its dictionary entry', /heavier/.test(heavier) && heavier.includes('כבד יותר') && /heavy = כָּבֵד/.test(heavier) && /Saved to My words/.test(heavier), heavier.replace(/\s+/g, ' ').slice(0, 90));
   await shot('03b-heavier');
   await page.click('#wd .close');
+  const tapped = async w => { await page.click(`.w[data-w="${w}"]`); await page.click('#wy'); await page.waitForTimeout(200); const said = (await page.textContent('#wd')).replace(/\s+/g, ' '); await shot('03c-' + w); await page.click('#wd .close'); return said; };
+  const has = await tapped('has'), have = await tapped('have');
+  check('Chat: "has" saves "he has", and "have" in "I have seen" is only a helper', /he has = יֵשׁ לוֹ/.test(has) && /Saved to My words/.test(has) && /only helps another verb/.test(have) && !/Saved/.test(have), have.slice(0, 90));
   await speak('I goed home yesterday', '#mic');
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
   const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));

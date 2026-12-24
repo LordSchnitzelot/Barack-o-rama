@@ -65,6 +65,11 @@
   the learner cannot know which meaning is asked, so the other common meanings are right too (לירות, מחבט).
 - A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in
   `packs/en-he/hearing.js`), but "to look for" is not "to look". A Hebrew past that looks like the present says "(עבר)".
+- "I have" = יש לי, "he has" = יש לו and "I had" = היה לי are three entries of one verb, each with one person
+  (`person`, the owner's decision, spec 3.3). They are made in `tools/build-dictionary.py` (`PERSON`), not like
+  other verbs. In a sentence "has" is the entry "he has", but in "I have seen him" it only helps another verb and
+  is no entry: `{-}` in `sentences.txt`, and `helps` in `dictionary.js` for the chat. Noun + יש and every אין לו
+  need the entry as a label: `לאחי יש{יֵשׁ לוֹ} כלב`.
 - New words come in the order of real use. A phrase is counted as a whole (`phrase-counts.txt`, written by
   `tools/count-phrases.py`), and a rare meaning of a common word gets only its part (`rarer-meanings.txt`).
 - Drills vary by themselves (`drills.js`): a sentence that was never asked comes first, the same one waits
