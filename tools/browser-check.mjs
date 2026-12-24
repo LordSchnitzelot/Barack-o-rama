@@ -230,7 +230,7 @@ async function main() {
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const listed = await page.$$eval('#wl .row b', bs => bs.map(b => b.textContent));
   check('My words lists the saved words', listed.includes('coffee') && listed.length >= 3, listed.join(', '));
-  check('My words does not blame a word for a grammar mistake ("goed")', listed.includes('water') && !listed.includes('to go'));
+  check('My words does not blame a word for a grammar mistake ("goed")', listed.some(w => /^water\b/.test(w)) && !listed.some(w => /^to go\b/.test(w)), listed.join(', '));
   check('My words gets a word from the summary only when there is a reason', listed.includes('house') && !listed.some(w => /plan/.test(w)));
   await shot('06-mywords');
   await page.click('#wl .close');

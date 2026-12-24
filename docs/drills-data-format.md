@@ -17,19 +17,19 @@ All three are plain JSON text files, so the app can load them as they are, with 
 
 Each dictionary is a list of **groups**. A group holds one or more words that mean the same thing
 (synonyms). Each group has a number (`id`), and **the English group and its Hebrew partner have the
-same number**. That is how a group "points at" its partner: group 219 in the English file is
-{"big", "large"}, and group 219 in the Hebrew file is {גָּדוֹל}.
+same number**. That is how a group "points at" its partner: group 274 in the English file is
+{"big", "large"}, and group 274 in the Hebrew file is {גָּדוֹל}.
 
 ```json
-{"id": 219, "pos": "adjective", "words": [
-  {"id": "en169", "text": "big",   "rank": 232, "accepted": ["big"], "seenAs": ["bigger", "biggest"]},
-  {"id": "en170", "text": "large", "rank": 1306, "accepted": ["large"], "seenAs": ["larger", "largest"]}
+{"id": 274, "pos": "adjective", "words": [
+  {"id": "en169", "text": "big",   "rank": 295, "accepted": ["big"], "seenAs": ["bigger", "biggest"]},
+  {"id": "en170", "text": "large", "rank": 1600, "accepted": ["large"], "seenAs": ["larger", "largest"]}
 ]}
 ```
 
 ```json
-{"id": 219, "pos": "adjective", "words": [
-  {"id": "he165", "text": "גָּדוֹל", "rank": 187, "accepted": ["גדול", "גדולה", "גדולות", "גדולים"], "alsoRight": ["great"]}
+{"id": 274, "pos": "adjective", "words": [
+  {"id": "he165", "text": "גָּדוֹל", "rank": 250, "accepted": ["גדול", "גדולה", "גדולות", "גדולים"], "alsoRight": ["great"]}
 ]}
 ```
 
@@ -37,7 +37,7 @@ same number**. That is how a group "points at" its partner: group 219 in the Eng
 
 | Field | Meaning |
 | --- | --- |
-| `id` | The group number. Shared with the partner group in the other dictionary. |
+| `id` | The group number. Shared with the partner group in the other dictionary. It can change when words are added, so nothing is saved against it. |
 | `pos` | Part of speech: `noun`, `verb`, `adjective`, `adverb`, `pronoun`, `preposition`, `conjunction`, `determiner`, `number`, `question`, `modal` or `interjection`. All words in a group share it. |
 | `verbForm` | Verbs only: `infinitive` or `past`. |
 | `otherForm` | Verbs only: the number of the group with the same verb's other form. "to go" points at "went" and back. |
@@ -53,19 +53,20 @@ same number**. That is how a group "points at" its partner: group 219 in the Eng
 | `accepted` | The spellings of this word that are right answers, already **normalized** (lowercase, no punctuation, no nikkud), because that is how spoken answers are compared. |
 | `alsoRight` | Optional. When this word is the question: more right answers, in the other language, that are not entries of the partner group. "to say" also takes להגיד. They are never shown. Stored normalized. |
 | `seenAs` | Optional. Other forms of this word, which are **not** right answers: "books", "going", "heavier", הולך, אלך, ילדים. They link a word in a sentence or in the chat to this entry, and in Drills they get the hint "Right word, wrong form". A form that is an entry of its own ("better") is not listed. Stored normalized. |
+| `otherKind` | Optional. When this word is the question: the right word as another part of speech, such as אהבה ("love") for "to love". Not a right answer; in Drills it gets the hint "Right word, wrong form". Stored normalized. |
 | `sayAs` | Optional. The app sends this spelling to the voice instead of `text`, because the voice misreads the word when it stands alone. Example: "few" has `"sayAs": "phew"`. |
 
 ### How a drill uses this
 
-1. The app picks a group, then one word from it, and plays it. Example: English group 219, word "large".
+1. The app picks a group, then one word from it, and plays it. Example: English group 274, word "large".
 2. The learner answers out loud. The answer is normalized (lowercase, punctuation and nikkud removed),
    and read the way speech recognition may have written it ("3" for "three", "sun" for "son"):
    `packs/en-he/hearing.js` lists those ways, and `answers.js` does the checking.
 3. The answer is right if it matches **any accepted form of any word in the partner group**, or one of
-   the question's own `alsoRight` answers. For "large", the partner is Hebrew group 219, so גדול,
+   the question's own `alsoRight` answers. For "large", the partner is Hebrew group 274, so גדול,
    גדולה, גדולים or גדולות are all right.
-4. If it is another form of the right word (`seenAs`, or the verb's other group), it is not right, and
-   the learner is told what to change: "Say the infinitive", "Say it for one, not for many".
+4. If it is another form of the right word (`seenAs`, the verb's other group, or `otherKind`), it is not
+   right, and the learner is told what to change: "Say the infinitive", "Say it for one, not for many".
 5. Progress is saved per word, using its `id`, so "big" and "large" are tracked separately.
 
 ### Verbs
@@ -109,28 +110,53 @@ apart: שָׁם (there), שָׂם (put) and שֵׁם (name).
  "tags": [{"text": "I", "word": "en6"}, {"text": "want", "word": "en94"},
           {"text": "to go", "word": "en31"}, {"text": "home", "word": "en225"}],
  "tenses": ["present"], "clauses": 1, "difficulty": 2,
- "answers": "אני רוצה (ללכת|לחזור|לנסוע|לשוב|) הביתה"}
+ "answers": "(אני|) רוצה (ללכת|לחזור|לנסוע|לשוב|) (הביתה|לבית שלי|לביתי) / בא לי (ללכת|לחזור|לנסוע|) הביתה"}
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `id` | A permanent name for the sentence. |
+| `id` | A name for the sentence. It follows the order of the sentences in `sentences.txt`, so new sentences are added at the end. |
 | `language` | `en` or `he`. |
 | `text` | The sentence as shown and spoken. |
 | `tags` | The words of the sentence, in order. `text` is the word as written in the sentence ("likes", "children", "בבית ספר"); `word` is the `id` of the exact dictionary entry it belongs to ("to like", "child", בֵּית סֵפֶר). One tag can cover several words, such as "to go". |
 | `tenses` | One or more of `present`, `past`, `future`, `imperative`. |
 | `clauses` | How many clauses the sentence has ("I think this is a good idea" has 2). |
 | `difficulty` | 1 (easiest) to 5. Calculated from the rarest word's rank, the number of words, the tenses and the clauses (see below). |
-| `answers` | The right ways to say the sentence in the other language, as one pattern: `(a\|b)` means either one, `[a]` may be left out, and ` / ` separates whole answers. The first way is the one shown to the learner. The code checks an answer against it first; the AI is asked only about an answer that is not there. An answer that is right but for "a" or "the" (ה, את) is wrong for certain, so the pattern has "the" as optional wherever both are right.  |
+| `answers` | The right ways to say the sentence in the other language, as one pattern: `(a\|b)` means either one, `[a]` may be left out, and ` / ` separates whole answers. The first way is the one shown to the learner, without the parts in square brackets: `(אני\|)` may be left out too, but is shown. An answer that fits none of them is not right (see "How a sentence answer is checked"). |
 
-Every word in a sentence must have a tag, except small grammar words that have no dictionary entry.
-Those are listed once at the top of the file, in `untaggedWords`: for English "the", "a", "an",
-"is", "am", "are", "it", "and", "in", "at", "will", "do", "does"; for Hebrew את.
+Every word in a sentence must have a tag, except small grammar words. Those are listed once at the
+top of the file, in `untaggedWords`: for English "the", "a", "is", "it", "and", "to", "of", "have" and
+a few more; for Hebrew את, של, יש, אין, לי, על and a few more. Some of them are only sometimes a grammar
+word: "did" is the verb "to do" in "I did it", and only a helper in "Did you sleep?". In
+`sentences.txt` such a word gets the label `{-}` where it needs no tag: `Did{-} you sleep?`.
 
 **Difficulty** starts at 1 and adds points: rarest word rank over 100 (+1), over 300 (+2), over
 1000 (+3); more than 5 words (+1), more than 8 (+2), more than 12 (+3); any tense other than present
 (+1); each clause after the first (+1). The highest level is 5. These numbers are a first guess and
 can be tuned.
+
+### How a sentence answer is checked
+
+No AI is used. `answers.js` compares what was said with the stored right answers, word by word, in
+order. Speech recognition can write the same words in several ways, and these count as the same:
+
+- capital letters, commas and question marks make no difference, and neither does nikkud;
+- words that sound the same ("son" and "sun"; אם and עם), British and American spelling, and both Hebrew
+  spellings (מעניין, מענין). A Hebrew word may also miss one י (חכיתי for חיכיתי), but not when that is
+  another word: למדתי is "I learned", לימדתי is "I taught";
+- short forms: "I'm" is "I am", "gonna" is "going to", אחה"צ is אחר הצהריים, אינני is אני לא;
+- digits: "3" is "three", 8:00 is "eight", ב-9 is בתשע;
+- "um" and אה, a word said twice in a row, and the whole sentence said twice;
+- a Hebrew word for "some" that everyday speech adds: ראיתי איזה סרט.
+
+The words that sound the same, the short forms and the digits are listed in `packs/en-he/hearing.js`.
+A stored answer may be written with a short form too, so that it is shown that way: "Let's go home".
+
+An answer that fits none of the stored ones goes to `mistakes.js`, which finds the stored answer that is
+nearest to it and names what is different: a kind of grammar mistake (the list is in
+`packs/en-he/pack.js`), or a word that is missing or wrong. When other words were used, it may be one
+more right way to say the sentence, so the app says "That is not the answer I have" and the learner
+decides.
 
 ## Checking the data
 
@@ -154,7 +180,7 @@ The checker (`tools/validate-drills.js`) tests every rule:
   past group's partner is a past group, and an infinitive's partner is an infinitive.
 - "Say as", when present, is not empty and differs from the word.
 - `alsoRight` answers are in the other language, stored normalized, and not repeated from the partner
-  group.
+  group. The same goes for `otherKind`.
 - Every sentence has right answers in the other language, with matching brackets.
 - Every sentence tag points at an entry in the sentence's own language, the tags follow the
   sentence's word order, and every word is tagged or listed in `untaggedWords`.
@@ -185,11 +211,12 @@ need a person's judgment live in plain text files that anyone can read and corre
 | File | What it holds |
 | --- | --- |
 | `packs/en-he/drills/source/words.txt` | One meaning per line: the English word, its part of speech, the Hebrew word, and a label when needed. Verbs give the Hebrew past and infinitive ("הלך / ללכת"). |
-| `packs/en-he/drills/source/forms.txt` | Feminine and plural forms of adjectives that Wiktionary has none for. A spelling without nikkud in brackets follows a form when it differs: `מְזֻיֶּפֶת (מזויפת)`. |
+| `packs/en-he/drills/source/forms.txt` | Feminine and plural forms of adjectives that Wiktionary has none for. A spelling without nikkud in brackets follows a form when it differs: `מְזֻיֶּפֶת (מזויפת)`. A line with `+` adds forms that are not answers but belong to the word (they become `seenAs`): `אִשָּׁה \| + אשתי`. |
+| `packs/en-he/drills/source/verbs.txt` | Hebrew verbs that Wiktionary has no forms for: the past, the infinitive, and the present, future and command forms (written by Claude; each needs a person's check). |
 | `packs/en-he/drills/source/nikkud.txt` | Nikkud for the few words Wiktionary has none for (written by Claude; each needs a person's check). |
 | `packs/en-he/drills/source/answers.txt` | More right answers for the entries of `words.txt`, in both directions: they become `alsoRight`. |
 | `packs/en-he/drills/source/say-as.txt` | Spellings for the voice (`sayAs`), for words it misreads when they stand alone. |
-| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. |
+| `packs/en-he/drills/source/sentences.txt` | The sentences, with their tenses and clauses, and under each one, after `=`, its right answers in the other language. A word with several meanings carries its label in curly brackets: `know{a person}`. For Hebrew, the label is the entry as written (`השם{שֵׁם}`) or its label (`לא{שלילה}`); it can also pick the reading without attached letters: `הבן{בֵּן}` is ה + בֵּן ("the son"), not the command הָבֵן. New sentences go at the end of the file. |
 
 `tools/build-dictionary.py` fills in everything else from the sources in spec 3.3: the nikkud, every
 Hebrew past form, the infinitive, present and future forms, feminine and plural forms (English
@@ -217,7 +244,8 @@ node tools/validate-drills.js
 ```
 
 The first command downloads the sources once (it reads about 3.5 GB and keeps about 100 MB). Word
-`id`s are permanent: when an entry keeps its text, it keeps its id, so saved progress is not lost.
+`id`s are permanent: an entry keeps its id when it keeps its text, and also when only its label changes,
+so saved progress is not lost.
 
 Some choices made by the build (not decided by the spec):
 

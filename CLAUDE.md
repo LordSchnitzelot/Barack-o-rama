@@ -44,15 +44,18 @@
 - `node tools/browser-check.mjs` clicks through the whole app with a pretend AI, microphone and
   voice (it needs Playwright). Run it after changing a screen or `services.js`.
 - `drills.js` is the Drills logic; `drill-screen.js` is its screen and `drill-data.js` connects it to
-  the dictionary files and My words. `answers.js` checks the answers in code (words, and sentences
-  against their stored right answers); only another wording of a sentence goes to the AI (`tutor.js`,
-  `sentenceCheckPrompt`). `weak-spots.js` keeps the grammar missed in sentences. Run `node --test`
+  the dictionary files and My words. Drills use no AI (the owner's decision, spec 3.3 and 6.2):
+  `answers.js` checks the answers in code (words, and sentences against their stored right answers), and
+  `mistakes.js` names what is wrong in a sentence. An answer in other words is not called wrong ("That is
+  not the answer I have"). `weak-spots.js` keeps the grammar missed in sentences. Run `node --test`
   after any change to it or to any other file with a `.test.mjs` partner. Choices for the spec's open questions are marked `DEFAULT (open question)`.
 - The dictionary and sentences are built from `packs/en-he/drills/source/` by
   `tools/build-dictionary.py` and `tools/build-sentences.py` (see `docs/drills-data-format.md`).
   Edit the source files, not the JSON, then run both scripts and `node tools/validate-drills.js`.
   A right answer that is marked wrong: add it to `answers.txt` (words) or to the `=` line of the
   sentence in `sentences.txt`, or to `packs/en-he/hearing.js` if speech recognition wrote it oddly.
+  New sentences go at the end of `sentences.txt`, because a sentence's id follows its place there.
+  In a Hebrew answer the pronoun and the verb must fit each other: write (אתה תגיע|את תגיעי).
 - The English voice misreads some words when they stand alone ("few", "ago"). `source/say-as.txt` has
   spellings it reads right; play a dictionary word with `spokenText` or `spokenWord`, never its text.
 - Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`

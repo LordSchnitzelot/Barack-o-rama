@@ -1339,7 +1339,7 @@ camp|n|קייטנה|campsite
 character|n|אופי, אישיות, תו|figure, image
 pressure|n||stress
 detail|n||individual, item
-fan (admirer)|n|אוהד, מעריצה, אוהדת|admirer
+fan (person)|n|אוהד, מעריצה, אוהדת|admirer
 devil|n|שד, השטן|satan, demon
 beauty|n||great, prettiness
 event|n|מאורע, מקרה|incident, occasion, happening, occurrence

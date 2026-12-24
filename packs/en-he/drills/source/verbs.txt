@@ -1,6 +1,6 @@
 # Hebrew verbs that Wiktionary has no forms for, written by hand (by Claude, so check them).
 #
-#   past ("he ..."), with nikkud | infinitive, with nikkud[, other spellings] | present forms | future and command forms
+#   past ("he ..."), with nikkud[, other spellings] | infinitive, with nikkud[, other spellings] | present forms | future and command forms
 #
 # - The other past forms ("I ...", "she ...", "they ...") follow from the first one, so they are not
 #   written here.

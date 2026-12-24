@@ -1,22 +1,25 @@
-# Drills sentences (spec 3.3), each with its right answers. First chunk.
+# Drills sentences (spec 3.3), each with its right answers. New sentences go at the end of the file:
+# a sentence's id follows its place here.
 # tools/build-sentences.py tags every word with its exact dictionary entry and rates difficulty.
 #
 #   language | tenses | clauses | sentence
 #     = right answers
 #
-# - right answers: every right way to say the sentence in the other language. The app checks an answer
-#   against them first, and asks the AI only about an answer that is not here. Tense, number and
-#   "the" must match the sentence: "This is my house" is זה הבית שלי, not זה בית שלי. An answer that is
-#   right but for "a" or "the" (ה, את) is marked wrong without asking the AI, so write both where both
-#   are right: "in (a|the) park" for בפארק.
+# - right answers: every right way to say the sentence in the other language. No AI checks the answers,
+#   so a right way that is not here gets "That is not the answer I have". Tense, number, the person and
+#   "the" must match the sentence: "This is my house" is זה הבית שלי, not זה בית שלי. Where both are
+#   right with and without "the", write both: "in (a|the) park" for בפארק. The pronoun and the verb must
+#   fit each other: (אתה תגיע|את תגיעי), not (אתה|את) (תגיע|תגיעי), which also takes אתה תגיעי.
 #     (a|b)  one of these      [a]  may be left out      " / "  between whole answers
-#   The first way is the one shown to the learner: (היא|) may also be left out, but is shown.
-#   English is written out in full ("I do not", "it is"); short forms, digits, and words that sound
-#   the same are understood by themselves (packs/en-he/hearing.js).
+#   The first way is the one shown to the learner, without what is in square brackets: (היא|) may also
+#   be left out, but is shown.
+#   English is written out in full ("I do not", "it is"), except where the short form is the way to say
+#   it ("Let's go"). Short forms, digits, and words that sound the same are understood by themselves
+#   (packs/en-he/hearing.js).
 # - tenses: present, past, future, imperative (several with commas).
 # - When a word has several entries, write the label in curly brackets after it:
-#   "I know{a person} him." The brackets are removed from the stored sentence.
-
+#   "I know{a person} him." The brackets are removed from the stored sentence. {-} leaves a small
+#   grammar word without an entry: "Did{-} you sleep?" (UNTAGGED in tools/build-sentences.py).
 # ---------- English ----------
 en | present | 1 | I want to go home.
   = (אני|) רוצה (ללכת|לחזור|לנסוע|לשוב|) (הביתה|לבית שלי|לביתי) / בא לי (ללכת|לחזור|לנסוע|) הביתה

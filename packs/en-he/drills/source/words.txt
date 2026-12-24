@@ -1525,7 +1525,7 @@ character | n | דמות
 opportunity | n | הזדמנות
 pressure | n | לחץ
 detail | n | פרט
-fan | n | מעריץ | admirer
+fan | n | מעריץ | person
 above | prep | מעל
 devil | n | שטן
 beauty | n | יופי

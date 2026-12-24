@@ -11,7 +11,7 @@ A voice-first web app for training spoken language skills (speaking and listenin
 - **A tutor, not a generic chatbot.** The tutor knows the learner, steers toward their weak spots, and uses educational techniques.
 - **On-screen tools.** How do I say it, replay, translate, tap-to-flag.
 - **Three modes, few choices.** The home screen has three modes: Chat, Guide and Drills. Inside a mode, the tutor (or the drill algorithm) decides what comes next, and the controls live inside the session.
-- **AI only where it is needed.** The conversation modes use the AI model. Drills run mostly in plain code on stored data (see section 7).
+- **AI only where it is needed.** The conversation modes use the AI model. Drills use no AI at all: they run in plain code on stored data (see section 7).
 
 ## 2. Languages and users
 
@@ -35,7 +35,7 @@ The app talks to generic services, and the provider behind each is a setting, so
 | **Speak (English)** | text, voice, speed in; audio out | **Phonon** (by Gradium). It runs on the user's device in the browser, with no server, no API key and no per-use cost. The model is Phonon 31m under the Apache 2.0 license. It downloads once (about 65 MB) and is then cached. |
 | **Speak (Hebrew)** | text in; audio out | **Browser text-to-speech.** Hebrew voice quality matters little: it only reads translations to native Hebrew speakers. |
 | **Listen** | audio in; text out, streaming | **Browser speech recognition** in the demo. Final choice open (see Open questions). |
-| **AI model** | conversation, analysis, sentence checking, content generation | Groq or Gemini in the demo. |
+| **AI model** | conversation, analysis, content generation | Groq or Gemini in the demo. |
 
 **Voice of the target language:** the most important one. For Hebrew speakers learning English, the English parts are read by a high-quality model, so the English voice is Phonon. Phonon's voice catalog (Apache 2.0) offers about 25 US and UK English voices to choose from.
 
@@ -57,7 +57,7 @@ The app talks to generic services, and the provider behind each is a setting, so
 
 ### 3.3 Drill content (stored data)
 
-Drills run mostly on stored data, so the AI model is not needed to supply words, to check word answers, or to choose the next exercise.
+Drills run only on stored data. No AI model is used in them: not to supply words, not to check answers, and not to choose the next exercise.
 
 - **Source:** English Wiktionary, downloaded as ready-made files from kaikki.org (license CC BY-SA 4.0). It is written by people, and nearly all of its Hebrew entries already have nikkud. Its entries are copied and sorted into the structure below. The app is a personal project that will not be sold; the sources are credited in the app, and the dictionary files we build are shared under the same license. The research is in `docs/dictionary-sources.md`.
 - **Two dictionaries:** English to Hebrew and Hebrew to English.
@@ -71,7 +71,7 @@ Drills run mostly on stored data, so the AI model is not needed to supply words,
 - **Frequency:** every entry has a frequency rank. New words are introduced from the most common down, with an occasional less common word mixed in. Ranks come from word counts in film and TV subtitles (Hermit Dave's OpenSubtitles lists, for Hebrew and for English; wordfreq is the alternative for English). A word's count is the total of all its forms, for example בַּיִת counts בית, הבית, בבית and so on.
 - **Missing nikkud:** where the source has no nikkud, it is added with Dicta's free nikkud model (DictaBERT-menaked) and checked by a person.
 - **Word answers:** checked by code, with no AI, against the accepted forms of every word in the target group. The answer is normalized first: lowercase, punctuation removed, and nikkud removed, because speech recognition returns Hebrew without nikkud.
-- **Sentences:** English sentences and Hebrew sentences are generated in advance in chunks and stored as text. Each one is stored with its right answers: the usual ways to say it in the other language, written ahead of time as one short pattern (`docs/drills-data-format.md`). Sentence answers are checked in code against them first (section 6.2).
+- **Sentences:** English sentences and Hebrew sentences are generated in advance in chunks and stored as text. Each one is stored with its right answers: the usual ways to say it in the other language, written ahead of time as one short pattern (`docs/drills-data-format.md`). Sentence answers are checked in code against them (section 6.2).
 - **Sentence tags:** each sentence is tagged with the words it contains, each linked to its exact entry (with its label or nikkud). The tags power tap-to-flag, crediting each word when a sentence is answered correctly, choosing sentences that fit the learner's profile, and rating difficulty.
 - **Sentence difficulty:** each sentence is rated by the frequency of its words and by its structure (tense, length, clauses).
 - **Audio:** generated on the device when needed. Phonon reads English and the browser voice reads Hebrew, so no audio files are stored. Words spelled alike but pronounced differently, such as "read (past tense)", get an optional "say as" field ("red"). Only the entries that need it have the field: before speaking, the app uses the "say as" text if the entry has one, and the word itself otherwise. Sentences need nothing extra, because Phonon picks the right pronunciation from context (tested: "Yesterday I read a book" is read correctly).
@@ -182,7 +182,7 @@ Comprehension and speaking are weighted equally. Optional selector: Mixed (defau
 
 - **Words:** the answer is matched by code against the stored list of accepted translations. No AI is used. The answer must be in the form that was asked for: for "to go back", חוֹזֵר gets "Right word, wrong form" and a hint to say the infinitive. "A" and "an" make no difference ("a book" is accepted for סֵפֶר), but "the" and ה do: "the book" is not accepted for סֵפֶר, and הַסֵּפֶר is not accepted for "book".
 - **Sentences:** the answer is matched by code against the sentence's stored right answers (section 3.3). Grammar counts, not only meaning: "my son baby" and "I always forgetting his name" are wrong, and so is "זה בית שלי" for "This is my house" (right: "זה הבית שלי"). An answer in the learner's own language is there to show understanding, so everyday spoken Hebrew is right.
-- **When the AI is asked:** only about a sentence answer that the code cannot settle. The code settles an answer that is one of the stored ones (right) and an answer whose only mistake is "a" or "the" (wrong); the AI is asked about the rest. It says whether it is another right way to say the sentence and, if not, which word or what kind of grammar is wrong. Without an API key Drills work without this step: the app says that this is not the answer it has, and the learner decides (section 6.7).
+- **An answer that is not one of the stored ones:** no AI is asked. The code compares it with the nearest stored answer. When the difference is a mistake it knows, such as a missing "is", a wrong tense, a wrong "the" or a missing word, the answer is not right. When other words were used, it may be one more right way to say the sentence, so the app does not call it wrong: it says "That is not the answer I have", and the learner decides (section 6.7).
 
 ### 6.3 Choosing the next drill
 
@@ -209,7 +209,7 @@ After its intro (section 6.4), a new word is first tested alone. Once the user g
 
 - **Right:** green mark.
 - **Not right:** the app only says so, without the answer, because speech recognition may have misheard. The user can try again as often as they want, or tap "Show the answer". An answer that is right on a later try counts as right.
-- **Show the answer:** the right version is shown and played. If the AI was asked, its one-sentence explanation is shown here too (the owner may remove it later). "Next" then adds the gap to the profile. "I said it right" is for an answer that was misheard, and counts it as right.
+- **Show the answer:** the right version is shown and played, with what there is to practice: the words that were wrong or missing, and the kind of grammar mistake. "Next" then adds them to the profile. "I said it right" is for an answer that was misheard, or for another right way to say it, and counts it as right.
 - **What is saved after a wrong sentence:** the words that were wrong or missing, and the kind of grammar mistake (section 8). A word is never flagged because of a mistake in the grammar.
 - **Skip:** for when something is in the way, such as no sound or no microphone. It moves on and saves nothing.
 
@@ -221,7 +221,7 @@ After its intro (section 6.4), a new word is first tested alone. Once the user g
 | Session summary and weak-spot notes | Yes, once at the end of a session |
 | Drills: playing words and sentences | No (Phonon and the browser voice) |
 | Drills: checking word answers | No (dictionary lookup in code) |
-| Drills: checking sentence answers | No, except for an answer the code cannot settle (section 6.2) |
+| Drills: checking sentence answers | No (compared in code with the stored right answers, section 6.2) |
 | Drills: choosing the next exercise and item | No (algorithm in code) |
 | Drills: supplying sentences and their right answers | Generated ahead of time in chunks, then stored |
 
@@ -303,7 +303,6 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 - Which speech recognition to use in the real app, for English and for Hebrew: browser recognition, ElevenLabs Scribe, Whisper or another.
 - How the algorithm picks a new group and a word inside it: randomly or in some order.
-- Whether Drills use no AI at all. Today the AI is asked only about a sentence answer that the code cannot settle (section 6.2). Without it, a right answer in unusual wording has to be accepted by the learner ("I said it right"), and the AI's one-sentence explanation of a mistake goes away. A trial showed that code could name the kind of grammar mistake instead, so weak spots could still be saved.
 - Fallback for any word a respelling can't fix: recording those few words once and storing them.
 - How the exercise type and direction are chosen: random or repetitive.
 - How many sentences to generate, the chunk size, and who triggers a new chunk: the owner by command, the model when the bank runs low, or both.
@@ -325,12 +324,12 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 - In Chat and Guide, the tutor and the user speak English. Hebrew appears through the translation buttons and "How do I say it?".
 - Guide uses predefined exercise types that the model navigates freely during a conversation. Guide is built after Chat.
 - Drills is one mode with mixed exercises and push-to-talk. It is a full vocabulary course that always introduces new words; weak words from Drills, Chat and Guide get extra weight, and known words return less often.
-- Drills run on stored data: two word dictionaries with all accepted translations, and sentences stored with their right answers. Word answers are checked in code. Sentence answers are checked in code first, and the AI is asked only about an answer that the code cannot settle.
+- Drills run on stored data: two word dictionaries with all accepted translations, and sentences stored with their right answers. All answers are checked in code. Drills use no AI.
 - The next drill is chosen by an algorithm in code, not by the AI.
 - In Drills, grammar counts, not only meaning.
 - In Drills, an answer must be in the form that was asked for: "to go back" is only לַחֲזֹר, and "the book" is not accepted for סֵפֶר.
 - In Drills, a new word is learned without a test first, and a wrong answer can be tried again before the right one is shown.
-- AI usage is kept to the conversation modes, sentence answers that the code cannot settle, and generating content ahead of time.
+- AI usage is kept to the conversation modes and to generating content ahead of time.
 - Spaced repetition applies to flagged words and is mixed with new words.
 - The tutor handles transcription errors, so the user does not edit transcripts.
 - Subtitles are a Show or Hide setting for the target language and for the native language.
@@ -382,6 +381,8 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 * **v3.11:** Drills: each sentence is stored with its right answers and checked in code first, and the AI is asked only about an answer the code cannot settle; grammar counts, not only meaning, and grammar mistakes are saved as weak spots; a new word is learned with "Next", without a test first; a wrong answer can be tried again before the right one is shown; "Skip"; an infinitive accepts only the infinitive; "the book" is not accepted for סֵפֶר. Added the suggestions that are not decided (section 16).
 
+- **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,592 groups in each language, and the sentences to 1,258.
+
 ## 16. Suggestions (not decided)
 
 Ideas for later, written down so they are not lost. **None of them is decided,** and none is part of the build order (section 11). An idea is built only after the owner chooses it and it moves into the sections above. The first idea in each list is the one to start with.
@@ -389,7 +390,7 @@ Ideas for later, written down so they are not lost. **None of them is decided,**
 **Drills**
 
 1. Better speech recognition, because a misheard answer is unfairly called wrong. Groq offers one (https://console.groq.com/docs/speech-to-text). It needs a test with a Hebrew speaker's English first. (Section 13 has the open question.)
-2. Sentences chosen by the learner's weak grammar, and more sentences: only 11 of the 288 are in the future tense.
+2. Sentences chosen by the learner's weak grammar. (There are now 1,258 sentences, 75 of them in the future tense.)
 3. A list of the answers marked "I said it right", so right answers that are missing from the stored ones can be added.
 4. An example sentence for each new word.
 5. A choice of session length, an "only my weak words" option, and a progress page.

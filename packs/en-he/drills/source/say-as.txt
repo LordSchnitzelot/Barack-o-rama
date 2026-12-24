@@ -104,7 +104,6 @@ eraser | ee-racer
 estate | isstate
 eternity | eternity!
 everybody | every-body
-fan (admirer) | fan (admirrer)
 favorite | fayvrut
 feedback | feedback,
 fell | fel
@@ -238,7 +237,7 @@ society | so-ciety
 sold | soald
 somebody | some body
 soul | sole!
-sour | sowwer
+sour | sauer
 species | speesheez
 stared | stare'd
 stuck | stucke

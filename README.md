@@ -7,7 +7,7 @@ The user talks with an AI tutor and drills words and sentences out loud.
 
 - **Never put API keys in this repository.** The app asks each user to type their own key
   in Settings, and it is stored only in that user's browser.
-- The full project spec is [SPEC.md](SPEC.md) (v3.11). It is the source of truth.
+- The full project spec is [SPEC.md](SPEC.md) (v3.12). It is the source of truth.
 - Rules for working on the project are in [CLAUDE.md](CLAUDE.md).
 
 ## Current state
@@ -28,11 +28,12 @@ progress. Everything is plain files with no build step, so GitHub Pages serves i
 | `talk.js` | The Chat and Guide screen, with the end-of-session summary |
 | `drill-screen.js` | The Drills screen |
 | `drills.js` | The Drills logic: choosing the next drill, spaced repetition; tested by `drills.test.mjs` |
-| `answers.js` | Checks the answers in Drills: words, and sentences against their stored right answers; tested by `answers.test.mjs` |
+| `answers.js` | Checks the answers in Drills, with no AI: words, and sentences against their stored right answers; tested by `answers.test.mjs` |
+| `mistakes.js` | Finds what is wrong in a sentence answer: the kind of grammar mistake, or the word; tested by `mistakes.test.mjs` |
 | `weak-spots.js` | Remembers the grammar the learner gets wrong in Drills sentences; tested by `weak-spots.test.mjs` |
 | `drill-data.js` | Connects Drills to the dictionary files and to My words; tested by `drill-data.test.mjs` |
 | `services.js` | The swappable services: AI model (Groq or Gemini), speaking (Phonon, with a choice of 25 voices, or the browser voice), listening (browser speech recognition) |
-| `tutor.js` | The tutor's instructions, the summary, the AI's check of a Drills sentence, and reading the AI's replies; tested by `tutor.test.mjs` |
+| `tutor.js` | The tutor's instructions, the summary, and reading the AI's replies; tested by `tutor.test.mjs` |
 | `words.js` | My words records and their two scores; tested by `words.test.mjs` |
 | `dictionary.js` | Links words in the chat to dictionary entries, in code; tested by `dictionary.test.mjs` |
 | `store.js` | Saves My words and weak-spot notes on the device (IndexedDB) |
@@ -47,8 +48,9 @@ microphone and voice, and checks about 70 things (add `--shots` to save screensh
 
 ## The dictionary and sentences
 
-`packs/en-he/drills/` holds the Drills content: about 2,140 English entries in 1,898 meaning groups,
-and 288 tagged sentences (148 English, 140 Hebrew) with their right answers. They are built from the readable files in `packs/en-he/drills/source/` by
+`packs/en-he/drills/` holds the Drills content: 4,236 English entries in 3,592 meaning groups, and
+1,258 tagged sentences (628 English, 630 Hebrew) with their right answers. Drills need nothing else:
+no AI and no API key. The content is built from the readable files in `packs/en-he/drills/source/` by
 `tools/build-dictionary.py` and `tools/build-sentences.py`; see
 [docs/drills-data-format.md](docs/drills-data-format.md). Entries a person should check are listed in
 [docs/dictionary-review.md](docs/dictionary-review.md).
@@ -62,7 +64,7 @@ and 288 tagged sentences (148 English, 140 Hebrew) with their right answers. The
 | 3. Chat mode | Done: Show/Hide subtitles, replay and slower buttons, corrections setting, "Show translation?" |
 | 4. Profile on the device | Done: My words with scores in IndexedDB |
 | 5. Session summary and weak spots | Done |
-| 6. Drills content | Done: real dictionary (first version) and two chunks of sentences (288) |
+| 6. Drills content | Done: a dictionary of about 3,600 meaning groups and 1,258 sentences |
 | 7. Drills mode | Done |
 | 8. Settings, backup, PWA, Hebrew UI | Done: Hebrew interface, tutor voice choice, backup export and import, home-screen install |
 | 9. Levantine Arabic | Not yet (needs a listening test by a person first) |
