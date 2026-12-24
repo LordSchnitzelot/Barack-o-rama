@@ -1127,7 +1127,7 @@ en | present | 1 | I usually get up at six.
 en | present | 1 | The sky is blue.
   = השמיים [הם] כחולים
 en | past | 1 | We had a long conversation.
-  = (הייתה לנו|ניהלנו) שיחה ארוכה
+  = הייתה לנו שיחה ארוכה / [אנחנו|אנו] (ניהלנו|קיימנו) שיחה ארוכה / [אנחנו|אנו] (דיברנו|שוחחנו) (הרבה זמן|המון זמן|זמן רב|ארוכות|באריכות)
 en | present | 1 | Our flight is at ten.
   = הטיסה שלנו [היא] (בעשר|בשעה עשר)
 en | future | 1 | What will you{one person} do on the weekend?
