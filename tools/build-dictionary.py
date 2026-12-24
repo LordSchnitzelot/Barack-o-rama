@@ -694,8 +694,8 @@ def build(data):
                 review['missing'].append('line %d: %s = %s — Wiktionary has no nikkud (or forms) for it, so it was left out' % (L['line'], word, main)); continue
             acc = {normalize(word)}
             plural = {normalize(x) for x in en_forms(en, word, 'noun').get('plural', [])} - acc if L['pos'] == 'noun' and ' ' not in word else set()
-            # Comparatives and superlatives ("heavier", "most expensive") point at the adjective when
-            # they appear in the chat, but are not accepted as drill answers: "seenAs".
+            # Comparatives and superlatives ("heavier", "most expensive") are not accepted as drill answers, but
+            # get a hint: "seenAs". In the chat "heavier" points at the adjective ("most expensive" is two words there).
             seen = {normalize(x) for x in en_forms(en, word, 'adjective').get('degree', [])} if L['pos'] == 'adjective' and ' ' not in word else set(SEEN.get(word, ()))
             if not confirmed(en, h['entry'], word, h['text']): review['unconfirmed'].append('line %d: %s = %s' % (L['line'], word, h['text']))
             entries.append(dict(en_text=word, en_acc=sorted(acc), en_form=plural, en_seen=seen, label=L['label'], pos=L['pos'], verbForm=None, he_text=h['text'], he_acc=h['acc'], he_form=h['form'], he_made=h['made'], he_label=he_label, line=L['line'], pair=None, base=word, he_more=syn))

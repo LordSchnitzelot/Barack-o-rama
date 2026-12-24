@@ -53,7 +53,7 @@ same number**. That is how a group "points at" its partner: group 274 in the Eng
 | `rank` | The frequency rank: 1 is the most common. New words are taught from rank 1 down. |
 | `accepted` | The spellings of this word that are right answers, already **normalized** (lowercase, no punctuation, no nikkud), because that is how spoken answers are compared. |
 | `alsoRight` | Optional. When this word is the question: more right answers, in the other language, that are not entries of the partner group. "to say" also takes להגיד. They are never shown. Stored normalized. |
-| `seenAs` | Optional. Other forms of this word, which are **not** right answers: "books", "going", "heavier", הולך, אלך, ילדים. They link a word in a sentence or in the chat to this entry, and in Drills they get the hint "Right word, wrong form". A form that is an entry of its own ("better") is not listed. Stored normalized. |
+| `seenAs` | Optional. Other forms of this word, which are **not** right answers: "books", "going", "heavier", הולך, אלך, ילדים. They link a word in a sentence or in the chat to this entry, and in Drills they get the hint "Right word, wrong form". A form that is an entry of its own ("better") is not listed. "More careful" and "most careful" are listed for that hint only: in the chat they are two words, "more" and "careful". Stored normalized. |
 | `otherKind` | Optional. When this word is the question: the right word as another part of speech, such as אהבה ("love") for "to love". Not a right answer; in Drills it gets the hint "Right word, wrong form". Stored normalized. |
 | `sayAs` | Optional. The app sends this spelling to the voice instead of `text`, because the voice misreads the word when it stands alone. Example: "few" has `"sayAs": "phew"`. |
 

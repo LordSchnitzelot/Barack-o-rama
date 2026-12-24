@@ -76,7 +76,7 @@ both | det | שניהם, שתיהן
 enough | det | מספיק
 more | det | יותר (כמות)
 less | det | פחות
-most | det | רוב
+most | det | רוב | of
 own | adj | של עצמו, של עצמי, של עצמך, של עצמה, של עצמנו, של עצמכם, של עצמם, של עצמן | belonging to
 same | adj | זהה
 
@@ -3929,3 +3929,5 @@ room | n | מקום (פנוי) | free space
 character | n | אופי | personality
 degree | n | מעלה | of temperature
 gas | n | דלק | for a car
+most | adv | הכי | the most
+least | adv | הכי פחות

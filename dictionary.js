@@ -31,7 +31,9 @@ export function buildIndex(target, native, pack = {}) {
          "to sound"), how common it is, its verb form, and its other right translations. */
       more.set(w.id, { own, rank: w.rank || 1e4, verbForm: g.verbForm, also: new Set((w.alsoRight || []).map(normalize)) });
       for (const f of new Set([...own, ...(w.seenAs || []).map(normalize)])) {
-        if (!f) continue;
+        /* "More careful" is two words to tap, "more" and "careful" (the owner's decision). Drills knows it as a form of
+           "careful", for the hint "Right word, wrong form". "Heavier" is one word, and stays a form of "heavy". */
+        if (!f || (g.pos === 'adjective' && own.has(f.replace(/^\S+ /, '')) && !own.has(f))) continue;
         if (!byForm.has(f)) byForm.set(f, []);
         byForm.get(f).push(entry);
         longest = Math.max(longest, f.split(' ').length);
@@ -52,7 +54,7 @@ export function buildIndex(target, native, pack = {}) {
   const chat = {
     small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms loose closes then goesOn of') }),
     do: sets({ forms: '', ...C.do }), inside: sets({ objects: '', starts: '', words: 0, ...C.inside }), notPhrase: sets(C.notPhrase), before: sets(C.before),
-    alone: new Set((C.alone || '').split(', ').map(normalize)), particles: new Set((pack.target && pack.target.particles) || []),
+    after: sets(C.after), alone: new Set((C.alone || '').split(', ').map(normalize)), particles: new Set((pack.target && pack.target.particles) || []),
     write: hearing.write || {}, endings: Object.entries(hearing.endings || {}), infinitive: hearing.infinitive, fillers: set(hearing.fillers),
     attached: list(pack.native && (tables[pack.native.code] || {}).attached), owner: list(C.owner),
   };
@@ -269,9 +271,9 @@ function inTranslation(index, e, said) {
   return has(own) ? 3 : has(forms) ? 2.5 : [].concat(e.otherForm ?? []).map(g => partner(index, g)).some(p => has(p.own) || has(p.forms)) ? 2 : has(index.more.get(e.id).also) ? 1 : 0;
 }
 
-/* Does this entry fit between the words around it? 1 when it does, -1 when it does not, and 0 for "cannot tell". */
+/* Does this entry fit between the words around it? 1 when it does, less than 0 when it does not, and 0 for "cannot tell". */
 function fitsHere(index, e, tokens, i, n) {
-  const { before: B, of } = index.chat, { own, verbForm } = index.more.get(e.id), t = tokens[i], next = tokens[i + n], word = wordBefore(tokens, i);
+  const { before: B, after: A, of } = index.chat, { own, verbForm } = index.more.get(e.id), t = tokens[i], next = tokens[i + n], word = wordBefore(tokens, i);
   const is = (form, pos) => (index.byForm.get(form) || []).some(x => x.pos === pos), nextIs = pos => !!next && !t.stops && is(next.form, pos);
   const described = !t.first && !!B.noun && is(tokens[i - 1].form, 'adjective') && B.noun.has(wordBefore(tokens, i - 1)); // "a strange sound"
   const after = kind => !!B[kind] && (B[kind].has(word) || (kind === 'noun' && described));
@@ -286,7 +288,8 @@ function fitsHere(index, e, tokens, i, n) {
     case 'pronoun': return of.has(stripLabel(e.text)) && /\(possessive\)/.test(e.text) === (nextIs('noun') || nextIs('adjective')) ? 1 : 0; // "her heart"
     case 'adjective': return after('adjective') || (after('noun') && nextIs('noun')) ? 1 : 0;
     case 'preposition': return after('like') ? 1 : 0;
-    case 'adverb': return after('noun') ? -1 : 0;
+    case 'adverb': return after('noun') && !nextIs('adjective') ? -1 : 0; // but "the most expensive"
+    case 'determiner': return after('notAmount') ? -2 : t.first || nextIs('noun') || (!!next && !!A.determiner && A.determiner.has(next.form)) ? 1 : 0; // "most people", but "the most"
     default: return 0;
   }
 }
@@ -305,8 +308,8 @@ function inForm(index, entry, { text, not, will }, base) {
   if (not) return say(chat.not);
   if (will) return say(chat.will);
   if (/^(adjective|adverb)$/.test(entry.pos) && !index.more.get(entry.id).own.has(form)) {
-    if (chat.most && /^most .|st$/.test(form)) return say(chat.most);
-    if (chat.more && /^more .|r$/.test(form)) return say(chat.more);
+    if (chat.most && /st$/.test(form)) return say(chat.most);
+    if (chat.more && /r$/.test(form)) return say(chat.more);
   }
   return base;
 }
@@ -383,13 +386,13 @@ export function leftOut(index, text, native) {
 /* ---------- Saving words ---------- */
 
 /* DEFAULT: small grammar words are not saved from "How do I say it?" answers; "I would like a
-   coffee" saves "coffee" and the verb, not "I" or "a". */
+   coffee" saves "coffee" and the verb, not "I" or "a". "The most expensive" saves "expensive". */
 const SMALL = ['pronoun', 'determiner', 'preposition', 'conjunction'];
 
 /* The dictionary words inside a "How do I say it?" answer (spec 5.9), to save as "can't say yet". native is what
    the learner said. A word that may be one of several entries is saved only when the code is sure. */
 export const wordsInPhrase = (index, text, native) =>
-  [...new Set(wordsToTap(index, text, native).filter(w => w.entry && !w.others && !SMALL.includes(w.entry.pos)).map(w => w.entry))];
+  [...new Set(wordsToTap(index, text, native).filter(w => w.entry && !w.others && !SMALL.includes(w.entry.pos) && !index.chat.quietForms.has(stripLabel(w.entry.text))).map(w => w.entry))];
 
 /* Is there a reason to think the learner did not know this word? The AI lists words too easily, so
    its word is saved only when the learner asked about it, or said another word in its place ("I need

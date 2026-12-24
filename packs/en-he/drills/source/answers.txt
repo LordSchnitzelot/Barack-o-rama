@@ -59,7 +59,9 @@ both|det|שני, שתי, שנינו, שתינו, שניכם, גם וגם|both of
 enough|det|די, דיי|sufficient, sufficiently
 more|det|עוד|
 less|det||fewer, minus
-most|det|הכי, ביותר, הרוב, מרבית, רובם, רובן|majority, the majority, most of, the most
+most (of)|det|הרוב, מרבית, רובם, רובן|majority, the majority, most of
+most (the most)|adv|ביותר, יותר מכולם, יותר מכל|the most
+least|adv|הכי מעט, פחות מכולם, פחות מכל|the least
 own (belonging to)|adj|משלו, משלי, משלך, משלה, משלנו, משלהם, עצמי, שלי, שלו|his own, of his own, my own, his
 same|adj|אותו, אותה, אותם, אותן, אותו דבר, אותו הדבר|identical, alike, the same
 same (the same one)|adj|זהה, אותו דבר, אותו הדבר|identical, the same, the same one

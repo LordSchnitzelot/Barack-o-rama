@@ -87,6 +87,8 @@
   the learner cannot know which meaning is asked, so the other common meanings are right too (לירות, מחבט).
 - A verb or an adjective may be said with the small word that follows it: "to talk to", "מוכן ל" (`links` in
   `packs/en-he/hearing.js`), but "to look for" is not "to look". A Hebrew past that looks like the present says "(עבר)".
+- "Most" is two entries: "most (of)" = רוב and "most (the most)" = הכי. "Least" = הכי פחות. In the chat "more careful" and
+  "the most expensive" are two words to tap, like "less expensive", but "heavier" is one (כבד יותר): the owner's decision.
 - "I have" = יש לי, "he has" = יש לו and "I had" = היה לי are three entries of one verb, each with one person
   (`person`, the owner's decision, spec 3.3). They are made in `tools/build-dictionary.py` (`PERSON`), not like
   other verbs. In a sentence "has" is the entry "he has", but in "I have seen him" it only helps another verb and

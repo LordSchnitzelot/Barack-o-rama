@@ -113,9 +113,14 @@ test('small words and pairs: "there is", "I would like", "used to"', () => {
   assert.equal(taps('I used to live here.', '', true)['used to'], pack.chat.small['used to']);
 });
 
-test('"heavier" and "the most expensive" are said with the word of the dictionary', () => {
+test('"heavier" is one word, and "more careful" and "the most expensive" are two', () => {
   assert.deepEqual(taps('This one is heavier, and that one is the most expensive.').heavier, 'כָּבֵד יוֹתֵר');
-  assert.deepEqual(taps('It is the most expensive bag.')['most expensive'], 'הֲכִי יָקָר');
+  const all = (text, native) => taps(text, native, true);
+  for (const [text, first, second] of [['Be more careful.', { more: 'יוֹתֵר' }, { careful: 'זָהִיר' }], ['It is the most expensive bag.', { most: 'הֲכִי' }, { expensive: 'יָקָר' }],
+    ['It is less expensive.', { less: 'פָּחוֹת' }, { expensive: 'יָקָר' }], ['It is the least expensive bag.', { least: 'הֲכִי פָּחוֹת' }, { expensive: 'יָקָר' }]])
+    for (const [word, meaning] of Object.entries({ ...first, ...second })) assert.equal(all(text)[word], meaning, text);
+  assert.equal(all('At least you tried.')['At least'], 'לְפָחוֹת');
+  assert.deepEqual(wordsInPhrase(ix, 'I want the most expensive bag.', 'אני רוצה את התיק הכי יקר').map(e => e.text), ['to want', 'expensive', 'bag']); // "most" is a small word, like "more"
   assert.equal(wordsToTap(ix, 'This one is heavier.').find(w => w.text === 'heavier').entry.text, 'heavy');
 });
 
@@ -150,6 +155,11 @@ test('the right entry: a word with several is told by the translation, and else 
   assert.equal(entry('sounds', 'It sounds strange.'), 'to sound');
   assert.equal(entry('hope', 'There is still hope.', 'עדיין יש תקווה'), 'hope (noun)'); // תקווה is also "she will hope"
   assert.deepEqual(wordsToTap(ix, 'Turn right.').find(x => x.text === 'right').others.length > 0, true); // the code is not sure, and says what else it may be
+  /* "Most (of)" is רוב, and "the most" is הכי, also before the translation is there. */
+  for (const [text, native] of [['Most people like music.', 'רוב האנשים אוהבים מוזיקה'], ['I was at home most of the day.', 'הייתי בבית רוב היום'], ['Most of them are nice.', 'רובם נחמדים'], ['Do most children like it?', 'רוב הילדים אוהבים את זה?']])
+    for (const he of [native, '']) assert.equal(entry(/^Most/.test(text) ? 'Most' : 'most', text, he), 'most (of)', text);
+  for (const [text, native] of [['It is the most beautiful place.', 'זה המקום הכי יפה'], ['He has the most money.', 'יש לו הכי הרבה כסף'], ['I like this one the most.', 'את זה אני הכי אוהב'], ['My most important meeting is today.', 'הפגישה הכי חשובה שלי היום'], ['What do you like most?', 'מה אתה הכי אוהב?']])
+    for (const he of [native, '']) assert.equal(entry('most', text, he), 'most (the most)', text);
   /* Every word of the stored sentences is linked to its right entry, so they show how good the choice is. */
   let words = 0, right = 0; const he = e => stripLabel(meaningOf(ix, e));
   for (const s of read('sentences.json').sentences.filter(x => x.language === 'en')) {

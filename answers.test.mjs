@@ -290,6 +290,15 @@ test('words: the answer for another meaning of a word is not right, and says so'
   assert.equal(c(ask('en', 'to lose (no longer have)'), 'לשתות'), 'wrong');
 });
 
+test('words: "most (of)" and "the most" are two words, and "least" is הכי פחות', () => {
+  const c = checker(real);
+  for (const [lang, text, answer, result] of [
+    ['en', 'most (of)', 'רוב', 'right'], ['en', 'most (of)', 'הכי', 'meaning'], ['en', 'most (the most)', 'הכי', 'right'], ['en', 'most (the most)', 'רוב', 'meaning'],
+    ['he', 'most (of)', 'most of', 'right'], ['he', 'most (the most)', 'the most', 'right'], ['he', 'most (the most)', 'more', 'wrong'],
+    ['en', 'least', 'הכי פחות', 'right'], ['en', 'least', 'פחות', 'wrong'], ['en', 'least', 'לפחות', 'wrong'], ['he', 'least', 'the least', 'right'], ['he', 'least', 'less', 'wrong'],
+  ]) assert.equal(c(question(lang, text), answer), result, `${text}: ${answer}`);
+});
+
 test('words: a verb or an adjective may be said with the small word that follows it', () => {
   const c = checker(real), all = (want, list) => { for (const [lang, text, ...answers] of list) for (const a of answers) assert.equal(c(question(lang, text), a), want, `${text}: ${a}`); };
   all('right', [

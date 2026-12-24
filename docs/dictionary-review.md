@@ -9,7 +9,7 @@ Fix a line in `packs/en-he/drills/source/words.txt` and run the build again.
 These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dicta's nikkud model, checked by a person) or choose another Hebrew word.
 
 
-## Translation not confirmed by Wiktionary (641)
+## Translation not confirmed by Wiktionary (642)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -654,8 +654,9 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 3914: wash = כִּבֵּס
 - line 3921: class = שִׁעוּר
 - line 3927: pretty = דַּי
+- line 3933: least = הֲכִי פָּחוֹת
 
-## Nikkud put together word by word (43)
+## Nikkud put together word by word (44)
 
 Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example construct forms like בֵּית).
 
@@ -702,6 +703,7 @@ Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example
 - line 3888: I'll be right back = אני כבר חוזר — nikkud put together word by word: אֲנִי כְּבָר חוֹזֵר
 - line 3890: what's wrong = מה לא בסדר — nikkud put together word by word: מָה לֹא בְּסֵדֶר
 - line 3893: it's okay = זה בסדר — nikkud put together word by word: זֶה בְּסֵדֶר
+- line 3933: least = הכי פחות — nikkud put together word by word: הֲכִי פָּחוֹת
 
 ## Adjectives without feminine and plural forms in Wiktionary (0)
 

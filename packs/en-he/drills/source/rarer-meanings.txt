@@ -111,6 +111,7 @@ kind (friendly) | 8
 knock (noun) | 8
 laugh (noun) | 12
 lay (lie down) | 30
+least | 15
 left (direction) | 10
 left (not take with you) | 15
 let (past tense) | 5
@@ -136,6 +137,8 @@ mean (not kind) | 4
 met (for the first time) | 45
 mind | 40
 mixed (past tense) | 20
+most (of) | 45
+most (the most) | 55
 move (noun) | 15
 moved (to a new home) | 30
 need (noun) | 5

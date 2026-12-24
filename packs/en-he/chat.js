@@ -36,7 +36,9 @@
                  verb       more words that may stand before a verb
                  third      words before a verb with -s
                  noun, adjective   words before a noun, and before an adjective
-                 like       "sounds like fun": what comes next is כמו, not a verb */
+                 like       "sounds like fun": what comes next is כמו, not a verb
+                 notAmount  never before a word for an amount: "the most" is הכי, and "most people" is רוב
+     after     what may stand after a word, by its kind: "most of them" */
 export default {
   small: {
     the: 'הַ־', and: 'וְ־', in: 'בְּ־', at: 'בְּ־', to: 'לְ־, אֶל', of: 'שֶׁל', it: 'זֶה, הוּא, הִיא', onto: 'עַל, אֶל',
@@ -54,7 +56,7 @@ export default {
   forms: { been: 'be', being: 'be' },
   more: 'X יוֹתֵר', most: 'הֲכִי X', not: 'לֹא X', will: 'X (בֶּעָתִיד)',
   quiet: 'pronoun determiner preposition conjunction question',
-  quietForms: 'am is are was were be been being not',
+  quietForms: 'am is are was were be been being not most least',
   foreign: /[א-ת]/,
   loose: 'one ones',
   owner: 'י ך ו ה נו כם כן ם ן',
@@ -72,7 +74,9 @@ export default {
     verb: 'never always also just please and or',
     third: 'he she it that this who which what everything something nothing everyone someone nobody',
     noun: 'a an the my your his her our their its this that these those some any no every another each of for in on at with from by about whose first last next one two three new good many much more',
-    adjective: 'am is are was were be been very so too really pretty quite how feel feels felt look looks looked sound sounds sounded seem seems get gets got more most',
+    adjective: 'am is are was were be been very so too really pretty quite how feel feels felt look looks looked sound sounds sounded seem seems get gets got more most less least',
     like: 'look looks looked sound sounds sounded feel feels felt taste tastes smell smells be is are was just more',
+    notAmount: 'the a an my your his her our their',
   },
+  after: { determiner: 'of' },
 };
