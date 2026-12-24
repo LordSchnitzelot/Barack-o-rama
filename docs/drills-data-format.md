@@ -100,6 +100,10 @@ Hebrew: `מֵת (עבר)` = "died", `מֵת (תואר)` = "dead".
 In English, a label is also needed when a word is spelled like an answer of another group:
 `put (past tense)` needs a label because "put" is also an accepted answer for "to put".
 
+A label picks one meaning, so the entry accepts only answers for that meaning: `to lose (no longer have)`
+is לאבד, and להפסיד belongs to `to lose (not win)`. When the learner gives the answer of another entry with
+the same spelling, the app says "Another meaning of this word" and points at the brackets.
+
 Hebrew words with the same letters but different nikkud need no label, because the nikkud tells them
 apart: שָׁם (there), שָׂם (put) and שֵׁם (name).
 

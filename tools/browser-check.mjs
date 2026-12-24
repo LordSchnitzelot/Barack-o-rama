@@ -17,7 +17,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
 import { extname, join, normalize as normPath } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plainAnswer, checkSentenceAnswer } from '../answers.js';
+import { plainAnswer, checkSentenceAnswer, checkWordAnswer, stripLabel } from '../answers.js';
 import { findMistakes } from '../mistakes.js';
 import { toDrillsData } from '../drill-data.js';
 import { t as uiText } from '../strings.js';
@@ -279,6 +279,13 @@ async function main() {
       .filter(x => !checkSentenceAnswer(drillsData, s, x.said) && x.found.sure && x.found.mistakes.length === 1 && (d.lang === 'he' || pack.grammar[x.found.mistakes[0].kind].heard))
       .map(x => ({ said: x.said, kind: x.found.mistakes[0].kind }))[0];
   };
+  /* The answer for another meaning of the word on screen: "להפסיד" for "to lose (no longer have)", or undefined. */
+  const otherMeaning = d => {
+    const bare = stripLabel(d.text), { groups } = dicts[d.lang], own = groups.find(g => g.words.some(w => w.text === d.text));
+    const prompt = { lang: d.lang, group: String(own.id), word: own.words.findIndex(w => w.text === d.text) };
+    return bare === d.text ? undefined : groups.flatMap(g => g.words).filter(w => stripLabel(w.text) === bare)
+      .flatMap(w => partners({ lang: d.lang, text: w.text }).map(p => p.accepted[0])).find(said => checkWordAnswer(drillsData, prompt, said).result === 'meaning');
+  };
   let spoiled = null; // the mistake that was made, for the checks after Drills
   const callsBefore = aiCalls.length;
 
@@ -346,6 +353,15 @@ async function main() {
         await page.click('#dshow'); await page.click('#dright'); await settled();
         check('Drills: "I said it right" counts as right', (await weakWords()).split(',').every(w => before.split(',').includes(w)));
       },
+      Object.assign(async d => {
+        const said = otherMeaning(d);
+        await answer(said);
+        const card = await text('#dres');
+        check('Drills: the answer for another meaning of the word says so', card.includes(uiText('drills.meaningTitle')) && card.includes(uiText('drills.meaning')), `${d.text} <- ${said}`);
+        await shot('10d-drill-other-meaning');
+        await answer(rightAnswer(d));
+        await page.click('#dnext'); await settled();
+      }, { fits: d => !!otherMeaning(d) }),
     ],
     sentence: [
       Object.assign(async d => {

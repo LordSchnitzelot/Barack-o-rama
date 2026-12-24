@@ -56,6 +56,15 @@
   sentence in `sentences.txt`, or to `packs/en-he/hearing.js` if speech recognition wrote it oddly.
   New sentences go at the end of `sentences.txt`, because a sentence's id follows its place there.
   In a Hebrew answer the pronoun and the verb must fit each other: write (אתה תגיע|את תגיעי).
+- An entry with a label takes only the meaning in its brackets: "to lose (no longer have)" is לאבד, not
+  להפסיד. In `answers.txt`, never give one entry the answer of another entry with the same spelling,
+  unless people really use both ("free (not busy)" is פנוי or חופשי). The app then says "Another meaning
+  of this word" (`checkWordAnswer`, `answers.js`). When a label changes, the keys in `answers.txt`,
+  `say-as.txt`, `rarer-meanings.txt` and `sentences.txt` change with it; the build names the ones that do not fit.
+- New words come in the order of real use. A phrase is counted as a whole (`phrase-counts.txt`, written by
+  `tools/count-phrases.py`), and a rare meaning of a common word gets only its part (`rarer-meanings.txt`).
+- Drills vary by themselves (`drills.js`): a sentence that was never asked comes first, the same one waits
+  `SENTENCE_GAP` drills, and at most `MAX_WAITING` new words wait for their first test.
 - The English voice misreads some words when they stand alone ("few", "ago"). `source/say-as.txt` has
   spellings it reads right; play a dictionary word with `spokenText` or `spokenWord`, never its text.
 - Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`

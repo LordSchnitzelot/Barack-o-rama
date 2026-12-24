@@ -381,7 +381,7 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 * **v3.11:** Drills: each sentence is stored with its right answers and checked in code first, and the AI is asked only about an answer the code cannot settle; grammar counts, not only meaning, and grammar mistakes are saved as weak spots; a new word is learned with "Next", without a test first; a wrong answer can be tried again before the right one is shown; "Skip"; an infinitive accepts only the infinitive; "the book" is not accepted for סֵפֶר. Added the suggestions that are not decided (section 16).
 
-- **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,592 groups in each language, and the sentences to 1,258.
+- **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,858 groups in each language, and the sentences to 1,642.
 
 ## 16. Suggestions (not decided)
 
@@ -390,7 +390,7 @@ Ideas for later, written down so they are not lost. **None of them is decided,**
 **Drills**
 
 1. Better speech recognition, because a misheard answer is unfairly called wrong. Groq offers one (https://console.groq.com/docs/speech-to-text). It needs a test with a Hebrew speaker's English first. (Section 13 has the open question.)
-2. Sentences chosen by the learner's weak grammar. (There are now 1,258 sentences, 75 of them in the future tense.)
+2. Sentences chosen by the learner's weak grammar. (There are now 1,642 sentences, 85 of them in the future tense.)
 3. A list of the answers marked "I said it right", so right answers that are missing from the stored ones can be added.
 4. An example sentence for each new word.
 5. A choice of session length, an "only my weak words" option, and a progress page.
