@@ -202,6 +202,16 @@ test('a comparative that is spelled like another word: "stranger" and "cleaner"'
   assert.deepEqual(dictionaryWords(ix, 'It is stranger.')[0].native.sort(), ['זר', 'מוזר יותר']); // the AI is offered both
 });
 
+test('"First, …" is קודם, and "go to Eilat" is לנסוע', () => {
+  const means = (word, text) => taps(text, '')[word], goes = text => ['going', 'went', 'go'].map(w => means(w, text)).find(Boolean);
+  assert.equal(means('First', 'First, wash your hands.'), 'קֹדֶם');
+  assert.equal(means('first', 'This is my first day.'), 'רִאשׁוֹן');
+  assert.equal(means('Well', 'Well, that is a good question.'), 'וּבְכֵן');
+  for (const text of ['We go to Eilat every summer.', 'Are you going to London?']) assert.equal(goes(text), 'לִנְסֹעַ', text);
+  assert.equal(goes('We went to Paris.'), 'נָסַע');
+  for (const [text, want] of [['I go to the store.', 'לָלֶכֶת'], ["I went to Danny's house.", 'הָלַךְ'], ['Did you go to school?', 'לָלֶכֶת'], ['I went on Monday.', 'הָלַךְ']]) assert.equal(goes(text), want, text);
+});
+
 test('names, capital letters and languages', () => {
   const shown = (text, native) => Object.keys(taps(text, native));
   assert.deepEqual(shown('My friend Mark has a dog.', 'לחבר שלי מארק יש כלב'), ['friend', 'has', 'dog']);

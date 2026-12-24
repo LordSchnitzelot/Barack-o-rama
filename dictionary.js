@@ -56,7 +56,7 @@ export function buildIndex(target, native, pack = {}) {
   const chat = {
     small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', things: '', between: '', trips: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language things between trips loose closes then goesOn of') }),
     do: sets({ forms: '', ...C.do }), inside: sets({ objects: '', starts: '', words: 0, ...C.inside }), notPhrase: sets(C.notPhrase), before: sets(C.before),
-    after: sets(C.after), alone: phrases(C.alone), noObject: phrases(C.noObject), itself: phrases(C.itself), particles: new Set((pack.target && pack.target.particles) || []),
+    after: sets(C.after), alone: phrases(C.alone), noObject: phrases(C.noObject), itself: phrases(C.itself), travel: phrases(C.travel), particles: new Set((pack.target && pack.target.particles) || []),
     write: hearing.write || {}, endings: Object.entries(hearing.endings || {}), infinitive: hearing.infinitive, fillers: set(hearing.fillers),
     attached: list(pack.native && (tables[pack.native.code] || {}).attached), verbAttached: list(C.verbAttached),
   };
@@ -312,6 +312,11 @@ function fitsHere(index, e, tokens, i, n) {
     const { objects, starts } = index.chat.inside;
     return index.chat.do.subjects.has(word) || (!!next && !t.stops && (objects.has(next.form) || starts.has(next.form) || nextIs('noun'))) ? -1 : 1.5;
   }
+  /* "We go to Eilat" is נוסעים, and "I go to the store" is הולך: a place with a name is further away. */
+  if (e.pos === 'verb' && index.chat.travel.has((e.text.match(/\(([^,)]*)/) || [])[1]) && !after('noun')) {
+    const place = tokens[i + n + 1];
+    return !!place && next.form === 'to' && !t.stops && !next.stops && CAPITAL.test(place.raw) && !/['’]s$/.test(place.raw) ? 1.5 : 0; // "I went to Danny's house"
+  }
   const verbHere = after('base') || after('verb'), other = !own.has(t.form), be = !!next && index.chat.quietForms.has(next.form);
   /* "Turkey" and "in May" have a capital letter inside a sentence, and "turkey" and "may" never do. */
   if (n === 1 && t.form !== 'i' && (!t.first || !CAPITAL.test(t.raw)) && CAPITAL.test(t.raw) !== CAPITAL.test(e.text)) return -2;
@@ -332,7 +337,7 @@ function fitsHere(index, e, tokens, i, n) {
       return CAPITAL.test(e.text) && !nextIs('noun') ? -1 : 0; // "I speak French"
     case 'interjection': return t.first && lastOf(tokens.slice(i, i + n)).stops ? 1 : 0; // "Well, let's go"
     case 'preposition': return after('like') ? 1 : 0;
-    case 'adverb': return after('noun') && !nextIs('adjective') ? -1 : 0; // but "the most expensive"
+    case 'adverb': return after('noun') && !nextIs('adjective') ? -1 : t.first && t.stops ? .5 : 0; // but "the most expensive"; "First, wash your hands"
     case 'determiner': return after('notAmount') ? -2 : t.first || nextIs('noun') || (!!next && !!A.determiner && A.determiner.has(next.form)) ? 1 : 0; // "most people", but "the most"
     default: return 0;
   }

@@ -24,6 +24,7 @@
      verbAttached   the letters that may be written together with a verb. The others stand only before other words
      itself    labels of verbs that a thing does by itself, with no word after them: "the bank opens at nine" is נפתח, and
                "I open the door" is פותח
+     travel    the start of the label of "go" when it is לנסוע: it is, before the name of a place ("we go to Eilat")
 
    What a word is in its sentence:
      do        the verb that only helps another verb in "Do you like it?" and "I do not know". asks: words that
@@ -75,6 +76,7 @@ export default {
   person: 'of a person', things: 'it this that these those what something anything nothing everything', between: 'not so very really too also probably completely totally absolutely quite pretty always never still just',
   verbAttached: 'ו ש וש כש',
   itself: 'become open, become closed, become broken, come to an end, be on fire, feel pain',
+  travel: 'by car',
   owner: 'י ך ו ה נו כם כן ם ן יך יו יה ינו יכם יהם',
 
   do: { forms: 'do does did', asks: 'what where when why how which whom', subjects: 'you we they i he she', helpers: 'will would can could should must may might shall is are was were am have has had to' },
