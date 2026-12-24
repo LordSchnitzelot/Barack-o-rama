@@ -17,8 +17,12 @@ spec = importlib.util.spec_from_file_location('build_dictionary', os.path.join(R
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
 normalize = B.normalize
 
-UNTAGGED = {'en': ['the', 'a', 'an', 'is', 'am', 'are', 'it', 'and', 'in', 'at', 'will', 'do', 'does', 'to', 'of'],
-            'he': ['את']}
+# Words that need no tag: grammar words with no entry of their own, and words that are only sometimes
+# a grammar word. One of those with an entry is left untagged by a label with a line, {-}: "did" in
+# "Did{-} you sleep?", but not in "I did it".
+UNTAGGED = {'en': ['the', 'a', 'an', 'is', 'am', 'are', 'it', 'and', 'in', 'at', 'will', 'do', 'does', 'to', 'of',
+                   'have', 'has', 'had', 'did', 'there'],
+            'he': ['את', 'של', 'אל', 'יש', 'אין', 'לי', 'לך', 'לו', 'לה', 'לנו', 'לכם', 'להם', 'בי', 'בך', 'בה', 'אליי']}
 PREFIXES = ['ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש', 'וה', 'וב', 'ול', 'ומ', 'וכ', 'וש', 'שה', 'שב', 'של', 'כש', 'מה', 'לה', 'בה', 'כה']
 MAX_WORDS = 4
 
@@ -50,7 +54,10 @@ def tag(lang, text, hints, by_form, tenses):
     while i < len(toks):
         hit = None
         # The Hebrew object marker את stays untagged, even though את is also "you".
-        if lang == 'he' and toks[i] in UNTAGGED[lang]: i += 1; continue
+        if toks[i] == 'את' and lang == 'he': i += 1; continue
+        if hints.get(i) == '-':
+            if toks[i] not in UNTAGGED[lang]: raise ValueError('"%s" has the label {-} but is not in UNTAGGED' % raw[i])
+            i += 1; continue
         for n in range(min(MAX_WORDS, len(toks) - i), 0, -1):
             forms = [' '.join(toks[i:i + n])]
             if lang == 'he': forms += [p_strip for p in PREFIXES if forms[0].startswith(p) for p_strip in [forms[0][len(p):]] if p_strip]

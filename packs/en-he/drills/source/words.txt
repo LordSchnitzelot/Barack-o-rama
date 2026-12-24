@@ -1767,7 +1767,7 @@ extremely | adv | מאוד, ביותר
 experiment | n | ניסוי
 progress | n | התקדמות
 separate | adj | נפרד
-curious | adj | סקרן
+curious | adj | סַקְרָן
 literally | adv | ממש
 border | n | גבול
 dust | n | אבק

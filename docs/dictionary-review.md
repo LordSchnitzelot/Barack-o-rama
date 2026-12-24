@@ -647,12 +647,15 @@ Check these extra forms and spellings.
 - line 3634: allowed = מֻתָּר — other forms or spellings written by hand in words.txt: מותר, מותרת, מותרים, מותרות
 - line 3641: American = אמריקאי — other forms or spellings written by hand in words.txt: אמריקני
 
-## Adjective forms from forms.txt (139)
+## Adjective forms from forms.txt (158)
 
 Feminine and plural forms given by the owner; the masculine plurals there were added by Claude.
 
 - line 1252: thick = עָבֶה — forms from forms.txt
+- line 1255: heavy = כָּבֵד — forms from forms.txt
+- line 1268: dirty = מְלֻכְלָךְ — forms from forms.txt
 - line 1274: right = יְמָנִי — forms from forms.txt
+- line 1280: fake = מְזֻיָּף — forms from forms.txt
 - line 1290: impossible = בִּלְתִּי אֶפְשָׁרִי — forms from forms.txt
 - line 1291: necessary = הֶכְרֵחִי — forms from forms.txt
 - line 1306: lovely = מַקְסִים — forms from forms.txt
@@ -686,6 +689,7 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 1425: wild = פִּרְאִי — forms from forms.txt
 - line 1426: evil = רָשָׁע — forms from forms.txt
 - line 1426: evil = מְרֻשָּׁע — forms from forms.txt
+- line 1428: blind = עִוֵּר — forms from forms.txt
 - line 1468: better = טוֹב יוֹתֵר — forms from forms.txt
 - line 1469: best = הֲכִי טוֹב — forms from forms.txt
 - line 1470: worse = גָּרוּעַ יוֹתֵר — forms from forms.txt
@@ -694,6 +698,7 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 1590: dumb = טִפֵּשׁ — forms from forms.txt
 - line 1621: brilliant = מַבְרִיק — forms from forms.txt
 - line 1631: professional = מִקְצוֹעִי — forms from forms.txt
+- line 1651: naked = עֵרֹם — forms from forms.txt
 - line 1670: exciting = מְרַגֵּשׁ — forms from forms.txt
 - line 1689: romantic = רוֹמַנְטִי — forms from forms.txt
 - line 1712: ashamed = מִתְבַּיֵּשׁ — forms from forms.txt
@@ -703,8 +708,12 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 1760: illegal = בִּלְתִּי חֻקִּי — forms from forms.txt
 - line 1765: grateful = אָסִיר תּוֹדָה — forms from forms.txt
 - line 1769: separate = נִפְרָד — forms from forms.txt
+- line 1770: curious = סַקְרָן — forms from forms.txt
 - line 1781: desperate = נוֹאָשׁ — forms from forms.txt
 - line 1798: precious = יְקַר עֵרֶךְ — forms from forms.txt
+- line 1809: exact = מְדֻיָּק — forms from forms.txt
+- line 1869: off = כָּבוּי — forms from forms.txt
+- line 2465: giant = עֲנָק — forms from forms.txt
 - line 3397: helpful = מוֹעִיל — forms from forms.txt
 - line 3398: decent = הָגוּן — forms from forms.txt
 - line 3400: dramatic = דְּרָמָטִי — forms from forms.txt
@@ -755,6 +764,8 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3532: divine = אֱלוֹהִי — forms from forms.txt
 - line 3534: eternal = נִצְחִי — forms from forms.txt
 - line 3535: naughty = שׁוֹבָב — forms from forms.txt
+- line 3539: vital = חִיּוּנִי — forms from forms.txt
+- line 3540: essential = חִיּוּנִי — forms from forms.txt
 - line 3542: tense = מָתוּחַ — forms from forms.txt
 - line 3543: magnificent = מְפֹאָר — forms from forms.txt
 - line 3544: splendid = מְפֹאָר — forms from forms.txt
@@ -774,9 +785,12 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3585: tidy = מְסֻדָּר — forms from forms.txt
 - line 3586: neat = מְסֻדָּר — forms from forms.txt
 - line 3587: messy = מְבֻלְגָּן — forms from forms.txt
+- line 3596: pale = חִוֵּר — forms from forms.txt
 - line 3598: practical = מַעֲשִׂי — forms from forms.txt
 - line 3600: bold = נוֹעָז — forms from forms.txt
 - line 3603: homemade = בֵּיתִי — forms from forms.txt
+- line 3606: solid = מוּצָק — forms from forms.txt
+- line 3607: firm = מוּצָק — forms from forms.txt
 - line 3608: loose = רוֹפֵף — forms from forms.txt
 - line 3611: noisy = רוֹעֵשׁ — forms from forms.txt
 - line 3614: curly = מְתֻלְתָּל — forms from forms.txt
@@ -785,13 +799,18 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3622: vegetarian = צִמְחוֹנִי — forms from forms.txt
 - line 3623: patient = סַבְלָנִי — forms from forms.txt
 - line 3627: sensible = הֶגְיוֹנִי — forms from forms.txt
+- line 3631: mixed = מְעֹרָב — forms from forms.txt
+- line 3632: involved = מְעֹרָב — forms from forms.txt
 - line 3633: hidden = נִסְתָּר — forms from forms.txt
+- line 3637: Jewish = יְהוּדִי — forms from forms.txt
+- line 3638: Christian = נוֹצְרִי — forms from forms.txt
 - line 3639: Muslim = מֻסְלְמִי — forms from forms.txt
 - line 3642: British = בְּרִיטִי — forms from forms.txt
 - line 3643: French = צָרְפָתִי — forms from forms.txt
+- line 3648: Chinese = סִינִי — forms from forms.txt
 - line 3649: Arab = עֲרָבִי — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (1007)
+## Nikkud written by hand (nikkud.txt) (1008)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -1175,6 +1194,7 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 1749: shopping = קְנִיּוֹת
 - line 1760: illegal = בִּלְתִּי חֻקִּי
 - line 1765: grateful = אָסִיר תּוֹדָה
+- line 1770: curious = סַקְרָן (written with nikkud in words.txt)
 - line 1774: unbelievable = לֹא יֵאָמֵן (for the spelling לא ייאמן, so check that it is the same word)
 - line 1781: desperate = נוֹאָשׁ
 - line 1787: directly = יְשִׁירוֹת

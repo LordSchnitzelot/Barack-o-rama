@@ -49,18 +49,18 @@ export default {
       'wrung rung, shoot chute, allowed aloud, bread bred, cast caste, versus vs, cord chord, toad towed, sore soar, ' +
       'finish finnish, pain pane, socks sox, gauge gage, road rode rowed, very vary, beats beets, lightning lightening, ' +
       'knit nit, horse hoarse, fur fir, faint feint, cheap cheep, birth berth, veil vale, tax tacks, sundae sunday, ' +
-      'peel peal, patience patients, muscle mussel, metal medal meddle, ladder latter, liar lyre, leak leek, jam jamb, ' +
+      'peel peal, patience patients, muscle mussel, liar lyre, leak leek, jam jamb, ' +
       'holy wholly holey, guilt gilt, freeze frees, find fined, phase faze, currant current, cite sight site, ' +
       'cash cache, bust bussed, boulder bolder, border boarder, bite byte, bell belle, beat beet, beach beech, ' +
-      'seed cede, tense tents, taught taut, tear tier, team teem, tighten titan, traitor trader, ' +
-      'bitter bidder, bedding betting, flew flu flue, complement compliment, choose chews, carrot karat carat, ' +
+      'seed cede, tense tents, taught taut, tear tier, team teem, ' +
+      'flew flu flue, complement compliment, choose chews, carrot karat carat, ' +
       'warrior worrier, tough tuff, sword soared, stayed staid, seam seem, rough ruff, praise prays preys, pleas please, ' +
       'missile missal, mince mints, mall maul, load lode, earnest ernest, bad bade, ass arse, whale wail, ' +
       'ceiling sealing, draft draught, bald bawled, symbol cymbal, instance instants, bow beau bough, ' +
       /* one word, two spellings */
       'cause cuz, madam madame, till til, marvelous marvellous, mustache moustache, judgment judgement, rumor rumour, ' +
       'rumors rumours, harbor harbour, counselor counsellor, inquiry enquiry, mold mould, traveler traveller, ' +
-      'phony phoney, meter metre, tire tyre, curb kerb, jail gaol, guise guys, cruise crews cruz, liter litre leader, ' +
+      'phony phoney, meter metre, tire tyre, curb kerb, jail gaol, guise guys, cruise crews cruz, liter litre, ' +
       'dialog dialogue, airplane aeroplane, skeptical sceptical, kilometer kilometre, odor odour, savior saviour, ' +
       'vapor vapour, criticize criticise, criticized criticised, memorize memorise, memorized memorised, ' +
       'summarize summarise, summarized summarised, emphasize emphasise, emphasized emphasised, symbolize symbolise, ' +
