@@ -55,9 +55,11 @@ PAST = {'lead': ['led'], 'stick': ['stuck'], 'lie (say what is not true)': ['lie
 PARTICIPLE = {'get': ['gotten'], 'lead': ['led'], 'lie (say what is not true)': ['lied']}
 # Hebrew has no verb "to have" (I have = יש לי), so it has three entries, each with one person (the owner's
 # decision, spec 3.3, Verbs). entry -> (its verb form, the forms that lead to it from a sentence or the chat).
-PERSON = {'I have': ('present', ['have', 'having', 'to have', 'have got']), 'he has': ('present', ['has', 'has got']), 'I had': ('past', ['had'])}
+# "Ive got" is how "I've got" is looked up: without its apostrophe.
+HAVE_GOT, HAS_GOT = [f'{w} got' for w in 'have ive youve weve theyve'.split()], [f'{w} got' for w in 'has hes shes its whos'.split()]
+PERSON = {'I have': ('present', ['have', 'having', 'to have', *HAVE_GOT]), 'he has': ('present', ['has', *HAS_GOT]), 'I had': ('past', ['had'])}
 # The same for an entry whose other forms are not in Wiktionary: "She has to go" is "have to", not "he has".
-SEEN = {'have to': ['has to', 'had to', 'having to', 'have got to', 'has got to']}
+SEEN = {'have to': ['has to', 'had to', 'having to', *(f'{w} to' for w in HAVE_GOT + HAS_GOT)]}
 BAD_TAGS = {'alternative', 'obsolete', 'archaic', 'dialectal', 'nonstandard', 'colloquial', 'table-tags',
             'inflection-template', 'error-unrecognized-form', 'romanization', 'class', 'possessed-form', 'construct',
             'definite', 'Biblical-Hebrew', 'rare', 'misspelling', 'pronunciation-spelling', 'slang', 'informal'}

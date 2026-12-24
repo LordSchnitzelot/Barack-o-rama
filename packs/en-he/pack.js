@@ -81,7 +81,7 @@ export default {
     be: { about: 'a form of "to be" (am, is, are, was, were) that is missing, extra or wrong', uses: /\b(am|is|are|was|were|be)\b/i, words: { en: 'am is are was were be been being' } },
     present: { about: 'the present simple and the present continuous mixed up, or a present form built wrong', uses: 'present', heard: 'a present sentence understood as another time', form: { en: /ing$/ } },
     past: { about: 'the past tense missing or built wrong', uses: 'past', heard: 'a past sentence understood as another time', words: { he: 'היה הייתה היו הייתי היית היינו הייתם הייתן' } },
-    future: { about: 'the future missing or built wrong', uses: 'future', heard: 'a future sentence understood as another time', words: { en: 'will would', he: 'יהיה תהיה יהיו אהיה נהיה תהיו תהיי' }, form: { he: /^[אתינ]/ } },
+    future: { about: 'the future missing or built wrong', uses: 'future', heard: 'a future sentence understood as another time', words: { en: 'will would', he: 'יהיה תהיה יהיו אהיה נהיה תהיו תהיי' }, form: { he: /^(?!יש$)[אתינ]/ } },
     agreement: { about: 'a verb that does not fit its subject', uses: /\b(he|she|it|nobody|someone|(my|the) (?!children|parents)\w+) (never |always |really )?(?!is\b|was\b)\w+s\b/i },
     articles: { about: '"a", "an" or "the" missing, extra or mixed up', uses: /\b(an?|the)\b/i, words: { en: 'a an the' } },
     prepositions: { about: 'a preposition missing, extra or wrong', uses: /\b(in|on|at|to (?=the|my|me|you|a)|for|from|of|with|about|after|by)\b/i, words: { en: 'in on at for from of with about by into onto', he: 'של עם על אל את' } },

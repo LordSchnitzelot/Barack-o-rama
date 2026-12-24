@@ -136,14 +136,15 @@ export function notKnown(index, entry, word, { asked, fixed }) {
 
 /* A dictionary entry made of several words ("give up", "take care"), not counting the "to" of
    an infinitive or the person of "I have". */
-export const isPhrase = entry => !entry.person && / /.test(stripLabel(entry.text).replace(/^to /, ''));
+const several = text => / /.test(stripLabel(text).replace(/^to /i, ''));
+export const isPhrase = entry => !entry.person && several(entry.text);
 
-/* The dictionary phrases in a sentence, to show each as one tappable unit whatever the AI did.
+/* The dictionary phrases in a sentence, and "she's got", to show each as one tappable unit whatever the AI did.
    Returns word items like the tutor's: { w, d, m }. A phrase spelled like two entries keeps the
    AI's meaning for its first word, so the tap can tell them apart. */
 export function phrasesInText(index, text, words = []) {
   return findInText(index, text)
-    .filter(h => h.candidates.some(isPhrase))
+    .filter(h => h.candidates.some(c => isPhrase(c) || (c.person && several(h.text))))
     .map(h => {
       const first = h.text.split(/\s+/)[0].toLowerCase();
       const ai = words.find(x => x.w.toLowerCase() === h.text.toLowerCase()) || words.find(x => x.w.toLowerCase() === first);

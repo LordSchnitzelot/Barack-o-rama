@@ -427,7 +427,7 @@ export function missedTags(data, sentence, answer, named) {
   const said = readings(E, answer), should = named.flatMap(n => readings(E, n));
   return sentence.tags.filter(tag => {
     const group = data.dicts[lang][tag.group] || [], asked = (data.dicts[sentence.lang][tag.group] || [])[tag.word] || {};
-    const forms = [...new Set(group.concat(otherForms(data.dicts[lang], group[0])).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || [])).concat(asked.alsoRight || []))].filter(Boolean);
+    const forms = [...new Set(group.concat(otherForms(data.dicts[lang], group[0])).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || [])).concat(asked.alsoRight || [], (group[0] || {}).person ? asked.otherKind || [] : []))].filter(Boolean); // יש, without the person
     const inside = lists => lists.some(w => forms.some(f => holds(E, w, f)));
     return inside(should) && !inside(said);
   });

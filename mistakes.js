@@ -24,18 +24,21 @@ export function sameVerbs(bases, pasts) {
   return out;
 }
 /* What each written form is in the dictionary: "went" -> [{ word: the verb "to go", pos, past }]. Two
-   words of one group, such as "talk" and "speak", are two words. */
+   words of one group, such as "talk" and "speak", are two words. "I have", "he has" and "I had" are three
+   entries of one verb, and its form is the word without the person: יש in יש לי. persons: those words. */
 const lexicons = new WeakMap();
-function lexicon(data, lang) {
+function lexicon(data, lang, persons) {
   if (!lexicons.has(data)) lexicons.set(data, {});
   const all = lexicons.get(data);
   if (all[lang]) return all[lang];
   const E = ear(data, lang), out = all[lang] = new Map(), dict = data.dicts[lang];
   for (const [group, entries] of Object.entries(dict)) for (const [i, e] of entries.entries()) {
-    const past = e.verbForm === 'past', bases = past && dict[e.otherForm];
-    const is = { word: bases ? e.otherForm + ':' + sameVerbs(bases, entries)[i] : group + ':' + i, pos: e.pos, past };
-    for (const f of new Set([...acceptedForms(E, e, lang), ...(e.seenAs || []).map(normalize)])) {
-      if (f.includes(' ')) continue;
+    const past = e.verbForm === 'past', bases = past && !e.person && dict[e.otherForm];
+    const word = e.person ? [+group, ...e.otherForm].sort().join() : bases ? e.otherForm + ':' + sameVerbs(bases, entries)[i] : group + ':' + i;
+    const is = { word, pos: e.pos, past };
+    for (const form of new Set([...acceptedForms(E, e, lang), ...(e.seenAs || []).map(normalize)])) {
+      const f = e.person ? form.split(' ').filter(w => !persons.has(w)).join(' ') : form;
+      if (!f || f.includes(' ')) continue;
       const seen = out.get(f) || [];
       if (!seen.some(x => x.word === is.word && x.past === past)) out.set(f, [...seen, is]);
     }
@@ -45,9 +48,9 @@ function lexicon(data, lang) {
 
 /* Everything needed to compare answers in one language. */
 function tools(data, pack, lang) {
-  const E = ear(data, lang), L = lexicon(data, lang), G = pack.grammar, memo = new Map();
-  const small = {};
+  const E = ear(data, lang), G = pack.grammar, memo = new Map(), small = {};
   for (const [kind, g] of Object.entries(G)) small[kind] = new Set(((g.words || {})[lang] || '').split(' ').filter(Boolean));
+  const L = lexicon(data, lang, small.pronouns);
   /* The dictionary words a written form belongs to, also with attached letters (לבית), or with an
      ending of its own that is not in the dictionary ("goed", "childs"). */
   const look = w => {
@@ -68,7 +71,7 @@ function tools(data, pack, lang) {
   };
   /* The kind of small word that both are ("he", "she"), or that one is when the other is missing. */
   const kindOf = (a, b) => Object.keys(small).find(k => (!a || small[k].has(a)) && (!b || small[k].has(b)));
-  return { E, G, lang, small, shared, kindOf };
+  return { E, G, L, lang, small, shared, kindOf };
 }
 
 /* ---------- The nearest right answer ---------- */
@@ -110,13 +113,13 @@ function nearest(T, ways, words) {
 /* ---------- What the differences are ---------- */
 
 /* Two forms of one word: the grammar they differ in. tenses: the sentence's; tense: the one that is
-   not past. */
+   not past, if there is one. */
 function formKind(T, is, [said, want], before, tenses, tense) {
   if (is.pos === 'noun') return 'plurals';
   if (is.pos !== 'verb') return 'comparison';
   const past = form => form.past && (tenses.includes('past') || !form.other);
   if (past(is.want)) return past(is.said) ? 'pronouns' : 'past'; // הלכתי, הלכת: who did it
-  if (past(is.said)) return tense;
+  if (past(is.said)) return T.small.infinitives.has(before) ? 'infinitives' : tense; // I want to went, I did not went
   const form = kind => (T.G[kind].form || {})[T.lang], differ = kind => !!form(kind) && form(kind).test(said) !== form(kind).test(want);
   if (differ('infinitives')) return 'infinitives'; // ללכת, הולך
   if (differ('present')) return T.small.infinitives.has(before) ? 'infinitives' : tense; // forgetting, forget
@@ -142,7 +145,7 @@ export function findMistakes(data, pack, sentence, answer) {
     if (!best || x.cost < best.cost) best = x;
   }
   if (!best) return nothing;
-  const question = isQuestion(sentence), tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || 'present';
+  const question = isQuestion(sentence), tenses = sentence.tenses || [], tense = tenses.find(x => T.G[x] && x !== 'past') || (tenses.includes('past') ? 'past' : 'present');
   const wanted = best.pairs.map(p => p[1]).filter(Boolean);
   const near = best.pairs.filter(([a, b]) => a && b && (sameWord(E, b, a) || T.shared(a, b) || T.kindOf(a, b))).length;
   if (near * 2 < wanted.length) return nothing;
@@ -159,7 +162,7 @@ export function findMistakes(data, pack, sentence, answer) {
   const smallKind = (said, want, next) => {
     const kind = T.kindOf(said, want), g = kind && T.G[kind];
     if (!g || !g.otherwise) return kind;
-    return (g.before ? (lexicon(data, lang).get(next) || []).some(x => x.pos === g.before) : question) ? kind : g.otherwise;
+    return (g.before ? (T.L.get(next) || []).some(x => x.pos === g.before) : question) ? kind : g.otherwise;
   };
   best.pairs.forEach(([said, want], i) => {
     if (said && want && sameWord(E, want, said)) return;
