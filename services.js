@@ -128,9 +128,10 @@ function silence() {
 }
 
 /* opts = { settings: () => S (uses S.speed, S.rateBy and S.voice), status(text), toast(text),
+   sound(who): 'target' or 'native' when a sentence starts to play in that language, '' when it ends,
    target: the pack's target language, voices: the pack's list of Phonon voices } */
 export function createSpeech(opts) {
-  const S = () => opts.settings(), status = opts.status, toast = opts.toast;
+  const S = () => opts.settings(), status = opts.status, toast = opts.toast, sound = opts.sound || (() => {});
   const catalog = opts.voices || { base: '', list: [] };
   const knownVoice = name => !!name && catalog.list.some(v => v.name === name);
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -148,8 +149,10 @@ export function createSpeech(opts) {
     return new Promise(r => {
       /* Kept in a variable so Android Chrome does not drop it before it finishes. */
       const u = lastU = new SpeechSynthesisUtterance(text); u.lang = lang.speech; if (v) u.voice = v; u.rate = rate;
-      const tm = setTimeout(r, 3000 + text.length * 150);
-      u.onend = u.onerror = () => { clearTimeout(tm); r(); };
+      /* A sentence that was replaced by a newer one does not end the newer one's sound. */
+      const end = () => { clearTimeout(tm); if (lastU === u) sound(''); r(); }, tm = setTimeout(end, 3000 + text.length * 150);
+      u.onstart = () => { if (lastU === u) sound(lang === opts.target ? 'target' : 'native'); };
+      u.onend = u.onerror = end;
       /* Spoken right away, inside the tap, because iPhone only allows speech that starts from a tap. */
       speechSynthesis.resume(); speechSynthesis.speak(u);
     });
@@ -180,7 +183,9 @@ export function createSpeech(opts) {
       if (e.name === 'AbortError') return; // stopped, or replaced by another sound, before it began
       throw e;
     }
+    sound('target');
     await ended;
+    if (!waiting) sound('');
   }
   let unlocked = false;
   function unlock() {
@@ -345,7 +350,7 @@ export function createSpeech(opts) {
     stop() {
       stops++;
       if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-      player.pause(); endWait();
+      player.pause(); endWait(); sound('');
     },
   };
 }

@@ -12,7 +12,7 @@ import * as A from './answers.js';
 import { addMistakes, addRight } from './weak-spots.js';
 import { findMistakes } from './mistakes.js';
 import { listen, canListen } from './services.js';
-import { pack, langOf, $, esc, attrs, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
+import { pack, langOf, $, esc, attrs, icon, label, showHeard, micButton, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
 import { t, langName } from './strings.js';
 import * as store from './store.js';
 
@@ -26,14 +26,17 @@ let tally = null;
 let mode = 'mixed';
 const box = () => $('#drills');
 const side = lang => lang === pack.target.code ? 'target' : 'native';
+/* What is happening, for the looks (looks.js): the state of the drill, and the side of the language on its card. */
+function stage(state, ask) { const d = document.body.dataset; d.drill = state; if (ask !== undefined) d.ask = ask; }
 
 /* ---------- Start and end ---------- */
 export async function openDrills() {
   stopAudio(); session = null;
   mode = D.MODES.includes(S.drillMode) ? S.drillMode : 'mixed';
-  box().innerHTML = `<div class="card"><b>${esc(t('drills.title'))}</b><p class="note">${esc(t('drills.intro'))}</p>
-    <label for="dm">${esc(t('drills.what'))}</label><select id="dm">${D.MODES.map(k => `<option value="${k}"${k === mode ? ' selected' : ''}>${esc(t('drills.' + k))}</option>`).join('')}</select>
-    <div class="center"><button class="mic" id="dgo">${esc(t('drills.start'))}</button></div></div>`;
+  stage('', '');
+  box().innerHTML = `<div class="card first"><p class="lead">${esc(t('drills.intro'))}</p>
+    <div><label for="dm">${esc(t('drills.what'))}</label><select id="dm">${D.MODES.map(k => `<option value="${k}"${k === mode ? ' selected' : ''}>${esc(t('drills.' + k))}</option>`).join('')}</select></div>
+    <button class="main" id="dgo">${esc(t('drills.start'))}${icon('next')}</button></div>`;
   $('#dm').onchange = e => { mode = e.target.value; saveSettings({ drillMode: mode }); };
   $('#dgo').onclick = start;
 }
@@ -45,6 +48,7 @@ export function closeDrills({ save = true } = {}) {
   stopAudio(); dropRec();
   if (save && drill && drill.shown) settle(false);
   session = null; drill = null;
+  stage('', '');
   box().innerHTML = '';
 }
 /* After the interface language changes: redraws the start card (a drill in progress keeps its texts
@@ -75,12 +79,13 @@ function next() {
 function finish() {
   const list = (title, items) => items.length ? `<p class="note">${esc(title)}</p><p>${items.join(', ')}</p>` : '';
   const counts = [tally.learned && t('drills.learned', { n: tally.learned }), tally.skipped && t('drills.skipped', { n: tally.skipped })].filter(Boolean);
-  box().innerHTML = `<div class="card"><b>${esc(t('drills.done'))}</b>
-    ${tally.total ? `<p class="verdict ok">${esc(t('drills.score', { right: tally.right, total: tally.total }))}</p>` : ''}
+  stage('', '');
+  box().innerHTML = `<div class="card last"><h2>${esc(t('drills.done'))}</h2>
+    ${tally.total ? `<p class="verdict ok score">${esc(t('drills.score', { right: tally.right, total: tally.total }))}</p>` : ''}
     ${counts.length ? `<p class="note">${esc(counts.join(' · '))}</p>` : ''}
     ${list(t('drills.again'), [...tally.words.values()].map(w => `<span ${attrs(data.target)}>${esc(w)}</span>`))}
     ${list(t('drills.grammar'), [...tally.grammar].map(k => esc(t('grammar.' + k))))}
-    <button class="main" id="dagain">${esc(t('drills.another'))}</button>
+    <button class="main" id="dagain">${esc(t('drills.another'))}${icon('next')}</button>
     <div class="center"><button class="quiet" id="dhome">${esc(t('drills.home'))}</button></div></div>`;
   $('#dagain').onclick = start;
   $('#dhome').onclick = () => $('#back').click();
@@ -91,7 +96,17 @@ function finish() {
 const partner = group => data.dicts[data.native][group] || [];
 /* A drill is answered in the language its prompt is not in. */
 const answerLang = () => A.otherLang(data, drill.prompt.lang);
-const progress = () => `<p class="progress">${esc(t('drills.progress', { i: session.history.length, n: session.size }))}</p>`;
+/* "4 of 10", with a mark for each drill of the session: done, this one, or still to come. */
+function progress() {
+  const i = session.history.length, n = session.size;
+  return `<div class="prog"><span class="pips" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < i - 1 ? 'did' : k === i - 1 ? 'now' : ''}"></i>`).join('')}</span><span class="progress">${esc(t('drills.progress', { i, n }))}</span></div>`;
+}
+/* The size of a prompt: --w is the letters of its longest word, so that word stays on one line, and --n all its
+   letters, so a long sentence is smaller (looks/base.css). The vowel points of Hebrew take no room. */
+function sized(text) {
+  const plain = text.replace(/[\u0591-\u05C7]/g, '');
+  return ` style="--w:${Math.max(...plain.split(/\s+/).map(w => w.length))};--n:${plain.length}"`;
+}
 /* The prompt text follows the subtitle settings: a hidden line is revealed by tapping it (spec 6). */
 function promptLine() {
   const p = drill.prompt, hidden = (p.lang === data.target ? S.en : S.he) === 'hide';
@@ -107,33 +122,36 @@ function promptLine() {
     }
     text = html + esc(rest);
   }
-  return `<div class="line ${hidden ? 'hide' : ''}" ${attrs(p.lang)}><span class="t prompt">${text}</span></div>`;
+  return `<div class="line ${hidden ? 'hide' : ''}" ${attrs(p.lang)}><span class="t prompt"${sized(p.text)}>${text}</span></div>`;
 }
 function kindText() {
   const to = langName(answerLang());
   return t(drill.type === 'sentence' ? 'drills.saySentence' : 'drills.sayWord', { lang: to }) + (drill.bucket === 'weak' ? t('drills.weak') : drill.assumed ? t('drills.check') : '');
 }
 function playPrompt(slow) { stopAudio(); play(drill.prompt.speak || drill.prompt.text, side(drill.prompt.lang), slow); }
-const playButtons = slow => `<div class="center"><button class="ic" id="dp" aria-label="${esc(t('drills.play'))}">▶</button>${slow ? `<button class="ic" id="ds" aria-label="${esc(t('talk.slower'))}">🐢</button>` : ''}</div>`;
+/* On the side where the prompt starts. */
+const playButtons = (slow, lang) => `<div class="plays" dir="${lang.dir}"><button class="ic" id="dp" aria-label="${esc(t('drills.play'))}">${icon('play')}</button>${slow ? `<button class="ic" id="ds" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button>` : ''}</div>`;
+const nextButton = () => `<button class="main" id="dnext">${esc(t('drills.next'))}${icon('next')}</button>`;
 
 /* A new word (spec 6.4): hear it, see the translation, repeat it. Next marks it as learned, and it
    comes back for its first test a few drills later. */
 function showIntro() {
   const e = DD.entryAt(data, drill.item), mean = partner(drill.item.group).map(x => x.text).join(', ');
-  box().innerHTML = `${progress()}<div class="card"><span class="kind">${esc(t('drills.newWord'))}</span>
-    <p class="prompt" ${attrs(data.target)}>${esc(e.text)}</p><p class="prompt" ${attrs(data.native)}>${esc(mean)}</p>
-    ${playButtons(true)}
-    <p class="note">${esc(t('drills.listenRepeat'))}</p>
-    <div class="center"><button class="mic soft" id="dmic">${esc(t('drills.repeat'))}</button></div>
+  stage('new', side(data.target));
+  box().innerHTML = `${progress()}<div class="card drill new"><div class="ask"><span class="kind">${esc(t('drills.newWord'))}</span>
+    <p class="prompt" ${attrs(data.target)}${sized(e.text)}>${esc(e.text)}</p>
+    ${playButtons(true, pack.target)}<p class="note">${esc(t('drills.listenRepeat'))}</p></div>
+    <div class="do"><p class="prompt" ${attrs(data.native)}${sized(mean)}>${esc(mean)}</p>
     <p class="verdict" id="dv" role="status" dir="auto"></p>
-    <button class="main" id="dnext">${esc(t('drills.next'))}</button>
-    <div class="center"><button class="quiet" id="dknow">${esc(t('drills.knowIt'))}</button></div></div>`;
+    ${micButton('dmic', t('drills.repeat'), 'soft')}
+    <div class="ends"><button class="quiet" id="dknow">${esc(t('drills.knowIt'))}</button>${nextButton()}</div></div></div>`;
   const say = slow => { stopAudio(); play(D.spokenText(e), 'target', slow); };
   $('#dp').onclick = () => say(false); $('#ds').onclick = () => say(true);
   $('#dmic').onclick = () => { $('#dv').textContent = ''; record(pack.target, heard => {
     const ok = A.saidEntry(data, data.target, e, heard);
     $('#dv').className = 'verdict ' + (ok ? 'ok' : 'maybe');
-    $('#dv').textContent = ok ? t('drills.good') : t('drills.heard', { t: heard });
+    $('#dv').innerHTML = ok ? icon('check') + esc(t('drills.good')) : esc(t('drills.heard', { t: heard }));
+    if (ok) stage('good');
   }); };
   $('#dnext').onclick = () => { if (settle(null, { learn: D.learnWord })) { tally.learned++; next(); } };
   /* The learner already knows it: no early reviews, and the next drill takes its place. */
@@ -142,12 +160,13 @@ function showIntro() {
 }
 
 function showDrill() {
-  box().innerHTML = `${progress()}<div class="card"><span class="kind">${esc(kindText())}</span>${promptLine()}
-    ${playButtons(drill.prompt.lang === data.target)}
-    <div class="center" id="dask"><button class="mic" id="dmic">${esc(t('drills.answer'))}</button></div>
-    <div id="dsaid" hidden><p class="note">${esc(t('drills.iHeard'))}</p><p class="he-live" id="dheard" ${attrs(answerLang())}></p></div>
+  stage('ask', side(drill.prompt.lang));
+  box().innerHTML = `${progress()}<div class="card drill ${drill.type}"><div class="ask"><span class="kind">${esc(kindText())}</span>${promptLine()}
+    ${playButtons(drill.prompt.lang === data.target, langOf(drill.prompt.lang))}</div>
+    <div class="do"><div id="dsaid" hidden><p class="note">${esc(t('drills.iHeard'))}</p><p class="he-live" id="dheard" ${attrs(answerLang())}></p></div>
     <div id="dres" role="status"></div>
-    <div class="btns ends" id="dlow"><button class="quiet" id="dshow">${esc(t('drills.show'))}</button><button class="quiet" id="dskip">${esc(t('drills.skip'))}</button></div></div>`;
+    <div id="dask">${micButton('dmic', t('drills.answer'))}</div>
+    <div class="ends" id="dlow"><button class="quiet" id="dshow">${esc(t('drills.show'))}</button><button class="quiet" id="dskip">${esc(t('drills.skip'))}${icon('next')}</button></div></div></div>`;
   $('#dp').onclick = () => playPrompt(false);
   const slow = $('#ds'); if (slow) slow.onclick = () => playPrompt(true);
   box().querySelector('.line').onclick = e => {
@@ -170,7 +189,7 @@ function hint(tag) {
   const lang = drill.sentence.lang, e = data.dicts[lang][tag.group][tag.word];
   const other = (data.dicts[A.otherLang(data, lang)][tag.group] || []).map(x => x.text).join(', ');
   const d = $('#wd');
-  d.innerHTML = `<h3 ${attrs(lang)}>${esc(e.text)}</h3><p ${attrs(A.otherLang(data, lang))} class="mean">${esc(other)}</p><button class="pill" id="wp">${esc(t('common.hear'))}</button><p class="note" style="margin-top:12px">${esc(t('word.saved'))}</p><button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`;
+  d.innerHTML = `<h3 ${attrs(lang)}>${esc(e.text)}</h3><p ${attrs(A.otherLang(data, lang))} class="mean">${esc(other)}</p><button class="pill" id="wp">${icon('play')}${esc(t('common.hear'))}</button><p class="note">${esc(t('word.saved'))}</p><button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`;
   $('#wp').onclick = () => { stopAudio(); play(D.spokenText(e), side(lang)); };
   d.showModal();
   /* A word of a sentence to say in the language being learned is one they cannot say yet. */
@@ -189,13 +208,13 @@ function record(lang, done) {
   if (rec) { rec.stop(); return; }
   stopAudio();
   const before = mic.textContent, live = $('#dheard');
-  const stopped = () => { rec = null; mic.classList.remove('rec'); mic.textContent = before; };
-  mic.classList.add('rec'); mic.textContent = t('talk.sayDone');
+  const stopped = () => { rec = null; mic.classList.remove('rec'); label(mic, before); stage(drill.intro ? 'new' : 'ask'); };
+  mic.classList.add('rec'); label(mic, t('talk.sayDone')); stage('rec');
   if (live) { live.textContent = ''; $('#dres').innerHTML = ''; $('#dsaid').hidden = true; }
   try {
     rec = listen(lang, {
       once: drill.type === 'word',
-      onText: text => { if (live) { live.textContent = text; $('#dsaid').hidden = !text; } },
+      onText: text => { if (live) { showHeard(live, text); $('#dsaid').hidden = !text; } },
       onError: toast,
       onEnd: heard => { stopped(); if (heard) done(heard); },
     });
@@ -226,8 +245,10 @@ function formHint(want) {
 function wrong(answer, title, more = '') {
   last = answer;
   $('#dres').innerHTML = `<p class="verdict ${title ? 'maybe' : 'bad'}">${esc(title || t('drills.wrong'))}</p>${more ? `<p class="note">${esc(more)}</p>` : ''}`;
-  $('#dmic').textContent = t('drills.tryAgain');
+  label($('#dmic'), t('drills.tryAgain'));
   $('#dshow').className = 'pill';
+  stage(title ? 'maybe' : 'wrong');
+  $('#dlow').scrollIntoView({ block: 'nearest' }); // on a small screen the feedback pushes the buttons down
 }
 /* The right answers to show: { text, speak }, the first one to be played. */
 function answers() {
@@ -239,9 +260,10 @@ function right(info = {}) {
   const list = answers(), lang = answerLang();
   settle(true, info);
   const show = drill.type === 'word' ? list.map(x => x.text).join(', ') : '';
-  card(`<p class="verdict ok">${esc(t('drills.right'))}</p>
+  stage('right');
+  card(`<p class="verdict ok">${icon('check')}${esc(t('drills.right'))}</p>
     ${show ? `<p class="note answer" ${attrs(lang)}>${esc(show)}</p>` : ''}
-    <button class="main" id="dnext">${esc(t('drills.next'))}</button>`);
+    ${nextButton()}`);
   $('#dnext').onclick = next;
 }
 /* "Show the answer": the right answer is shown and played. Next counts the drill as not known. "I said
@@ -251,12 +273,12 @@ function reveal() {
   drill.shown = true;
   const list = answers(), lang = answerLang(), practice = toPractice();
   const words = practice.words.map(r => `<span ${attrs(data.target)}>${esc(DD.entryAt(data, r).text)}</span>`).concat(practice.grammar.map(k => esc(t('grammar.' + k))));
+  stage('shown');
   card(`<p class="note">${esc(t('drills.answerIs'))}</p>
-    <div class="line"><p class="prompt t" ${attrs(lang)}>${esc(list.map(x => x.text).join(', '))}</p><button class="ic" id="dpc" aria-label="${esc(t('drills.playRight'))}">▶</button></div>
+    <div class="line"><p class="prompt t" ${attrs(lang)}${sized(list.map(x => x.text).join(', '))}>${esc(list.map(x => x.text).join(', '))}</p><button class="ic" id="dpc" aria-label="${esc(t('drills.playRight'))}">${icon('play')}</button></div>
     ${drill.type === 'sentence' && words.length ? `<p class="note">${esc(t('drills.toPractice'))} ${words.join(', ')}</p>` : ''}
     ${drill.type === 'sentence' ? `<p class="note">${esc(t('drills.tapWords'))}</p>` : ''}
-    <button class="main" id="dnext">${esc(t('drills.next'))}</button>
-    ${last ? `<div class="center"><button class="quiet" id="dright">${esc(t('drills.saidRight'))}</button></div>` : ''}`);
+    <div class="ends">${last ? `<button class="quiet" id="dright">${esc(t('drills.saidRight'))}</button>` : ''}${nextButton()}</div>`);
   const say = () => { stopAudio(); play(list[0].speak, side(lang)); };
   $('#dpc').onclick = say; say();
   $('#dnext').onclick = () => { settle(false); next(); };

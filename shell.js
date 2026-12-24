@@ -9,6 +9,7 @@ import * as store from './store.js';
 import { isListed } from './drill-data.js';
 import { isOpen } from './weak-spots.js';
 import { t, setUiLang, setLanguages, applyStrings } from './strings.js';
+import { showLook } from './looks.js';
 
 export { pack };
 export const $ = s => document.querySelector(s);
@@ -26,8 +27,9 @@ export const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
    revealed by tapping it; spec 5.6). corrections: 'live' (as we go), 'end' or 'off' (spec 5.10).
    level: DEFAULT (not in the spec): a starting level the tutor uses until it knows the learner.
    ui: the interface language, 'en' or 'he' (spec 9; English by default). voice: the tutor's
-   Phonon voice, a name from pack.target.voices, or '' for the model's default voice. */
-export const S = Object.assign({ pv: 'groq', rk: '', gm: '', gk: '', model: 'gemini-3.8-flash', level: 'intermediate', en: 'show', he: 'show', speed: '1', rateBy: 'phonon', corrections: 'live', ui: 'en', voice: '' }, ld('sp2_s', {}));
+   Phonon voice, a name from pack.target.voices, or '' for the model's default voice.
+   look: how the app looks, one of LOOKS (looks.js). */
+export const S = Object.assign({ pv: 'groq', rk: '', gm: '', gk: '', model: 'gemini-3.8-flash', level: 'intermediate', en: 'show', he: 'show', speed: '1', rateBy: 'phonon', corrections: 'live', ui: 'en', voice: '', look: 'tides' }, ld('sp2_s', {}));
 if (/2\.5/.test(S.model)) S.model = 'gemini-3.8-flash';
 /* The first demo stored subtitles as on / tap / hidden. */
 for (const k of ['en', 'he']) if (!['show', 'hide'].includes(S[k])) S[k] = S[k] === 'on' ? 'show' : 'hide';
@@ -37,6 +39,33 @@ export const saveSettings = changes => { Object.assign(S, changes); sv('sp2_s', 
 setLanguages(pack.target.code, pack.native.code);
 export function applyUiLang() { setUiLang(S.ui); applyStrings(); }
 applyUiLang();
+S.look = showLook(S.look);
+
+/* ---------- Small pieces of the screens ----------
+   The looks draw the icons (looks/base.css): play, slow, mic, next and so on. */
+export const icon = k => `<i class="i ${k}"></i>`;
+/* A microphone button. Its text is changed with label(), so the drawing in it stays. */
+export const micButton = (id, text, cls = '') => `<button class="mic ${cls}" id="${id}"><span class="knob">${icon('mic')}<i class="vu"></i></span><span class="lb">${esc(text)}</span></button>`;
+export const label = (button, text) => { button.querySelector('.lb').textContent = text; };
+/* What the learner says, while the microphone listens. The browser sends the whole text again and again, each time
+   with a few more words, and it may correct the ones before. So every word has its own element: a new word comes in
+   with the effect of the look (.heard in looks/<look>.css), and the words that were already there stay still. */
+let lastIn = 0; // when the newest word comes in
+export function showHeard(el, text, empty = '') {
+  const words = text.split(/\s+/).filter(Boolean), shown = el.children, now = performance.now();
+  if (!words.length || !shown.length) el.textContent = words.length ? '' : empty;
+  while (shown.length > words.length) { el.lastChild.remove(); el.lastChild.remove(); } // a word, and the space before it
+  words.forEach((word, i) => {
+    if (shown[i]) { if (shown[i].textContent !== word) shown[i].textContent = word; return; }
+    const w = document.createElement('span');
+    w.className = 'heard'; w.textContent = word;
+    /* Words that are heard together come in one after the other, but never more than half a second late. */
+    lastIn = Math.min(Math.max(now, lastIn + 70), now + 500);
+    w.style.animationDelay = Math.round(lastIn - now) + 'ms';
+    w.onanimationend = () => w.removeAttribute('class'); // or it would come in again when the look changes
+    el.append(...(i ? [' ', w] : [w]));
+  });
+}
 
 export const setStatus = text => { const el = $('#st'); if (el) el.textContent = text; };
 /* A short message over the screen: red for problems, green with good: true.
@@ -58,7 +87,9 @@ export function needKey() { $('#sb').click(); toast(t('common.needKey')); }
 
 /* ---------- Services ---------- */
 export const ai = createAI(() => S);
-export const speech = createSpeech({ settings: () => S, status: setStatus, toast, target: pack.target, voices: pack.target.voices });
+/* body[data-voice] says whose sentence is being played, "target" or "native", so a look can move with it. */
+const sound = who => { document.body.dataset.voice = who; };
+export const speech = createSpeech({ settings: () => S, status: setStatus, toast, sound, target: pack.target, voices: pack.target.voices });
 
 /* side is 'target' or 'native'. slow plays the target language more slowly (spec 5.6). */
 let seq = 0;
@@ -92,7 +123,7 @@ export const playWord = r => { stopAudio(); play(spokenWord(r.text, dict && dict
 export const W = new Map(); // id -> record, including words only practiced in Drills
 /* My words lists the flagged words and weak spots (spec 6), newest first. */
 export const byNewest = () => [...W.values()].filter(isListed).sort((a, b) => b.modified - a.modified);
-export const countWords = () => { const b = $('#wb'); if (b) b.textContent = t('app.words', { n: byNewest().length }); };
+export const countWords = () => { const b = $('#wb'), n = byNewest().length; if (!b) return; b.innerHTML = `${icon('star')}<span>${esc(t('words.title'))}</span> <b>${n}</b>`; b.setAttribute('aria-label', t('app.words', { n })); };
 countWords();
 /* Loads the saved words, and carries over the first demo's list (kept in localStorage) once.
    Words saved before only dictionary words were kept are removed. */
@@ -147,7 +178,7 @@ function keepData() {
    info = { text (as written), inContext, form, meaning, example }. onFlag(entry) is called once saved. */
 export function openWord(info, onFlag) {
   const box = $('#wd');
-  box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p class="note">${t('word.ask')}</p><div class="btns"><button class="pill" id="wy">${t('word.show')}</button><button class="pill" id="wnx">${t('word.notNow')}</button></div>`;
+  box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p class="note">${t('word.ask')}</p><div class="btns"><button class="pill yes" id="wy">${t('word.show')}</button><button class="pill" id="wnx">${t('word.notNow')}</button></div>`;
   $('#wnx').onclick = () => box.close();
   $('#wy').onclick = () => reveal(info, onFlag);
   box.showModal();
@@ -158,7 +189,7 @@ async function reveal(info, onFlag) {
   const show = (dictLine, note, entry) => {
     box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p ${attrs(pack.native)} class="mean">${esc(info.inContext || info.meaning)}</p>` +
       (dictLine ? `<p class="note">${esc(t('word.inDict'))} ${dictLine}</p>` : '') +
-      `<button class="pill" id="wp" style="margin-top:10px">${t('common.hear')}</button><p class="note" id="wn" style="margin-top:12px">${esc(note)}</p><button class="close" onclick="this.closest('dialog').close()">${t('common.close')}</button>`;
+      `<button class="pill" id="wp">${icon('play')}${t('common.hear')}</button><p class="note" id="wn">${esc(note)}</p><button class="close" onclick="this.closest('dialog').close()">${t('common.close')}</button>`;
     $('#wp').onclick = () => { stopAudio(); play(spokenWord(info.text, entry), 'target'); };
   };
   const save = entry => {

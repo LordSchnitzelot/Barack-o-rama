@@ -4,8 +4,11 @@
 
    Needs Node and Playwright with Chromium (npm install playwright, then npx playwright install
    chromium). Run from the project folder:
-     node tools/browser-check.mjs            all checks
-     node tools/browser-check.mjs --shots    also saves screenshots in tools/shots/
+     node tools/browser-check.mjs                  all checks, in the default look
+     node tools/browser-check.mjs --look aurora    the same in another look (looks.js)
+     node tools/browser-check.mjs --shots          also saves screenshots in tools/shots/<look>/
+   Every look has the same screens and buttons, so after a change to a look or to index.html run it
+   once for each look. They can run at the same time.
 
    What is faked:
    - The microphone: speech recognition "hears" whatever the test sets in window.__say.
@@ -15,12 +18,14 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize as normPath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { plainAnswer, checkSentenceAnswer, checkWordAnswer, stripLabel } from '../answers.js';
 import { findMistakes } from '../mistakes.js';
 import { toDrillsData } from '../drill-data.js';
 import { t as uiText } from '../strings.js';
+import { LOOKS, DEFAULT_LOOK } from '../looks.js';
 import { FIXED_AFTER } from '../weak-spots.js';
 import pack from '../packs/en-he/pack.js';
 
@@ -28,7 +33,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SHOTS = process.argv.includes('--shots');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const LOOK = process.argv.includes('--look') ? process.argv[process.argv.indexOf('--look') + 1] : DEFAULT_LOOK;
+if (!LOOKS[LOOK]) { console.error('There is no look with this name. The looks: ' + Object.keys(LOOKS).join(', ')); process.exit(1); }
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 /* ---------- A small static server for the project folder ---------- */
 function serve() {
@@ -91,11 +98,55 @@ export class PhononTTS {
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log((ok ? 'ok    ' : 'FAIL  ') + name + (extra ? '  (' + extra + ')' : '')); };
 
+/* Without internet (spec 3.2, PWA): the app is opened once, then the site is gone. It must open from the copy
+   that the service worker keeps, in every look and in both interface languages, with its letters and its scene,
+   and Drills must work. This runs beside the other checks, in a browser window and with a site of its own. */
+async function checkOffline(browser) {
+  const server = await serve(), missing = [];
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+  await context.route('https://**', r => r.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  const files = JSON.parse('[' + (await readFile(join(ROOT, 'sw.js'), 'utf8')).match(/const FILES = \[([\s\S]*?)\];/)[1].replace(/'/g, '"').replace(/,\s*$/, '') + ']');
+  const unsaved = await page.evaluate(async list => {
+    for (let tries = 0, left = list; ; tries++) {
+      if (navigator.serviceWorker.controller) left = (await Promise.all(list.map(async f => await caches.match(f) ? '' : f))).filter(Boolean);
+      if (!left.length || tries > 60) return left;
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }, files);
+  server.closeAllConnections(); await new Promise(ok => server.close(ok));
+  for (const id of unsaved.length ? [] : Object.keys(LOOKS)) for (const ui of ['en', 'he']) {
+    await page.evaluate(s => localStorage.setItem('sp2_s', JSON.stringify(s)), { rk: 'test-key', look: id, ui });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#home b').textContent);
+    if (LOOKS[id].scene) await page.waitForFunction(() => document.querySelector('#scene').firstElementChild).catch(() => {});
+    const is = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const link = [...document.querySelectorAll('link[data-look]')].find(l => l.media === 'all'), fonts = [...document.fonts].map(f => f.status);
+      return { look: document.documentElement.dataset.look, rules: !!link && !!link.sheet && link.sheet.cssRules.length > 9, letters: fonts.includes('loaded') && !fonts.includes('error'), scene: !!document.querySelector('#scene').firstElementChild };
+    });
+    if (is.look !== id || !is.rules || !is.letters || is.scene !== LOOKS[id].scene) missing.push(`${id} ${ui} ${JSON.stringify(is)}`);
+  }
+  let drill = false;
+  if (!unsaved.length) {
+    await page.click('[data-go="drills"]'); await page.click('#dgo');
+    drill = await page.waitForSelector('#drills .prompt').then(() => true, () => false);
+  }
+  await context.close();
+  return [
+    ['Offline: a copy of every file is kept', !unsaved.length, unsaved.join(', ') || files.length + ' files'],
+    ['Offline: the app opens in every look, with its letters and its scene', !unsaved.length && !missing.length, missing.join(' | ') || Object.keys(LOOKS).join(', ')],
+    ['Offline: Drills work', drill],
+  ];
+}
+
 async function main() {
   const server = await serve();
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: 'block', acceptDownloads: true });
   const aiCalls = [], busy = new Set(); // busy: the models that have reached their free limit
   await context.route('https://cdn.jsdelivr.net/npm/phonon-tts@0.5.0/+esm', r => r.fulfill({ body: FAKE_PHONON, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
   await context.route('https://huggingface.co/**', r => r.abort());
@@ -114,6 +165,8 @@ async function main() {
     window.__phrases = null; // a list: a browser that stops by itself after every phrase, as on Android
     class FakeRecognition {
       start() {
+        /* For hear(), below: a part of a sentence that is not finished yet. */
+        window.__hear = said => this.onresult({ results: [Object.assign([{ transcript: said }], { isFinal: false })] });
         if (window.__micError) return void setTimeout(() => { this.onerror({ error: window.__micError }); this.onend(); }, 20);
         const phrases = window.__phrases, said = phrases ? phrases.shift() : window.__say;
         this.timer = setTimeout(() => {
@@ -126,7 +179,7 @@ async function main() {
     }
     window.SpeechRecognition = window.webkitSpeechRecognition = FakeRecognition;
     window.__spoken = [];
-    const synth = { speaking: false, pending: false, getVoices: () => [{ lang: 'he-IL', name: 'Hebrew' }, { lang: 'en-US', name: 'English' }], speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 5); }, cancel() {}, resume() {}, onvoiceschanged: null };
+    const synth = { speaking: false, pending: false, getVoices: () => [{ lang: 'he-IL', name: 'Hebrew' }, { lang: 'en-US', name: 'English' }], speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onstart && u.onstart(), 1); setTimeout(() => u.onend && u.onend(), 5); }, cancel() {}, resume() {}, onvoiceschanged: null };
     Object.defineProperty(window, 'speechSynthesis', { value: synth });
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     /* What the audio player does: 'play'; 'end' when a sound reached its end; 'cut' when it
@@ -150,17 +203,63 @@ async function main() {
       return el;
     };
     window.Audio.prototype = RealAudio.prototype;
+    /* Everything that <body> told the looks (looks.js): "drill=right", "mic=rec" and so on. */
+    window.__told = new Set();
+    new MutationObserver(list => { for (const m of list) if (m.target === document.body) window.__told.add(m.attributeName.slice(5) + '=' + (document.body.getAttribute(m.attributeName) || '')); })
+      .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-view', 'data-mode', 'data-mic', 'data-drill', 'data-ask', 'data-voice'] });
     const P = HTMLMediaElement.prototype, realPlay = P.play;
     P.play = function () { this.__done = false; window.__audio.push('play'); return realPlay.call(this); };
   });
 
   const page = await context.newPage();
   page.setDefaultTimeout(8000); // a check that is stuck stops soon
-  const errors = [];
+  const errors = [], offline = checkOffline(browser);
   page.on('pageerror', e => errors.push(e.message));
   if (process.env.DEBUG) page.on('console', m => console.log('  [page] ' + m.text()));
   page.on('console', m => { if (m.type() === 'error' && !/Phonon failed|net::ERR_FAILED|Failed to load resource|Failed to fetch dynamically imported module/.test(m.text())) errors.push(m.text()); });
-  const shot = async name => { if (SHOTS) { await mkdir(join(ROOT, 'tools/shots'), { recursive: true }); await page.screenshot({ path: join(ROOT, 'tools/shots', name + '.png') }); } };
+  /* At every place where a screenshot can be taken, the texts must fit the screen in this look. */
+  const misfits = [];
+  const shot = async name => {
+    misfits.push(...(await page.evaluate(async () => {
+      /* First everything that moves arrives at its place. */
+      const moving = document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity);
+      await Promise.race([Promise.allSettled(moving.map(a => a.finished)), new Promise(r => setTimeout(r, 1500))]);
+      const root = [...document.querySelectorAll('dialog[open]')].pop() || document.body, out = [], W = innerWidth;
+      if (document.documentElement.scrollWidth > W) out.push('the page scrolls sideways');
+      for (const el of root.querySelectorAll('*')) {
+        const text = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+        if (!text.length || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('option, svg')) continue;
+        if (el.offsetWidth === 1) continue; // only for screen readers: a button that shows just its icon
+        const range = document.createRange(); range.selectNodeContents(text[0]);
+        const r = range.getBoundingClientRect(), size = parseFloat(getComputedStyle(el).fontSize), says = text[0].textContent.trim().slice(0, 24);
+        if (r.width && (r.left < -1 || r.right > W + 1)) out.push(`outside the screen: "${says}"`);
+        if (size < 13) out.push(`too small, ${size}px: "${says}"`);
+      }
+      return out;
+    })).map(x => name + ': ' + x));
+    if (SHOTS) { await mkdir(join(ROOT, 'tools/shots', LOOK), { recursive: true }); await page.screenshot({ path: join(ROOT, 'tools/shots', LOOK, name + '.png') }); }
+  };
+  /* Speaks a few words at a time, as a phone hears them. parts: [what was heard so far, the words that are new in it].
+     A new word comes in with the effect of the look, after the one before it. The words that were there stay still,
+     also when one of them is corrected. Returns what went wrong. */
+  const hear = async (button, box, parts) => {
+    const wrong = [];
+    await page.evaluate(() => { window.__say = undefined; window.__words = []; });
+    await page.click(button);
+    for (const [said, fresh] of parts) {
+      const is = await page.evaluate(([said, box]) => {
+        window.__hear(said);
+        const el = document.querySelector(box), words = [...el.children], now = words.filter(w => w.className === 'heard'), late = now.map(w => parseFloat(w.style.animationDelay));
+        const still = window.__words.every((w, i) => !words[i] || words[i] === w);
+        window.__words = words;
+        return { text: el.textContent, fresh: now.map(w => w.textContent).join(' '), still, moves: now.every(w => w.getAnimations().length === 1), turns: late.every((x, i) => x <= 500 && (!i || x > late[i - 1])) };
+      }, [said, box]);
+      const done = await page.waitForFunction(() => !document.querySelector('.heard'), null, { timeout: 3000 }).then(() => true, () => false);
+      if (is.text !== said || is.fresh !== fresh || !is.still || !is.moves || !is.turns || !done) wrong.push(JSON.stringify({ said, ...is, done }));
+    }
+    await page.click(button);
+    return wrong;
+  };
   const speak = async (text, button) => { await page.evaluate(t => { window.__say = t; }, text); await page.click(button); await page.waitForTimeout(80); await page.click(button); };
 
   /* First visit: Settings opens because there is no key. */
@@ -168,6 +267,28 @@ async function main() {
   await page.waitForSelector('#set[open]', { timeout: 3000 }).catch(() => {});
   check('Settings opens on the first visit (no key yet)', await page.$eval('#set', d => d.open));
   await shot('01-settings');
+
+  /* The looks: tapping a picture changes the app at once, and it is kept without Save. This run then goes on in LOOK. */
+  const look = () => page.evaluate(() => ({
+    shown: document.documentElement.dataset.look, files: [...document.querySelectorAll('link[data-look]')].filter(l => l.media === 'all').map(l => l.dataset.look).join(),
+    kept: (JSON.parse(localStorage.getItem('sp2_s')) || {}).look, picked: (document.querySelector('#lk input:checked') || {}).value,
+    bar: document.querySelector('meta[name="theme-color"]').content, scene: !!document.querySelector('#scene').firstElementChild, name: document.querySelector('#lk input:checked + svg + span').textContent,
+  }));
+  const pick = async id => {
+    await page.click(`#lk label:has([value="${id}"])`);
+    if (LOOKS[id].scene) await page.waitForFunction(() => document.querySelector('#scene').firstElementChild, null, { timeout: 5000 }).catch(() => {});
+    return look();
+  };
+  check('Looks: a new learner gets the default look', (await look()).shown === DEFAULT_LOOK && (await look()).picked === DEFAULT_LOOK, DEFAULT_LOOK);
+  const order = [...Object.keys(LOOKS).filter(id => id !== LOOK), LOOK], wrong = [];
+  for (const id of order) {
+    const is = await pick(id);
+    if (is.shown !== id || is.files !== id || (is.kept || DEFAULT_LOOK) !== id || is.picked !== id || is.bar !== LOOKS[id].bar || is.scene !== LOOKS[id].scene || !is.name) wrong.push(id + ' ' + JSON.stringify(is));
+  }
+  check('Looks: tapping a picture changes the app at once, without Save', !wrong.length, wrong.join(' | ') || order.join(', '));
+  await page.reload();
+  await page.waitForSelector('#set[open]', { timeout: 3000 }).catch(() => {});
+  check('Looks: the chosen look is still there after a reload', (await look()).shown === LOOK && (await look()).picked === LOOK);
   await page.fill('#rk', 'test-key');
   await page.click('#save');
   check('Saving Settings closes it', !(await page.$eval('#set', d => d.open)));
@@ -193,10 +314,15 @@ async function main() {
   check('Chat: every sentence plays to the end, in order', audio.played.join() === 'play,end,play,end,play,end', audio.played.join(', '));
   check('Chat: the later sentences are prepared while the first plays', audio.synth.map(x => x.text).join('|') === tutorReply.sentences.map(x => x.en).join('|') && audio.synth[2].at - audio.synth[0].at < 600);
   /* Stopping: the mic stops the tutor, and a sentence still being made is not played afterwards. */
-  await page.evaluate(() => { window.__audio.length = 0; });
+  /* The page itself makes the second tap, soon after the first: two clicks from here can be far apart on a busy computer. */
+  await page.evaluate(() => {
+    const play = document.querySelector('.sent .ic[data-a="target"]');
+    window.__audio.length = 0;
+    play.addEventListener('click', () => setTimeout(() => play.click(), 120), { once: true });
+  });
   await page.click('.sent .ic[data-a="target"]');
-  await page.click('.sent .ic[data-a="target"]');
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => window.__audio.includes('end'), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
   check('Chat: a quick double tap on play plays the sentence once, with no voice problem', (await page.evaluate(() => window.__audio.filter(x => x.startsWith('end')).length)) === 1 && !(await page.$eval('#toast', el => !el.hidden && /Voice problem/.test(el.textContent))));
   await shot('03-chat');
   await page.click('.w[data-w="coffee"]');
@@ -214,13 +340,15 @@ async function main() {
   const tapped = async w => { await page.click(`.w[data-w="${w}"]`); await page.click('#wy'); await page.waitForTimeout(200); const said = (await page.textContent('#wd')).replace(/\s+/g, ' '); await shot('03c-' + w); await page.click('#wd .close'); return said; };
   const has = await tapped('has'), have = await tapped('have');
   check('Chat: "has" saves "he has", and "have" in "I have seen" is only a helper', /he has = יֵשׁ לוֹ/.test(has) && /Saved to My words/.test(has) && /only helps another verb/.test(have) && !/Saved/.test(have), have.slice(0, 90));
-  await speak('I goed home yesterday', '#mic');
+  const heard = await hear('#mic', '.user.live', [['I', 'I'], ['I go', 'go'], ['I goed to my', 'to my'], ['I goed', ''], ['I goed home yesterday', 'home yesterday']]);
+  check('Chat: each new word comes in with the effect of the look, and the others stay still', !heard.length, heard.join(' | '));
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
   const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));
   check('Chat: a mistake is said right first, with words to tap', fixes.length === 1 && fixes[0] === 'We say: I went home yesterday. | אומרים: הלכתי הביתה אתמול. | true | went home yesterday', fixes.join(' // '));
   await shot('03c-correction');
   check('Chat: what the learner said is sent to the tutor', aiCalls.some(c => c.messages.some(m => m.content.startsWith('I goed home yesterday'))));
-  await speak('אני רוצה מים', '#say');
+  const heardHe = await hear('#say', '.say.live .he-live', [['אני', 'אני'], ['אני רוצה מים', 'רוצה מים']]);
+  check('Chat: the Hebrew words of How do I say it? come in the same way', !heardHe.length, heardHe.join(' | '));
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });
   check('Chat: How do I say it? shows the English phrase', (await page.textContent('.msg.say .big')) === 'I want water');
   await shot('04-howdoisay');
@@ -324,7 +452,9 @@ async function main() {
       async d => {
         const before = JSON.stringify(await saved('words')), right = rightAnswer(d);
         await shot('09-drill-word');
-        await answer('xyz');
+        const heard = await hear('#dmic', '#dheard', [['xyz', 'xyz'], ['xyz abc', 'abc']]);
+        check('Drills: the words of an answer come in the same way', !heard.length, heard.join(' | '));
+        await page.waitForSelector('#dres .verdict', { timeout: 5000 });
         await shot('10-drill-wrong');
         const card = await text('#drills .card');
         check('Drills: a wrong answer is only called wrong, and the right one stays hidden', /Not quite/.test(card) && /xyz/.test(card) && partners(d).every(w => !card.includes(w.text)), `${d.text}: ${right}`);
@@ -450,7 +580,7 @@ async function main() {
     check('My words: grammar that was practiced enough is not shown any more', !(await text('#wl')).includes(uiText('grammar.' + spoiled.kind)));
     await keep('notes', { ...spot, right: 0 });
     await page.click('#wl .close');
-  } else await page.click('#back');
+  } else { await page.click('#back'); await keep('notes', { ...spot, right: 0 }); }
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const mine = await text('#wl');
   check('My words: Drills fill the score dots', mine.includes('●'));
@@ -492,7 +622,9 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#toast').textContent);
     await page.waitForTimeout(60);
     await page.evaluate(() => { window.__micError = ''; });
-    return text('#toast');
+    const said = await text('#toast');
+    await page.click('#toast'); // a tap closes it; otherwise it lies over the Back button for some seconds
+    return said;
   };
   const blocked = await micSays('not-allowed', '#dmic'), silent = await micSays('no-speech', '#dmic');
   check('Drills: a blocked microphone and an empty recording each get their own message', /Microphone blocked/.test(blocked) && /Didn't catch that/.test(silent), blocked + ' | ' + silent);
@@ -580,10 +712,16 @@ async function main() {
   await page.click('#sb');
   await shot('17-settings-he');
 
-  /* Backup: save a file, empty the database, and restore it (spec 8). */
+  /* The looks move with what happens in the app, so <body> must say all of it (looks.js). */
+  const told = new Set(await page.evaluate(() => [...window.__told]));
+  const untold = ['view=home', 'view=talk', 'view=drills', 'mode=chat', 'mode=guide', 'mic=rec', 'mic=say', 'mic=busy', 'mic=', 'voice=target', 'voice=native', 'voice=', 'ask=target', 'ask=native',
+    ...['new', 'good', 'ask', 'rec', 'wrong', 'maybe', 'right', 'shown', ''].map(x => 'drill=' + x)].filter(x => !told.has(x));
+  check('Looks: the page tells them everything that happens', !untold.length, untold.join(', '));
+
+  /* Backup: save a file, empty the database, and restore it (spec 8). The look comes back too. */
   const wordsBefore = await page.evaluate(() => document.querySelector('#wb').textContent);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bexp')]);
-  const backupPath = join(ROOT, 'tools/shots-backup.json');
+  const backupPath = join(tmpdir(), `speaking-backup-${process.pid}.json`);
   await download.saveAs(backupPath);
   const backup = JSON.parse(await readFile(backupPath, 'utf8'));
   check('Backup: the file holds the words and no API key', backup.words.length > 0 && !JSON.stringify(backup).includes('test-key'), backup.words.length + ' words');
@@ -592,17 +730,29 @@ async function main() {
   await page.waitForTimeout(500);
   const emptied = await page.evaluate(() => document.querySelector('#wb').textContent);
   await page.click('#sb');
+  await pick(order[0]);
   await page.setInputFiles('#bfile', backupPath);
   await page.waitForTimeout(500);
   check('Backup: restoring brings the words back', (await page.evaluate(() => document.querySelector('#wb').textContent)) === wordsBefore, `${wordsBefore} → ${emptied} → restored`);
   check('Backup: the restore message is shown', /שוחזרו|Restored/.test(await page.textContent('#toast')));
+  const back = await look();
+  check('Backup: restoring brings the look back', back.shown === LOOK && back.kept === LOOK && back.picked === LOOK, `${order[0]} → ${back.shown}`);
   await shot('18-restored');
   await page.setInputFiles('#bfile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
   await page.waitForTimeout(300);
   check('Backup: a file that is not a backup is refused', /אינו גיבוי|not a backup/.test(await page.textContent('#toast')));
   await rm(backupPath);
 
+  /* A look that this version does not know, for example one that was taken out. */
+  await page.evaluate(() => localStorage.setItem('sp2_s', JSON.stringify({ ...JSON.parse(localStorage.getItem('sp2_s')), look: 'no such look' })));
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#lk input:checked'));
+  check('Looks: with a look it does not know, the app shows the default one', (await look()).shown === DEFAULT_LOOK && (await look()).picked === DEFAULT_LOOK);
+
+  check('Every text fits the screen, and is large enough to read', !misfits.length, [...new Set(misfits)].slice(0, 5).join(' | '));
   check('No errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));
+  for (const result of await offline) check(...result);
+
   await browser.close();
   server.close();
   const failed = results.filter(r => !r.ok).length;

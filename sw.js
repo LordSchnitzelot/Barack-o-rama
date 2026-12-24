@@ -19,6 +19,10 @@ const FILES = [
   'app.js', 'shell.js', 'strings.js', 'talk.js', 'drill-screen.js', 'drills.js', 'drill-data.js',
   'answers.js', 'mistakes.js', 'weak-spots.js',
   'services.js', 'tutor.js', 'words.js', 'dictionary.js', 'store.js', 'backup.js',
+  'looks.js', 'looks/base.css', 'looks/tides.css', 'looks/scrapbook.css', 'looks/aurora.css', 'looks/brutal.css',
+  'looks/tides.js', 'looks/scrapbook.js', 'looks/aurora.js',
+  'fonts/gabarito-latin.woff2', 'fonts/rubik-hebrew.woff2', 'fonts/caveat-latin.woff2', 'fonts/gveret-levin-hebrew.woff2',
+  'fonts/special-elite-latin.woff2', 'fonts/miriam-libre-hebrew.woff2', 'fonts/albert-sans-latin.woff2', 'fonts/heebo-hebrew.woff2', 'fonts/archivo-latin.woff2',
   'packs/en-he/pack.js', 'packs/en-he/hearing.js', 'packs/en-he/drills/dictionary-en.json', 'packs/en-he/drills/dictionary-he.json',
   'packs/en-he/drills/sentences.json',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
@@ -34,9 +38,19 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+/* A font file never changes, so its saved copy is used right away: the letters do not change shape while the
+   app opens. */
+async function font(req) {
+  const saved = await caches.match(req);
+  if (saved) return saved;
+  const res = await fetch(req);
+  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+  return res;
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.url.endsWith('.woff2')) return e.respondWith(font(req));
   const net = fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); }
     return res;

@@ -25,7 +25,7 @@
 - The app must keep working as plain static files (no build step) unless the spec says otherwise.
 
 ## Project notes
-- `index.html` is the page (plain HTML and CSS): a home screen with Chat, Guide and Drills. Its code:
+- `index.html` is the page (plain HTML): a home screen with Chat, Guide and Drills. Its code:
   `app.js` (home, Settings with backup and install, My words), `shell.js` (what all screens share), `talk.js` (the Chat and
   Guide screen, with the session summary), `drill-screen.js` (the Drills screen), `services.js`
   (AI model, speaking and listening behind swappable providers), `tutor.js` (tutor instructions and
@@ -38,11 +38,27 @@
   In `index.html` an element gets its text from `data-t="key"`. Learning content (the tutor's
   sentences, dictionary words, drill prompts) is never translated and keeps its own direction:
   mark it with `attrs(lang)` from `shell.js`.
+- The app has four looks, chosen in Settings: `tides` ("Two tides", the default), `scrapbook`, `aurora` and
+  `brutal`. `looks.js` lists them and says how to add one. `looks/base.css` is the layout they all share,
+  `looks/<look>.css` draws one look on top of it, and `looks/<look>.js` makes the scenery behind the screens.
+  The screens are the same in every look: a new element gets its place in `base.css` and must then be looked at
+  in all four, in both interface languages and on a small phone (360×640). A look never needs its own code in the
+  screens: it follows what happens through attributes on `<body>` such as `data-mic` (the list is in `looks.js`).
+- The owner's wishes for the looks: no pencil in Scrapbook; the lights of Aurora are slow and soft and never
+  flicker, also while someone speaks; no retro-futurism; "Not quite" in Drills never comes in like the learner's
+  words (written, in Scrapbook), so it stands out from them.
+- The learner's words come in one by one while they speak, each look in its own way (`showHeard` in `shell.js`,
+  `.heard` in `looks/<look>.css`). The tutor's words do not light up while they are read aloud: Phonon does not
+  tell when each word starts, so it would be a guess (the owner asked for the learner's words only).
+- In the style files: no rule inside another rule (older iPhones drop it), `button.mic` for the microphone button
+  (its icon has the class `mic` too), `[lang=he]` for Hebrew content (`:lang(he)` is also true for the Hebrew
+  interface), and `:where()` when a group of selectors has an id in it, or it wins over the rules after it.
 - `sw.js` is the service worker: it serves the newest files from the network and keeps a copy for
   offline use. A new module or data file must be added to its `FILES` list; `pwa.test.mjs` checks this.
 - `backup.js` makes and reads backup files; API keys are never put in a backup.
 - `node tools/browser-check.mjs` clicks through the whole app with a pretend AI, microphone and
-  voice (it needs Playwright). Run it after changing a screen or `services.js`.
+  voice (it needs Playwright). Run it after changing a screen or `services.js`, and with `--look <look>` in
+  every look after changing `index.html` or a file in `looks/` (the four can run at the same time).
 - `drills.js` is the Drills logic; `drill-screen.js` is its screen and `drill-data.js` connects it to
   the dictionary files and My words. Drills use no AI (the owner's decision, spec 3.3 and 6.2):
   `answers.js` checks the answers in code (words, and sentences against their stored right answers), and

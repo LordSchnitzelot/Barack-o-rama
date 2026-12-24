@@ -15,11 +15,14 @@ The user talks with an AI tutor and drills words and sentences out loud.
 The home screen has the three modes from the spec: **Chat**, **Guide** and **Drills**, plus
 **My words** and **Settings**. The interface can be in English or Hebrew (Settings), the app can be
 installed to a phone's home screen, and Settings can save and restore a backup of the learner's
-progress. Everything is plain files with no build step, so GitHub Pages serves it as is.
+progress. The app has four looks to choose from in Settings: **Two tides** (the first one a new learner
+sees), **Scrapbook**, **Aurora glass** and **Neobrutalism**. Everything is plain files with no build step,
+so GitHub Pages serves it as is.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The page and its look |
+| `index.html` | The page: every screen, without colors or drawings |
+| `looks.js`, `looks/`, `fonts/` | The looks: `looks/base.css` is the layout they share, and each look has its own style file and, if it has scenery, a small script; tested by `looks.test.mjs`. The fonts are free ones, kept here so they work offline (`fonts/LICENSES.txt`) |
 | `app.js` | Home screen, Settings (with backup and install), My words |
 | `shell.js` | What every screen shares: settings, voices, the dictionary, My words, tap-to-flag |
 | `strings.js` | Every interface text, in English and Hebrew; tested by `strings.test.mjs` |
@@ -43,8 +46,9 @@ progress. Everything is plain files with no build step, so GitHub Pages serves i
 Run all the automated tests with `node --test`.
 
 `node tools/browser-check.mjs` clicks through the whole app in a real browser, with a pretend AI,
-microphone and voice, and checks about 70 things (add `--shots` to save screenshots in
-`tools/shots/`). It needs Playwright with Chromium, so it is a tool for whoever works on the code.
+microphone and voice, and checks about 90 things, also without internet. `--look scrapbook` (or `aurora`,
+`brutal`) does the same in another look, and `--shots` saves screenshots in `tools/shots/`. It needs
+Playwright with Chromium, so it is a tool for whoever works on the code.
 
 ## The dictionary and sentences
 
