@@ -2,7 +2,7 @@
    compared, word by word, with the stored right answer that is nearest to it. Each difference is a
    kind of grammar mistake (the pack's grammar table), or a word that is missing or another one.
    Plain code with no screen, tested by mistakes.test.mjs. */
-import { ear, otherLang, sentenceReadings, parse, sameWord, acceptedForms, normalize, onlyThe } from './answers.js';
+import { ear, otherLang, sentenceReadings, storedWays, sameWord, acceptedForms, normalize, onlyThe } from './answers.js';
 
 /* DEFAULT: how much a difference counts when the nearest right answer is looked for: a word left out
    or added, another form of the same word ("go" for "went", "he" for "she"), and another word. */
@@ -125,7 +125,7 @@ export function findMistakes(data, pack, sentence, answer) {
   const nothing = { sure: false, mistakes: [] };
   if (!sentence.answers) return nothing;
   if (onlyThe(data, sentence, answer)) return { sure: true, mistakes: [{ kind: 'articles', said: '', better: '' }] };
-  const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang), { E } = T, ways = parse(sentence.answers);
+  const lang = otherLang(data, sentence.lang), T = tools(data, pack, lang), { E } = T, ways = storedWays(E, sentence.answers);
   let best = null;
   for (const words of sentenceReadings(E, answer)) {
     const x = nearest(T, ways, words);

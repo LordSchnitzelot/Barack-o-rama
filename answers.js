@@ -8,7 +8,8 @@
    A stored answer to a sentence is a pattern that covers every right way to say it:
      (a|b)   one of these        [a]   may be left out        " / "   between whole answers
      "[אני] הלכתי (לבית הספר|לבית ספר)"
-   Its first way is the one shown to the learner. */
+   Its first way is the one shown to the learner. A short form in it ("Let's go") also stands for the
+   words in full ("Let us go"). */
 
 /* Hebrew vowel points and cantillation marks. Leaves out the Hebrew punctuation in the same
    Unicode block (maqaf, paseq, sof pasuq, nun hafukha), which is handled as punctuation. */
@@ -38,36 +39,62 @@ const list = s => (s || '').split(' ').filter(Boolean);
 /* One language's table from the pack, prepared for quick lookups. */
 const ears = new WeakMap();
 export function ear(data, lang) {
-  const H = (data.hearing && data.hearing[lang]) || data;
-  let e = ears.get(H);
-  if (e) return e;
-  const T = H === data ? {} : H, twins = new Map();
+  const T = (data.hearing && data.hearing[lang]) || {}, key = data.dicts || (data.hearing ? T : data), twins = new Map();
+  if (!ears.has(key)) ears.set(key, {});
+  const made = ears.get(key);
+  if (made[lang]) return made[lang];
   for (const g of (T.same || '').split(',')) {
     const words = list(g.trim()).map(normalize);
     for (const w of words) twins.set(w, new Set([...(twins.get(w) || []), ...words]));
   }
   const phrases = Object.keys(T.write || {}).filter(k => k.includes(' '));
-  e = {
+  const e = made[lang] = {
     twins, phrases, write: T.write || {}, endings: Object.entries(T.endings || {}), numbers: T.numbers || {},
     fillers: new Set(list(T.fillers)), subjects: new Set(list(T.subjects)),
     articles: new Set(list(T.articles)), the: new Set(list(T.the)), infinitive: T.infinitive, attached: list(T.attached),
     grown: list(T.grown), small: new Set(list(T.small)), pointing: new Set(list(T.pointing)), some: new Set(list(T.some)),
+    stored: new Map(),
   };
-  /* The same, for comparing two sentences without their "a" and "the" (onlyThe). */
-  e.apart = { ...e, noThe: true };
-  ears.set(H, e);
+  /* For whole sentences, where a word may be written without a vowel letter (respelled)... */
+  e.whole = { ...e, vowels: T.vowels || '', knows: knownWords(data, lang, e.attached) };
+  /* ...and for comparing two sentences without their "a" and "the" (onlyThe). */
+  e.apart = { ...e.whole, noThe: true };
   return e;
+}
+/* What a word can be: the dictionary entries that have it in any form, or itself when it is only in the
+   stored answers, also after attached letters (הבת). */
+function knownWords(data, lang, attached) {
+  let all;
+  return w => {
+    if (!all) {
+      all = new Map();
+      const add = (texts, key) => { for (const x of texts.flatMap(f => normalize(f).split(' '))) all.set(x, (all.get(x) || new Set()).add(key)); };
+      Object.values((data.dicts || {})[lang] || {}).flat().forEach((e, i) => add([stripLabel(e.text), ...(e.forms || []), ...(e.seenAs || [])], i));
+      for (const s of data.sentences || []) if (s.lang !== lang) for (const x of (s.answers || '').match(/[^\s()[\]|/]+/g) || []) add([x], x);
+    }
+    return new Set(['', ...attached].filter(p => w.startsWith(p)).flatMap(p => [...(all.get(w.slice(p.length)) || [])].map(k => p + ' ' + k)));
+  };
 }
 
 /* The same word to the ear, or in another spelling (מעניין, מענין), also after the same attached
    letters (השירותים, השרותים). */
 const single = w => w.replace(/יי/g, 'י').replace(/וו/g, 'ו');
-export function sameWord(E, a, b) {
+/* A word of a sentence written without one of its vowel letters: חכיתי for חיכיתי. Not when that can be
+   something else: למדתי ("I learned") is not לימדתי ("I taught"). */
+function respelled(E, stored, said) {
+  if (!E.vowels || said.length < 3 || stored.length !== said.length + 1) return false;
+  let i = 0;
+  while (stored[i] === said[i]) i++;
+  if (i === 0 || i === said.length || !E.vowels.includes(stored[i]) || stored.slice(i + 1) !== said.slice(i)) return false;
+  const same = E.knows(stored);
+  return [...E.knows(said)].every(x => same.has(x));
+}
+export function sameWord(E, a, b) { // a: the stored word, b: what the learner said
   if (E.noThe) { a = withoutThe(E, a); b = withoutThe(E, b); }
   if (a === b) return true;
   const twins = (x, y) => { const t = E.twins.get(x); return !!t && t.has(y); };
   return twins(a, b) || single(a) === single(b) ||
-    E.attached.some(p => a.startsWith(p) && b.startsWith(p) && twins(a.slice(p.length), b.slice(p.length)));
+    E.attached.some(p => a.startsWith(p) && b.startsWith(p) && twins(a.slice(p.length), b.slice(p.length))) || respelled(E, a, b);
 }
 
 /* הבית -> בית, where "the" is a letter of the word itself. */
@@ -75,20 +102,25 @@ const withoutThe = (E, w) => E.pointing.has(w) || w.length < 3 ? w : w.slice(([.
 
 /* DEFAULT: how many ways to read one answer are tried ("he's" is "he is" or "he has"). */
 const MAX_READINGS = 64;
-/* Every way to read the text, each a list of words: "He's 3" -> [he is three], [he has three]... */
+/* Every way to read the text, each a list of words: "He's 3" -> [he is three], [he has three]... A time
+   on the hour is its number (8:00), and a number keeps its attached letter: ב-9 is בתשע. */
 function readings(E, text) {
   let s = String(text).normalize('NFD').replace(NIKKUD, '').normalize('NFC').toLowerCase().replace(/[’‘`׳]/g, "'").replace(/[״"]/g, '');
   for (const p of E.phrases) s = s.split(p).join(E.write[p]);
-  const parts = s.match(/1\/2|\d+(?:[.,]\d{3})*(?:st|nd|rd|th)?|[½%$]|[\p{L}\p{M}']+/gu) || [];
-  let out = [[]];
-  for (const raw of parts) {
+  s = s.replace(/(\d):00(?!\d)/g, '$1');
+  const parts = [...s.matchAll(/1\/2|\d+(?:[.,]\d{3})*(?:st|nd|rd|th)?|[½%$]|[\p{L}\p{M}']+/gu)];
+  let out = [[]], before = '';
+  for (const [n, { 0: raw, index }] of parts.entries()) {
+    const next = parts[n + 1], gap = next && /[\d½]/.test(next[0][0]) && E.attached.includes(raw) ? next.index - index - raw.length : -1;
+    if (gap === 0 || (gap > 0 && (raw.length === 1 || s[index + raw.length] === '-'))) { before = raw; continue; }
     const w = raw.replace(/^'+(?!cause$)|'+$/g, '').replace(/(\d)[.,](?=\d{3})/g, '$1');
     if (!w || E.fillers.has(normalize(w))) continue;
     const ending = E.endings.find(([x]) => w.length > x.length && w.endsWith(x));
     const ways = Object.hasOwn(E.write, w) ? E.write[w].split('/')
       : Object.hasOwn(E.numbers, w) ? [w, ...E.numbers[w].split('/')]
         : ending ? ending[1].split('/').map(x => w.slice(0, -ending[0].length) + x) : [w];
-    out = out.flatMap(r => ways.map(x => r.concat(normalize(x).split(' ').filter(Boolean)))).slice(0, MAX_READINGS);
+    out = out.flatMap(r => ways.map(x => r.concat(normalize(before + x).split(' ').filter(Boolean)))).slice(0, MAX_READINGS);
+    before = '';
   }
   return out.filter(r => r.length);
 }
@@ -135,6 +167,16 @@ export function parse(pattern) {
   return tree;
 }
 
+/* The pattern for comparing with what was said: its short forms are read as the learner's are. */
+export function storedWays(E, pattern) {
+  if (!E.stored.has(pattern)) {
+    const read = ways => ways.map(parts => parts.map(p => p.ways ? { ...p, ways: read(p.ways) }
+      : p.text.includes("'") ? { ways: readings(E, p.text).map(r => r.map(word => ({ word, text: word }))) } : p));
+    E.stored.set(pattern, read(parse(pattern)));
+  }
+  return E.stored.get(pattern);
+}
+
 /* The positions in words where a match that starts at from can end. */
 function endsOf(E, ways, words, from) {
   const out = new Set();
@@ -149,7 +191,7 @@ function endsOf(E, ways, words, from) {
           let e = i + 1;
           next.add(e);
           while (words[e] === words[i]) next.add(++e); // a word said twice: "is a, a baby"
-        }
+        } else if (i + 1 < words.length && p.word === words[i] + words[i + 1]) next.add(i + 2); // "any more"
       }
       at = next;
     }
@@ -182,7 +224,7 @@ export const plainAnswers = (pattern, max = 5) => [...new Set(pattern.split(' / 
 /* Does the answer to a sentence match its stored answers? sentence = { lang, answers }. */
 export function checkSentenceAnswer(data, sentence, answer) {
   if (!sentence.answers) return false;
-  const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
+  const E = ear(data, otherLang(data, sentence.lang)).whole, ways = storedWays(E, sentence.answers);
   return sentenceReadings(E, answer).some(words => covers(E, ways, words));
 }
 
@@ -190,7 +232,7 @@ export function checkSentenceAnswer(data, sentence, answer) {
    have "the" wherever it may be, so such an answer is wrong for certain. */
 export function onlyThe(data, sentence, answer) {
   if (!sentence.answers || checkSentenceAnswer(data, sentence, answer)) return false;
-  const E = ear(data, otherLang(data, sentence.lang)), ways = parse(sentence.answers);
+  const E = ear(data, otherLang(data, sentence.lang)), ways = storedWays(E, sentence.answers);
   return sentenceReadings(E, answer).some(words => covers(E.apart, ways, words.filter(w => !E.small.has(w))));
 }
 

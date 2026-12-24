@@ -163,6 +163,34 @@ test('sentences: another spelling, also after attached letters', () => {
   assert.ok(A.checkSentenceAnswer(sample(), { lang: 'he', answers: 'I work every day, all right' }, 'I work everyday alright'));
 });
 
+test('sentences: a short form in a stored answer is shown as written, and stands for the words in full', () => {
+  const ok = says('he', "Let's go home / I can't (go|dance)");
+  for (const a of ["Let's go home", 'lets go home', 'Let us go home', "I can't go", 'I cannot dance', 'I can not dance']) assert.ok(ok(a), a);
+  for (const a of ['Let go home', 'I can go', "I don't dance"]) assert.ok(!ok(a), a);
+  assert.equal(A.plainAnswer("Let's (go|walk) home"), "Let's go home");
+});
+
+test('sentences: times, numbers with an attached letter, and Hebrew abbreviations', () => {
+  const he = (answers, said) => A.checkSentenceAnswer(sample(), { lang: 'en', answers }, said);
+  for (const a of ['ההופעה מתחילה ב-9', 'ההופעה מתחילה ב9', 'ההופעה מתחילה ב 9', 'ההופעה מתחילה ב-9:00']) assert.ok(he('ההופעה מתחילה (בתשע|בשעה תשע)', a), a);
+  assert.ok(!he('ההופעה מתחילה (בתשע|בשעה תשע)', 'ההופעה מתחילה ב-8'));
+  assert.ok(he('נדבר אחר כך', 'נדבר אח"כ'));
+  assert.ok(he('היא כל כך יפה', 'היא כ״כ יפה'));
+  assert.ok(says('he', 'The show starts at nine')('The show starts at 9:00'));
+  assert.ok(says('he', 'I do not smoke anymore')("I don't smoke any more"));
+});
+
+test('sentences: a word may be written without one י, unless that is another word', () => {
+  const he = (text, said) => A.checkSentenceAnswer(real, sentence(text), said);
+  assert.ok(he('I waited a whole week.', 'חיכיתי שבוע שלם'));
+  assert.ok(he('I waited a whole week.', 'חכיתי שבוע שלם'));
+  assert.ok(!A.checkSentenceAnswer(real, { lang: 'en', answers: 'לימדתי מילה' }, 'למדתי מילה')); // "I taught", "I learned"
+  assert.ok(!he('I waited a whole week.', 'חכיתי שבוע')); // still a whole sentence
+  /* a single word is stricter: כתיבה is writing, not "she wrote" */
+  assert.equal(A.checkWordAnswer(real, question('en', 'wrote'), 'כתבה').result, 'right');
+  assert.notEqual(A.checkWordAnswer(real, question('en', 'wrote'), 'כתיבה').result, 'right');
+});
+
 test('sentences: a word for "some" that everyday Hebrew adds is not a mistake', () => {
   const right = (answers, said) => A.checkSentenceAnswer(sample(), { lang: 'en', answers }, said);
   assert.ok(right('ראיתי סרט טוב', 'ראיתי איזה סרט טוב'));
@@ -238,6 +266,22 @@ test('the problems the owner found while trying the app', () => {
   const c = checker(real);
   assert.equal(c(question('en', 'to go back'), 'חוזר'), 'form:infinitive');
   assert.equal(c(question('en', 'to go back'), 'לחזור'), 'right');
+});
+
+test('the sentences for the new words: another tense, person or small word is a mistake', () => {
+  const good = [
+    ['הרכבת הגיעה בזמן.', 'the train came on time'], ['אין לנו זמן.', "we don't have any time"], ['הוא נכנס לחדר.', 'he walked into the room'],
+    ['בוא נלך הביתה.', "let's go home"], ['ההופעה מתחילה בתשע.', 'the show starts at 9:00'], ['של מי התיק הזה?', "whose bag is this"],
+    ['We are on the way.', 'אנחנו בדרך'], ['He is always late.', 'הוא תמיד מאחר'], ['The dog ran away.', 'הכלב ברח'], ['I will pay.', 'אני אשלם'],
+  ];
+  const bad = [
+    ['הרכבת הגיעה בזמן.', 'the train arrives on time'], ['הרכבת הגיעה בזמן.', 'train arrived on time'], ['אין לנו זמן.', "they don't have time"],
+    ['הכלב ברח.', 'a dog ran away'], ['הוא יותר גבוה ממני.', 'he is tall than me'], ['הוא יותר גבוה ממני.', 'he is more tall than me'],
+    ['קיבלתי את ההודעה שלך.', 'I gotten your message'], ['תביא מים, בבקשה.', 'bring the water please'], ['הבחור הזה חבר שלי.', 'that guy is my friend'],
+    ['We are on the way.', 'אנחנו בדרך שלנו הביתה'], ['He is always late.', 'הוא תמיד איחר'], ['The dog ran away.', 'כלב ברח'], ['I will pay.', 'שילמתי'], ['Those are my keys.', 'אלה מפתחות שלי'],
+  ];
+  for (const [text, a] of good) assert.ok(right(text, a), `${text} = ${a}`);
+  for (const [text, a] of bad) assert.ok(!right(text, a), `${text} is not ${a}`);
 });
 
 test('a mistake in the grammar blames no word; a word named as wrong is blamed only if it was not said', () => {

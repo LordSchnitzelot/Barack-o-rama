@@ -439,8 +439,9 @@ def he_verb(he, to_inf, past_text, inf_text, english, line):
     # The everyday spelling keeps the י of the "he" form everywhere (בישל, בישלה, בישלו), and Wiktionary's
     # forms do not always have it. So does נהיה, נהייתה.
     bare, full = normalize(e['canon']), plene(e['canon'])
-    more = past_forms(full) if len(full) == len(bare) + 1 and full[1] == 'י' != bare[1] else {bare[:-1] + 'יתה'} if bare.endswith('יה') else set()
+    more = past_forms(full) if full[1] == 'י' != bare[1] and full.replace('וו', 'ו') == bare[0] + 'י' + bare[1:] else {bare[:-1] + 'יתה'} if bare.endswith('יה') else set()
     past_acc = sorted(set(past_acc) | {f + t for f in more for y in tails for t in ({''} if not y else {' ' + z for z in answer_spellings(y.strip())})})
+    past_acc = [f.replace('ווו', 'וו') for f in past_acc if f.replace('ווו', 'וו') == f or f.replace('ווו', 'וו') not in past_acc]   # קיוו
     if len(past_acc) < 7: return None
     inf_acc = acc(inf, inf_text)
     form = sorted(set(acc(present)) - set(inf_acc))
