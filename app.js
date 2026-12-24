@@ -51,6 +51,7 @@ $('#wb').onclick = async () => {
     `<button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`;
   $('#wl').querySelectorAll('.ic').forEach(b => b.onclick = () => playWord(W.get(b.dataset.id)));
   $('#wl').showModal();
+  $('#wl').scrollTop = 0; // the browser scrolls to the first button, past the notes
 };
 
 /* ---------- Settings (spec 9) ---------- */

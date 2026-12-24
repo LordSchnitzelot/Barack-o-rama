@@ -11,6 +11,7 @@ Albert Sans: Copyright 2021 The Albert Sans Project Authors (https://github.com/
 Archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 Caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
 Gveret Levin: Copyright 2024 The Gveret Levin Project Authors (https://github.com/AlefAlefAlef/gveret-levin)
+Miriam Libre: Copyright 2023 The Miriam Libre Project Authors (https://github.com/simoncozens/Miriam-Libre/)
 
 Under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
 

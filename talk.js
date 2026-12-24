@@ -248,4 +248,5 @@ function showSummary(sum, words) {
     list(t('sum.work'), sum.weakSpots.map(w => `<li><span ${attrs(T)}>${esc(w.note)}</span> <small class="sc">(${esc(t(w.kind === 'speaking' ? 'sum.speaking' : 'sum.understanding'))})</small></li>`)) +
     `<button class="close" onclick="this.closest('dialog').close()">${esc(t('sum.done'))}</button>`;
   $('#sum').showModal();
+  $('#sum').scrollTop = 0; // the browser scrolls to the button at the end
 }

@@ -22,7 +22,7 @@ const FILES = [
   'looks.js', 'looks/base.css', 'looks/tides.css', 'looks/scrapbook.css', 'looks/aurora.css', 'looks/brutal.css',
   'looks/tides.js', 'looks/scrapbook.js', 'looks/aurora.js',
   'fonts/gabarito-latin.woff2', 'fonts/rubik-hebrew.woff2', 'fonts/caveat-latin.woff2', 'fonts/gveret-levin-hebrew.woff2',
-  'fonts/special-elite-latin.woff2', 'fonts/albert-sans-latin.woff2', 'fonts/heebo-hebrew.woff2', 'fonts/archivo-latin.woff2',
+  'fonts/special-elite-latin.woff2', 'fonts/miriam-libre-hebrew.woff2', 'fonts/albert-sans-latin.woff2', 'fonts/heebo-hebrew.woff2', 'fonts/archivo-latin.woff2',
   'packs/en-he/pack.js', 'packs/en-he/hearing.js', 'packs/en-he/drills/dictionary-en.json', 'packs/en-he/drills/dictionary-he.json',
   'packs/en-he/drills/sentences.json',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
