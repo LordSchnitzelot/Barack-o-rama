@@ -370,6 +370,56 @@ test('progression: sentences once every word in them is ready', () => {
   assert.deepEqual(D.sentencesFor(s, big, 'say').map(x => x.id), ['he1']); // ready in either direction counts
 });
 
+test('variety: a sentence never asked comes first, and one that was asked rests for a while', () => {
+  const d = sample(), p = fresh(), now = clock(), dog = ref(1);
+  const ids = (mode = 'mixed') => D.sentencesFor(D.startSession(d, p, { mode, now, placement: 10 }), dog, 'understand').map(x => x.id);
+  p.count = 20;
+  assert.deepEqual(ids(), ['en1', 'en2']); // the easiest first
+  /* Answering a sentence is what counts, not skipping it. */
+  const s = D.startSession(d, p, { mode: 'sentences', now, placement: 10 });
+  D.recordAnswer(s, { type: 'sentence', dir: 'understand', item: dog, sentence: d.sentences[0] }, { correct: true });
+  assert.deepEqual(p.asked, { en1: 21 });
+  assert.deepEqual(ids(), ['en2']);
+  p.asked.en2 = 15;
+  assert.deepEqual(ids(), []); // then the word is asked on its own
+  assert.deepEqual(ids('sentences'), ['en2', 'en1']); // "Sentences only": the one asked longest ago
+  p.count = 21 + D.SENTENCE_GAP;
+  assert.deepEqual(ids(), ['en2', 'en1']);
+});
+
+/* Many words, for whole sessions. */
+const manyWords = n => {
+  const list = lang => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, [{ text: lang + (i + 1), rank: i + 1 }]]));
+  return { target: 'en', native: 'he', dicts: { en: list('w'), he: list('m') }, sentences: [] };
+};
+
+test('a new word gets its first test soon, before many more new words', () => {
+  const d = manyWords(300), p = fresh(), rng = seeded(3), now = clock(), born = {}, wait = [];
+  for (let n = 0; n < 30; n++) {
+    const s = D.startSession(d, p, { rng, now, placement: 100 });
+    let dr, untested = 0;
+    while ((dr = D.nextDrill(s))) {
+      const k = D.wordKey(dr.item);
+      if (dr.intro) { D.learnWord(s, dr); born[k] = p.count; } else {
+        if (born[k]) { assert.equal(dr.type, 'word'); wait.push(p.count - born[k]); delete born[k]; }
+        D.recordAnswer(s, dr, { correct: rng() < 0.85 });
+      }
+      untested = Math.max(untested, Object.keys(born).length);
+    }
+    assert.ok(untested <= D.MAX_WAITING, `${untested} words wait`);
+    assert.equal(s.history.length, D.SESSION_SIZE);
+  }
+  assert.ok(wait.length > 30, `${wait.length} words tested`);
+  assert.ok(Math.min(...wait) >= 3 && Math.max(...wait) <= 30, `first test after ${Math.min(...wait)} to ${Math.max(...wait)} drills`);
+});
+
+test('when there is nothing else to ask, a new word comes rather than a short session', () => {
+  const d = manyWords(30), p = fresh(), s = D.startSession(d, p, { mode: 'comprehension', rng: always(0.9), now: clock(), size: 12 });
+  let dr;
+  while ((dr = D.nextDrill(s))) dr.intro ? D.learnWord(s, dr) : D.recordAnswer(s, dr, { correct: true });
+  assert.equal(s.history.length, 12);
+});
+
 test('progression: a right sentence credits every word in it; a hint does not', () => {
   const d = sample(), p = fresh(), now = clock();
   p.count = 5;

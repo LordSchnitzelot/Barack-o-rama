@@ -112,6 +112,12 @@ export function isReady(profile, ref) {
   return !!p && (ready(p.understand) || ready(p.say));
 }
 
+/* A new word that was introduced (learnWord) and still waits for its first test. */
+function isWaiting(p) {
+  const untested = r => !r || (r.right === 0 && r.wrong === 0 && r.level === 1 && !r.weak);
+  return !!p && !!(p.understand || p.say) && untested(p.understand) && untested(p.say);
+}
+
 /* The target-language entry at a { group, word } reference. */
 export const entryAt = (data, ref) => (data.dicts[data.target][ref.group] || [])[ref.word];
 
@@ -143,12 +149,19 @@ export const RARE_NEW_CHANCE = 0.15, RARE_NEW_WINDOW = 20;
 export const SENTENCE_CHANCE = 0.5;
 /* DEFAULT: the same word is not asked again within this many drills. */
 export const REPEAT_GAP = 3;
+/* DEFAULT: at most this many introduced words may wait for their first test. Until one is tested, no
+   other new word is introduced. */
+export const MAX_WAITING = 4;
+/* DEFAULT: a sentence comes back only after this many drills, so the learner meets many different
+   ones. Until then, a word with no other sentence is asked on its own. */
+export const SENTENCE_GAP = 100;
 
 export const MODES = ['mixed', 'words', 'sentences', 'comprehension', 'speaking'];
 
 /* rng: a function returning numbers in [0, 1), like Math.random (tests pass a fixed one).
    now: a function returning the time in milliseconds (kept as "modified" on each record).
-   profile.count: the number of drills answered so far; recordAnswer adds one. */
+   profile.count: the number of drills answered so far; recordAnswer adds one.
+   profile.asked: which sentences were asked, { sentence id: the drill count at that time }. */
 /* placement: the frequency rank up to which words are assumed known (PLACEMENT), or 0. */
 export function startSession(data, profile, { mode = 'mixed', size = SESSION_SIZE, rng = Math.random, now = Date.now, placement = 0 } = {}) {
   if (!MODES.includes(mode)) throw new Error('Unknown mode: ' + mode);
@@ -163,24 +176,26 @@ function recentKeys(s) {
   return new Set(s.history.slice(-REPEAT_GAP).map(d => wordKey(d.item)));
 }
 
-/* Words in each bucket for one direction, best first. "assumed" are the words the placement
+/* Words in each bucket for one direction, best first. The new bucket is for the first test of the
+   words introduced lately, and then for the next new word. "assumed" are the words the placement
    assumes known; they fill the known bucket's quick checks when no review is due. */
 export function candidates(s, dir) {
   const { data, profile } = s, count = profile.count || 0, recent = recentKeys(s);
   const all = targetWords(data).filter(w => !recent.has(wordKey(w)) && !s.skipped.has(wordKey(w)));
-  const fresh = [], weak = [], known = [], assumed = [], other = [];
+  const fresh = [], first = [], weak = [], known = [], assumed = [], other = [];
   for (const w of all) {
     const r = getRecord(profile, w, dir);
     /* Not drilled in this direction: assumed known within the placement; started only in the
        other direction: not new again (no second intro), just due here; otherwise new. */
     if (!r) (placed(s, w) ? assumed : profile.progress[wordKey(w)] ? other : fresh).push(w);
     else if (r.weak) weak.push(w); // weak words come up whether due or not, until fixed
-    else if (r.due <= count) known.push(w);
+    else if (r.due <= count) (isWaiting(profile.progress[wordKey(w)]) ? first : known).push(w);
   }
   const lvl = w => getRecord(profile, w, dir);
   weak.sort((a, b) => lvl(a).level - lvl(b).level || lvl(a).due - lvl(b).due);
-  known.sort((a, b) => lvl(a).due - lvl(b).due); // most overdue first
-  return { new: fresh, weak, known: known.concat(other), assumed };
+  for (const list of [first, known]) list.sort((a, b) => lvl(a).due - lvl(b).due); // most overdue first
+  const waiting = Object.values(profile.progress).filter(isWaiting).length;
+  return { new: first.length ? first : waiting < MAX_WAITING ? fresh : [], fresh, weak, known: known.concat(other), assumed };
 }
 
 function pickNew(list, rng) {
@@ -215,15 +230,25 @@ function sentenceIndex(data) {
   return ix;
 }
 
-/* Stored sentences that can drill this word in this direction (spec 6.5): in the right
-   language, containing the word, and with every other word already ready. */
-export function sentencesFor(s, ref, dir) {
-  const { data } = s;
+/* Stored sentences that can drill this word in this direction (spec 6.5): in the right language,
+   containing the word, with every other word already ready, and not asked in this session or lately
+   (SENTENCE_GAP; "Sentences only" has nothing else to ask, so there they only come last). */
+function fitting(s, ref, dir) {
+  const { data, profile } = s, count = profile.count || 0, before = profile.asked || {};
   const lang = dir === 'understand' ? data.target : data.native;
-  const asked = new Set(s.history.filter(d => d.sentence).map(d => d.sentence.id));
-  return (sentenceIndex(data).get(lang + '|' + wordKey(ref)) || [])
-    .filter(({ x, tags }) => !asked.has(x.id) && tags.every(refs => refs.some(r => readyIn(s, r))))
-    .map(({ x }) => x);
+  const now = new Set(s.history.filter(d => d.sentence).map(d => d.sentence.id));
+  const rested = x => before[x.id] === undefined || s.mode === 'sentences' || count - before[x.id] >= SENTENCE_GAP;
+  const ok = ({ x, tags }) => !now.has(x.id) && rested(x) && tags.every(refs => refs.some(r => readyIn(s, r)));
+  return { all: sentenceIndex(data).get(lang + '|' + wordKey(ref)) || [], ok };
+}
+const neverAsked = (s, x) => (s.profile.asked || {})[x.id] === undefined;
+const hasSentence = (s, ref, dir) => { const { all, ok } = fitting(s, ref, dir); return all.some(ok); };
+const hasNewSentence = (s, ref, dir) => { const { all, ok } = fitting(s, ref, dir); return all.some(y => neverAsked(s, y.x) && ok(y)); };
+/* The same sentences in the order to ask them: the ones never asked before, easiest first, and then the
+   one asked longest ago. */
+export function sentencesFor(s, ref, dir) {
+  const { all, ok } = fitting(s, ref, dir), before = s.profile.asked || {}, last = x => before[x.id] ?? -1;
+  return all.filter(ok).map(({ x }) => x).sort((a, b) => last(a) - last(b));
 }
 
 /* Picks the next drill, or returns null when the session is over.
@@ -243,7 +268,7 @@ export function nextDrill(s) {
      are tested alone first, so they never go straight into a sentence. */
   const pool = b => b === 'known' && !c.known.length ? c.assumed : c[b];
   const bucketsFor = sentence => {
-    const ok = b => pool(b).some(w => !sentence || sentencesFor(s, w, dir).length);
+    const ok = b => pool(b).some(w => !sentence || hasSentence(s, w, dir));
     const open = ['new', 'weak', 'known'].filter(b => (!sentence || b !== 'new') && ok(b));
     const left = open.filter(b => s.used[b] < s.quota[b]), old = open.filter(b => b !== 'new');
     return left.length ? left : old.length ? old : open;
@@ -252,6 +277,7 @@ export function nextDrill(s) {
   if (!wantSentence || !buckets.length) { sentence = false; buckets = bucketsFor(false); }
   /* DEFAULT: in "Sentences only", when no sentence fits yet, a word drill is used so new
      words can become ready. */
+  if (!buckets.length && c.fresh.length) { c.new = c.fresh; buckets = ['new']; } // rather one more new word than a short session
   if (!buckets.length) return null; // nothing left to drill at all
 
   const weights = buckets.map(b => Math.max(s.quota[b] - s.used[b], 0) || 1);
@@ -260,9 +286,13 @@ export function nextDrill(s) {
 
   let list = pool(bucket);
   const assumed = list === c.assumed;
-  if (sentence) list = list.filter(w => sentencesFor(s, w, dir).length);
+  if (sentence) {
+    /* DEFAULT: words that have a sentence the learner has not met yet come first. */
+    const open = list.filter(w => hasSentence(s, w, dir)), unmet = open.filter(w => hasNewSentence(s, w, dir));
+    list = unmet.length ? unmet : open;
+  }
   /* Quick checks of assumed words are picked at random, so they are not always "I" and "you". */
-  const item = bucket === 'new' ? pickNew(list, rng) : assumed ? pick(list, rng) : list[0];
+  const item = bucket === 'new' && !profile.progress[wordKey(list[0])] ? pickNew(list, rng) : assumed ? pick(list, rng) : list[0];
   const { group, word } = item, ref = { group, word };
 
   const drill = { type: sentence ? 'sentence' : 'word', dir, bucket, item: ref, intro: false, assumed };
@@ -335,6 +365,7 @@ export function recordAnswer(s, drill, { correct, matched = null, hinted = [], m
     return;
   }
   const { sentence } = drill, unknown = new Map();
+  (profile.asked ||= {})[sentence.id] = count;
   for (const tag of [...hinted, ...missed])
     for (const ref of wordsToMark(s, drill, tag)) unknown.set(wordKey(ref), ref);
   for (const ref of unknown.values()) review(ensureRecord(profile, ref, dir, t), false, t, count);

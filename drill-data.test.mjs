@@ -37,6 +37,8 @@ test('My words records become Drills progress, and back', () => {
   const data = DD.toDrillsData(files);
   const flagged = { id: 'en2', entry: 'en2', text: 'large', meaning: 'גָּדוֹל', sources: [{ source: 'tapped', time: 1 }], understand: Object.assign(D.newRecord(1), { weak: true }), say: null };
   const profile = DD.progressFromWords(data, [flagged, { id: 't:x', entry: null }]);
+  assert.deepEqual([profile.count, profile.asked], [0, {}]);
+  assert.deepEqual(DD.progressFromWords(data, [], 7, { s1: 5 }), { progress: {}, count: 7, asked: { s1: 5 } });
   assert.deepEqual(Object.keys(profile.progress), ['1:1']);
   assert.equal(profile.progress['1:1'].understand.weak, true);
 

@@ -30,9 +30,9 @@ export { entryAt };
 /* Records saved before Drills counted in drills stored "due" as a time; those are due now. */
 const countBased = rec => rec.due > 1e9 ? Object.assign({}, rec, { due: 0 }) : rec;
 
-/* My words records -> drills.js profile ({ progress: { 'group:word': { understand, say } }, count }).
-   count: drills answered so far (stored separately). */
-export function progressFromWords(data, records, count = 0) {
+/* My words records -> drills.js profile ({ progress: { 'group:word': { understand, say } }, count, asked }).
+   count: drills answered so far; asked: the sentences asked so far (both stored separately). */
+export function progressFromWords(data, records, count = 0, asked = {}) {
   const progress = {};
   for (const r of records) {
     const at = r.entry && data.where[r.entry];
@@ -42,7 +42,7 @@ export function progressFromWords(data, records, count = 0) {
     if (r.say) p.say = countBased(r.say);
     progress[wordKey(at)] = p;
   }
-  return { progress, count };
+  return { progress, count, asked };
 }
 
 /* After a drill: the My words records to save for the words whose progress changed.

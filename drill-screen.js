@@ -54,11 +54,11 @@ export function relabelDrills() { if (!session && document.body.dataset.view ===
 async function start() {
   const card = box().firstElementChild;
   await dictReady; await wordsReady;
-  const count = await store.getMeta('drills', 0);
+  const count = await store.getMeta('drills', 0), asked = await store.getMeta('asked', {});
   if (!card.isConnected) return; // the learner left while the dictionary was loading
   if (!files.target) return toast(t('drills.noDict'));
   if (!data) data = DD.toDrillsData(files, pack.drills.hearing);
-  const profile = DD.progressFromWords(data, [...W.values()], count);
+  const profile = DD.progressFromWords(data, [...W.values()], count, asked);
   /* Drills start at the learner's level from Settings (D.PLACEMENT): more common words are assumed known. */
   session = D.startSession(data, profile, { mode, placement: D.PLACEMENT[S.level] ?? D.PLACEMENT.intermediate });
   tally = { right: 0, total: 0, learned: 0, skipped: 0, words: new Map(), grammar: new Set() };
@@ -301,11 +301,12 @@ function settle(correct, { matched = null, learn } = {}) {
   saveProgress(session, now);
   return true;
 }
-/* Saves to My words the words whose progress changed since now, and the drill count. */
+/* Saves to My words the words whose progress changed since now, the drill count and the sentences asked. */
 async function saveProgress(s, now) {
   const keys = Object.keys(s.profile.progress).filter(k => Object.values(s.profile.progress[k]).some(r => r && r.modified >= now));
   const meaningOf = e => partner(data.where[e.id].group).map(x => x.text)[0] || '';
   store.setMeta('drills', s.profile.count);
+  store.setMeta('asked', s.profile.asked);
   await saveWords(DD.wordsFromProgress(data, s.profile, W, keys, meaningOf, now));
 }
 async function saveGrammar(correct, mistakes, drilled, sentence, now) {

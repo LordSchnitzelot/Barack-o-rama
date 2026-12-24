@@ -416,6 +416,7 @@ async function main() {
   check('Drills: everything was tried, and right answers are marked right', Object.values(todo).every(list => !list.length), `${sessions} sessions, ${tested} more answers`);
   check('Drills: the AI was never asked', aiCalls.length === callsBefore, `${sessions} sessions`);
   check('Drills: the drill count is saved', (await saved('meta')).some(m => m.id === 'drills' && m.value > 0));
+  check('Drills: the sentences asked are saved, so other ones come first next time', (await saved('meta')).some(m => m.id === 'asked' && Object.keys(m.value).length > 0));
   await page.click('#back');
   await page.click('#wb'); await page.waitForSelector('#wl[open]');
   const mine = await text('#wl');
