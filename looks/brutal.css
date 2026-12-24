@@ -205,7 +205,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:has(>input:f
   .drill{gap:14px}.do{gap:11px}.ask{min-height:118px}.plays .ic{width:52px;height:50px}
   .ask>.line,.ask>.prompt{padding-top:10px}
   .do button.mic{min-height:74px}:is([data-drill=wrong],[data-drill=maybe]) .do button.mic{min-height:62px}.do .knob .i,:is([data-drill=wrong],[data-drill=maybe]) .do .knob .i{width:42px;height:42px}.do .vu{height:50px}.do button.mic .lb{font-size:22px}
-  #dheard{font-size:30px}.do .verdict{font-size:46px;line-height:46px}.do #dres .verdict.ok{font-size:72px;line-height:74px}.do .verdict.maybe{font-size:29px}
+  #dheard{font-size:30px}.do .verdict{font-size:46px;line-height:46px}.do #dres .verdict.ok{font-size:72px;line-height:74px}.do .verdict.maybe{font-size:23.5px}.do .verdict.maybe:lang(he){font-size:24px}
+  .sentence .ask .prompt{--big:clamp(34px,calc(64px - var(--n)*.62px),50px)}.sentence .ask .prompt:lang(he){--big:clamp(28px,calc(54px - var(--n)*.5px),42px)}
+  #dres .prompt{--big:clamp(26px,calc(52px - var(--n)*.5px),42px)}#dres .prompt:lang(he){--big:clamp(23px,calc(44px - var(--n)*.4px),34px)}
   .new .do .prompt{--big:40px;margin-top:-16px}.do .quiet,.do .pill{min-height:48px;font-size:15px}.ends{min-height:50px}
   [data-drill=right] .do .main{min-height:70px;font-size:30px}
   footer{min-height:96px;margin-bottom:12px}

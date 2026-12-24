@@ -79,6 +79,8 @@ h1{letter-spacing:-.035em;font-size:28px}
 /* Messages go under the title softly. */
 .bar::after{content:"";position:absolute;top:0;left:0;right:0;height:26px;background:linear-gradient(var(--page) 30%,transparent);pointer-events:none}
 #end{background:var(--ink);color:#fff;z-index:1}
+/* A very long answer goes up behind the button, and not over it. */
+.bar{z-index:4}#end:disabled{opacity:1;background:#8f8ea2}
 #talk #shore{z-index:1}
 #talk #shore:empty~footer{background:var(--blue)}
 #chat{padding-bottom:40px}
