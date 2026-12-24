@@ -29,9 +29,9 @@
   `app.js` (home, Settings with backup and install, My words), `shell.js` (what all screens share), `talk.js` (the Chat and
   Guide screen, with the session summary), `drill-screen.js` (the Drills screen), `services.js`
   (AI model, speaking and listening behind swappable providers), `tutor.js` (tutor instructions and
-  reply checking, tested by `tutor.test.mjs`), `words.js` (My words records and scores),
-  `dictionary.js` (links chat words to dictionary entries), `store.js` (IndexedDB) and
-  `packs/en-he/pack.js` (the language pack).
+  reply checking, tested by `tutor.test.mjs`), `translate.js` (the translation under the tutor's sentences),
+  `words.js` (My words records and scores), `dictionary.js` (finds and translates the words of the tutor's
+  sentences, in code), `store.js` (IndexedDB) and `packs/en-he/pack.js` (the language pack).
   These are ES modules, so the page must be opened over http(s), not as a local file.
 - Every interface text lives in `strings.js`, in English and in Hebrew (the Hebrew uses the plural,
   "הקישו", to address everyone). Add new text to both; `strings.test.mjs` fails if one is missing.
@@ -46,7 +46,13 @@
   screens: it follows what happens through attributes on `<body>` such as `data-mic` (the list is in `looks.js`).
 - The owner's wishes for the looks: no pencil in Scrapbook; the lights of Aurora are slow and soft and never
   flicker, also while someone speaks; no retro-futurism; "Not quite" in Drills never comes in like the learner's
-  words (written, in Scrapbook), so it stands out from them.
+  words (written, in Scrapbook), so it stands out from them; in the Drills of Two tides the lower part gets
+  about half of the screen, so it is not crowded.
+- Things move when they are touched, each look in its own way. A pressed button goes down at once and comes back
+  slowly, or a short tap on a phone would show nothing. From one screen to another the old and the new one move
+  together (`move` in `app.js`, `::view-transition` in `looks/<look>.css`), and a tap goes through while they do.
+- `body[data-turn=yes]` is the learner's turn to speak (`yourTurn` in `shell.js`): it begins when the tutor's voice
+  has ended, and every look then makes the microphone stand out, also on phones that ask for less movement.
 - The learner's words come in one by one while they speak, each look in its own way (`showHeard` in `shell.js`,
   `.heard` in `looks/<look>.css`). The tutor's words do not light up while they are read aloud: Phonon does not
   tell when each word starts, so it would be a guess (the owner asked for the learner's words only).
@@ -84,7 +90,7 @@
 - "I have" = יש לי, "he has" = יש לו and "I had" = היה לי are three entries of one verb, each with one person
   (`person`, the owner's decision, spec 3.3). They are made in `tools/build-dictionary.py` (`PERSON`), not like
   other verbs. In a sentence "has" is the entry "he has", but in "I have seen him" it only helps another verb and
-  is no entry: `{-}` in `sentences.txt`, and `helps` in `dictionary.js` for the chat. Noun + יש and every אין לו
+  is no entry: `{-}` in `sentences.txt`, and `haveHelps` in `dictionary.js` for the chat. Noun + יש and every אין לו
   need the entry as a label: `לאחי יש{יֵשׁ לוֹ} כלב`.
 - New words come in the order of real use. A phrase is counted as a whole (`phrase-counts.txt`, written by
   `tools/count-phrases.py`), and a rare meaning of a common word gets only its part (`rarer-meanings.txt`).
@@ -95,6 +101,16 @@
 - Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`
   (`tutor.js`) keeps a long conversation small, and when one model has reached its limit the next one
   answers (`services.js`).
+- In Chat and Guide a tapped word shows the dictionary's translation, found in code (`wordsToTap`, `dictionary.js`).
+  The owner wants no AI there, except for a word that is not in the dictionary. So the tutor's AI answers in English
+  only and says nothing about words. What a chat sentence needs and the dictionary does not have (small grammar words,
+  how "heavier" is said) is written by hand in `packs/en-he/chat.js`. `dictionary.test.mjs` counts how often the
+  right meaning is picked, on all the stored sentences.
+- A whole sentence needs the AI, because Hebrew words change with it. `translate.js` asks for it in a second, small
+  request, tells the AI the dictionary's word for every word, and asks once more when one is missing (`leftOut`).
+  Another word is not accepted, even a right one: נעים for "nice" is not the נחמד that a tap on it shows.
+- The Hebrew translation is hidden until it is tapped (the owner's decision). Settings from before that change once
+  (`v`, `shell.js`). In Drills a Hebrew question is always shown: it is the question, not a translation.
 - In Chat and Guide with live corrections, the AI writes the learner's sentence without its mistakes in
   "fix" before it answers, and the app shows and says it ("We say: ..."; `checkFix`, `tutor.js`). Left to
   the AI alone, corrections were often forgotten. The AI also lists words the learner "did not know" too

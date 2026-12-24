@@ -60,8 +60,10 @@ body:is([data-mic=rec],[data-mic=say],[data-drill=rec],[data-drill=right],[data-
 .mode .fx,.ask::before,footer::before,.empty::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.14) 32%,rgba(255,255,255,.07) 66%,rgba(150,255,218,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .mode,.ask,footer,.empty{position:relative;box-shadow:0 14px 28px -14px rgba(2,6,24,.75)}
 @supports not (mask-composite:exclude){.mode .fx,.ask::before,footer::before,.empty::before{display:none}.mode,.ask,footer,.empty{box-shadow:var(--rim)}}
-.mode,.rd,.pill,.quiet,.main,.ic,.knob{transition:scale .2s,box-shadow .3s,background-color .3s}
-:is(.mode,.rd,.pill,.quiet,.main,.ic):active{scale:.965}
+/* A button gives way at once, lights up, and comes back softly. */
+.mode,.rd,.pill,.quiet,.main,.ic,.knob,.close,#say{transition:scale .5s cubic-bezier(.2,1.6,.4,1),filter .7s ease-out,box-shadow .9s,background-color .3s}
+:is(.mode,.rd,.pill,.quiet,.main,.ic,.close,#say):active:not(:disabled){scale:.94;filter:brightness(1.35);transition-duration:.08s}
+:is(.ic,.rd):active:not(:disabled){scale:.86}
 :is(.mode,header .rd,#tools .pill,#end,.ends .quiet):active{background:linear-gradient(155deg,rgba(214,255,238,.5),rgba(84,200,178,.44))}
 
 /* ---------- Home ---------- */
@@ -128,8 +130,14 @@ footer{margin:0 max(10px,calc(var(--side) - 4px)) calc(10px + env(safe-area-inse
 .knob::after{content:"";position:absolute;left:17%;top:8%;width:46%;height:27%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.04));rotate:-24deg}
 .knob .i{position:relative;z-index:2;width:40px;height:40px}
 .mic .lb{font-weight:500;font-size:16px;text-shadow:0 0 12px #060a22,0 0 4px #060a22}
-button.mic:active .knob{scale:.95}
+button.mic:active .knob{scale:.9;transition-duration:.08s}
 button.mic:disabled{opacity:1}button.mic:disabled .knob{filter:saturate(.35) brightness(.72)}
+/* Your turn: light gathers in the ball and around it, over two seconds, and then it breathes, very slowly. */
+[data-turn=yes] .mic .knob{box-shadow:0 0 0 3px #d9fff0,0 14px 30px -8px rgba(2,8,30,.9),0 0 46px 8px rgba(110,255,205,.62)}
+[data-turn=yes] .mic .lb{color:#c5ffe4;transition:color 2s}
+[data-turn=yes] .mic .vu{display:block;position:absolute;z-index:1;inset:-40%;width:auto;height:auto;border-radius:50%;background:radial-gradient(circle at 50% 68%,rgba(196,255,232,.95),rgba(140,255,212,.66) 12%,rgba(120,255,206,.12) 26%,transparent 28%),radial-gradient(circle,transparent 20%,rgba(130,255,210,.5) 37%,rgba(125,255,208,.62) 40%,rgba(120,255,206,.26) 51%,transparent 67%);animation:gather 2s ease-out backwards,breathe 6s ease-in-out 2s infinite}
+@keyframes gather{from{opacity:0}}
+@keyframes breathe{50%{opacity:.55}}
 /* While it listens the ball is full of light, and one slow ring goes out from it. */
 .rec .knob{background:radial-gradient(circle at 50% 78%,#f2fff9,#8df5cb 58%,#35b79b);color:#06122b;box-shadow:0 0 0 1.5px #d9fff0,0 0 44px rgba(110,255,205,.6)}
 .rec .knob::before{background:none;border:2px solid rgba(160,255,218,.9);animation:ring 2.8s ease-out infinite}
@@ -176,7 +184,15 @@ button.mic:disabled{opacity:1}button.mic:disabled .knob{filter:saturate(.35) bri
 .last{align-items:center;text-align:center;padding-top:22px}.last h2{font-weight:300;font-size:52px;letter-spacing:-.04em}.last h2:lang(he){letter-spacing:0}
 .last .score{font-size:34px;font-weight:400}.last .note{color:var(--ink)}
 
+/* ---------- From one screen to another: one fades into the other, and the new one comes up a little ---------- */
+/* The two pictures together always give the light of one, so the sky does not get darker halfway. */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:plus-lighter;animation:fade .45s ease-in-out both}
+::view-transition-new(root){animation-direction:reverse}
+@keyframes fade{to{opacity:0}}
+body:not([data-view=home]) :is(header,#st,.empty,.first>*,footer){animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+
 /* ---------- Windows over the screen ---------- */
+dialog[open]{animation:come .45s cubic-bezier(.2,.9,.3,1)}
 dialog{border-radius:30px;background:linear-gradient(165deg,#2c437f,#121e4e 34%,#0b1338);box-shadow:var(--rim),0 30px 80px rgba(2,6,24,.8)}
 dialog::backdrop{background:rgba(4,8,28,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 dialog h2{font-weight:300;font-size:42px;letter-spacing:-.04em}dialog h2:lang(he){letter-spacing:0}

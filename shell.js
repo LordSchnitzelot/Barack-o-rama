@@ -1,13 +1,13 @@
 /* What every screen shares: settings, messages to the user, the services (AI, voices), the
    dictionary and My words. The screens (talk.js, drill-screen.js) and app.js import from here. */
 import pack from './packs/en-he/pack.js';
-import { choosePrompt, chooseMessage, parseChoice } from './tutor.js';
 import { createAI, createSpeech } from './services.js';
-import { buildIndex, lookup, wordIn, meaningOf, spokenWord } from './dictionary.js';
+import { buildIndex, findEntry, meaningOf, spokenWord } from './dictionary.js';
 import * as Words from './words.js';
 import * as store from './store.js';
 import { isListed } from './drill-data.js';
 import { isOpen } from './weak-spots.js';
+import { normalize, stripLabel } from './answers.js';
 import { t, setUiLang, setLanguages, applyStrings } from './strings.js';
 import { showLook } from './looks.js';
 
@@ -28,11 +28,16 @@ export const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
    level: DEFAULT (not in the spec): a starting level the tutor uses until it knows the learner.
    ui: the interface language, 'en' or 'he' (spec 9; English by default). voice: the tutor's
    Phonon voice, a name from pack.target.voices, or '' for the model's default voice.
-   look: how the app looks, one of LOOKS (looks.js). */
-export const S = Object.assign({ pv: 'groq', rk: '', gm: '', gk: '', model: 'gemini-3.8-flash', level: 'intermediate', en: 'show', he: 'show', speed: '1', rateBy: 'phonon', corrections: 'live', ui: 'en', voice: '', look: 'tides' }, ld('sp2_s', {}));
+   look: how the app looks, one of LOOKS (looks.js). v: the version of these settings. */
+const saved = ld('sp2_s', {});
+export const S = Object.assign({ pv: 'groq', rk: '', gm: '', gk: '', model: 'gemini-3.8-flash', level: 'intermediate', en: 'show', he: 'hide', speed: '1', rateBy: 'phonon', corrections: 'live', ui: 'en', voice: '', look: 'tides' }, saved);
 if (/2\.5/.test(S.model)) S.model = 'gemini-3.8-flash';
 /* The first demo stored subtitles as on / tap / hidden. */
 for (const k of ['en', 'he']) if (!['show', 'hide'].includes(S[k])) S[k] = S[k] === 'on' ? 'show' : 'hide';
+/* Since version 2 the translation is hidden until it is tapped (the owner's decision). Older settings, also from a
+   backup, say "show" only because that was the default, so that is not kept. */
+export const isOld = settings => !(settings.v >= 2);
+if (isOld(S)) Object.assign(S, { he: 'hide', v: 2 });
 export const saveSettings = changes => { Object.assign(S, changes); sv('sp2_s', S); };
 
 /* ---------- Interface language (spec 3.2, Localized UI) ---------- */
@@ -88,7 +93,8 @@ export function needKey() { $('#sb').click(); toast(t('common.needKey')); }
 /* ---------- Services ---------- */
 export const ai = createAI(() => S);
 /* body[data-voice] says whose sentence is being played, "target" or "native", so a look can move with it. */
-const sound = who => { document.body.dataset.voice = who; };
+let lastVoice = 0; // when the last sentence started to play
+const sound = who => { document.body.dataset.voice = who; if (who) lastVoice = performance.now(); };
 export const speech = createSpeech({ settings: () => S, status: setStatus, toast, sound, target: pack.target, voices: pack.target.voices });
 
 /* side is 'target' or 'native'. slow plays the target language more slowly (spec 5.6). */
@@ -103,6 +109,21 @@ export async function playAll(texts) {
   for (const text of texts) { if (id !== seq) return; await play(text, 'target'); }
 }
 
+/* ---------- Whose turn it is ----------
+   body[data-turn] is "yes" while the app waits for the learner to speak, and then every look makes the microphone
+   button stand out. after: the sound that comes first, such as the tutor's words. The turn begins when it has ended.
+   A voice that does not come, for example because it is still being downloaded, is not waited for. */
+let turns = 0;
+export async function yourTurn(yes, after) {
+  const id = ++turns, from = performance.now(), tell = () => { if (id === turns) document.body.dataset.turn = yes ? 'yes' : ''; };
+  if (!yes || !after) return tell();
+  document.body.dataset.turn = '';
+  await Promise.race([after, new Promise(r => setTimeout(() => { if (lastVoice < from) r(); }, VOICE_WAIT))]);
+  tell();
+}
+/* DEFAULT: how long the turn waits for a voice to start, in milliseconds. */
+const VOICE_WAIT = 6000;
+
 /* ---------- Dictionary ---------- */
 let dict = null;
 export const getDict = () => dict;
@@ -111,9 +132,9 @@ export const data = {};
 export const dictReady = Promise.all([
   ...[pack.target.code, pack.native.code].map(c => fetch(pack.drills.dictionaries[c]).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })),
   fetch(pack.drills.sentences).then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([tg, nt, sn]) => { data.target = tg; data.native = nt; data.sentences = sn; dict = buildIndex(tg, nt, pack.drills.hearing[pack.target.code]); })
+]).then(([tg, nt, sn]) => { data.target = tg; data.native = nt; data.sentences = sn; dict = buildIndex(tg, nt, pack); })
   .catch(e => { console.warn('Dictionary not loaded', e); toast(t('store.noDict')); });
-export const link = (form, meaning) => lookup(dict, form, meaning).entry;
+export const link = (form, meaning) => findEntry(dict, form, meaning);
 export const meaning = entry => meaningOf(dict, entry);
 /* Plays a saved word (a My words record). */
 export const playWord = r => { stopAudio(); play(spokenWord(r.text, dict && dict.byId.get(r.entry)), 'target'); };
@@ -170,44 +191,46 @@ function keepData() {
   navigator.storage.persisted().then(yes => yes || navigator.storage.persist()).catch(() => {});
 }
 
-/* Tapping a word (spec 5.8, 6.6): asks "Show translation?" first; on yes, shows the word as written
-   with its translation in the sentence (from the tutor's reply: "heavier" = "כבד יותר"), and below
-   it the dictionary entry the code found ("heavy" = "כָּבֵד"), which is saved for practice. The
-   code looks the word up by its dictionary form, and if that fails by the word as written; only if
-   several entries fit and the code cannot tell which is meant, the AI is asked, for this word only.
-   info = { text (as written), inContext, form, meaning, example }. onFlag(entry) is called once saved. */
+/* Tapping a word (spec 5.8, 6.6): asks "Show its translation?" first. On yes, it shows the translation from the
+   dictionary, found in code, and saves the word for practice. The AI is asked only about a word that is not in
+   the dictionary: then the window says so, and nothing is saved.
+   info = { word: an item of wordsToTap (dictionary.js), look(): the same item, once the translation of the sentence
+   is there to tell its meanings apart, ask(): the AI's translation of the word, example: the sentence }.
+   onFlag(entry) is called once saved. */
 export function openWord(info, onFlag) {
-  const box = $('#wd');
-  box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p class="note">${t('word.ask')}</p><div class="btns"><button class="pill yes" id="wy">${t('word.show')}</button><button class="pill" id="wnx">${t('word.notNow')}</button></div>`;
+  const box = $('#wd'), { word } = info;
+  box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(word.whole || word.text)}</h3><p class="note">${esc(t(word.entry ? 'word.ask' : 'word.askOnly'))}</p><div class="btns"><button class="pill yes" id="wy">${esc(t('word.show'))}</button><button class="pill" id="wnx">${esc(t('word.notNow'))}</button></div>`;
   $('#wnx').onclick = () => box.close();
-  $('#wy').onclick = () => reveal(info, onFlag);
+  $('#wy').onclick = () => reveal(info, onFlag).catch(e => { if (box.open) toast(e.message); });
   box.showModal();
 }
 async function reveal(info, onFlag) {
-  const box = $('#wd');
-  const found = wordIn(dict, info);
-  const show = (dictLine, note, entry) => {
-    box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p ${attrs(pack.native)} class="mean">${esc(info.inContext || info.meaning)}</p>` +
-      (dictLine ? `<p class="note">${esc(t('word.inDict'))} ${dictLine}</p>` : '') +
-      `<button class="pill" id="wp">${icon('play')}${t('common.hear')}</button><p class="note" id="wn">${esc(note)}</p><button class="close" onclick="this.closest('dialog').close()">${t('common.close')}</button>`;
-    $('#wp').onclick = () => { stopAudio(); play(spokenWord(info.text, entry), 'target'); };
+  const box = $('#wd'), mine = box.firstChild, open = () => box.open && box.contains(mine);
+  /* The word as written, its translation in big letters, and what there is to say about it. */
+  const show = (word, big, lines) => {
+    const { entry, whole } = word, name = whole || word.text;
+    box.replaceChildren(mine);
+    mine.insertAdjacentHTML('afterend', (big ? `<p ${attrs(pack.native)} class="mean">${esc(big)}</p>` : '') + lines.map(x => `<p class="note">${x}</p>`).join('') +
+      `<button class="pill" id="wp">${icon('play')}${esc(t('common.hear'))}</button><button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`);
+    $('#wp').onclick = () => { stopAudio(); play(whole ? spokenWord(stripLabel(entry.text).replace(/^to /, ''), entry) : spokenWord(name, entry), 'target'); };
   };
-  const save = entry => {
-    /* The dictionary's translations: every word of the partner group ("ללכת" for "will go"). */
-    show(`<b ${attrs(pack.target)}>${esc(entry.text)}</b> = <span ${attrs(pack.native)}>${esc(meaningOf(dict, entry))}</span>`, t('word.saved'), entry);
+  $('#wy').disabled = true;
+  const word = await info.look(), { entry } = word;
+  if (!open()) return;
+  if (entry) {
+    const own = stripLabel(meaningOf(dict, entry)), lines = [], native = m => `<span ${attrs(pack.native)}>${esc(m)}</span>`;
+    /* "sounds" is "to sound" in the dictionary, and "heavier" is "heavy" = כָּבֵד. */
+    if (normalize(stripLabel(entry.text)) !== normalize(word.text)) lines.push(`${esc(t('word.inDict'))} <b ${attrs(pack.target)}>${esc(entry.text)}</b>` + (word.meaning.includes(own) && word.meaning !== own ? ` = ${native(own)}` : ''));
+    if (word.others) lines.push(`${esc(t('word.others'))} ${native(word.others.join(', '))}`);
+    show(word, word.meaning, [...lines, esc(t('word.saved'))]);
     flag(entry, { meaning: meaningOf(dict, entry), example: info.example, source: 'tapped' });
     if (onFlag) onFlag(entry);
-  };
-  if (found.entry) return save(found.entry);
-  show('', t(found.helper ? 'word.helper' : found.candidates.length ? 'word.checking' : 'word.notInDict'));
-  if (!found.candidates.length) return;
-  try {
-    const opts = found.candidates.map(e => ({ text: e.text, meaning: meaningOf(dict, e) }));
-    const i = parseChoice(await ai.complete(choosePrompt(pack), [{ role: 'user', content: chooseMessage(info.example || info.text, info.text, opts) }]), opts.length);
-    if (!box.open) return;
-    if (i >= 0) save(found.candidates[i]);
-    else $('#wn').textContent = t('word.meaningNotInDict');
-  } catch (e) { if (box.open) $('#wn').textContent = t('word.checkFailed', { e: e.message }); }
+  } else if (!word.unknown) show(word, word.meaning, [esc(t(word.helper ? 'word.helper' : word.none ? 'word.none' : 'word.small'))]);
+  else {
+    show(word, '…', [esc(t('word.notInDict'))]);
+    const meaning = await info.ask().catch(e => { if (open()) toast(e.message); return ''; });
+    if (open()) $('#wd .mean').textContent = meaning || t('word.failed');
+  }
 }
 
 /* ---------- Weak spots (spec 8), oldest first ----------

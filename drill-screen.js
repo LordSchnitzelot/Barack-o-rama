@@ -12,7 +12,7 @@ import * as A from './answers.js';
 import { addMistakes, addRight } from './weak-spots.js';
 import { findMistakes } from './mistakes.js';
 import { listen, canListen } from './services.js';
-import { pack, langOf, $, esc, attrs, icon, label, showHeard, micButton, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag } from './shell.js';
+import { pack, langOf, $, esc, attrs, icon, label, showHeard, micButton, S, saveSettings, toast, stopAudio, play, dictReady, data as files, W, wordsReady, saveWords, flag, yourTurn } from './shell.js';
 import { t, langName } from './strings.js';
 import * as store from './store.js';
 
@@ -26,12 +26,14 @@ let tally = null;
 let mode = 'mixed';
 const box = () => $('#drills');
 const side = lang => lang === pack.target.code ? 'target' : 'native';
-/* What is happening, for the looks (looks.js): the state of the drill, and the side of the language on its card. */
-function stage(state, ask) { const d = document.body.dataset; d.drill = state; if (ask !== undefined) d.ask = ask; }
+/* What is happening, for the looks (looks.js): the state of the drill, the side of the language on its card, and if it
+   is the learner's turn to speak. after: the sound to be heard first. */
+const SPEAK = ['new', 'ask', 'wrong', 'maybe'];
+function stage(state, ask, after) { const d = document.body.dataset; d.drill = state; if (ask !== undefined) d.ask = ask; yourTurn(SPEAK.includes(state), after); }
 
 /* ---------- Start and end ---------- */
 export async function openDrills() {
-  stopAudio(); session = null;
+  stopAudio(); session = null; visit++;
   mode = D.MODES.includes(S.drillMode) ? S.drillMode : 'mixed';
   stage('', '');
   box().innerHTML = `<div class="card first"><p class="lead">${esc(t('drills.intro'))}</p>
@@ -43,23 +45,24 @@ export async function openDrills() {
 /* A recording still running is thrown away, so it cannot answer a drill that is gone. */
 function dropRec() { if (rec) { rec.cancel(); rec = null; } }
 /* Leaving in the middle: a drill whose answer was already shown counts as not known.
-   save: false leaves it out (a restored backup must not be overwritten). */
+   save: false leaves it out (a restored backup must not be overwritten).
+   It ends at once, and stays on the screen until clearDrills, so that it can be seen moving away. */
 export function closeDrills({ save = true } = {}) {
   stopAudio(); dropRec();
   if (save && drill && drill.shown) settle(false);
-  session = null; drill = null;
-  stage('', '');
-  box().innerHTML = '';
+  session = null; drill = null; visit++;
 }
+export function clearDrills() { stage('', ''); box().innerHTML = ''; }
 /* After the interface language changes: redraws the start card (a drill in progress keeps its texts
    until the next drill). */
 export function relabelDrills() { if (!session && document.body.dataset.view === 'drills' && $('#dgo')) openDrills(); }
 
+let visit = 0; // a new number each time the learner comes or leaves
 async function start() {
-  const card = box().firstElementChild;
+  const card = box().firstElementChild, here = visit;
   await dictReady; await wordsReady;
   const count = await store.getMeta('drills', 0), asked = await store.getMeta('asked', {});
-  if (!card.isConnected) return; // the learner left while the dictionary was loading
+  if (here !== visit || !card.isConnected) return; // the learner left, or tapped twice, while the dictionary was loading
   if (!files.target) return toast(t('drills.noDict'));
   if (!data) data = DD.toDrillsData(files, pack.drills.hearing);
   const profile = DD.progressFromWords(data, [...W.values()], count, asked);
@@ -109,7 +112,8 @@ function sized(text) {
 }
 /* The prompt text follows the subtitle settings: a hidden line is revealed by tapping it (spec 6). */
 function promptLine() {
-  const p = drill.prompt, hidden = (p.lang === data.target ? S.en : S.he) === 'hide';
+  /* Only an English question can be hidden. A Hebrew one is the question itself, not the translation of anything. */
+  const p = drill.prompt, hidden = p.lang === data.target && S.en === 'hide';
   let text = esc(p.text);
   if (drill.type === 'sentence') {
     /* Any word can be tapped for its meaning (spec 6.6). */
@@ -128,7 +132,7 @@ function kindText() {
   const to = langName(answerLang());
   return t(drill.type === 'sentence' ? 'drills.saySentence' : 'drills.sayWord', { lang: to }) + (drill.bucket === 'weak' ? t('drills.weak') : drill.assumed ? t('drills.check') : '');
 }
-function playPrompt(slow) { stopAudio(); play(drill.prompt.speak || drill.prompt.text, side(drill.prompt.lang), slow); }
+function playPrompt(slow) { stopAudio(); return play(drill.prompt.speak || drill.prompt.text, side(drill.prompt.lang), slow); }
 /* On the side where the prompt starts. */
 const playButtons = (slow, lang) => `<div class="plays" dir="${lang.dir}"><button class="ic" id="dp" aria-label="${esc(t('drills.play'))}">${icon('play')}</button>${slow ? `<button class="ic" id="ds" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button>` : ''}</div>`;
 const nextButton = () => `<button class="main" id="dnext">${esc(t('drills.next'))}${icon('next')}</button>`;
@@ -137,7 +141,6 @@ const nextButton = () => `<button class="main" id="dnext">${esc(t('drills.next')
    comes back for its first test a few drills later. */
 function showIntro() {
   const e = DD.entryAt(data, drill.item), mean = partner(drill.item.group).map(x => x.text).join(', ');
-  stage('new', side(data.target));
   box().innerHTML = `${progress()}<div class="card drill new"><div class="ask"><span class="kind">${esc(t('drills.newWord'))}</span>
     <p class="prompt" ${attrs(data.target)}${sized(e.text)}>${esc(e.text)}</p>
     ${playButtons(true, pack.target)}<p class="note">${esc(t('drills.listenRepeat'))}</p></div>
@@ -145,22 +148,22 @@ function showIntro() {
     <p class="verdict" id="dv" role="status" dir="auto"></p>
     ${micButton('dmic', t('drills.repeat'), 'soft')}
     <div class="ends"><button class="quiet" id="dknow">${esc(t('drills.knowIt'))}</button>${nextButton()}</div></div></div>`;
-  const say = slow => { stopAudio(); play(D.spokenText(e), 'target', slow); };
+  const say = slow => { stopAudio(); return play(D.spokenText(e), 'target', slow); };
   $('#dp').onclick = () => say(false); $('#ds').onclick = () => say(true);
   $('#dmic').onclick = () => { $('#dv').textContent = ''; record(pack.target, heard => {
     const ok = A.saidEntry(data, data.target, e, heard);
     $('#dv').className = 'verdict ' + (ok ? 'ok' : 'maybe');
     $('#dv').innerHTML = ok ? icon('check') + esc(t('drills.good')) : esc(t('drills.heard', { t: heard }));
     if (ok) stage('good');
+    $('#dnext').scrollIntoView({ block: 'nearest' }); // on a small screen this line pushes the buttons down
   }); };
   $('#dnext').onclick = () => { if (settle(null, { learn: D.learnWord })) { tally.learned++; next(); } };
   /* The learner already knows it: no early reviews, and the next drill takes its place. */
   $('#dknow').onclick = () => { if (settle(null, { learn: (s, d) => { D.markKnown(s.profile, d.item, Date.now()); D.skipDrill(s, d); } })) next(); };
-  say(false);
+  stage('new', side(data.target), say(false));
 }
 
 function showDrill() {
-  stage('ask', side(drill.prompt.lang));
   box().innerHTML = `${progress()}<div class="card drill ${drill.type}"><div class="ask"><span class="kind">${esc(kindText())}</span>${promptLine()}
     ${playButtons(drill.prompt.lang === data.target, langOf(drill.prompt.lang))}</div>
     <div class="do"><div id="dsaid" hidden><p class="note">${esc(t('drills.iHeard'))}</p><p class="he-live" id="dheard" ${attrs(answerLang())}></p></div>
@@ -179,7 +182,7 @@ function showDrill() {
   $('#dshow').onclick = reveal;
   /* Something is in the way (no sound, no microphone): on to the next drill, and nothing is saved. */
   $('#dskip').onclick = () => { D.passDrill(session, drill); tally.skipped++; next(); };
-  playPrompt(false);
+  stage('ask', side(drill.prompt.lang), playPrompt(false));
 }
 
 /* A word tapped in the sentence: its meaning, a play button, and a flag. It then counts as not
@@ -248,7 +251,7 @@ function wrong(answer, title, more = '') {
   label($('#dmic'), t('drills.tryAgain'));
   $('#dshow').className = 'pill';
   stage(title ? 'maybe' : 'wrong');
-  $('#dlow').scrollIntoView({ block: 'nearest' }); // on a small screen the feedback pushes the buttons down
+  $('#dlow').scrollIntoView({ block: 'nearest' }); // here, too
 }
 /* The right answers to show: { text, speak }, the first one to be played. */
 function answers() {

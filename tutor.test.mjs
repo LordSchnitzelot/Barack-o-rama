@@ -18,7 +18,8 @@ test('the tutor prompt includes the rules, level, corrections and reply format',
   assert.ok(p.includes(pack.tutor.levels.beginner));
   assert.ok(p.includes(pack.tutor.corrections.off));
   assert.ok(!p.includes(pack.tutor.corrections.live));
-  assert.ok(p.includes('"en":') && p.includes('"he":') && p.includes('"struggled"'));
+  assert.ok(p.includes('"sentences":["one sentence in English"') && p.includes('"struggled"'));
+  assert.ok(!/"he"|"words"|dictionary/.test(p)); // the tutor writes English only: the app translates (dictionary.js, translate.js)
   assert.ok(p.includes('Nothing is known yet'));
 });
 
@@ -39,18 +40,15 @@ test('the tutor is told about the newest flagged words and weak spots', () => {
 });
 
 test('a reply is read into the shared shape', () => {
-  const text = 'Sure! ```json\n{"sentences":[{"en":"Do you like ships?","he":"אתה אוהב ספינות?","words":[{"w":"like","d":"to like","m":"לֶאֱהוֹב"},{"w":"ships","d":"ship","m":"סְפִינָה"}]}],"struggled":[{"w":"ship","m":"ספינה"}]}\n```';
-  const r = T.parseReply(pack, text);
-  assert.deepEqual(r, {
-    sentences: [{ target: 'Do you like ships?', native: 'אתה אוהב ספינות?', words: [{ w: 'like', d: 'to like', m: 'לֶאֱהוֹב' }, { w: 'ships', d: 'ship', m: 'סְפִינָה' }] }],
-    struggled: [{ w: 'ship', d: 'ship', m: 'ספינה' }], // a missing dictionary form falls back to the word as written
-  });
+  const text = 'Sure! ```json\n{"sentences":["Do you like ships?"," Me too. "],"struggled":[{"w":"ship","m":"ספינה"}]}\n```';
+  assert.deepEqual(T.parseReply(pack, text), { sentences: ['Do you like ships?', 'Me too.'], struggled: [{ w: 'ship', m: 'ספינה' }] });
+  /* some models name the language */
+  assert.deepEqual(T.parseReply(pack, '{"sentences":[{"en":"Hi.","he":"היי."}]}'), { sentences: ['Hi.'], struggled: [] });
 });
 
 test('missing parts of a reply are tolerated, empty sentences are dropped', () => {
-  const r = T.parseReply(pack, '{"sentences":[{"en":"Hi."},{"he":"רק עברית"},{"en":"  "},{"en":"Ok?","words":[{"m":"no word"},"bad"]}]}');
-  assert.deepEqual(r.sentences, [{ target: 'Hi.', native: '', words: [] }, { target: 'Ok?', native: '', words: [] }]);
-  assert.deepEqual(r.struggled, []);
+  const r = T.parseReply(pack, '{"sentences":["Hi.",{"he":"רק עברית"},"  ",null,7,"Ok?"],"struggled":["ship",{"m":"no word"},{"w":"boat"}]}');
+  assert.deepEqual(r, { sentences: ['Hi.', 'Ok?'], struggled: [{ w: 'boat', m: '' }] });
 });
 
 test('replies with nothing to say are refused', () => {
@@ -60,11 +58,8 @@ test('replies with nothing to say are refused', () => {
 });
 
 test('a reply survives the round trip into the conversation history', () => {
-  const c = T.parseReply(pack, '{"sentences":[{"en":"It is heavier.","he":"זה כבד יותר.","words":[{"w":"heavier","t":"כבד יותר","d":"heavy","m":"כָּבֵד"}]}]}');
-  assert.deepEqual(c.sentences[0].words, [{ w: 'heavier', t: 'כבד יותר', d: 'heavy', m: 'כָּבֵד' }]); // t: the translation as used
-  assert.match(T.tutorPrompt(pack), /"heavier".*become "heavy"/); // comparatives use the plain adjective
-  const r = T.parseReply(pack, '{"sentences":[{"en":"Hi.","he":"היי.","words":[{"w":"Hi","d":"hi","m":"היי"}]}]}');
-  assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
+  const r = T.parseReply(pack, '{"sentences":["Hi.","It is heavier."],"struggled":[{"w":"heavy","m":"כבד"}]}');
+  assert.deepEqual(T.parseReply(pack, T.replyToHistory(r)), r);
 });
 
 test('with live corrections a reminder to look for mistakes stands next to the learner\'s words', () => {
@@ -83,42 +78,43 @@ test('with live corrections the tutor writes the corrected sentence first', () =
     assert.match(T.tutorPrompt(pack, {}, {}, mode), /\{"fix":/); // the default
     for (const corrections of ['end', 'off']) assert.ok(!T.tutorPrompt(pack, {}, { corrections }, mode).includes('"fix"'));
   }
-  const r = T.parseReply(pack, '{"fix":" I went home. ","fix_he":"הלכתי הביתה.","sentences":[{"en":"Was it late?","he":"היה מאוחר?"}]}');
-  assert.deepEqual(r.fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
-  assert.match(T.replyToHistory(pack, r), /^\{"fix":"I went home\.","fix_he":"הלכתי הביתה\."/); // kept in the history, still first
-  assert.deepEqual(T.parseReply(pack, T.replyToHistory(pack, r)), r);
-  const none = T.parseReply(pack, '{"fix":"","fix_he":"","sentences":[{"en":"Hi."}]}');
+  const r = T.parseReply(pack, '{"fix":" I went home. ","sentences":["Was it late?"]}');
+  assert.equal(r.fix, 'I went home.');
+  assert.match(T.replyToHistory(r), /^\{"fix":"I went home\."/); // kept in the history, still first
+  assert.deepEqual(T.parseReply(pack, T.replyToHistory(r)), r);
+  const none = T.parseReply(pack, '{"fix":"","sentences":["Hi."]}');
   assert.equal(none.fix, null);
-  assert.match(T.replyToHistory(pack, none), /^\{"fix":""/);
-  assert.ok(!('fix' in T.parseReply(pack, '{"sentences":[{"en":"Hi."}]}')));
+  assert.match(T.replyToHistory(none), /^\{"fix":""/);
+  assert.ok(!('fix' in T.parseReply(pack, '{"sentences":["Hi."]}')));
 });
 
 test('the app says the correction, only when there was a mistake, and only once', () => {
   const letters = x => x.toLowerCase().replace(/[^a-z]/g, ''), has = (a, b) => letters(a).includes(letters(b));
-  const read = d => T.parseReply(pack, JSON.stringify(d)), ask = { en: 'Was it late?', he: 'היה מאוחר?' };
-  const kept = T.checkFix(pack, read({ fix: 'I went home.', fix_he: 'הלכתי הביתה.', sentences: [{ en: 'We say: I went home.', he: '' }, { en: 'I went home, too.', he: '' }, ask] }), 'I goed home', has);
-  assert.deepEqual(T.fixSentence(pack, kept.fix), { target: 'We say: I went home.', native: 'אומרים: הלכתי הביתה.', words: [] });
-  assert.deepEqual(kept.sentences.map(s => s.target), ['I went home, too.', 'Was it late?']); // the tutor's own repeat is left out
-  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(pack, kept) }]), /^Tutor: We say: I went home\. I went home, too\. Was it late\?$/);
+  const read = d => T.parseReply(pack, JSON.stringify(d)), ask = 'Was it late?';
+  const kept = T.checkFix(read({ fix: 'I went home.', sentences: ['We say: I went home.', 'I went home, too.', ask] }), 'I goed home', has);
+  assert.equal(T.weSay(pack, pack.target, kept.fix), 'We say: I went home.');
+  assert.equal(T.weSay(pack, pack.native, 'הלכתי הביתה.'), 'אומרים: הלכתי הביתה.');
+  assert.deepEqual(kept.sentences, ['I went home, too.', 'Was it late?']); // the tutor's own repeat is left out
+  assert.match(T.transcriptText(pack, [{ role: 'assistant', content: T.replyToHistory(kept) }]), /^Tutor: We say: I went home\. I went home, too\. Was it late\?$/);
   /* the model wrote the app's words itself */
-  assert.deepEqual(read({ fix: 'We say: I went home', fix_he: 'אומרים: הלכתי הביתה.', sentences: [ask] }).fix, { target: 'I went home.', native: 'הלכתי הביתה.' });
+  assert.equal(read({ fix: 'We say: I went home', sentences: [ask] }).fix, 'I went home.');
   /* the same sentence with a comma is not a correction, and neither is anything before the learner speaks */
-  assert.equal(T.checkFix(pack, read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', has).fix, null);
-  assert.equal(T.checkFix(pack, read({ fix: 'I like it.', sentences: [ask] }), 'yes I like it it is good', has).fix, null); // only a part of it
-  assert.equal(T.checkFix(pack, read({ fix: 'Hello!', sentences: [ask] }), undefined, has).fix, null);
+  assert.equal(T.checkFix(read({ fix: 'I am fine, thank you.', sentences: [ask] }), 'I am fine thank you', has).fix, null);
+  assert.equal(T.checkFix(read({ fix: 'I like it.', sentences: [ask] }), 'yes I like it it is good', has).fix, null); // only a part of it
+  assert.equal(T.checkFix(read({ fix: 'Hello!', sentences: [ask] }), undefined, has).fix, null);
   /* a reply that is nothing but the correction still counts */
-  assert.equal(T.checkFix(pack, read({ fix: 'I went home.', sentences: [] }), 'I goed home', has).fix.target, 'I went home.');
+  assert.equal(T.checkFix(read({ fix: 'I went home.', sentences: [] }), 'I goed home', has).fix, 'I went home.');
   assert.throws(() => read({ fix: '', sentences: [] }), /empty/);
 });
 
 test('what shows which words the learner did not know', () => {
-  const reply = d => ({ role: 'assistant', content: T.replyToHistory(pack, T.parseReply(pack, JSON.stringify(d))) }), said = content => ({ role: 'user', content });
+  const reply = d => ({ role: 'assistant', content: T.replyToHistory(T.parseReply(pack, JSON.stringify(d))) }), said = content => ({ role: 'user', content });
   const { asked, fixed } = T.askedAndFixed(pack, [
-    said('(The learner has just opened the app.) Start.'), reply({ fix: '', sentences: [{ en: 'Hello! What is new?' }] }),
-    said('What means borrow'), reply({ fix: 'What does borrow mean?', sentences: [{ en: 'To take something for a short time.' }] }),
-    said('how do you say the thing for the rain'), reply({ fix: '', sentences: [{ en: 'It is an umbrella.' }] }),
-    said('I goed home'), reply({ fix: 'I went home.', sentences: [{ en: 'When?' }] }),
-    said('at five'), reply({ sentences: [{ en: 'Good.' }] }),
+    said('(The learner has just opened the app.) Start.'), reply({ fix: '', sentences: ['Hello! What is new?'] }),
+    said('What means borrow'), reply({ fix: 'What does borrow mean?', sentences: ['To take something for a short time.'] }),
+    said('how do you say the thing for the rain'), reply({ fix: '', sentences: ['It is an umbrella.'] }),
+    said('I goed home'), reply({ fix: 'I went home.', sentences: ['When?'] }),
+    said('at five'), reply({ sentences: ['Good.'] }),
   ]);
   assert.deepEqual(asked, ['What means borrow', 'It is an umbrella.']); // a word asked for is in the answer
   assert.deepEqual(fixed, [{ said: 'What means borrow', better: 'What does borrow mean?' }, { said: 'I goed home', better: 'I went home.' }]);
@@ -132,60 +128,6 @@ test('How do I say it: prompt and reply', () => {
   assert.throws(() => T.parsePhrase('{"phrase":""}'), /empty/);
 });
 
-test('the reply format asks for dictionary forms and phrases', () => {
-  const p = T.tutorPrompt(pack);
-  assert.ok(p.includes('"d":"its dictionary form"'));
-  assert.ok(p.includes(pack.tutor.dictionaryForm));
-  assert.ok(p.includes('phrasal verb'));
-});
-
-test('words and phrases are marked in the sentence', () => {
-  const words = [{ w: 'up', d: 'up', m: '' }, { w: 'gave up', d: 'gave up', m: 'וִיתֵּר' }, { w: 'cigarettes', d: 'cigarette', m: 'סִיגַרְיָה' }];
-  const parts = T.markWords('I gave up cigarettes. Cup up!', words);
-  assert.deepEqual(parts.map(p => p.word ? '[' + p.text + ']' : p.text).join(''), 'I [gave up] [cigarettes]. Cup [up]!');
-  assert.equal(parts[1].word.d, 'gave up');
-  assert.deepEqual(T.markWords('Gave Up.', words).map(p => p.text), ['Gave Up', '.']); // any letter case
-  assert.deepEqual(T.markWords('No words here.', []), [{ text: 'No words here.' }]);
-});
-
-test('the reply format shows a worked example, and the example follows its own rules', () => {
-  assert.ok(T.tutorPrompt(pack).includes(JSON.stringify(pack.tutor.example)));
-  const r = T.parseReply(pack, JSON.stringify({ sentences: [pack.tutor.example] }));
-  const marked = T.markWords(r.sentences[0].target, r.sentences[0].words).filter(p => p.word).map(p => p.text);
-  assert.deepEqual(marked, pack.tutor.example.words.map(x => x.w)); // every word is found in the sentence, in order
-});
-
-test('a phrasal verb the AI split in two is joined back into one phrase', () => {
-  const P = pack.target.particles;
-  const r = T.parseReply(pack, JSON.stringify({ sentences: [{ en: 'You gave up coffee, so why not give it up again?', he: '', words: [
-    { w: 'gave', d: 'gave', m: 'וִיתַּרְתָּ' }, { w: 'up', d: 'up', m: 'וִיתַּרְתָּ' }, { w: 'coffee', d: 'coffee', m: 'קָפֶה' }, { w: 'give', d: 'to give', m: 'לְוַתֵּר' }] }] }));
-  const words = r.sentences[0].words;
-  assert.deepEqual(words.map(x => x.w), ['gave', 'coffee', 'give', 'gave up']); // "up" with the meaning of "gave" is gone
-  assert.deepEqual(words[3], { w: 'gave up', d: 'gave up', m: 'וִיתַּרְתָּ' });
-  const marked = T.markWords(r.sentences[0].target, words).filter(p => p.word).map(p => p.text);
-  assert.deepEqual(marked, ['gave up', 'coffee', 'give']);
-
-  const split = T.joinSplitPhrases('Give it up!', [{ w: 'Give', d: 'to give', m: 'לְוַתֵּר' }, { w: 'up', d: 'up', m: 'לְוַתֵּר' }], P);
-  assert.deepEqual(split, [{ w: 'Give', d: 'to give', m: 'לְוַתֵּר' }, { w: 'Give it up', d: 'to give up', m: 'לְוַתֵּר' }]);
-  assert.deepEqual(T.markWords('Give it up!', split).filter(p => p.word).map(p => p.text), ['Give it up']);
-});
-
-test('a particle with its own meaning is left alone', () => {
-  const words = [{ w: 'looked', d: 'looked', m: 'הִסְתַּכֵּל' }, { w: 'up', d: 'up', m: 'לְמַעְלָה' }];
-  assert.deepEqual(T.joinSplitPhrases('She looked up at the sky.', words, pack.target.particles), words);
-  const far = [{ w: 'gave', d: 'gave', m: 'נָתַן' }, { w: 'up', d: 'up', m: 'נָתַן' }];
-  assert.deepEqual(T.joinSplitPhrases('I gave my old red bike up.', far, pack.target.particles), far); // more than 3 words apart
-});
-
-test('asking the AI which entry is meant', () => {
-  assert.ok(T.choosePrompt(pack).includes('"choice"'));
-  const m = T.chooseMessage('She runs a shop.', 'to run', [{ text: 'to run', meaning: 'לָרוּץ' }, { text: 'to run (a business)', meaning: 'לְנַהֵל' }]);
-  assert.ok(m.includes('1. to run = לָרוּץ') && m.includes('2. to run (a business) = לְנַהֵל'));
-  assert.equal(T.parseChoice('{"choice": 2}', 2), 1);
-  assert.equal(T.parseChoice('{"choice": 0}', 2), -1);
-  assert.equal(T.parseChoice('{"choice": 7}', 2), -1);
-});
-
 test('Guide mode adds the teacher instructions and exercise types', () => {
   const chat = T.tutorPrompt(pack), guide = T.tutorPrompt(pack, {}, {}, 'guide');
   assert.ok(!chat.includes(pack.guide.role));
@@ -194,7 +136,7 @@ test('Guide mode adds the teacher instructions and exercise types', () => {
 });
 
 test('a long conversation: the last replies are sent in full, and what came before as short text', () => {
-  const reply = n => T.replyToHistory(pack, { sentences: [{ target: `Reply ${n}.`, native: 'שלום', words: [{ w: 'reply', d: 'reply', m: 'תְּשׁוּבָה' }] }], struggled: [] });
+  const reply = n => T.replyToHistory({ sentences: [`Reply ${n}.`], struggled: [] });
   const msgs = [{ role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' }];
   for (let n = 1; n <= 40; n++) {
     msgs.push({ role: 'assistant', content: reply(n) }, { role: 'user', content: `Answer ${n}` });
@@ -212,17 +154,17 @@ test('a long conversation: the last replies are sent in full, and what came befo
 test('the end-of-session summary: transcript, prompt and reply', () => {
   const msgs = [
     { role: 'user', content: '(The learner has just opened the app and is waiting for you.) Start.' },
-    { role: 'assistant', content: '{"sentences":[{"en":"Hi!","he":"היי!"},{"en":"How are you?"}]}' },
+    { role: 'assistant', content: '{"sentences":["Hi!","How are you?"]}' },
     { role: 'user', content: 'I am fine' },
   ];
   assert.equal(T.transcriptText(pack, msgs), 'Tutor: Hi! How are you?\nLearner: I am fine');
   assert.ok(T.summaryPrompt(pack, { corrections: 'end' }).includes('"corrections"'));
   assert.ok(T.summaryPrompt(pack, { corrections: 'off' }).includes('Leave "corrections" empty'));
-  const s = T.parseSummary('{"summary":"Good!","corrections":[{"said":"I go","better":"I went"},{"said":""}],"weakSpots":[{"note":"past tense","kind":"speaking"},{"note":"idioms","kind":"other"},{"kind":"speaking"}],"words":[{"w":"went","d":"went","m":"הָלַךְ"}]}');
+  const s = T.parseSummary('{"summary":"Good!","corrections":[{"said":"I go","better":"I went"},{"said":""}],"weakSpots":[{"note":"past tense","kind":"speaking"},{"note":"idioms","kind":"other"},{"kind":"speaking"}],"words":[{"w":"went","m":"הָלַךְ"}]}');
   assert.deepEqual(s, {
     summary: 'Good!', corrections: [{ said: 'I go', better: 'I went' }],
     weakSpots: [{ note: 'past tense', kind: 'speaking' }, { note: 'idioms', kind: 'speaking' }],
-    words: [{ w: 'went', d: 'went', m: 'הָלַךְ' }],
+    words: [{ w: 'went', m: 'הָלַךְ' }],
   });
 });
 

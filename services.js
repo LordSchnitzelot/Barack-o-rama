@@ -1,7 +1,8 @@
 /* Services (spec 3.1): the app talks to generic services, and the provider behind each one is a
    setting, so any of them can be replaced later without touching the rest of the app.
 
-   - AI model:  ai.complete(system, messages) -> the model's text reply
+   - AI model:  ai.complete(system, messages, { steady }) -> the model's text reply. steady: the same question
+                should get the same answer (a translation), and not a new idea every time
    - Speak:     speech.speak(text, lang, { slow, voice }), speech.prepare(texts, lang) and
                 speech.stop(), with lang a pack language (pack.target or pack.native); the pack
                 says which voice each language uses
@@ -41,7 +42,7 @@ function busyError(e) {
   return new Error(!wait ? t('ai.limit') : wait < 100 ? t('ai.limitSeconds', { n: wait }) : t('ai.limitMinutes', { n: Math.ceil(wait / 60) }));
 }
 
-/* Each provider: name, hasKey(settings), complete(settings, system, messages) -> text, and
+/* Each provider: name, hasKey(settings), complete(settings, system, messages, options) -> text, and
    label(settings) for the status line. messages are [{ role: 'user' | 'assistant', content }]. */
 export const AI_PROVIDERS = {
   groq: {
@@ -60,11 +61,12 @@ export const AI_PROVIDERS = {
       this.picked = { key: S.rk, ids: good.length ? good : ids.slice(0, 1) };
       return this.picked.ids;
     },
-    async complete(S, system, messages) {
+    async complete(S, system, messages, { steady } = {}) {
       let busy;
       for (const model of await this.models(S)) {
         const body = { model, messages: [{ role: 'system', content: system }].concat(messages) };
         if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+        if (steady) body.temperature = 0;
         try {
           const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + S.rk }, body, 'Groq');
           this.used = model;
@@ -78,6 +80,7 @@ export const AI_PROVIDERS = {
   gemini: {
     name: 'Gemini',
     hasKey: S => !!S.gk,
+    /* Google advises not to change the temperature of its models, so steady makes no difference here. */
     async complete(S, system, messages) {
       const j = await post('https://generativelanguage.googleapis.com/v1beta/models/' + S.model + ':generateContent', { 'x-goog-api-key': S.gk }, {
         systemInstruction: { parts: [{ text: system }] },
@@ -97,8 +100,8 @@ export function createAI(settings) {
     name: () => P().name,
     hasKey: () => P().hasKey(settings()),
     label: () => P().label(settings()),
-    async complete(system, messages) {
-      try { return await P().complete(settings(), system, messages); }
+    async complete(system, messages, options) {
+      try { return await P().complete(settings(), system, messages, options); }
       catch (e) { throw BUSY.includes(e.status) ? busyError(e) : e; }
     },
   };

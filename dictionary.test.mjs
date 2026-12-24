@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildIndex, findEntry, lookup, wordIn, findInText, phrasesInText, wordsInPhrase, wordsToTap, meaningOf, isPhrase, spokenWord, notKnown } from './dictionary.js';
+import { buildIndex, findEntry, findInText, wordsInPhrase, wordsToTap, dictionaryWords, leftOut, meaningOf, spokenWord, notKnown } from './dictionary.js';
+import { plainAnswer, stripLabel } from './answers.js';
 import pack from './packs/en-he/pack.js';
 
 const en = { groups: [
@@ -56,34 +57,12 @@ test('no clear match gives no link', () => {
 });
 
 const read = f => JSON.parse(readFileSync(new URL('./packs/en-he/drills/' + f, import.meta.url)));
-const ix = buildIndex(read('dictionary-en.json'), read('dictionary-he.json'), pack.drills.hearing.en); // the real dictionary
+const ix = buildIndex(read('dictionary-en.json'), read('dictionary-he.json'), pack); // the real dictionary
 
 test('the starter dictionary loads and links', () => {
   assert.equal(findEntry(ix, 'to give', 'לָתֵת').text, 'to give');
   assert.equal(findEntry(ix, 'to know', 'לְהַכִּיר').text, 'to know (a person)');
   assert.equal(findEntry(ix, 'to know', 'לָדַעַת').text, 'to know (a fact)');
-});
-
-test('when the code cannot tell entries apart, it lists them for the AI to choose', () => {
-  const r = lookup(index, 'to run', 'לָטוּס');
-  assert.equal(r.entry, null);
-  assert.deepEqual(r.candidates.map(e => e.text), ['to run', 'to run (a business)']);
-  assert.deepEqual(r.candidates.map(e => meaningOf(index, e)), ['לָרוּץ', 'לְנַהֵל']);
-  assert.deepEqual(lookup(index, 'smoking', ''), { entry: null, candidates: [] }); // not in the dictionary
-});
-
-test('dictionary phrases are found in a sentence, longest first', () => {
-  const hits = findInText(index, 'Take care, and look up to your big brother!');
-  assert.deepEqual(hits.map(h => h.text), ['Take care', 'look up to', 'big']);
-  assert.ok(isPhrase({ text: 'to take care' }) && isPhrase({ text: 'look up (search)' }));
-  assert.ok(!isPhrase({ text: 'to take' }) && !isPhrase({ text: 'bat (sports)' }));
-});
-
-test('phrases become tappable units, whatever the AI listed', () => {
-  const ai = [{ w: 'Take', d: 'to take', m: 'לִשְׁמוֹר' }, { w: 'care', d: 'care', m: 'לִשְׁמוֹר' }];
-  assert.deepEqual(phrasesInText(index, 'Take care of yourself.', ai), [{ w: 'Take care', d: 'to take care', m: 'לִשְׁמוֹר' }]);
-  assert.deepEqual(phrasesInText(index, 'I take the bus.', []), []); // a single word is not added
-  assert.deepEqual(phrasesInText(index, 'Look it up.', []), []); // a split phrase is left to the AI
 });
 
 test('How do I say it saves the dictionary words inside the answer', () => {
@@ -94,13 +73,120 @@ test('How do I say it saves the dictionary words inside the answer', () => {
   assert.deepEqual(wordsInPhrase(index, 'I want to run', 'אני רוצה לנהל').map(e => e.text), ['to want', 'to run (a business)']);
 });
 
-test('the words of a correction can be tapped, though the tutor sent no list of them', () => {
-  const words = wordsToTap(index, 'I want a big coffee.', 'אני רוצה קפה גדול.');
-  assert.deepEqual(words.map(x => [x.w, x.d]), [['want', 'to want'], ['big', 'big'], ['coffee', 'coffee']]);
-  assert.ok(words.every(x => x.m));
-  /* a word with several entries: the translation chooses, and otherwise the tap asks */
-  assert.deepEqual(wordsToTap(index, 'I run a shop.', 'אני רוצה לנהל').map(x => x.d), ['to run']);
-  assert.deepEqual(wordsToTap(index, 'Run!', '').map(x => [x.w, x.d, x.m]), [['Run', 'run', '']]);
+/* ---------- The words of the tutor's sentences ---------- */
+
+/* What a tap on each word shows: { sounds: 'לְהִשָּׁמַע', ... }. Grammar words are left out, unless all is true. */
+const taps = (text, native, all) => Object.fromEntries(wordsToTap(ix, text, native).filter(w => all || !w.quiet).map(w => [w.whole || w.text, w.helper ? 'helper' : w.none ? 'none' : w.unknown ? 'AI' : w.meaning]));
+
+test('a tapped word has the translation of the dictionary, whatever the AI wrote', () => {
+  assert.deepEqual(taps('That sounds nice!', 'זה נשמע נעים!'), { sounds: 'לְהִשָּׁמַע', nice: 'נֶחְמָד' });
+  assert.deepEqual(taps('That sounds nice!', 'אני שומע משהו'), { sounds: 'לְהִשָּׁמַע', nice: 'נֶחְמָד' }); // a wrong translation of the sentence
+  assert.deepEqual(taps('That sounds nice!'), { sounds: 'לְהִשָּׁמַע', nice: 'נֶחְמָד' }); // no translation yet
+  const [that, sounds] = wordsToTap(ix, 'That sounds nice!', 'זה נשמע נחמד!');
+  assert.deepEqual([that.text, that.start, that.end, that.meaning, that.quiet], ['That', 0, 4, 'זֶה, הַהוּא, שֶׁ־', true]); // the meaning that is in the translation comes first
+  assert.deepEqual([sounds.start, sounds.end, sounds.entry.text, sounds.others], [5, 11, 'to sound', undefined]);
+});
+
+test('every word of a sentence can be tapped, except names, numbers and Hebrew', () => {
+  assert.deepEqual(wordsToTap(ix, 'In 2020 Dana went to New York with חבר, um, and her dog.').map(w => w.text), ['In', 'went', 'to', 'with', 'and', 'her', 'dog']);
+  assert.deepEqual(taps('The dog is in a sandcastle.', '', true), { The: 'הַ־', dog: 'כֶּלֶב', is: 'לִהְיוֹת', in: 'בְּ־', a: 'none', sandcastle: 'AI' });
+  assert.deepEqual(wordsToTap(null, 'No dictionary yet.'), []);
+  assert.deepEqual(taps('We speak English on Monday.'), { speak: 'לְדַבֵּר', English: 'אַנְגְּלִית', Monday: 'יוֹם שֵׁנִי' }); // capital letters of their own
+});
+
+test('short forms are never read as another word: "I\'ll" is not "ill"', () => {
+  assert.deepEqual(taps("I'll go and we'll see, but they won't.", '', true), { "I'll": 'אֲנִי (בֶּעָתִיד)', go: 'לָלֶכֶת', and: 'וְ־', "we'll": 'אֲנַחְנוּ (בֶּעָתִיד)', see: 'לִרְאוֹת', but: 'אֲבָל', they: 'הֵם', "won't": 'לֹא' });
+  assert.deepEqual(taps("I couldn't find it, and I can't wait.", 'לא יכולתי למצוא את זה, ואני לא יכול לחכות'), { "couldn't": 'לֹא הָיָה יָכוֹל', find: 'לִמְצוֹא', "can't": 'לֹא יָכוֹל', wait: 'לְחַכּוֹת' });
+  assert.equal(taps("That's kinda funny.", '', true)["That's"], 'הַהוּא, זֶה, שֶׁ־');
+  assert.equal(taps("That's kinda funny.").kinda, taps('It is kind of funny.')['kind of']);
+  assert.equal(taps("My friend's name is Dana.").friend, undefined);
+  assert.equal(taps("My friend's name is Dana.")["friend's"], 'חָבֵר');
+});
+
+test('small words and pairs: "there is", "I would like", "used to"', () => {
+  assert.equal(taps("There's a park here.", '', true)["There's"], 'יֵשׁ');
+  assert.equal(taps('Is there a park here?', '', true)['Is there'], 'יֵשׁ');
+  assert.equal(taps("Isn't there a better way?", '', true)["Isn't there"], 'אֵין');
+  assert.equal(taps('My bag is there.')['is there'], undefined);
+  assert.equal(taps("I'd like a coffee.", '', true)["I'd like"], pack.chat.small['would like']);
+  assert.equal(taps('What would you like to do?', '', true)['would you like'], pack.chat.small['would you like']);
+  assert.equal(taps('I used to live here.', '', true)['used to'], pack.chat.small['used to']);
+});
+
+test('"heavier" and "the most expensive" are said with the word of the dictionary', () => {
+  assert.deepEqual(taps('This one is heavier, and that one is the most expensive.').heavier, 'כָּבֵד יוֹתֵר');
+  assert.deepEqual(taps('It is the most expensive bag.')['most expensive'], 'הֲכִי יָקָר');
+  assert.equal(wordsToTap(ix, 'This one is heavier.').find(w => w.text === 'heavier').entry.text, 'heavy');
+});
+
+test('a phrase is one word to tap, also with other words inside it', () => {
+  assert.equal(taps('I gave up coffee.')['gave up'], 'וִתֵּר');
+  assert.equal(taps('Did you give it up?')['give it up'], 'לְוַתֵּר');
+  assert.equal(taps('Can you pick me up at eight?', 'אתה יכול לאסוף אותי בשמונה?')['pick me up'], 'לֶאֱסֹף');
+  /* with a noun inside, the noun keeps a tap of its own */
+  const light = wordsToTap(ix, 'Please turn the light on now.', 'תדליק את האור עכשיו בבקשה').filter(w => !w.quiet).map(w => [w.text, w.whole, w.meaning]);
+  assert.deepEqual(light, [['Please', undefined, 'בְּבַקָּשָׁה'], ['turn', 'turn … on', 'לְהַדְלִיק'], ['light', undefined, 'אוֹר'], ['on', 'turn … on', 'לְהַדְלִיק'], ['now', undefined, 'עַכְשָׁו']]);
+  /* the small word belongs to something else */
+  assert.equal(taps('Put it on the table.', 'שים את זה על השולחן').Put, 'לָשִׂים');
+  assert.equal(taps('I put my book on Dana.', 'שמתי את הספר שלי על דנה')['put … on'], undefined);
+  assert.equal(taps('What kind of music do you like?', 'איזה סוג מוזיקה אתה אוהב?').kind, 'סוּג');
+  assert.equal(taps('I want to thank you.', 'אני רוצה להודות לך').thank, 'לְהוֹדוֹת');
+  assert.equal(taps('I see a bird.', 'אני רואה ציפור').see, 'לִרְאוֹת');
+  assert.equal(taps('I see.')['I see'], 'הֵבַנְתִּי');
+});
+
+test('"do" is a helper in questions and before "not", and a verb elsewhere', () => {
+  const dos = text => wordsToTap(ix, text).filter(w => /^(do|does|did)$/i.test(w.text)).map(w => w.helper ? 'helper' : w.entry.text).join();
+  for (const [text, want] of [['Do you like it?', 'helper'], ['What do you do on Sunday?', 'helper,to do'], ['How long does the movie last?', 'helper'], ['What does this mean?', 'helper'], ['How often does your brother call?', 'helper'], ['I do not know.', 'helper'],
+    ['Do it again.', 'to do'], ['Who did this?', 'did'], ['What should I do?', 'to do'], ['How can I do the work?', 'to do'], ['I did my homework.', 'did']]) assert.equal(dos(text), want, text);
+});
+
+test('the right entry: a word with several is told by the translation, and else by the words around it', () => {
+  const entry = (word, text, native) => { const w = wordsToTap(ix, text, native).find(x => x.text === word); return w.entry.text; };
+  assert.equal(entry('right', 'You are right.', 'אתה צודק'), 'right (correct, of a person)');
+  assert.equal(entry('light', 'The bag is light.', 'התיק קל'), 'light (not heavy)');
+  assert.equal(entry('light', 'I see a light.', 'אני רואה אור'), 'light (noun)');
+  assert.equal(entry('sound', 'What a strange sound!'), 'sound (noun)');
+  assert.equal(entry('sounds', 'It sounds strange.'), 'to sound');
+  assert.equal(entry('hope', 'There is still hope.', 'עדיין יש תקווה'), 'hope (noun)'); // תקווה is also "she will hope"
+  assert.deepEqual(wordsToTap(ix, 'Turn right.').find(x => x.text === 'right').others.length > 0, true); // the code is not sure, and says what else it may be
+  /* Every word of the stored sentences is linked to its right entry, so they show how good the choice is. */
+  let words = 0, right = 0; const he = e => stripLabel(meaningOf(ix, e));
+  for (const s of read('sentences.json').sentences.filter(x => x.language === 'en')) {
+    const found = wordsToTap(ix, s.text, plainAnswer(s.answers.split(' / ')[0])); let from = 0;
+    for (const tag of s.tags) {
+      const at = s.text.indexOf(tag.text, from), w = found.find(x => x.entry && x.end === at + tag.text.length); from = at + tag.text.length;
+      if (!w) continue; // "there" in "there is", and a helping "did"
+      words++; if (he(w.entry) === he(ix.byId.get(tag.word))) right++;
+    }
+  }
+  assert.ok(words > 3000 && right / words > .985, `${right} of ${words}`);
+});
+
+/* ---------- The translation of a whole sentence ---------- */
+
+test('the AI gets the words of the dictionary for a sentence, without nikkud', () => {
+  assert.deepEqual(dictionaryWords(ix, 'That sounds nice!'), [{ word: 'sounds', native: ['להישמע', 'צליל'] }, { word: 'nice', native: ['נחמד'] }]);
+  assert.deepEqual(dictionaryWords(ix, 'It is heavier, so turn the light off.').map(x => `${x.word} = ${x.native[0]}`), ['heavier = כבד יותר', 'turn … off = לכבות', 'light = אור']);
+  assert.deepEqual(dictionaryWords(ix, 'We made a sandcastle.'), [{ word: 'made', native: ['עשה'] }, { word: 'sandcastle', native: [] }]); // not in the dictionary
+  assert.deepEqual(dictionaryWords(ix, 'I have been there, and it is not mine.'), []); // only grammar words
+  assert.deepEqual(dictionaryWords(null, 'No dictionary.'), []);
+});
+
+test('the code finds the words that a translation left out', () => {
+  const left = (text, native) => leftOut(ix, text, native).map(x => x.word).join();
+  assert.equal(left('That sounds nice!', 'זה נשמע נחמד!'), '');
+  assert.equal(left('That sounds nice!', 'אני שומע נחמד'), 'sounds');
+  assert.equal(left('That sounds nice!', 'זה נשמע נעים!'), 'nice'); // a right word, but not the one that a tap on "nice" shows
+  assert.equal(left('She is my friend.', 'היא חברה שלי'), ''); // a form of the dictionary's חבר
+  assert.equal(left('My sister is here, and it is not her fault.', 'אחותי כאן, וזאת לא אשמתה'), ''); // "my" and "her" at the end of a noun
+  assert.equal(left('Is your new bag heavier than the old one?', 'התיק החדש שלך כבד יותר מהישן?'), ''); // "one"
+  assert.deepEqual(leftOut(null, 'No dictionary.', 'אין מילון'), []);
+  assert.equal(left('Tomorrow we eat pizza.', 'אתמול אכלנו פיצה'), ''); // "tomorrow" is not checked, and any form of the verb is right
+  assert.equal(left('My friends like the beach.', 'החברים שלי אוהבים את הים'), 'beach');
+  /* A right translation is seldom stopped. */
+  const all = read('sentences.json').sentences.filter(x => x.language === 'en'), stopped = all.filter(s => left(s.text, plainAnswer(s.answers.split(' / ')[0])));
+  assert.ok(stopped.length / all.length < .06, `${stopped.length} of ${all.length}`);
 });
 
 test('future and command forms ("seenAs") point at the infinitive, but are not answers', () => {
@@ -110,7 +196,7 @@ test('future and command forms ("seenAs") point at the infinitive, but are not a
   const he = buildIndex(
     { groups: [{ id: 1, words: [{ id: 'he1', text: 'לָלֶכֶת', accepted: ['ללכת'], seenAs: ['אלך'] }] }] },
     { groups: [{ id: 1, words: [{ id: 'en1', text: 'to go', accepted: ['to go'] }] }] });
-  assert.deepEqual(findInText(he, 'אני אלך מחר').map(h => h.candidates[0].id), ['he1']);
+  assert.deepEqual(findInText(he, 'אני אלך מחר').map(h => h.found[0].id), ['he1']);
   assert.equal(findEntry(ix, 'to go', 'אלך').id, 'en1'); // the meaning may be given in the future form
 });
 
@@ -148,33 +234,31 @@ test('a word the learner used is not a word they did not know, unless they asked
 
 /* "Have", "has" and "had" are the entries "I have", "he has" and "I had" (spec 3.3, Verbs). */
 test('"have", "has" and "had" are found in a sentence, but not where they only help another verb', () => {
-  const found = text => findInText(ix, text).filter(h => h.candidates[0].person).map(h => `${h.text}: ${h.candidates[0].text}`);
+  const found = text => findInText(ix, text).filter(h => h.found[0].person).map(h => `${h.text}: ${h.found[0].text}`);
   for (const [text, want] of [
-    ['We have a problem.', 'have: I have'], ['My brother has a dog.', 'has: he has'], ['They had fun and I had a dream.', 'had: I had'], ['I want to have a dog.', 'to have: I have'],
+    ['We have a problem.', 'have: I have'], ['My brother has a dog.', 'has: he has'], ['They had fun and I had a dream.', 'had: I had'], ['I want to have a dog.', 'have: I have'],
     ['Do you have any questions?', 'have: I have'], ['Who has my keys?', 'has: he has'], ["She's got a new car.", "She's got: he has"], ['Have you got a minute?', 'Have: I have'],
     ['I have nothing left.', 'have: I have'], ['He had to have it.', 'have: I have'], ['Yes. I have one.', 'have: I have'],
   ]) assert.deepEqual(found(text), [want], text);
   for (const text of ['I have seen him.', 'I have never been there.', 'Have you ever eaten sushi?', 'How has your day been?', 'Where has your brother gone?', 'They have come home.', 'You had better go.',
     'I should have told you.', 'I have to go now.', "I've got to go.", 'We had to wait.', 'Have fun!', 'Have a nice day!'])
     assert.deepEqual(found(text), [], text);
-  assert.deepEqual(findInText(ix, 'She has to work.').map(h => h.candidates[0].text), ['she', 'have to', 'to work']);
+  assert.deepEqual(findInText(ix, 'She has to work.').map(h => h.text), ['She', 'has to', 'work']);
 });
 
-test('a tap on "has" opens the word as written, whatever dictionary form the AI gave', () => {
-  const tap = (text, example, form = 'to have') => { const r = wordIn(ix, { text, form, meaning: '', example }); return r.entry ? r.entry.text : r.helper ? 'helper' : 'none'; };
+test('a tap on "has" is the entry "he has", and in "I have seen" the word is only a helper', () => {
+  const tap = (text, sentence) => { const w = wordsToTap(ix, sentence).find(x => x.text === text); return w.helper ? 'helper' : w.entry.text; };
   assert.equal(tap('has', 'My brother has a dog.'), 'he has');
-  assert.equal(tap('had', 'We had a problem.', 'had'), 'I had');
-  assert.equal(tap('have', 'She has a dog, and I have a cat.', 'he has'), 'I have');
+  assert.equal(tap('had', 'We had a problem.'), 'I had');
+  assert.equal(tap('have', 'She has a dog, and I have a cat.'), 'I have');
   assert.equal(tap('have', 'I have seen him.'), 'helper');
   assert.equal(tap("She's got", "She's got a dog."), 'he has');
-  assert.equal(tap('has to', 'She has to work.', 'to have to'), 'have to');
-  assert.equal(tap('heavier', 'This one is heavier.', 'to be heavy'), 'heavy'); // any other word: as before
-  assert.deepEqual(phrasesInText(ix, "She's got a dog, and I have a cat.").map(x => [x.w, x.d]), [["She's got", 'he has']]);
+  assert.equal(tap('has to', 'She has to work.'), 'have to');
   assert.deepEqual(wordsInPhrase(ix, 'I have a headache.', 'יש לי כאב ראש').map(e => e.text), ['I have', 'headache']);
 });
 
 test('"she have a dog" is a grammar mistake, not a word the learner did not know', () => {
-  const saved = (w, said, better) => { const { entry } = wordIn(ix, { text: w, form: 'to have', example: better }); return !!entry && notKnown(ix, entry, w, { asked: [], fixed: [{ said, better }] }); };
+  const saved = (w, said, better) => { const entry = findEntry(ix, w); return !!entry && notKnown(ix, entry, w, { asked: [], fixed: [{ said, better }] }); };
   assert.equal(saved('has', 'she have a dog', 'She has a dog.'), false);
   assert.equal(saved('had', 'I have a dream yesterday', 'I had a dream yesterday.'), false);
   assert.equal(saved('have', 'I seen him', 'I have seen him.'), false);

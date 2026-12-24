@@ -98,6 +98,7 @@ body[data-view=talk] #st{padding-inline-end:calc(var(--side) + 130px);min-height
 /* A hidden subtitle is blurred and revealed by tapping it (spec 5.6). */
 .line.hide:not(.shown) .t{filter:blur(7px);cursor:pointer;user-select:none;-webkit-user-select:none}
 .w{cursor:pointer;border-bottom:2.5px solid var(--accent)}
+.w.small{border-bottom:0} /* a small grammar word can be tapped, too, but it is not underlined */
 .ic{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:50%;color:var(--accent)}
 .big{font-size:22px}
 .note{font-size:15.5px;line-height:1.4;color:var(--soft)}
@@ -126,6 +127,9 @@ button.mic{display:grid;justify-items:center;gap:8px;min-width:96px;text-align:c
 .rec .vu{display:block;animation:vu .9s ease-in-out infinite alternate}
 .rec .knob .i{display:none}
 @keyframes vu{25%{background-size:6px 70%,6px 34%,6px 62%,6px 100%,6px 56%}50%{background-size:6px 40%,6px 90%,6px 46%,6px 44%,6px 84%}75%{background-size:6px 84%,6px 52%,6px 88%,6px 72%,6px 36%}100%{background-size:6px 52%,6px 100%,6px 60%,6px 36%,6px 66%}}
+
+/* The learner's turn (data-turn): what a look draws around the button never catches a tap on what is beside it. */
+.knob::before,.knob::after,.vu{pointer-events:none}
 
 /* ---------- Drills (spec 6) ---------- */
 #drills{overflow:hidden auto;padding:0 var(--side) calc(16px + env(safe-area-inset-bottom))}
@@ -218,6 +222,13 @@ select option,select optgroup{color:#15123a;background:#fff}
 /* ---------- Short messages: at the top, so they never cover the microphone ---------- */
 #toast{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 14px auto;width:auto;height:auto;max-width:440px;margin:0 auto;border:0;background:var(--bad);color:#fff;padding:13px 18px;border-radius:var(--r-s);font-size:16px;line-height:1.35;font-weight:600;z-index:10}
 #toast.good{background:var(--ok)}
+
+/* ---------- From one screen to another (move, in app.js) ----------
+   For a moment the browser shows a picture of the old screen, with the new one on it. Each look moves them. */
+::view-transition-group(root){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Going back, the old screen leaves and the new one is behind it. */
+[data-move=out]::view-transition-old(root){z-index:1}
 
 /* ---------- Phones that ask for less movement ---------- */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
