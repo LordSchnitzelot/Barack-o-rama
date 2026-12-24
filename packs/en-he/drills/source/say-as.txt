@@ -64,7 +64,7 @@ colonel | curnel
 competed | compeeted,
 congratulations | kengrachelayshenz
 conscience | konshens
-cooked | cookd
+cooked (past tense) | cookd
 cooperated | co operated
 copied | coppeed
 couch | couch!
@@ -240,7 +240,7 @@ soul | sole!
 sour | sauer
 species | speesheez
 stared | stare'd
-stuck | stucke
+stuck (adjective) | stucke
 sugar | shuugar
 sweated | swetid
 sweetheart | sweet heart

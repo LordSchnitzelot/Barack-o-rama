@@ -46,7 +46,7 @@ WIKI_POS = {'noun': ['noun'], 'verb': ['verb'], 'adjective': ['adj', 'verb'], 'a
 # English past forms, for verbs where Wiktionary puts another verb first ("lead" the metal: leaded)
 # or lists forms nobody uses today or that are not right ("sate", "stept", "babysitted"). They count
 # for phrases too ("tell a lie" -> "told a lie"). With a label: that meaning only.
-PAST = {'lead': ['led'], 'lie (say what is not true)': ['lied'], 'fight': ['fought'], 'tell': ['told'], 'drink': ['drank'],
+PAST = {'lead': ['led'], 'stick': ['stuck'], 'lie (say what is not true)': ['lied'], 'fight': ['fought'], 'tell': ['told'], 'drink': ['drank'],
         'sing': ['sang'], 'sit': ['sat'], 'bless': ['blessed'], 'fix': ['fixed'], 'press': ['pressed'], 'bet': ['bet'], 'quit': ['quit'],
         'ring': ['rang'], 'spit': ['spat', 'spit'], 'hang': ['hung'], 'wake': ['woke'], 'spin': ['spun'], 'forbid': ['forbade'],
         'melt': ['melted'], 'step': ['stepped'], 'bear': ['bore'], 'creep': ['crept'], 'babysit': ['babysat'], 'wring': ['wrung'],
@@ -58,7 +58,7 @@ BAD_TAGS = {'alternative', 'obsolete', 'archaic', 'dialectal', 'nonstandard', 'c
             'definite', 'Biblical-Hebrew', 'rare', 'misspelling', 'pronunciation-spelling', 'slang', 'informal'}
 
 # Words that were shown with the wrong nikkud once: right -> wrong. The word keeps its permanent id.
-REPAIRED = {'סַקְרָן': 'סִקְרֵן'}
+REPAIRED = {'סַקְרָן': 'סִקְרֵן', 'לֹא מְשַׁנֶּה': 'לֹא מִשְׁנֶה'}
 
 # ---------- Text helpers (match normalize() in drills.js) ----------
 NIKKUD = re.compile('[֑-ׇֽֿׁׂׅׄ]')

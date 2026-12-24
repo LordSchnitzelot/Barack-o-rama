@@ -9,7 +9,7 @@ Fix a line in `packs/en-he/drills/source/words.txt` and run the build again.
 These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dicta's nikkud model, checked by a person) or choose another Hebrew word.
 
 
-## Translation not confirmed by Wiktionary (555)
+## Translation not confirmed by Wiktionary (635)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -568,12 +568,91 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 3624: impatient = חֲסַר סַבְלָנוּת
 - line 3627: sensible = הֶגְיוֹנִי
 - line 3629: various = שׁוֹנִים
+- line 3654: call = שִׂיחַת טֶלֶפוֹן
+- line 3669: shot = יְרִיָּה
+- line 3694: press = עִתּוֹנוּת
+- line 3698: waste = בִּזְבּוּז
+- line 3724: protest = הַפְגָּנָה
+- line 3728: guess = נִחוּשׁ
+- line 3733: practice = אִמּוּן
+- line 3740: face = הִתְמוֹדֵד
+- line 3745: date = יָצָא עִם
+- line 3760: rain = יָרַד גֶּשֶׁם
+- line 3761: snow = יָרַד שֶׁלֶג
+- line 3770: crash = הִתְרַסֵּק
+- line 3777: punch = נָתַן אֶגְרוֹף
+- line 3786: brush = צִחְצֵחַ
+- line 3787: leak = דָּלַף
+- line 3791: text = סִמֵּס
+- line 3792: step = דָּרַךְ
+- line 3793: judge = שָׁפַט
+- line 3794: exercise = הִתְעַמֵּל
+- line 3795: guide = הִדְרִיךְ
+- line 3797: hand = הוֹשִׁיט
+- line 3798: question = תִּשְׁאֵל
+- line 3801: mean = רָשָׁע
+- line 3821: let's go = בּוֹא נֵלֵךְ
+- line 3822: what happened = מָה קָרָה
+- line 3823: don't worry = אַל תִּדְאַג
+- line 3825: what's going on = מַה קוֹרֶה
+- line 3826: that's why = בִּגְלַל זֶה
+- line 3828: over here = כָּאן
+- line 3829: what if = מָה אִם
+- line 3831: that's all = זֶה הַכֹּל
+- line 3832: that's right = נָכוֹן
+- line 3834: too many = יוֹתֵר מִדַּי
+- line 3835: so much = כָּל כָּךְ הַרְבֵּה
+- line 3836: so many = כָּל כָּךְ הַרְבֵּה
+- line 3837: get back = חָזַר
+- line 3838: get in = נִכְנַס
+- line 3839: get down = יָרַד
+- line 3841: one day = יוֹם אֶחָד
+- line 3842: next time = בַּפַּעַם הַבָּאָה
+- line 3843: not really = לֹא מַמָּשׁ
+- line 3844: not yet = עֲדַיִן לֹא
+- line 3845: not even = אֲפִלּוּ לֹא
+- line 3847: kind of = דַּי
+- line 3849: a long time = הַרְבֵּה זְמַן
+- line 3850: for a while = לִזְמַן מָה
+- line 3851: wait a minute = חַכֵּה רֶגַע
+- line 3852: hang on = רֶגַע אֶחָד
+- line 3854: thanks a lot = תּוֹדָה רַבָּה
+- line 3856: it doesn't matter = זֶה לֹא מְשַׁנֶּה
+- line 3857: in the morning = בַּבֹּקֶר
+- line 3858: in the evening = בָּעֶרֶב
+- line 3860: after all = אַחֲרֵי הַכֹּל
+- line 3861: at home = בַּבַּיִת
+- line 3862: at work = בָּעֲבוֹדָה
+- line 3863: every time = בְּכָל פַּעַם
+- line 3864: all night = כָּל הַלַּיְלָה
+- line 3865: something else = מַשֶּׁהוּ אַחֵר
+- line 3866: someone else = מִישֶׁהוּ אַחֵר
+- line 3867: anything else = עוֹד מַשֶּׁהוּ
+- line 3868: what else = מָה עוֹד
+- line 3869: in charge = אַחְרָאִי
+- line 3871: in a hurry = מְמַהֵר
+- line 3872: turn out = הִתְבָּרֵר
+- line 3873: move on = הִמְשִׁיךְ הָלְאָה
+- line 3874: take a look = הֵעִיף מַבָּט
+- line 3875: make it = הִסְפִּיק
+- line 3876: on the phone = בַּטֶּלֶפוֹן
+- line 3880: last month = בַּחֹדֶשׁ שֶׁעָבַר
+- line 3881: next month = בַּחֹדֶשׁ הַבָּא
+- line 3882: sounds good = נִשְׁמַע טוֹב
+- line 3883: come here = בּוֹא הֵנָּה
+- line 3884: I'll be right back = אֲנִי כְּבָר חוֹזֵר
+- line 3885: how's it going = אֵיךְ הוֹלֵךְ
+- line 3886: what's wrong = מָה לֹא בְּסֵדֶר
+- line 3887: once again = שׁוּב
+- line 3889: it's okay = זֶה בְּסֵדֶר
+- line 3890: who cares = לְמִי אִכְפַּת
+- line 3891: see you soon = נִתְרָאֶה בְּקָרוֹב
+- line 3892: I see = הֵבַנְתִּי
 
-## Nikkud put together word by word (26)
+## Nikkud put together word by word (43)
 
 Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example construct forms like בֵּית).
 
-- line 218: never mind = לא משנה — nikkud put together word by word: לֹא מִשְׁנֶה
 - line 219: no problem = אין בעיה — nikkud put together word by word: אֵין בְּעָיָה
 - line 220: of course not = ממש לא — nikkud put together word by word: מַמָּשׁ לֹא
 - line 395: deserve = הגיע לו — nikkud put together word by word: הִגִּיעַ לוֹ
@@ -599,6 +678,24 @@ Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example
 - line 3443: unknown = לא ידוע — nikkud put together word by word: לֹא יָדוּעַ
 - line 3505: uncomfortable = לא נוח — nikkud put together word by word: לֹא נוֹחַ
 - line 3507: unexpected = לא צפוי — nikkud put together word by word: לֹא צָפוּי
+- line 3822: what happened = מה קרה — nikkud put together word by word: מָה קָרָה
+- line 3826: that's why = בגלל זה — nikkud put together word by word: בִּגְלַל זֶה
+- line 3829: what if = מה אם — nikkud put together word by word: מָה אִם
+- line 3841: one day = יום אחד — nikkud put together word by word: יוֹם אֶחָד
+- line 3843: not really = לא ממש — nikkud put together word by word: לֹא מַמָּשׁ
+- line 3844: not yet = עדיין לא — nikkud put together word by word: עֲדַיִן לֹא
+- line 3845: not even = אפילו לא — nikkud put together word by word: אֲפִלּוּ לֹא
+- line 3846: why not = למה לא — nikkud put together word by word: לָמָּה לֹא
+- line 3849: a long time = הרבה זמן — nikkud put together word by word: הַרְבֵּה זְמַן
+- line 3852: hang on = רגע אחד — nikkud put together word by word: רֶגַע אֶחָד
+- line 3865: something else = משהו אחר — nikkud put together word by word: מַשֶּׁהוּ אַחֵר
+- line 3866: someone else = מישהו אחר — nikkud put together word by word: מִישֶׁהוּ אַחֵר
+- line 3867: anything else = עוד משהו — nikkud put together word by word: עוֹד מַשֶּׁהוּ
+- line 3868: what else = מה עוד — nikkud put together word by word: מָה עוֹד
+- line 3882: sounds good = נשמע טוב — nikkud put together word by word: נִשְׁמַע טוֹב
+- line 3884: I'll be right back = אני כבר חוזר — nikkud put together word by word: אֲנִי כְּבָר חוֹזֵר
+- line 3886: what's wrong = מה לא בסדר — nikkud put together word by word: מָה לֹא בְּסֵדֶר
+- line 3889: it's okay = זה בסדר — nikkud put together word by word: זֶה בְּסֵדֶר
 
 ## Adjectives without feminine and plural forms in Wiktionary (0)
 
@@ -647,7 +744,7 @@ Check these extra forms and spellings.
 - line 3634: allowed = מֻתָּר — other forms or spellings written by hand in words.txt: מותר, מותרת, מותרים, מותרות
 - line 3641: American = אמריקאי — other forms or spellings written by hand in words.txt: אמריקני
 
-## Adjective forms from forms.txt (158)
+## Adjective forms from forms.txt (166)
 
 Feminine and plural forms given by the owner; the masculine plurals there were added by Claude.
 
@@ -809,8 +906,16 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3643: French = צָרְפָתִי — forms from forms.txt
 - line 3648: Chinese = סִינִי — forms from forms.txt
 - line 3649: Arab = עֲרָבִי — forms from forms.txt
+- line 3801: mean = רָשָׁע — forms from forms.txt
+- line 3801: mean = מְרֻשָּׁע — forms from forms.txt
+- line 3803: used = מְשֻׁמָּשׁ — forms from forms.txt
+- line 3807: general = כְּלָלִי — forms from forms.txt
+- line 3808: back = אֲחוֹרִי — forms from forms.txt
+- line 3809: locked = נָעוּל — forms from forms.txt
+- line 3813: convinced = מְשֻׁכְנָע — forms from forms.txt
+- line 3871: in a hurry = מְמַהֵר — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (1008)
+## Nikkud written by hand (nikkud.txt) (1124)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -838,6 +943,7 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 182: once = פַּעַם אַחַת
 - line 201: hi = הַיי
 - line 208: wow = וָאוּ (for the spelling וואו, so check that it is the same word)
+- line 218: never mind = לֹא מְשַׁנֶּה (written with nikkud in words.txt)
 - line 221: see you = נִתְרָאֶה
 - line 222: take care = שְׁמֹר עַל עַצְמְךָ
 - line 236: come = לָבוֹא
@@ -1822,8 +1928,123 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 3634: allowed = מֻתָּר (written with nikkud in words.txt)
 - line 3635: forbidden = אָסוּר (written with nikkud in words.txt)
 - line 3649: Arab = עֲרָבִי
+- line 3654: call = שִׂיחַת טֶלֶפוֹן
+- line 3667: set = סֶט
+- line 3669: shot = יְרִיָּה
+- line 3675: bet = הִתְעָרְבוּת
+- line 3680: ride = טְרֶמְפּ
+- line 3690: knock = דְּפִיקָה
+- line 3693: escape = בְּרִיחָה
+- line 3698: waste = בִּזְבּוּז
+- line 3699: burn = כְּוִיָּה
+- line 3707: rent = שְׂכַר דִּירָה (written with nikkud in words.txt)
+- line 3711: scream = צְרָחָה
+- line 3716: chat = צֶ׳אט
+- line 3719: demand = דְּרִישָׁה
+- line 3720: scratch = שְׂרִיטָה
+- line 3723: slide = מַגְלֵשָׁה
+- line 3724: protest = הַפְגָּנָה
+- line 3725: volunteer = מִתְנַדֵּב
+- line 3727: compromise = פְּשָׁרָה
+- line 3728: guess = נִחוּשׁ (written with nikkud in words.txt)
+- line 3733: practice = אִמּוּן
+- line 3738: dream = חָלַם / לַחֲלֹם (verbs.txt)
+- line 3739: end = הִסְתַּיֵּם / לְהִסְתַּיֵּם (verbs.txt)
+- line 3740: face = לְהִתְמוֹדֵד
+- line 3742: light = לְהַדְלִיק
+- line 3743: sort = מִיֵּן / לְמַיֵּן (verbs.txt)
+- line 3744: murder = רָצַח / לִרְצֹחַ (verbs.txt)
+- line 3746: calm = הִרְגִּיעַ / לְהַרְגִּיעַ (verbs.txt)
+- line 3747: film = הִסְרִיט / לְהַסְרִיט (verbs.txt)
+- line 3748: honor = כִּבֵּד / לְכַבֵּד (verbs.txt)
+- line 3749: respect = כִּבֵּד / לְכַבֵּד (verbs.txt)
+- line 3750: stick = הִדְבִּיק / לְהַדְבִּיק (verbs.txt)
+- line 3751: glue = הִדְבִּיק / לְהַדְבִּיק (verbs.txt)
+- line 3752: dress = לְהִתְלַבֵּשׁ
+- line 3753: contact = לִיצֹר
+- line 3754: shop = קְנִיּוֹת
+- line 3755: bear = לִסְבֹּל
+- line 3756: experience = חָוָה / לַחֲווֹת (verbs.txt)
+- line 3757: complete = הִשְׁלִים / לְהַשְׁלִים (verbs.txt)
+- line 3758: bomb = הִפְצִיץ / לְהַפְצִיץ (verbs.txt)
+- line 3759: warm = לְחַמֵּם
+- line 3762: rule = לִשְׁלֹט
+- line 3763: trick = לְרַמּוֹת
+- line 3764: dry = יִבֵּשׁ / לְיַבֵּשׁ (verbs.txt)
+- line 3765: shower = לְהִתְקַלֵּחַ
+- line 3766: harm = הִזִּיק / לְהַזִּיק (verbs.txt)
+- line 3767: damage = הִזִּיק / לְהַזִּיק (verbs.txt)
+- line 3768: trade = סָחַר / לִסְחֹר (verbs.txt)
+- line 3769: divorce = הִתְגָּרֵשׁ / לְהִתְגָּרֵשׁ (verbs.txt)
+- line 3770: crash = הִתְרַסֵּק / לְהִתְרַסֵּק (verbs.txt)
+- line 3772: switch = לְהַחְלִיף
+- line 3773: trap = לִלְכֹּד
+- line 3774: wound = פָּצַע / לִפְצֹעַ (verbs.txt)
+- line 3775: concern = הִדְאִיג / לְהַדְאִיג (verbs.txt)
+- line 3776: value = לְהַעֲרִיךְ
+- line 3778: sacrifice = הִקְרִיב / לְהַקְרִיב (verbs.txt)
+- line 3779: sin = חָטָא / לַחֲטֹא (verbs.txt)
+- line 3780: curse = קִלֵּל / לְקַלֵּל (verbs.txt)
+- line 3781: attempt = לְנַסּוֹת
+- line 3782: defeat = הֵבִיס / לְהָבִיס (verbs.txt)
+- line 3783: pet = לִטֵּף / לְלַטֵּף (verbs.txt)
+- line 3784: limit = הִגְבִּיל / לְהַגְבִּיל (verbs.txt)
+- line 3785: abuse = הִתְעַלֵּל / לְהִתְעַלֵּל (verbs.txt)
+- line 3786: brush = צִחְצֵחַ / לְצַחְצֵחַ (verbs.txt)
+- line 3787: leak = דָּלַף / לִדְלֹף (verbs.txt)
+- line 3788: quote = צִטֵּט / לְצַטֵּט (verbs.txt)
+- line 3789: hint = רָמַז / לִרְמֹז (verbs.txt)
+- line 3790: function = תִּפְקֵד / לְתַפְקֵד (verbs.txt)
+- line 3791: text = סִמֵּס / לְסַמֵּס (verbs.txt)
+- line 3792: step = דָּרַךְ / לִדְרֹךְ (verbs.txt)
+- line 3793: judge = שָׁפַט / לִשְׁפֹּט (verbs.txt)
+- line 3794: exercise = הִתְעַמֵּל / לְהִתְעַמֵּל (verbs.txt)
+- line 3795: guide = הִדְרִיךְ / לְהַדְרִיךְ (verbs.txt)
+- line 3796: fish = דָּג / לָדוּג (verbs.txt)
+- line 3797: hand = הוֹשִׁיט / לְהוֹשִׁיט (verbs.txt)
+- line 3798: question = תִּשְׁאֵל / לְתַשְׁאֵל (verbs.txt)
+- line 3801: mean = רָשָׁע
+- line 3801: mean = מְרֻשָּׁע
+- line 3803: used = מְשֻׁמָּשׁ
+- line 3808: back = אֲחוֹרִי
+- line 3809: locked = נָעוּל
+- line 3821: let's go = בּוֹא נֵלֵךְ
+- line 3823: don't worry = אַל תִּדְאַג
+- line 3831: that's all = זֶה הַכֹּל
+- line 3835: so much = כָּל כָּךְ הַרְבֵּה (written with nikkud in words.txt)
+- line 3836: so many = כָּל כָּךְ הַרְבֵּה (written with nikkud in words.txt)
+- line 3837: get back = לַחֲזֹר
+- line 3838: get in = לְהִכָּנֵס
+- line 3842: next time = בַּפַּעַם הַבָּאָה
+- line 3850: for a while = לִזְמַן מָה
+- line 3851: wait a minute = חַכֵּה רֶגַע (written with nikkud in words.txt)
+- line 3855: thank god = תּוֹדָה לָאֵל
+- line 3856: it doesn't matter = זֶה לֹא מְשַׁנֶּה (written with nikkud in words.txt)
+- line 3857: in the morning = בַּבֹּקֶר
+- line 3858: in the evening = בָּעֶרֶב
+- line 3859: at night = בַּלַּיְלָה (written with nikkud in words.txt)
+- line 3860: after all = אַחֲרֵי הַכֹּל
+- line 3861: at home = בַּבַּיִת
+- line 3862: at work = בָּעֲבוֹדָה
+- line 3863: every time = בְּכָל פַּעַם
+- line 3864: all night = כָּל הַלַּיְלָה (written with nikkud in words.txt)
+- line 3870: in trouble = בְּצָרוֹת
+- line 3871: in a hurry = מְמַהֵר
+- line 3872: turn out = הִתְבָּרֵר / לְהִתְבָּרֵר (verbs.txt)
+- line 3874: take a look = הֵעִיף מַבָּט / לְהָעִיף מַבָּט (verbs.txt)
+- line 3875: make it = הִסְפִּיק / לְהַסְפִּיק (verbs.txt)
+- line 3876: on the phone = בַּטֶּלֶפוֹן
+- line 3878: last year = בַּשָּׁנָה שֶׁעָבְרָה
+- line 3879: next year = בַּשָּׁנָה הַבָּאָה
+- line 3880: last month = בַּחֹדֶשׁ שֶׁעָבַר
+- line 3881: next month = בַּחֹדֶשׁ הַבָּא
+- line 3885: how's it going = אֵיךְ הוֹלֵךְ
+- line 3888: no matter what = לֹא מְשַׁנֶּה מָה (written with nikkud in words.txt)
+- line 3890: who cares = לְמִי אִכְפַּת
+- line 3891: see you soon = נִתְרָאֶה בְּקָרוֹב
+- line 3892: I see = הֵבַנְתִּי
 
-## Several Hebrew spellings to choose from (41)
+## Several Hebrew spellings to choose from (46)
 
 The build picked one; check it is the right word.
 
@@ -1868,8 +2089,13 @@ The build picked one; check it is the right word.
 - line 3184: assistance = עזרה — chose עֶזְרָה from several spellings (עֲזָרָה)
 - line 3250: greeting = ברכה — chose בְּרָכָה from several spellings (בְּרֵכָה)
 - line 3270: ending = סוף — chose סוֹף from several spellings (סוּף)
+- line 3745: date = יצא — chose יָצָא from several spellings (יִצֵּא)
+- line 3753: contact = יצר — chose יָצַר from several spellings (יִצֵּר, יֻצַּר)
+- line 3777: punch = נתן — chose נָתַן from several spellings (נִתַּן)
+- line 3837: get back = חזר — chose חָזַר from several spellings (חִזֵּר)
+- line 3847: kind of = די — chose דַּי from several spellings (דֵּי)
 
-## Another word with the same letters (11)
+## Another word with the same letters (12)
 
 Written with nikkud in words.txt because Wiktionary's word with the same letters is a different word, so none of its forms are used. Check the nikkud, and that the forms written in words.txt are complete.
 
@@ -1884,8 +2110,9 @@ Written with nikkud in words.txt because Wiktionary's word with the same letters
 - line 1909: plus = פְּלוּס — Wiktionary's פָלוּס is another word: "phallus"
 - line 2589: gene = גֵּן — Wiktionary's גֶּן is another word: "a gene"
 - line 3381: mile = מַיְל — Wiktionary's מִיל is another word: "a mile: any of various units of distance, mostly between 1.5"
+- line 3859: at night = בַּלַּיְלָה — Wiktionary's בְּלִילָה is another word: "mixture, mash mixing"
 
-## Nikkud from another part of speech (32)
+## Nikkud from another part of speech (37)
 
 Wiktionary has these letters only as another part of speech, so the nikkud comes from there. Usually the same word (שֶׁלִּי is filed as a preposition); check it is not a different word with the same letters. To fix one, write the Hebrew with nikkud in words.txt.
 
@@ -1921,11 +2148,27 @@ Wiktionary has these letters only as another part of speech, so the nikkud comes
 - line 2308: take a break = הַפְסָקָה — Wiktionary has it as a noun: "a break, an intermission, an interval."
 - line 2384: inspire = הַשְׁרָאָה — Wiktionary has it as a noun: "an inspiration induction (generation of an electric current by a varyi"
 - line 2391: reach out = יָד — Wiktionary has it as a noun: "arm hand forelimb (anterior limb) hand yad (a pointer used in the ritu"
+- line 3753: contact = קֶשֶׁר — Wiktionary has it as a noun: "link, relationship contact, connection knot, nautical mile conspiracy"
+- line 3760: rain = גֶּשֶׁם — Wiktionary has it as a noun: "rain shower, heavy rain flood body substance"
+- line 3761: snow = שֶׁלֶג — Wiktionary has it as a noun: "snow"
+- line 3777: punch = אֶגְרוֹף — Wiktionary has it as a noun: "fist punch"
+- line 3874: take a look = מַבָּט — Wiktionary has it as a noun: "glance, look (the act of looking) gaze, look (the way someone looks at"
 
-## Extra answers with no past form (0)
+## Extra answers with no past form (11)
 
 The build found no past forms for these verbs of answers.txt, so they count only for the infinitive.
 
+- line 3746: calm — no past forms found for להשקיט
+- line 3750: stick — no past forms found for להיצמד
+- line 3763: trick — no past forms found for להערים
+- line 3763: trick — no past forms found for לתחמן
+- line 3775: concern — no past forms found for לעניין
+- line 3786: brush — no past forms found for להבריש
+- line 3786: brush — no past forms found for להסתרק
+- line 3787: leak — no past forms found for לנזול
+- line 3787: leak — no past forms found for לטפטף
+- line 3787: leak — no past forms found for להדליף
+- line 3872: turn out — no past forms found for להסתבר
 
 ## Labels to improve (0)
 

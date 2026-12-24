@@ -6,32 +6,66 @@
 #
 # Rough numbers are enough (written by Claude). An entry that is not here gets the whole count.
 about (approximately) | 5
+act (noun) | 30
 allowed (past tense) | 8
+approach (noun) | 35
+arrest (noun) | 25
+attack (noun) | 45
+attempt (try) | 80
 back (noun) | 4
+back (the back door) | 3
 bat (animal) | 35
-bear | 30
+bear (noun) | 30
 beat (past tense) | 20
+bet (noun) | 8
 bet (past tense) | 3
 bill | 40
+bite (noun) | 35
+blame (noun) | 15
 bow | 30
+burn (noun) | 8
+call (noun) | 25
+cause (noun) | 35
 change (money back) | 4
+chase (noun) | 30
+chat (noun) | 30
+check (from a bank) | 8
 chicken (animal) | 20
+claim (noun) | 35
 closed (past tense) | 35
 cold (illness) | 8
+commercial (adjective) | 40
+committed (adjective) | 35
 connected (past tense) | 10
 control (noun) | 60
 cook (noun) | 15
+cool (a little cold) | 3
+cool (great) | 90
 cost (past tense) | 25
 course | 4
+cover (noun) | 25
+covered (adjective) | 30
+cross (noun) | 30
+cut (noun) | 10
 cut (past tense) | 20
+dance (noun) | 30
+dark (adjective) | 75
+dark (noun) | 25
 date (day of the month) | 25
 deal (noun) | 65
+demand (noun) | 35
+drink (noun) | 45
+drop (noun) | 10
+escape (noun) | 30
 excuse | 8
 fall (season) | 3
 fan (for air) | 8
 far (adjective) | 40
+fat (noun) | 12
 fight (noun) | 35
 figure | 8
+final (adjective) | 80
+final (noun) | 12
 fine (money you must pay) | 1
 fire (a fire that burns things) | 30
 fire (noun) | 45
@@ -39,56 +73,108 @@ fitted | 5
 floor (level of a building) | 25
 fly (noun) | 8
 free (costs nothing) | 15
+general (adjective) | 15
+general (noun) | 70
 got (arrive) | 15
+guess (noun) | 3
+handle (noun) | 5
 hate (noun) | 6
+hit (a big success) | 4
 hit (past tense) | 35
+honor (noun) | 60
 hope (noun) | 12
+human (adjective) | 45
+human (noun) | 45
+hunt (noun) | 15
 hurt (past tense) | 20
+I see | 15
 inside (the inner part) | 5
+insult (noun) | 40
 involved (past tense) | 5
 iron (noun) | 70
 jam | 20
+jump (noun) | 10
+kick (noun) | 15
 kind (friendly) | 8
+knock (noun) | 8
 laugh (noun) | 12
 lay (lie down) | 30
 left (direction) | 10
 let (past tense) | 5
 letter (of the alphabet) | 8
 lie (noun) | 25
+lift (noun) | 8
 light (not heavy) | 10
 line (of text) | 15
 line (waiting people) | 10
+locked (adjective) | 40
+look (noun) | 8
+lost (adjective) | 35
 mark | 15
 married (past tense) | 15
 match (for fire) | 8
 match (sports game) | 40
 matter (noun) | 30
 May (month) | 3
+mean (not kind) | 4
 mind | 40
 mixed (past tense) | 20
+move (noun) | 15
 moved (to a new home) | 30
+need (noun) | 5
+only (the only one) | 10
+opposite (adjective) | 45
+opposite (noun) | 45
 order (arrangement) | 20
 order (in a shop) | 10
-present (now) | 10
+paint (noun) | 35
+peel (noun) | 35
+play (in a theater) | 8
+practice (noun) | 45
+prepared (adjective) | 50
 present (noun) | 40
+present (now) | 10
+press (newspapers) | 35
+promise (noun) | 20
+protest (noun) | 45
 put (past tense) | 30
 put on (past tense) | 20
 quit (past tense) | 25
 read (past tense) | 20
+record (music) | 10
+record (the best result) | 15
+regret (noun) | 15
+reply (noun) | 45
+rescue (noun) | 45
+respect (noun) | 60
 rest (noun) | 12
+ride (noun) | 40
+right (correct, of an answer) | 35
 right (direction) | 5
 right (something you may do) | 3
 rock | 50
+rule (noun) | 55
+run (noun) | 6
 saved (money) | 12
 scared (past tense) | 10
+scratch (noun) | 25
+scream (noun) | 20
+search (noun) | 35
 second (number two in order) | 35
+secret (adjective) | 25
 sentence | 25
 set (past tense) | 30
+set (things that belong together) | 8
 set up (past tense) | 40
+share (noun) | 25
+shot (noun) | 45
+shot (past tense) | 50
 shut (past tense) | 8
 shut up (past tense) | 1
 sink (noun) | 25
+slap (noun) | 40
 sleep (noun) | 15
+slide (noun) | 15
 smile (noun) | 35
 smoke (noun) | 35
 so that | 35
@@ -97,62 +183,138 @@ spell (noun) | 45
 split (past tense) | 25
 spread (past tense) | 25
 spring | 45
-stick | 25
+start (noun) | 10
+stick (noun) | 20
+stop (noun) | 6
 strike | 15
-surprised (past tense) | 12
+study (noun) | 20
 supposed | 5
+surprised (past tense) | 12
 suspect (noun) | 60
 sweat (noun) | 55
+swing (noun) | 35
+talk (noun) | 10
 tear (noun) | 45
+thought (noun) | 15
 tip | 40
+to abuse | 25
+to attempt | 10
 to be wrong | 35
+to bear | 35
+to bomb | 20
 to book | 2
 to call (name or shout) | 25
+to calm | 10
 to charge | 5
 to close | 45
+to complete | 25
+to concern | 35
+to contact | 35
 to control | 40
 to cook | 60
 to correct | 15
 to cost | 60
+to crash | 35
+to curse | 20
+to damage | 15
+to date | 20
 to deal | 15
+to defeat | 45
+to divorce | 25
+to dream | 25
+to dress | 25
+to drop | 70
+to dry | 40
+to end | 30
+to exercise | 25
+to experience | 10
 to express | 40
+to face | 15
+to film | 8
 to fire | 25
+to fish | 10
+to free | 10
+to function | 45
 to get (arrive) | 15
+to glue | 15
+to guide | 45
+to hand | 5
+to harm | 25
+to hint | 25
+to honor | 12
 to iron | 3
+to judge | 15
 to land | 35
+to leak | 35
 to lie (lie down) | 25
+to light | 15
+to limit | 20
 to look up | 40
 to move (to a new home) | 15
+to murder | 15
 to object | 35
 to order | 40
+to pet | 10
 to plant | 40
 to point | 15
 to post | 20
 to present | 15
+to question | 5
+to rain | 35
 to record | 30
 to report | 45
+to request | 15
+to respect | 30
 to rest | 25
 to ring | 30
+to rule | 20
 to run (be in charge of) | 10
+to sacrifice | 35
 to save (money) | 12
 to set | 40
+to shop | 12
+to shower | 12
 to sign | 50
+to sin | 15
 to smile | 60
+to snow | 10
+to sort | 3
 to spend (money) | 30
 to spread | 60
+to step | 45
 to suit | 12
 to suspect | 30
 to take off (clothes) | 30
 to take off (plane) | 30
 to test | 25
+to text | 25
+to trade | 45
 to train | 45
+to trap | 15
+to trick | 15
 to type | 12
+to value | 12
+to warm | 10
 to water | 1
 to wave | 40
 to work out | 45
+to wound | 15
+touch (noun) | 20
 track | 40
+trust (noun) | 20
+turn (my turn) | 15
 type (noun) | 75
-used | 35
+use (noun) | 25
+used (not new) | 2
+used (past tense) | 35
+visit (noun) | 25
+vote (noun) | 35
+walk (noun) | 10
+waste (noun) | 45
 watch (on the wrist) | 5
+whistle (noun) | 35
+win (noun) | 5
 wish (noun) | 12
+wonder (noun) | 8
 worried (past tense) | 4
+worry (noun) | 5

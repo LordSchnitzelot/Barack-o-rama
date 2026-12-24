@@ -70,6 +70,7 @@ def tag(lang, text, hints, by_form, tenses):
                 hint, chosen = hints.get(i + n - 1), found[0]
                 if hint:
                     named = next((m for m in ([w for w in c if fits(w, hint)] for c in found) if m), None)
+                    if not named and n > 1: continue   # "I see{to see}": not the phrase "I see"
                     if not named:
                         raise ValueError('the label {%s} on "%s" fits none of its entries (%s)' % (hint, ' '.join(raw[i:i + n]), ', '.join(w['text'] for c in found for w in c)))
                     chosen = named

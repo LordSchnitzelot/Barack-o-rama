@@ -127,7 +127,7 @@ too | adv | יותר מדי | more than enough
 very | adv | מאוד
 really | adv | באמת
 just | adv | רק | only
-only | adv | רק | only
+only | adv | רק | just
 not | adv | לא (שלילה)
 no | intj | לא (תשובה)
 yes | intj | כן
@@ -215,7 +215,7 @@ you're welcome | intj | אין בעד מה, בבקשה
 congratulations | intj | מזל טוב
 cheers | intj | לחיים
 good luck | intj | בהצלחה
-never mind | intj | לא משנה
+never mind | intj | לֹא מְשַׁנֶּה, לא משנה
 no problem | intj | אין בעיה
 of course not | intj | ממש לא
 see you | intj | נתראה
@@ -3647,3 +3647,246 @@ German | adj | גרמני
 Italian | adj | איטלקי
 Chinese | adj | סיני
 Arab | adj | ערבי
+
+# ---------- Second uses of common words: nouns ----------
+need | n | צורך
+look | n | מבט
+call | n | שיחת טלפון
+talk | n | שיחה
+thought | n | מחשבה
+move | n | מהלך
+start | n | התחלה
+use | n | שימוש
+run | n | ריצה
+play | n | מחזה | in a theater
+turn | n | תור (במשחק) | my turn
+worry | n | דאגה
+drink | n | משקה
+hit | n | להיט | a big success
+check | n | צ'ק | from a bank
+set | n | סט | things that belong together
+cut | n | חתך
+shot | n | ירייה
+trust | n | אמון
+cause | n | סיבה
+promise | n | הבטחה
+win | n | ניצחון
+dance | n | ריקוד
+bet | n | התערבות (הימור)
+drop | n | טיפה
+wonder | n | פלא
+act | n | מעשה
+dark | n | חושך
+ride | n | טרמפ
+attack | n | התקפה
+handle | n | ידית
+cover | n | כיסוי
+record | n | תקליט | music
+record | n | שיא | the best result
+share | n | חלק
+search | n | חיפוש
+arrest | n | מעצר
+jump | n | קפיצה
+knock | n | דפיקה
+fat | n | שומן
+final | n | גמר
+escape | n | בריחה
+press | n | עיתונות | newspapers
+blame | n | אשמה
+kick | n | בעיטה
+cross | n | צלב
+waste | n | בזבוז
+burn | n | כווייה
+rose | n | ורד
+vote | n | הצבעה
+copy | n | עותק
+lift | n | מעלית
+bite | n | ביס
+paint | n | צבע
+regret | n | חרטה
+rent | n | שְׂכַר דִּירָה, שכר דירה
+chase | n | מרדף
+hunt | n | ציד
+rescue | n | הצלה
+scream | n | צרחה
+claim | n | טענה
+approach | n | גישה (יחס)
+current | n | זרם
+opposite | n | הפך
+chat | n | צ'אט
+swing | n | נדנדה
+whistle | n | משרוקית
+demand | n | דרישה
+scratch | n | שריטה
+slap | n | סטירה
+insult | n | עלבון
+slide | n | מגלשה
+protest | n | הפגנה
+volunteer | n | מתנדב, מתנדבת
+reply | n | תשובה
+compromise | n | פשרה
+guess | n | נִחוּשׁ, ניחוש
+visit | n | ביקור
+touch | n | מגע
+stop | n | תחנה
+study | n | מחקר
+practice | n | אימון
+peel | n | קליפה
+
+# ---------- Second uses of common words: verbs ----------
+walk | v | הלך / ללכת
+dream | v | חלם / לחלום
+end | v | הסתיים / להסתיים
+face | v | התמודד / להתמודד
+free | v | שחרר / לשחרר
+light | v | הדליק / להדליק
+sort | v | מיין / למיין
+murder | v | רצח / לרצוח
+date | v | יצא עם / לצאת עם
+calm | v | הרגיע / להרגיע
+film | v | הסריט / להסריט
+honor | v | כיבד / לכבד
+respect | v | כיבד / לכבד
+stick | v | הדביק / להדביק
+glue | v | הדביק / להדביק
+dress | v | התלבש / להתלבש
+contact | v | יצר קשר / ליצור קשר
+shop | v | עשה קניות / לעשות קניות
+bear | v | סבל / לסבול
+experience | v | חווה / לחוות
+complete | v | השלים / להשלים
+bomb | v | הפציץ / להפציץ
+warm | v | חימם / לחמם
+rain | v | ירד גשם / לרדת גשם
+snow | v | ירד שלג / לרדת שלג
+rule | v | שלט / לשלוט
+trick | v | רימה / לרמות
+dry | v | ייבש / לייבש
+shower | v | התקלח / להתקלח
+harm | v | הזיק / להזיק
+damage | v | הזיק / להזיק
+trade | v | סחר / לסחור
+divorce | v | התגרש / להתגרש
+crash | v | התרסק / להתרסק
+request | v | ביקש / לבקש
+switch | v | החליף / להחליף
+trap | v | לכד / ללכוד
+wound | v | פצע / לפצוע
+concern | v | הדאיג / להדאיג
+value | v | העריך / להעריך
+punch | v | נתן אגרוף / לתת אגרוף
+sacrifice | v | הקריב / להקריב
+sin | v | חטא / לחטוא
+curse | v | קילל / לקלל
+attempt | v | ניסה / לנסות
+defeat | v | הביס / להביס
+pet | v | ליטף / ללטף
+limit | v | הגביל / להגביל
+abuse | v | התעלל / להתעלל
+brush | v | צחצח / לצחצח
+leak | v | דלף / לדלוף
+quote | v | ציטט / לצטט
+hint | v | רמז / לרמוז
+function | v | תפקד / לתפקד
+text | v | סימס / לסמס
+step | v | דרך / לדרוך
+judge | v | שפט / לשפוט
+exercise | v | התעמל / להתעמל
+guide | v | הדריך / להדריך
+fish | v | דג / לדוג
+hand | v | הושיט / להושיט
+question | v | תשאל / לתשאל
+
+# ---------- Second uses of common words: adjectives ----------
+mean | adj | רשע + מרושע | not kind
+lost | adj | אבוד
+used | adj | משומש | not new
+only | adj | יחיד | the only one
+human | adj | אנושי
+secret | adj | סודי
+general | adj | כללי
+back | adj | אחורי | the back door
+locked | adj | נעול
+prepared | adj | מוכן (ערוך)
+covered | adj | מכוסה
+committed | adj | מחויב
+convinced | adj | משוכנע
+standard | adj | סטנדרטי
+commercial | adj | מסחרי
+cooked | adj | מבושל
+right | adj | נכון | correct, of an answer
+cool | adj | קריר | a little cold
+
+# ---------- More everyday phrases ----------
+let's go | intj | בוא נלך, בואי נלך, בואו נלך
+what happened | intj | מה קרה
+don't worry | intj | אל תדאג, אל תדאגי, אל תדאגו
+I'm sorry | intj | אני מצטער, אני מצטערת
+what's going on | intj | מה קורה
+that's why | adv | בגלל זה
+over there | adv | שם
+over here | adv | כאן, פה
+what if | conj | מה אם
+so what | intj | אז מה
+that's all | intj | זה הכול
+that's right | intj | נכון (הסכמה)
+too much | adv | יותר מדי
+too many | adv | יותר מדי
+so much | adv | כָּל כָּךְ הַרְבֵּה, כל כך הרבה
+so many | adv | כָּל כָּךְ הַרְבֵּה, כל כך הרבה
+get back | v | חזר / לחזור (למקום)
+get in | v | נכנס / להיכנס
+get down | v | ירד / לרדת
+come out | v | יצא / לצאת
+one day | adv | יום אחד
+next time | adv | בפעם הבאה
+not really | adv | לא ממש
+not yet | adv | עדיין לא
+not even | adv | אפילו לא
+why not | q | למה לא
+kind of | adv | די
+a little bit | adv | קצת
+a long time | adv | הרבה זמן
+for a while | adv | לזמן מה
+wait a minute | intj | חַכֵּה רֶגַע, חכה רגע, חכי רגע, חכו רגע
+hang on | intj | רגע אחד
+thank you very much | intj | תודה רבה
+thanks a lot | intj | תודה רבה
+thank god | intj | תודה לאל
+it doesn't matter | intj | זֶה לֹא מְשַׁנֶּה, זה לא משנה
+in the morning | adv | בבוקר
+in the evening | adv | בערב
+at night | adv | בַּלַּיְלָה, בלילה
+after all | adv | אחרי הכול
+at home | adv | בבית
+at work | adv | בעבודה
+every time | adv | בכל פעם, כל פעם
+all night | adv | כָּל הַלַּיְלָה, כל הלילה
+something else | pron | משהו אחר
+someone else | pron | מישהו אחר, מישהי אחרת
+anything else | pron | עוד משהו
+what else | q | מה עוד
+in charge | adj | אחראי
+in trouble | adv | בצרות
+in a hurry | adj | ממהר
+turn out | v | התברר / להתברר
+move on | v | המשיך הלאה / להמשיך הלאה
+take a look | v | העיף מבט / להעיף מבט
+make it | v | הספיק / להספיק
+on the phone | adv | בטלפון
+cell phone | n | טלפון נייד
+last year | adv | בשנה שעברה
+next year | adv | בשנה הבאה
+last month | adv | בחודש שעבר
+next month | adv | בחודש הבא
+sounds good | intj | נשמע טוב
+come here | intj | בוא הנה, בואי הנה, בואו הנה
+I'll be right back | intj | אני כבר חוזר, אני כבר חוזרת
+how's it going | intj | איך הולך
+what's wrong | intj | מה לא בסדר
+once again | adv | שוב, עוד פעם
+no matter what | adv | לֹא מְשַׁנֶּה מָה, לא משנה מה
+it's okay | intj | זה בסדר
+who cares | intj | למי אכפת
+see you soon | intj | נתראה בקרוב
+I see | intj | הבנתי | I understand

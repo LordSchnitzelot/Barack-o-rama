@@ -39,8 +39,10 @@ def main(corpus):
     phrases = {}
     for g in json.load(open(os.path.join(DRILLS, 'dictionary-en.json'), encoding='utf-8'))['groups']:
         for w in g['words']:
+            shown = re.sub(r'\s*\([^)]*\)', '', w['text']) # the answers have no apostrophes: "dont worry"
             for f in w['accepted'] + w.get('seenAs', []):
-                if ' ' in f and not f.startswith('to '): phrases.setdefault(f, set()).update(ways(f, g['pos']))
+                said = shown if f == shown.lower().replace("'", '') else f
+                if ' ' in f and not f.startswith('to '): phrases.setdefault(f, set()).update(ways(said, g['pos']))
     wanted = {w for s in phrases.values() for w in s}
     longest, seen, total = max(map(len, wanted)), collections.Counter(), 0
     for line in open(corpus, encoding='utf-8'):

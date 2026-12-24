@@ -4,17 +4,22 @@ all words | 7115206
 a bit | 964
 a few | 1994
 a little | 5214
+a little bit | 696
+a long time | 537
 a lot | 3696
 according to | 395
+after all | 435
 air conditioner | 8
 all day | 390
 all kinds of | 80
+all night | 339
 all right | 7729
 all the time | 590
 am afraid | 565
 am born | 3
 am late | 203
 am quiet | 1
+anything else | 318
 are afraid | 101
 are born | 25
 are late | 114
@@ -32,7 +37,10 @@ asking for | 147
 asks for | 11
 at all | 1192
 at first | 179
+at home | 433
 at least | 1342
+at night | 286
+at work | 212
 be afraid | 104
 be born | 25
 be careful | 422
@@ -81,10 +89,12 @@ calming down | 5
 calms down | 4
 came back | 307
 came in | 273
+came out | 164
 carried on | 7
 carries on | 2
 carry on | 80
 carrying on | 12
+cell phone | 290
 change your mind | 113
 changed your mind | 78
 changes your mind | 8
@@ -102,13 +112,17 @@ cleaned up | 54
 cleaning up | 40
 cleans up | 4
 come back | 1070
+come here | 1155
 come in | 1024
 come on | 7246
+come out | 432
 comen in | 0
 comes back | 89
 comes in | 99
+comes out | 97
 coming back | 317
 coming in | 249
+coming out | 191
 cool down | 15
 cooled down | 2
 cooling down | 1
@@ -118,6 +132,7 @@ deal with | 563
 dealing with | 209
 deals with | 16
 dealt with | 55
+dont worry | 1140
 dress up | 34
 dressed up | 45
 dresses up | 1
@@ -128,6 +143,7 @@ each other | 1258
 even if | 546
 even though | 257
 every day | 552
+every time | 412
 excuse me | 1899
 fall asleep | 47
 fall down | 30
@@ -162,6 +178,7 @@ find out | 1096
 finding out | 52
 finds out | 94
 first of all | 134
+for a while | 358
 for example | 91
 for free | 83
 found out | 395
@@ -177,9 +194,12 @@ gave back | 14
 gave up | 108
 get along | 89
 get angry | 21
+get back | 1051
 get better | 85
+get down | 342
 get dressed | 71
 get hurt | 100
+get in | 983
 get lost | 87
 get married | 176
 get off | 520
@@ -195,9 +215,12 @@ get up | 615
 get used to | 114
 gets along | 0
 gets angry | 3
+gets back | 42
 gets better | 29
+gets down | 3
 gets dressed | 1
 gets hurt | 33
+gets in | 38
 gets lost | 3
 gets married | 7
 gets off | 17
@@ -211,26 +234,14 @@ gets stuck | 4
 gets tired | 0
 gets up | 20
 gets used to | 1
-getten along | 0
-getten angry | 0
-getten better | 0
-getten dressed | 0
-getten hurt | 0
-getten married | 0
-getten off | 0
-getten on | 0
-getten out | 0
-getten over | 0
-getten ready | 0
-getten sick | 0
-getten stuck | 0
-getten tired | 0
-getten used to | 0
 getting along | 24
 getting angry | 4
+getting back | 67
 getting better | 59
+getting down | 4
 getting dressed | 14
 getting hurt | 18
+getting in | 81
 getting lost | 5
 getting married | 168
 getting off | 30
@@ -300,9 +311,12 @@ good morning | 513
 good night | 493
 got along | 12
 got angry | 14
+got back | 120
 got better | 19
+got down | 15
 got dressed | 2
 got hurt | 31
+got in | 211
 got lost | 32
 got married | 75
 got off | 92
@@ -318,9 +332,12 @@ got up | 57
 got used to | 9
 gotten along | 4
 gotten angry | 0
+gotten back | 5
 gotten better | 2
+gotten down | 0
 gotten dressed | 1
 gotten hurt | 2
+gotten in | 8
 gotten lost | 4
 gotten married | 1
 gotten off | 2
@@ -340,6 +357,7 @@ growing up | 86
 grown up | 91
 grows up | 13
 had fun | 24
+hang on | 414
 hang out | 238
 hang up | 101
 hanged up | 1
@@ -362,35 +380,50 @@ how many | 916
 how much | 1185
 how often | 40
 how old | 175
+hows it going | 179
 hung out | 30
 hung up | 58
 hurried up | 0
 hurries up | 2
 hurry up | 310
 hurrying up | 0
+i see | 1492
 ice cream | 173
+ill be right back | 116
+im sorry | 4307
+in a hurry | 78
 in addition | 44
 in advance | 32
+in charge | 319
 in fact | 452
 in front of | 653
 in general | 23
 in love | 631
 in order to | 189
 in the end | 131
+in the evening | 22
 in the middle of | 370
+in the morning | 443
+in trouble | 308
 is afraid | 53
 is born | 31
 is late | 91
 is quiet | 19
 is wrong | 929
+it doesnt matter | 271
+its okay | 793
 keep going | 156
 keeping going | 0
 keeps going | 7
 kept going | 9
+kind of | 3668
 lain down | 0
+last month | 92
 last night | 1263
 last week | 269
+last year | 297
 lay down | 63
+lets go | 1680
 license plate | 33
 lie down | 67
 lies down | 1
@@ -430,18 +463,22 @@ m born | 0
 m late | 1
 m quiet | 0
 made a mistake | 134
+made it | 463
 made sense | 23
 made sure | 41
 made up | 159
 make a mistake | 21
+make it | 1394
 make sense | 145
 make sure | 999
 make up | 251
 makes a mistake | 5
+makes it | 133
 makes sense | 136
 makes sure | 6
 makes up | 7
 making a mistake | 27
+making it | 105
 making sense | 8
 making sure | 42
 making up | 47
@@ -479,6 +516,7 @@ more aware | 0
 more awesome | 3
 more awful | 0
 more awkward | 4
+more back | 1
 more basic | 0
 more beautiful | 17
 more beloved | 0
@@ -507,6 +545,8 @@ more civil | 0
 more classic | 2
 more clever | 2
 more comfortable | 36
+more commercial | 0
+more committed | 0
 more complete | 0
 more complex | 7
 more complicated | 35
@@ -515,6 +555,8 @@ more confused | 1
 more connected | 0
 more constant | 0
 more convenient | 4
+more convinced | 0
+more cooked | 0
 more correct | 0
 more creative | 2
 more critical | 3
@@ -581,6 +623,7 @@ more friendly | 1
 more frightened | 0
 more frozen | 1
 more full | 3
+more general | 0
 more generous | 3
 more gentle | 3
 more german | 1
@@ -605,6 +648,7 @@ more honest | 4
 more hopeless | 0
 more horrible | 1
 more huge | 0
+more human | 7
 more humble | 1
 more humid | 0
 more hurt | 0
@@ -638,6 +682,7 @@ more limited | 0
 more local | 0
 more logical | 2
 more long | 2
+more lost | 1
 more loyal | 1
 more lucky | 1
 more magical | 0
@@ -693,6 +738,7 @@ more powerful | 34
 more practical | 1
 more precious | 3
 more pregnant | 0
+more prepared | 1
 more previous | 0
 more private | 6
 more professional | 1
@@ -724,6 +770,7 @@ more safe | 0
 more satisfied | 0
 more scared | 5
 more scientific | 1
+more secret | 1
 more secure | 4
 more selfish | 0
 more senior | 1
@@ -780,6 +827,7 @@ more unknown | 0
 more unusual | 1
 more upset | 8
 more urgent | 1
+more used | 0
 more useful | 1
 more useless | 0
 more usual | 0
@@ -830,6 +878,7 @@ most aware | 0
 most awesome | 2
 most awful | 4
 most awkward | 0
+most back | 0
 most basic | 7
 most beautiful | 59
 most beloved | 4
@@ -858,6 +907,8 @@ most civil | 0
 most classic | 0
 most clever | 1
 most comfortable | 4
+most commercial | 1
+most committed | 0
 most common | 8
 most complete | 1
 most complex | 3
@@ -867,6 +918,8 @@ most confused | 1
 most connected | 0
 most constant | 0
 most convenient | 2
+most convinced | 0
+most cooked | 0
 most correct | 0
 most creative | 0
 most critical | 0
@@ -933,6 +986,7 @@ most friendly | 0
 most frightened | 0
 most frozen | 0
 most full | 0
+most general | 0
 most generous | 5
 most gentle | 1
 most german | 0
@@ -957,6 +1011,7 @@ most honest | 4
 most hopeless | 0
 most horrible | 4
 most huge | 0
+most human | 1
 most humble | 0
 most humid | 1
 most hurt | 0
@@ -990,6 +1045,7 @@ most limited | 0
 most local | 0
 most logical | 2
 most long | 0
+most lost | 0
 most loyal | 1
 most lucky | 0
 most magical | 5
@@ -1043,6 +1099,7 @@ most powerful | 45
 most practical | 1
 most precious | 5
 most pregnant | 0
+most prepared | 0
 most previous | 0
 most private | 0
 most professional | 0
@@ -1074,6 +1131,7 @@ most safe | 0
 most satisfied | 0
 most scared | 1
 most scientific | 0
+most secret | 1
 most secure | 6
 most selfish | 3
 most senior | 1
@@ -1097,6 +1155,7 @@ most spiritual | 0
 most splendid | 2
 most spoiled | 0
 most stable | 1
+most standard | 0
 most starving | 0
 most stubborn | 1
 most stuck | 0
@@ -1130,6 +1189,7 @@ most unknown | 0
 most unusual | 4
 most upset | 0
 most urgent | 1
+most used | 0
 most useful | 2
 most useless | 0
 most usual | 0
@@ -1152,23 +1212,39 @@ most worried | 1
 most worthless | 0
 most wrong | 0
 mother in law | 20
+move on | 281
+moved on | 49
+moves on | 9
+moving on | 59
 never mind | 213
+next month | 44
+next time | 378
 next to | 324
 next week | 239
+next year | 93
 nice to meet you | 377
 no idea | 791
 no longer | 360
+no matter what | 238
 no one | 1775
 no problem | 306
 no way | 786
+not even | 2695
+not really | 1164
+not yet | 364
 of course | 2972
 of course not | 232
 on foot | 41
 on purpose | 78
+on the phone | 279
 on the way | 214
 on time | 94
+once again | 117
+one day | 597
 out of | 7206
 outside of | 118
+over here | 792
+over there | 802
 paid attention | 4
 parking lot | 95
 pass out | 27
@@ -1223,6 +1299,7 @@ sat down | 35
 seat belt | 27
 see you | 3038
 see you later | 229
+see you soon | 74
 see you tomorrow | 120
 set up | 471
 sets up | 6
@@ -1247,7 +1324,13 @@ slowed down | 9
 slowing down | 21
 slows down | 9
 so far | 322
+so many | 403
+so much | 1552
 so that | 716
+so what | 1782
+someone else | 413
+something else | 396
+sounds good | 95
 sped up | 4
 speed up | 24
 speeded up | 0
@@ -1260,6 +1343,7 @@ stood up | 51
 such as | 111
 supposed to | 1873
 take a break | 73
+take a look | 397
 take a picture | 33
 take a shower | 52
 take care | 957
@@ -1268,6 +1352,7 @@ take off | 315
 take part | 4
 take place | 18
 taken a break | 1
+taken a look | 1
 taken a picture | 3
 taken a shower | 0
 taken care of | 73
@@ -1275,6 +1360,7 @@ taken off | 17
 taken part | 0
 taken place | 6
 takes a break | 2
+takes a look | 1
 takes a picture | 0
 takes a shower | 0
 takes care of | 23
@@ -1282,14 +1368,21 @@ takes off | 19
 takes part | 1
 takes place | 12
 taking a break | 13
+taking a look | 7
 taking a picture | 4
 taking a shower | 8
 taking care of | 109
 taking off | 49
 taking part | 1
 taking place | 11
+thank god | 308
 thank you | 4955
+thank you very much | 245
+thanks a lot | 78
 thanks to | 196
+thats all | 889
+thats right | 839
+thats why | 1255
 the day after tomorrow | 14
 the day before yesterday | 7
 this morning | 734
@@ -1303,7 +1396,10 @@ thrown away | 7
 thrown up | 2
 throws away | 2
 throws up | 1
+too many | 249
+too much | 807
 took a break | 1
+took a look | 7
 took a picture | 8
 took a shower | 6
 took care of | 74
@@ -1315,17 +1411,22 @@ traffic light | 2
 turn around | 257
 turn off | 167
 turn on | 163
+turn out | 64
 turned around | 24
 turned off | 41
 turned on | 70
+turned out | 141
 turning around | 11
 turning off | 14
 turning on | 18
+turning out | 11
 turns around | 8
 turns off | 4
 turns on | 16
+turns out | 299
 upside down | 56
 vacuum cleaner | 10
+wait a minute | 519
 wait for | 439
 waited for | 45
 waiting for | 701
@@ -1361,11 +1462,18 @@ were born | 81
 were late | 7
 were quiet | 1
 what about | 1774
-whats up | 1
+what else | 404
+what happened | 1809
+what if | 1126
+whats going on | 1330
+whats up | 706
+whats wrong | 593
+who cares | 164
+why not | 646
 woke up | 201
 woken up | 12
 work out | 261
 worked out | 90
 working out | 76
 works out | 29
-youre welcome | 0
+youre welcome | 294
