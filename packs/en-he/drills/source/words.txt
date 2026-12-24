@@ -9,6 +9,7 @@
 # - Hebrew is written without nikkud; the build script finds the nikkud in Wiktionary.
 #   Verbs: past / infinitive ("הלך / ללכת"). Extra accepted forms after commas ("אתה, את").
 #   A verb with no Hebrew infinitive: "past / -" ("deserve | v | הגיע לו / -").
+#   "To have" is no verb in Hebrew: its entries are "I have", "he has" and "I had" (PERSON in the build).
 #   Hebrew synonyms in one meaning group with "+" ("כועס + עצבני"). Adjective forms that Wiktionary
 #   lacks go in forms.txt.
 # - Label: only when the English word has more than one meaning in this file, or to clarify.
@@ -1859,6 +1860,9 @@ can't | modal | לא יכול, לא יכולה, לא יכולים, לא יכול
 could | modal | היה יכול, הייתה יכולה, היתה יכולה, היו יכולים, היו יכולות, הייתי יכול, הייתי יכולה, היית יכול, היית יכולה, היינו יכולים, היינו יכולות, הייתם יכולים, הייתן יכולות
 must | modal | חייב, חייבת, חייבים, חייבות
 have to | modal | חייב, חייבת, חייבים, חייבות
+I have | v | יֵשׁ לִי, לי יש
+he has | v | יֵשׁ לוֹ, לו יש
+I had | v | הָיָה לִי, הייתה לי, היתה לי, היו לי, לי היה, לי הייתה, לי היתה, לי היו
 should | modal | צריך, צריכה, צריכים, צריכות
 supposed to | modal | אמור, אמורה, אמורים, אמורות
 might | modal | עשוי, עשויה, עשויים, עשויות

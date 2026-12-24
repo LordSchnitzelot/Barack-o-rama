@@ -4,6 +4,7 @@ Sentences and Sentence tags). Every word is tagged with its exact dictionary ent
 the longest run of words that an entry accepts, left to right. Hebrew words may carry attached
 letters (ו, ה, ב, ל, מ, כ, ש), which are stripped to find the entry ("בבית ספר" -> בֵּית סֵפֶר).
 A word with several entries needs its label in curly brackets in sentences.txt: "know{a person}".
+"Have", "has" and "had" are the entries "I have", "he has" and "I had", unless they help another verb.
 The line under each sentence, starting with =, holds its right answers in the other language.
 Difficulty is calculated as in docs/drills-data-format.md.
 
@@ -19,13 +20,16 @@ normalize = B.normalize
 
 # Words that need no tag: grammar words with no entry of their own, and words that are only sometimes
 # a grammar word. One of those with an entry is left untagged by a label with a line, {-}: "did" in
-# "Did{-} you sleep?", but not in "I did it".
+# "Did{-} you sleep?", but not in "I did it". A label may also name the entry of one that has none of its
+# own: "לאחי יש{יֵשׁ לוֹ} כלב" ("my brother has a dog").
 UNTAGGED = {'en': ['the', 'a', 'an', 'is', 'am', 'are', 'it', 'and', 'in', 'at', 'will', 'do', 'does', 'to', 'of',
                    'have', 'has', 'had', 'did', 'there'],
             'he': ['את', 'של', 'אל', 'יש', 'אין', 'לי', 'לך', 'לו', 'לה', 'לנו', 'לכם', 'להם', 'בי', 'בך', 'בה', 'אליי', 'אליך',
                    'עליי', 'עליך', 'על', 'להפוך', 'צדק', 'בעוד']}
 PREFIXES = ['ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש', 'וה', 'וב', 'ול', 'ומ', 'וכ', 'וש', 'שה', 'שב', 'של', 'כש', 'מה', 'לה', 'בה', 'כה']
 MAX_WORDS = 4
+# Words that may stand between a helper and its verb: "I have never seen him", "Has she called?"
+BETWEEN = 'not never ever always already just only also really still finally i you he she it we they'.split()
 
 def difficulty(words, max_rank, tenses, clauses):
     p = 0 if max_rank <= 100 else 1 if max_rank <= 300 else 2 if max_rank <= 1000 else 3
@@ -35,19 +39,25 @@ def difficulty(words, max_rank, tenses, clauses):
     return min(5, 1 + p)
 
 def load_dict(lang):
-    by_form, rank = {}, {}
+    by_form, rank, by_text = {}, {}, {}
     for g in json.load(open(os.path.join(DRILLS, 'dictionary-%s.json' % lang), encoding='utf-8'))['groups']:
         for w in g['words']:
-            rank[w['id']] = w['rank']
-            w['verbForm'] = g.get('verbForm')
-            for a in w['accepted'] + w.get('seenAs', []): by_form.setdefault(a, []).append(w)
-    return by_form, rank
+            rank[w['id']], by_text[w['text']] = w['rank'], w
+            w['verbForm'], w['person'], other = g.get('verbForm'), g.get('person'), w.get('seenAs', [])
+            # "I have" is found by its verb alone, so that "I have to go" is "I", "have to" and "go".
+            for a in w['accepted'] + other:
+                if not (w['person'] and a.split(' ')[-1] in other and a not in other): by_form.setdefault(a, []).append(w)
+    return by_form, rank, by_text
 
 def fits(entry, hint):
     """Does a label from sentences.txt name this entry: its whole text, or its label in brackets?"""
     return entry['text'] == hint or entry['text'].endswith('(%s)' % hint)
 
-def tag(lang, text, hints, by_form, tenses):
+def helps(word, by_form):
+    """Is this a verb in its past or its third form, as after a helper ("I have seen him")?"""
+    return word != 'got' and any(w['verbForm'] == 'past' or (w['verbForm'] == 'infinitive' and word not in w['accepted'] and not re.search('(s|ing)$', word)) for w in by_form.get(word, []))
+
+def tag(lang, text, hints, by_form, by_text, tenses):
     """[(text as written, entry)], or raises with the problem."""
     raw = re.findall(r"[\w'’֐-׿]+", text)
     toks = [normalize(t) for t in raw]
@@ -83,8 +93,11 @@ def tag(lang, text, hints, by_form, tenses):
                     chosen = named
                 hit = (n, chosen); break
         if not hit:
-            if toks[i] in UNTAGGED[lang]: i += 1; continue
-            raise ValueError('"%s" is not in the dictionary' % raw[i])
+            if toks[i] not in UNTAGGED[lang]: raise ValueError('"%s" is not in the dictionary' % raw[i])
+            if i in hints:
+                if hints[i] not in by_text: raise ValueError('the label {%s} on "%s" is no entry' % (hints[i], raw[i]))
+                tags.append({'text': raw[i], 'word': by_text[hints[i]]['id']})
+            i += 1; continue
         n, cands = hit
         # Helper verbs stay untagged, and so do לך "to you" and בי "in me", which are not "go!" and "bye"
         # unless a label says so.
@@ -99,6 +112,9 @@ def tag(lang, text, hints, by_form, tenses):
             if len(fit) != 1:
                 raise ValueError('"%s" has several entries (%s): add one in curly brackets' % (' '.join(raw[i:i + n]), ', '.join(w['text'] for w in cands)))
             cands = fit
+        if cands[0]['person'] and lang == 'en' and i not in hints:
+            verb = next((t for t in toks[i + n:] if t not in BETWEEN), '')
+            if helps(verb, by_form): raise ValueError('"%s" seems to help the verb "%s": add {-}, or {%s} if it does not' % (raw[i], verb, cands[0]['text']))
         tags.append({'text': ' '.join(raw[i:i + n]), 'word': cands[0]['id']})
         i += n
     return tags, len(toks)
@@ -138,7 +154,7 @@ def build():
                 clean += part
                 words_before = len(re.findall(r"[\w'’֐-׿]+", clean))
         try:
-            tags, wc = tag(lang, clean, hints, dicts[lang][0], [t.strip() for t in tenses.split(',')])
+            tags, wc = tag(lang, clean, hints, dicts[lang][0], dicts[lang][2], [t.strip() for t in tenses.split(',')])
         except ValueError as e:
             problems.append('line %d (%s): %s' % (n, clean, e)); continue
         count[lang] += 1

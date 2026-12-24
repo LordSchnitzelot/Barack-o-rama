@@ -3,7 +3,7 @@
 import pack from './packs/en-he/pack.js';
 import { choosePrompt, chooseMessage, parseChoice } from './tutor.js';
 import { createAI, createSpeech } from './services.js';
-import { buildIndex, lookup, meaningOf, spokenWord } from './dictionary.js';
+import { buildIndex, lookup, wordIn, meaningOf, spokenWord } from './dictionary.js';
 import * as Words from './words.js';
 import * as store from './store.js';
 import { isListed } from './drill-data.js';
@@ -80,7 +80,7 @@ export const data = {};
 export const dictReady = Promise.all([
   ...[pack.target.code, pack.native.code].map(c => fetch(pack.drills.dictionaries[c]).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })),
   fetch(pack.drills.sentences).then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([tg, nt, sn]) => { data.target = tg; data.native = nt; data.sentences = sn; dict = buildIndex(tg, nt); })
+]).then(([tg, nt, sn]) => { data.target = tg; data.native = nt; data.sentences = sn; dict = buildIndex(tg, nt, pack.drills.hearing[pack.target.code]); })
   .catch(e => { console.warn('Dictionary not loaded', e); toast(t('store.noDict')); });
 export const link = (form, meaning) => lookup(dict, form, meaning).entry;
 export const meaning = entry => meaningOf(dict, entry);
@@ -154,9 +154,7 @@ export function openWord(info, onFlag) {
 }
 async function reveal(info, onFlag) {
   const box = $('#wd');
-  let found = lookup(dict, info.form || info.text, info.meaning);
-  /* The AI's dictionary form may be wrong ("to be heavy" for "heavier"): then the word as written. */
-  if (!found.entry && !found.candidates.length && info.form && info.form !== info.text) found = lookup(dict, info.text, info.meaning);
+  const found = wordIn(dict, info);
   const show = (dictLine, note, entry) => {
     box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(info.text)}</h3><p ${attrs(pack.native)} class="mean">${esc(info.inContext || info.meaning)}</p>` +
       (dictLine ? `<p class="note">${esc(t('word.inDict'))} ${dictLine}</p>` : '') +
@@ -170,7 +168,7 @@ async function reveal(info, onFlag) {
     if (onFlag) onFlag(entry);
   };
   if (found.entry) return save(found.entry);
-  show('', found.candidates.length ? t('word.checking') : t('word.notInDict'));
+  show('', t(found.helper ? 'word.helper' : found.candidates.length ? 'word.checking' : 'word.notInDict'));
   if (!found.candidates.length) return;
   try {
     const opts = found.candidates.map(e => ({ text: e.text, meaning: meaningOf(dict, e) }));

@@ -56,6 +56,7 @@ export function ear(data, lang) {
     links: new Set(list(T.links)), of: new Set(list(T.of)), objects: new Set(list(T.objects)), another: null,
     passive: (T.passive || []).map(([form, before = '', after = '']) => ({ form: new RegExp(`^${form}(?:${list(T.ends).join('|')})?$`), before, after })),
     silent: list(T.silent), finals: new Map(list(T.finals).map(x => [x[0], x[1]])),
+    helpers: list(T.helpers), helped: helpedVerbs(data, lang, T),
     stored: new Map(),
   };
   /* For whole sentences, where a word may be written without a vowel letter (respelled)... */
@@ -63,6 +64,27 @@ export function ear(data, lang) {
   /* ...and for comparing two sentences without their "a" and "the" (onlyThe). */
   e.apart = { ...e.whole, noThe: true };
   return e;
+}
+/* The verb forms that come after a helper: "seen" and "called" in "I have seen him" and "Has she called?".
+   entries: { verbForm, forms, seenAs } each; T: their language's table in hearing.js. */
+export function thirdForms(entries, T) {
+  const never = list(T.notThird);
+  return new Set(list(T.third).concat(entries.flatMap(e => e.verbForm === 'past' ? [...(e.forms || []), ...(e.seenAs || [])]
+    : e.verbForm === 'infinitive' ? (e.seenAs || []).filter(f => !never.some(x => f.endsWith(x))) : [])));
+}
+/* May the word after "he's" follow the helper "has"? Not when it begins the thing somebody has: a noun, "a", "two",
+   "my", or nothing at all. A word that is not in the dictionary may be a verb. */
+function helpedVerbs(data, lang, T) {
+  let yes, no;
+  return word => {
+    if (!data.dicts) return true;
+    if (!yes) {
+      const all = Object.values(data.dicts[lang] || {}).flat(), things = all.filter(e => /^(noun|pronoun|determiner|number)$/.test(e.pos));
+      yes = new Set([...list(T.between), ...thirdForms(all, T)]);
+      no = new Set(['', ...list(T.small), ...things.flatMap(e => [...(e.forms || []), ...(e.seenAs || [])])]);
+    }
+    return yes.has(word) || !(no.has(word) || /\d/.test(word));
+  };
 }
 /* What a word can be: the dictionary entries that have it in any form, or itself when it is only in the
    stored answers, also after attached letters (הבת). */
@@ -103,11 +125,12 @@ export function sameWord(E, a, b) { // a: the stored word, b: what the learner s
 /* הבית -> בית, where "the" is a letter of the word itself. */
 const withoutThe = (E, w) => E.pointing.has(w) || w.length < 3 ? w : w.slice(([...E.the].find(x => E.attached.includes(x) && w.startsWith(x)) || '').length);
 
-/* DEFAULT: how many ways to read one answer are tried ("he's" is "he is" or "he has"). */
+/* DEFAULT: how many ways to read one answer are tried ("he's gone" is "he is gone" or "he has gone"). */
 const MAX_READINGS = 64;
-/* Every way to read the text, each a list of words: "He's 3" -> [he is three], [he has three]... A time
-   on the hour is its number (8:00), and a number keeps its attached letter: ב-9 is בתשע. */
-function readings(E, text) {
+/* Every way to read the text, each a list of words: "He's gone" -> [he is gone], [he has gone]... A time
+   on the hour is its number (8:00), and a number keeps its attached letter: ב-9 is בתשע. stored: the text is
+   one word of a stored answer, so what follows it is not known. */
+function readings(E, text, stored) {
   let s = String(text).normalize('NFD').replace(NIKKUD, '').normalize('NFC').toLowerCase().replace(/[’‘`׳]/g, "'").replace(/[״"]/g, '');
   for (const p of E.phrases) s = s.split(p).join(E.write[p]);
   s = s.replace(/(\d):00(?!\d)/g, '$1');
@@ -119,9 +142,10 @@ function readings(E, text) {
     const w = raw.replace(/^'+(?!cause$)|'+$/g, '').replace(/(\d)[.,](?=\d{3})/g, '$1');
     if (!w || E.fillers.has(normalize(w))) continue;
     const ending = E.endings.find(([x]) => w.length > x.length && w.endsWith(x));
-    const ways = Object.hasOwn(E.write, w) ? E.write[w].split('/')
+    let ways = Object.hasOwn(E.write, w) ? E.write[w].split('/')
       : Object.hasOwn(E.numbers, w) ? [w, ...E.numbers[w].split('/')]
         : ending ? ending[1].split('/').map(x => w.slice(0, -ending[0].length) + x) : [w];
+    if (ways.length > 1 && !stored && !E.helped(next ? normalize(next[0]) : '')) ways = ways.filter(x => !E.helpers.some(h => x.endsWith(' ' + h)));
     out = out.flatMap(r => ways.map(x => r.concat(normalize(before + x).split(' ').filter(Boolean)))).slice(0, MAX_READINGS);
     before = '';
   }
@@ -175,15 +199,17 @@ export function parse(pattern) {
   return tree;
 }
 
-/* The pattern for comparing with what was said: its short forms are read as the learner's are. who: the
+/* The pattern for comparing with what was said: its short forms are read as the learner's are, and a word
+   with a hyphen may be written as two words or as one ("T-shirt", "t shirt", "tshirt"). who: the
    את of (אתה רוצה|את רוצה) is "you", and not the small word before "the". */
 export function storedWays(E, pattern) {
   if (!E.stored.has(pattern)) {
     const read = ways => {
       const who = ways.some(([p]) => p && E.subjects.has(p.word) && !E.small.has(p.word));
       return ways.map(parts => parts.map((p, i) => p.ways ? { ...p, ways: read(p.ways) }
-        : p.text.includes("'") ? { ways: readings(E, p.text).map(r => r.map(word => ({ word, text: word }))) }
-          : who && !i ? { ...p, who } : p));
+        : p.text.includes("'") ? { ways: readings(E, p.text, true).map(r => r.map(word => ({ word, text: word }))) }
+          : p.word.includes(' ') ? { ways: [p.word.split(' '), [p.word.replace(/ /g, '')]].map(r => r.map(word => ({ word, text: word }))) }
+            : who && !i ? { ...p, who } : p));
     };
     E.stored.set(pattern, read(parse(pattern)));
   }
@@ -281,8 +307,9 @@ function madeOf(E, forms, words) {
      right   it is an accepted answer of the paired group, or one of the entry's other right
              answers (alsoRight). matched: the { group, word } that was said, when it is in the group.
      form    the right word in another form: want says which one is asked for ('infinitive', 'past',
-             'singular', 'basic', 'notVerb' for a verb where another kind of word was asked (לעבוד for
-             "work (noun)"), or 'noThe' for a word said with "the").
+             'singular', 'basic', 'person' for "he have" or "I had" where "he has" was asked, 'notVerb' for a
+             verb where another kind of word was asked (לעבוד for "work (noun)"), or 'noThe' for a word said
+             with "the").
      meaning the answer for another meaning of the word: להפסיד for "to lose (no longer have)". The
              brackets on screen say which meaning is asked for.
      wrong   anything else.
@@ -300,27 +327,30 @@ export function checkWordAnswer(data, prompt, answer) {
    "to look". Returns the answer without it, or null. */
 function withoutLink(data, prompt, answer) {
   const lang = otherLang(data, prompt.lang), E = ear(data, lang), dict = data.dicts[lang];
-  const { pos, verbForm, otherForm } = (dict[prompt.group] || [])[0] || {}, any = ['verb', 'adjective', 'modal'].includes(pos);
+  const entry = (dict[prompt.group] || [])[0] || {}, { pos, verbForm, person } = entry, any = ['verb', 'adjective', 'modal'].includes(pos);
   const words = normalize(answer).split(' '), last = () => words[words.length - 1];
   const object = any && words.length > 1 && ['', ...E.attached].some(p => last().startsWith(p) && E.objects.has(last().slice(p.length)));
   if (object) words.pop();
   if (words.length < 2 || !(any ? E.links : E.of).has(last())) return object ? words.join(' ') : null;
-  const base = verbForm === 'past' ? (dict[otherForm] || []).flatMap(e => acceptedForms(E, e, lang)) : [];
-  const pairs = E.another || (E.another = pairsIn(data, lang)), said = words[0] === E.infinitive ? words.slice(1) : words;
+  const base = verbForm === 'past' ? otherForms(dict, entry).flatMap(e => acceptedForms(E, e, lang)) : [];
+  /* "To look for" is "look for", and "I have to" is "have to". */
+  const pairs = E.another || (E.another = pairsIn(data, lang)), said = words[0] === E.infinitive || (person && E.subjects.has(words[0])) ? words.slice(1) : words;
   if ([said.join(' '), ...base.map(b => b + ' ' + last())].some(p => pairs.has(p))) return null;
   return words.slice(0, -1).join(' ');
 }
+/* The verb's other entries: "went" for "to go". "I have", "he has" and "I had" are three entries of one verb. */
+export const otherForms = (dict, entry = {}) => [].concat(entry.otherForm ?? []).flatMap(g => dict[g] || []);
 /* The entries of several words ("look for", without "to"), and the pack's list of such pairs. */
 function pairsIn(data, lang) {
   const E = ear(data, lang), list = (((data.hearing || {})[lang] || {}).another || '').split(',').map(normalize);
   const several = Object.values(data.dicts[lang]).flat().filter(e => stripLabel(e.text).split(' ').filter((w, i) => i || w !== E.infinitive).length > 1);
-  return new Set(list.concat(several.flatMap(e => acceptedForms(E, e, lang))));
+  return new Set(list.concat(several.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
 }
 function checkWord(data, prompt, answer) {
   const lang = otherLang(data, prompt.lang), E = ear(data, lang);
   const group = data.dicts[lang][prompt.group] || [];
   const asked = (data.dicts[prompt.lang][prompt.group] || [])[prompt.word] || {};
-  const { pos, verbForm, otherForm } = group[0] || {};
+  const { pos, verbForm, person } = group[0] || {};
   const said = readings(E, answer);
   /* What was said without its first word, when that is one of these words. */
   const after = first => said.filter(w => w.length > 1 && first.has(w[0])).map(w => w.slice(1));
@@ -338,13 +368,12 @@ function checkWord(data, prompt, answer) {
   const letters = [...E.the].filter(x => E.attached.includes(x));
   const without = words => words.reduce((ways, w) => ways.flatMap(way => [w, ...letters.filter(x => w.startsWith(x) && w !== x).map(x => w.slice(x.length))].map(x => [...way, x])), [[]]).slice(1);
   if (after(E.the).concat(said.flatMap(w => w.length > 4 ? [] : without(w))).some(w => madeOf(E, right, w))) return form('noThe');
-  const other = otherForm === undefined ? [] : data.dicts[lang][otherForm] || [];
-  const near = new Set(group.flatMap(e => e.seenAs || []).concat(other.flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
-  if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(verbForm || (pos === 'noun' ? 'singular' : 'basic'));
+  const near = new Set(group.flatMap(e => e.seenAs || []).concat(otherForms(data.dicts[lang], group[0]).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || []))));
+  if (plain.concat(after(E.subjects)).some(w => madeOf(E, near, w))) return form(person ? 'person' : verbForm || (pos === 'noun' ? 'singular' : 'basic'));
   if (verbForm === 'past' && said.some(w => w.length === 1 && passiveOf(E, w[0], group))) return form(verbForm);
   /* The same English word as another kind of word: לעבוד for "work (noun)", עבודה for "to work",
-     "to help" for עֶזְרָה. */
-  if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(verbForm || 'notVerb');
+     "to help" for עֶזְרָה. And יש for "I have", without the person. */
+  if (plain.some(w => madeOf(E, new Set(asked.otherKind || []), w))) return form(person ? 'person' : verbForm || 'notVerb');
   if (!verbForm && after(new Set([E.infinitive])).some(w => madeOf(E, right, w))) return form('notVerb');
   const bare = stripLabel(asked.text || '');
   if (bare !== asked.text) for (const [g, entries] of Object.entries(data.dicts[prompt.lang])) {
@@ -398,8 +427,7 @@ export function missedTags(data, sentence, answer, named) {
   const said = readings(E, answer), should = named.flatMap(n => readings(E, n));
   return sentence.tags.filter(tag => {
     const group = data.dicts[lang][tag.group] || [], asked = (data.dicts[sentence.lang][tag.group] || [])[tag.word] || {};
-    const other = group[0] && group[0].otherForm !== undefined ? data.dicts[lang][group[0].otherForm] || [] : [];
-    const forms = [...new Set(group.concat(other).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || [])).concat(asked.alsoRight || []))].filter(Boolean);
+    const forms = [...new Set(group.concat(otherForms(data.dicts[lang], group[0])).flatMap(e => acceptedForms(E, e, lang).concat(e.seenAs || [])).concat(asked.alsoRight || []))].filter(Boolean);
     const inside = lists => lists.some(w => forms.some(f => holds(E, w, f)));
     return inside(should) && !inside(said);
   });

@@ -53,6 +53,11 @@ PAST = {'lead': ['led'], 'stick': ['stuck'], 'lie (say what is not true)': ['lie
         'blend': ['blended'], 'abide': ['abided'], 'glide': ['glided'], 'slay': ['slew'], 'sweat': ['sweated', 'sweat'],
         'go see': ['went to see', 'went and saw'], 'go visit': ['went to visit', 'went and visited'], 'must': ['had to']}
 PARTICIPLE = {'get': ['gotten'], 'lead': ['led'], 'lie (say what is not true)': ['lied']}
+# Hebrew has no verb "to have" (I have = יש לי), so it has three entries, each with one person (the owner's
+# decision, spec 3.3, Verbs). entry -> (its verb form, the forms that lead to it from a sentence or the chat).
+PERSON = {'I have': ('present', ['have', 'having', 'to have', 'have got']), 'he has': ('present', ['has', 'has got']), 'I had': ('past', ['had'])}
+# The same for an entry whose other forms are not in Wiktionary: "She has to go" is "have to", not "he has".
+SEEN = {'have to': ['has to', 'had to', 'having to', 'have got to', 'has got to']}
 BAD_TAGS = {'alternative', 'obsolete', 'archaic', 'dialectal', 'nonstandard', 'colloquial', 'table-tags',
             'inflection-template', 'error-unrecognized-form', 'romanization', 'class', 'possessed-form', 'construct',
             'definite', 'Biblical-Hebrew', 'rare', 'misspelling', 'pronunciation-spelling', 'slang', 'informal'}
@@ -562,7 +567,7 @@ def more_hebrew(he, by_inf, items, x):
     for item in items:
         if x['pos'] in ('noun', 'adjective') and item.startswith('ל') and normalize(item) not in NOT_INFINITIVES and by_inf.get(normalize(item).split(' ')[0]):
             x.setdefault('kind', set()).add(normalize(item)); continue
-        if x['pos'] == 'verb':
+        if x['pos'] == 'verb' and not x.get('person'):
             no = 'לא ' if item.startswith('לא ') else ''
             first, _, rest = item[len(no):].partition(' ')
             tail = ' ' + normalize(rest) if rest else ''
@@ -585,7 +590,7 @@ def more_english(en, items, x):
         m = re.match(r'^(.*?)\s*\(([^)]*)\)$', item)
         text, only = (m.group(1), normalize(m.group(2))) if m else (item, None)
         if x['verbForm'] == 'infinitive': forms = ['to ' + text, text]
-        elif x['verbForm'] == 'past':
+        elif x['verbForm'] == 'past' and not x.get('person'):
             forms = ['did ' + text] if text.startswith('not ') else en_verb(en, text).get('past')
             if not forms and re.match(r'^[a-z]+[a-z](e|[^aeiouwy])$', text): forms = [text + ('d' if text.endswith('e') else 'ed')]   # a rare word, so a regular one
             if not forms: review['answers'].append('line %d: %s — no past form found for %s' % (x['line'], x['base'], text)); continue
@@ -640,7 +645,13 @@ def build(data):
         items = [x.strip() for x in heb.split(',') if x.strip()]
         main, extras = items[0], items[1:]
         word = L['en']
-        if L['pos'] == 'verb' and main.partition('/')[2].strip() == '-':
+        if L['pos'] == 'verb' and word in PERSON:
+            pointed, (form, seen) = point_phrase(he, main, 'verb', word, L['line']), PERSON[word]
+            entries.append(dict(en_text=word, en_acc=[normalize(word)], en_form=set(seen), label=L['label'], pos='verb', verbForm=form, person=True,
+                                he_text=nfc(pointed), he_acc=sorted({normalize(x) for x in items}), he_label=he_label,
+                                line=L['line'], pair=None, base='have', verb=(pointed, None),
+                                kind={w for x in items for w in normalize(x).split(' ') if not w.startswith('ל')}))   # יש, without the person
+        elif L['pos'] == 'verb' and main.partition('/')[2].strip() == '-':
             # A verb with no Hebrew infinitive ("deserved" = הִגִּיעַ לוֹ): only its past entry,
             # accepting the spellings listed after it.
             past_he = main.partition('/')[0].strip()
@@ -683,7 +694,7 @@ def build(data):
             plural = {normalize(x) for x in en_forms(en, word, 'noun').get('plural', [])} - acc if L['pos'] == 'noun' and ' ' not in word else set()
             # Comparatives and superlatives ("heavier", "most expensive") point at the adjective when
             # they appear in the chat, but are not accepted as drill answers: "seenAs".
-            seen = {normalize(x) for x in en_forms(en, word, 'adjective').get('degree', [])} if L['pos'] == 'adjective' and ' ' not in word else set()
+            seen = {normalize(x) for x in en_forms(en, word, 'adjective').get('degree', [])} if L['pos'] == 'adjective' and ' ' not in word else set(SEEN.get(word, ()))
             if not confirmed(en, h['entry'], word, h['text']): review['unconfirmed'].append('line %d: %s = %s' % (L['line'], word, h['text']))
             entries.append(dict(en_text=word, en_acc=sorted(acc), en_form=plural, en_seen=seen, label=L['label'], pos=L['pos'], verbForm=None, he_text=h['text'], he_acc=h['acc'], he_form=h['form'], he_made=h['made'], he_label=he_label, line=L['line'], pair=None, base=word, he_more=syn))
 
@@ -726,7 +737,8 @@ def build(data):
         return x['label'] or ('past tense' if x['verbForm'] == 'past' else POS_LABEL[x['pos']])
 
     # Frequency: every form counts (spec 3.3). An English phrase is counted as a whole (phrase-counts.txt),
-    # and a Hebrew one as its rarest word. A rare meaning of a common spelling gets its part (rarer-meanings.txt).
+    # and a Hebrew one as its rarest word. "I have" is counted by its verb: every "have", "we have" too.
+    # A rare meaning of a common spelling gets its part (rarer-meanings.txt).
     said, uncounted = load_phrase_counts(freq['en']), set()
     def count(lang, forms):
         best = 0
@@ -747,7 +759,8 @@ def build(data):
     if set(shares) - found: print('Not in the dictionary (rarer-meanings.txt):', ', '.join(sorted(set(shares) - found)))
     order = {}
     for lang, acc in (('en', 'en_acc'), ('he', 'he_acc')):
-        size = {i: count(lang, set(entries[i][acc]) | entries[i].get(acc[:3] + 'form', set())) for i in live}
+        counted = lambda x: {f for f in x['en_form'] if ' ' not in f} if lang == 'en' and x.get('person') else set(x[acc]) | x.get(acc[:3] + 'form', set())
+        size = {i: count(lang, counted(entries[i])) for i in live}
         if lang == 'en': size = {i: n * share_of.get(i, 1) for i, n in size.items()}
         ranked = sorted(live, key=lambda i: -size[i])
         order[lang] = {i: r + 1 for r, i in enumerate(ranked)}
@@ -839,6 +852,7 @@ def build(data):
         i = '%s%d' % (lang, next_id[lang]); next_id[lang] += 1; taken.add(i); return i
 
     out = {'en': [], 'he': []}
+    persons = [k for k in keys if entries[groups[k][0]].get('person')]
     # "Sixth" in the plural is spelled like "sixty" (שישים), which is what people read there.
     numbers = set().union(*[set(e['he_acc']) for e in entries if e['pos'] == 'number'])
     for e in entries:
@@ -853,6 +867,7 @@ def build(data):
         if first['verbForm']:
             g['verbForm'] = first['verbForm']
             if first['pair'] is not None: g['otherForm'] = gnum[gid_of[first['pair']]]
+            if first.get('person'): g.update(otherForm=[gnum[x] for x in persons if x != k], person=True)
         en_words = []
         for i in sorted(idx, key=lambda i: order['en'][i]):
             x = entries[i]

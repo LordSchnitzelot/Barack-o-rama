@@ -3,7 +3,7 @@
    the end of a session (spec 5.13). */
 import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, fixSentence, markWords, summaryPrompt, parseSummary, transcriptText, learnerSaid, askedAndFixed } from './tutor.js';
 import { listen, canListen } from './services.js';
-import { phrasesInText, wordsInPhrase, wordsToTap, spokenWord, notKnown } from './dictionary.js';
+import { phrasesInText, wordsInPhrase, wordsToTap, wordIn, spokenWord, notKnown } from './dictionary.js';
 import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
@@ -122,7 +122,7 @@ async function askTutor(id) {
    only when the code finds them in the dictionary, and finds the reason in what was said. */
 function saveUnknown(words, reasons, s) {
   words.forEach(x => {
-    const e = link(x.d, x.m);
+    const e = wordIn(getDict(), { text: x.w, form: x.d, meaning: x.m }).entry;
     if (!e || (e.pos === 'verb' && pack.tutor.helpers.test(stripLabel(e.text))) || !notKnown(getDict(), e, x.w, reasons)) return;
     flag(e, { meaning: meaning(e), source: 'model-detected' }); s.flagged.set(e.id, e);
   });

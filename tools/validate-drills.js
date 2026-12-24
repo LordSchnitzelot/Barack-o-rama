@@ -14,9 +14,10 @@
   const POS = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction',
     'determiner', 'number', 'question', 'modal', 'interjection'];
   const VERB_FORMS = ['past', 'infinitive'];
+  const PERSON_FORMS = ['present', 'past'];   // "I have", "he has", "I had"
   const TENSES = ['present', 'past', 'future', 'imperative'];
 
-  const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'words'];
+  const GROUP_FIELDS = ['id', 'pos', 'verbForm', 'otherForm', 'person', 'words'];
   const WORD_FIELDS = ['id', 'text', 'rank', 'accepted', 'sayAs', 'seenAs', 'alsoRight', 'otherKind'];
   const SENTENCE_FIELDS = ['id', 'language', 'text', 'tags', 'tenses', 'clauses', 'difficulty', 'answers'];
 
@@ -131,7 +132,11 @@
         else index[lang].groups.set(g.id, g);
 
         if (!POS.includes(g.pos)) err(G, '"pos" must be one of: ' + POS.join(', '));
-        if (g.pos === 'verb') {
+        if (g.person !== undefined && (g.person !== true || g.pos !== 'verb')) err(G, '"person" is only for a verb shown with a person ("I have"), and is then true');
+        if (g.pos === 'verb' && g.person) {
+          if (!PERSON_FORMS.includes(g.verbForm)) err(G, 'a verb shown with a person needs "verbForm": "present" or "past"');
+          if (!Array.isArray(g.otherForm) || !g.otherForm.length || g.otherForm.includes(g.id)) err(G, 'a verb shown with a person needs "otherForm": a list with the ids of its other entries');
+        } else if (g.pos === 'verb') {
           if (!VERB_FORMS.includes(g.verbForm)) err(G, 'a verb group needs "verbForm": "past" or "infinitive"');
           // A past verb with no Hebrew infinitive ("deserved" = הִגִּיעַ לוֹ) may have no other form.
           if (!Number.isInteger(g.otherForm) && !(g.verbForm === 'past' && g.otherForm === undefined)) err(G, 'a verb group needs "otherForm": the id of the group with its other verb form');
@@ -219,8 +224,12 @@
             if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'infinitive' && !normalize(bare).startsWith('ל')) {
               err(W, 'a Hebrew infinitive starts with ל');
             }
-            if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'past' && seen.size < 7) {
+            if (g.pos === 'verb' && lang === 'he' && g.verbForm === 'past' && !g.person && seen.size < 7) {
               err(W, 'a Hebrew past verb accepts every person and gender (at least 7 different spellings), found ' + seen.size);
+            }
+            // "I have" is "have" in a sentence ("We have a problem").
+            if (g.person && lang === 'en' && !(w.seenAs || []).includes(normalize(bare).split(' ').pop())) {
+              err(W, 'the verb without its person ("' + normalize(bare).split(' ').pop() + '") must be listed in "seenAs"');
             }
             if (g.pos === 'adjective' && lang === 'he' && seen.size < 3) {
               err(W, 'a Hebrew adjective accepts every gender and number (at least 3 different spellings), found ' + seen.size);
@@ -298,10 +307,19 @@
         }
       }
 
-      // Past and infinitive point at each other inside one dictionary.
+      // Past and infinitive point at each other inside one dictionary, and so do "I have", "he has" and "I had".
       for (const g of dict.groups) {
-        if (!g || g.pos !== 'verb' || !Number.isInteger(g.otherForm)) continue;
+        if (!g || g.pos !== 'verb') continue;
         const G = D + ' group ' + g.id;
+        if (Array.isArray(g.otherForm)) {
+          for (const id of g.otherForm) {
+            const o = index[lang].groups.get(id);
+            if (!o) err(G, '"otherForm" points at group ' + id + ', which does not exist');
+            else if (!o.person || !Array.isArray(o.otherForm) || [g.id, ...g.otherForm].some(x => x !== o.id && !o.otherForm.includes(x))) err(G, 'group ' + o.id + ' must be another person of the same verb, with "otherForm" pointing at all the others');
+          }
+          continue;
+        }
+        if (!Number.isInteger(g.otherForm)) continue;
         const o = index[lang].groups.get(g.otherForm);
         if (!o) { err(G, '"otherForm" points at group ' + g.otherForm + ', which does not exist'); continue; }
         if (o.pos !== 'verb' || o.verbForm === g.verbForm) err(G, '"otherForm" must point at a verb group with the other form (past/infinitive)');
@@ -322,7 +340,7 @@
           if ((g.verbForm || null) !== (partner.verbForm || null)) {
             err(G, 'is "' + (g.verbForm || g.pos) + '" but its partner in ' + y + ' is "' + (partner.verbForm || partner.pos) + '"; a past form translates only to a past form, an infinitive only to an infinitive');
           }
-          if (g.pos === 'verb' && partner.pos === 'verb' && g.otherForm !== partner.otherForm) {
+          if (g.pos === 'verb' && partner.pos === 'verb' && String(g.otherForm) !== String(partner.otherForm)) {
             err(G, 'its other verb form is group ' + g.otherForm + ' but in ' + y + ' it is group ' + partner.otherForm + '; they must match');
           }
           for (const [from, to] of [[g, partner], [partner, g]]) {

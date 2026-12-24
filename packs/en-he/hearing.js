@@ -33,6 +33,14 @@
      finals    letters with another shape at the end of a word
      vowels    letters that may be left out inside a word, when that is not another word (חיכיתי, חכיתי)
      grown     endings of a word's forms, to know a form that is not in the dictionary ("goed")
+     helpers   "has" and "had": a short form is one of them only before another verb. "He's gone" is "he has gone",
+               but "he's a dog" is never "he has a dog". The next three are for finding that verb:
+     between   words that may stand before it: "has not gone", "has she gone?"
+     third     "been", verbs whose form after a helper is like the first one ("has come"), and "had better"
+     notThird  endings of the forms that never come after a helper: "has plans", "has training"
+     asks      words before a helper in a question, where somebody stands between it and the verb: "How has
+               your day been?"
+     owns      the one verb that makes no helper of it: "I have got a dog" is "I have a dog"
 
    The "same" groups were made from pronunciation lists (CMUdict, and Wiktionary's nikkud), then
    chosen by hand. */
@@ -129,6 +137,12 @@ export default {
       'log on, trade in, cash in, tune in, pitch in, close in, sink in, step in, deal in, care for, provide for, answer for, ' +
       'account for, wait on, tell on, hit on, feel for, grow on, count on, used to, sick of, kind of, sort of',
     grown: 'ing ed d es s er est',
+    helpers: 'has had',
+    between: 'not never ever always already just only also really still finally i you he she it we they',
+    third: 'been come become overcome run better',
+    notThird: 's ing',
+    asks: 'what where when why how long often much',
+    owns: 'got',
   },
   he: {
     same: 'לא לו, אני עני, אתה עתה, על אל, עליי עלי אליי אלי, עליו אליו, עליה אליה, עליך אליך, עלינו אלינו, עליהם אליהם, כן קן, ' +

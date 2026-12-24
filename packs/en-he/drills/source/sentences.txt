@@ -1228,13 +1228,13 @@ he | past | 1 | הרכבת{רַכֶּבֶת} הגיעה בזמן{בַּזְמַ�
   = The train [has] (arrived|came) (on|in) time / The train was on time / The train got (here|there) (on|in) time
 he | present | 1 | הוא תמיד מאחר.
   = He is always (late|running late) / He (always comes|always arrives|always runs) late / He is late all the time
-he | present | 1 | אין לנו זמן.
+he | present | 1 | אין{יֵשׁ לִי} לנו זמן.
   = We (do not have|have not got) [any|the] time / We (have|have got) no time
 he | present | 1 | יש לי שתי{שְׁנַיִם} אחיות{משפחה}.
   = I (have|have got) two sisters
 he | present | 1 | יש לך שאלה{שְׁאֵלָה}?
   = Do you have (a question|any questions) / Have you got (a question|any questions)
-he | present | 1 | אין לי כסף{תשלום}.
+he | present | 1 | אין{יֵשׁ לִי} לי כסף{תשלום}.
   = I (do not have|have not got) [any] money / I (have|have got) no money
 he | imperative | 1 | תן{רשות} לי לעזור לך.
   = Let me help you [out] / Allow me to help you
@@ -1606,7 +1606,7 @@ he | past | 1 | זאת הייתה טעות גדולה.
   = (It|This|That) was a (big|huge|large|great) (mistake|error)
 he | present | 1 | זה נגד החוק.
   = (It|This|That) is (against the law|illegal|unlawful|not legal)
-he | present | 1 | יש לך מזל.
+he | present | 1 | יש{-} לך מזל.
   = You are (lucky|fortunate|in luck)
 he | imperative | 1 | תעיר אותי בשבע.
   = Wake me [up] at seven [o'clock] / Get me up at seven [o'clock]
@@ -2026,7 +2026,7 @@ en | past | 1 | She took care of me.
   = (היא|) (טיפלה בי|דאגה לי|שמרה עליי)
 en | past | 1 | He took off{clothes} his coat.
   = (הוא|) (הוריד|פשט|הסיר) את (המעיל|המעיל שלו|מעילו)
-en | past | 1 | I have not seen him since yesterday.
+en | past | 1 | I have{-} not seen him since yesterday.
   = [אני] לא ראיתי אותו (מאז אתמול|מאתמול) / (מאז אתמול|מאתמול) [אני] לא ראיתי אותו
 en | imperative | 1 | Be careful, do not break{to break} it.
   = (תיזהר|תיזהרי|תיזהרו|היזהר|היזהרי|היזהרו|זהירות|שים לב|שימי לב), (אל (תשבור|תשברי|תשברו)|לא לשבור) (את זה|אותו|אותה)
@@ -3020,7 +3020,7 @@ he | present | 1 | הוא לא{שלילה} רוצה לצאת מהחדר.
   = He does not want to (come|get|go|step|walk) out of the room / He does not want to (leave|exit) the room
 he | imperative | 1 | זוז קצת שמאלה.
   = Move (a little|a bit|a little bit|slightly) (to the left|left|to your left) / Move (left|to the left|to your left) (a little|a bit|a little bit|slightly)
-he | present | 1 | אין לי שימוש בזה.
+he | present | 1 | אין{יֵשׁ לִי} לי שימוש בזה.
   = I (have no|do not have any|do not have a|have got no) use for (it|this|that) / (It|This|That) is (no use|of no use|useless) to me
 he | present | 1 | למה לא{שלילה} לנסות?
   = Why not (try [it|that]|give it a (try|shot)) / Why (don't|shouldn't) (we|you|I) try [it|that]
@@ -3240,7 +3240,7 @@ he | present | 1 | זאת מכונית משומשת.
   = (It|This|That) is a (used|second-hand|secondhand|pre-owned) car
 he | present | 1 | המים קרירים.
   = The water is (cool|chilly|a (little|bit|little bit) cold|coolish)
-he | present | 1 | לסבא שלי יש תקליטים ישנים{יָשָׁן}.
+he | present | 1 | לסבא שלי יש{יֵשׁ לוֹ} תקליטים ישנים{יָשָׁן}.
   = My (grandfather|grandpa|granddad) (has|has got|owns) [some] old (records|vinyl records|vinyls)
 he | past | 1 | הם הפסידו בגמר.
   = They (lost|have lost) [in] the (final|finals|final game|final match)
@@ -3252,7 +3252,7 @@ he | past | 1 | הייתה דפיקה בדלת.
   = There was a (knock|knocking) (on|at) the door
 he | present | 1 | אתה רוצה ביס?
   = (Do you want|Would you like) a bite [of (it|this|that|mine)] / (Do you want|Would you like) to have a bite
-he | present | 1 | אין לי חרטות.
+he | present | 1 | אין{יֵשׁ לִי} לי חרטות.
   = I (have|have got) no regrets / I do not have [any] regrets / I (regret nothing|do not regret anything) / No regrets
 he | past | 1 | התחלתי בחודש שעבר.
   = I (started|began) last month / Last month, I (started|began)
@@ -3571,7 +3571,7 @@ he | present | 1 | אנחנו צריכים אותך.
   = We need you
 he | present | 1 | הם איתנו.
   = They are with us
-he | present | 1 | אין להם זמן.
+he | present | 1 | אין{יֵשׁ לִי} להם זמן.
   = They (do not have|have not got) [any|the] time / They (have|have got) no time
 he | present | 1 | אתה אדם טוב{תואר}.
   = You are a good (person|man|guy|human being|human)

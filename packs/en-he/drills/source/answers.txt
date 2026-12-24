@@ -1503,6 +1503,9 @@ can't|modal|לא מסוגל, לא מסוגלת, לא מסוגלים, אי אפש
 could|modal|יכול, יכולה, יכולים, יכולות, יכולתי, יכולת, יכלה, יכלו, יכולנו, יכולתם, יכול היה, יכולה הייתה, היה מסוגל, הייתה מסוגלת, אפשר|was able to, were able to, could have, would be able to
 must|modal|מוכרח, מוכרחה, מוכרחים, מוכרחות, מחויב, להיות חייב|have to, has to, got to, have got to, owe, owes, obligated, obliged, in debt
 have to|modal|צריך, צריכה, צריכים, צריכות, מוכרח, מוכרחה, מוכרחים, מוכרחות, להיות חייב|must
+I have|v|יש ברשותי|I have got
+he has|v|יש ברשותו|it has, he has got, it has got
+I had|v|היה ברשותי, הייתה ברשותי, היו ברשותי|I used to have
 should|modal|כדאי, כדאי ל, כדאי ש, רצוי, אמור, אמורה, אמורים, אמורות, מוטב, ראוי, עדיף, מומלץ|need
 supposed to|modal|צריך, צריכה, צריכים, צריכות, אמור להיות|should, meant to, is supposed to, be supposed to, expected to
 might|modal|עלול, עלולה, עלולים, עלולות, יכול להיות, יכול להיות ש, ייתכן, ייתכן ש, יכול, יכולה|made, made of, made from, likely to, may be, might be
