@@ -58,7 +58,8 @@ body:not([data-view=home]) #back{display:grid}
 /* Settings is an icon at the top of a screen, and says its name on the home screen. */
 body:not([data-view=home]) #sb{width:44px;padding:0;gap:0}
 body:not([data-view=home]) #sb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#st{position:relative;z-index:2;padding:0 var(--side) 6px;font-size:14px;line-height:1.35;color:var(--soft);min-height:25px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+/* The room under it is a border, so a line that does not fit is not seen there. */
+#st{position:relative;z-index:2;padding:0 var(--side);border-bottom:6px solid transparent;font-size:14px;line-height:1.35;color:var(--soft);min-height:25px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
 
 .view{display:none;flex:1;flex-direction:column;min-height:0;position:relative}
 body[data-view=home] #home,body[data-view=talk] #talk,body[data-view=drills] #drills{display:flex}
@@ -77,7 +78,8 @@ body[data-view=home] #home,body[data-view=talk] #talk,body[data-view=drills] #dr
 /* "End session" sits beside the status line, so the messages get the height. */
 .bar{position:relative;z-index:3;height:0}
 #end{position:absolute;inset-inline-end:var(--side);bottom:0;min-height:36px;font-size:15px;transform:translateY(8px)}
-body[data-view=talk] #st{padding-inline-end:calc(var(--side) + 130px);min-height:36px;-webkit-line-clamp:2}
+/* Room for two lines, so the messages stay in their place when the text changes. */
+body[data-view=talk] #st{padding-inline-end:calc(var(--side) + 130px);min-height:calc(2.7em + 7px);-webkit-line-clamp:2}
 #chat{flex:1;overflow:hidden auto;overscroll-behavior:contain;padding:18px var(--side) 22px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
 #chat::-webkit-scrollbar{display:none}
 #talk>.fx{position:absolute;inset:0;overflow:hidden}
@@ -109,7 +111,8 @@ footer{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1
 #say{justify-self:start;width:112px;max-width:100%;min-height:58px;padding:6px 12px;border-radius:29px;background:var(--card);font-size:16px;line-height:1.14;font-weight:700}
 .spd{justify-self:end;display:grid;justify-items:center;padding-top:6px;text-align:center}
 .spd small{font-size:14px}
-#sp{width:auto;border:0;background-color:transparent;color:inherit;padding:2px 4px;padding-inline-end:24px;font-size:19px;font-weight:700;min-height:34px}
+#sp{width:auto;border:0;background-color:transparent;color:inherit;padding:2px 4px;padding-inline-end:24px;font-size:19px;font-weight:700;min-height:34px;background-position:right 2px center}
+[dir=rtl] #sp{background-position:left 2px center}
 
 /* ---------- The microphone: one tap to talk, one tap to finish ---------- */
 button.mic{display:grid;justify-items:center;gap:8px;min-width:96px;text-align:center}

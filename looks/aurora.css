@@ -1,1 +1,197 @@
-/* Aurora glass: still to be drawn. Until then this look has the plain layout of base.css. */
+/* Aurora glass: panes of glass over a quiet polar night. The glass is a tint, a blur of what is behind it, and a rim
+   that catches the light. The microphone is a glass ball that holds the whole sky upside down, as a real one does.
+   aurora.js paints the night; here it only drifts. */
+@font-face{font-family:"Albert Sans";src:url(../fonts/albert-sans-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Heebo;src:url(../fonts/heebo-hebrew.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+/* How far the frost on a new message has melted. */
+@property --clear{syntax:"<percentage>";inherits:false;initial-value:130%}
+:root{
+  --page:#0c1739;--ink:#f2f8ff;--soft:#cfdff8;--card:rgba(160,196,255,.18);--line:rgba(206,228,255,.34);--accent:#b8fbdc;--on-accent:#06122b;
+  --ok:#a9ffd2;--bad:#ffd3a1;--maybe:#ffe4a8;
+  --font:"Albert Sans",Heebo,system-ui,sans-serif;--read:Heebo,"Albert Sans",system-ui,sans-serif;
+  --r:24px;--r-s:16px;--em:.53;--big:62px;
+  --glass:linear-gradient(155deg,rgba(176,212,255,.26),rgba(44,70,138,.36) 48%,rgba(14,24,66,.52));
+  --dark:rgba(7,14,46,.74);
+  --rim:inset 0 0 0 1px rgba(214,234,255,.24),inset 0 1px 0 rgba(255,255,255,.42);
+  --shine:linear-gradient(100deg,#d7ffea,#93f5de 55%,#a8dcff);
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DFF3FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  --i-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5.5M11.5 5.5L5 12l6.500 6.5'/%3E%3C/svg%3E");
+  --i-gear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8.500M17.500 8H20M4 16h2.500M11.500 16H20M15 5.5a2.500 2.5 0 1 0 .01 0M9 13.5a2.500 2.5 0 1 0 .01 0'/%3E%3C/svg%3E");
+  --i-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.8l2.500 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z'/%3E%3C/svg%3E");
+  --i-slow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.500 15.8c.2-5.2 3-7.8 6.7-7.8s6.500 2.6 6.7 7.8zM16.800 13.8c.2-2.4 1.2-3.6 2.6-3.6 1.2 0 1.9.8 1.9 1.9 0 1.9-1.7 3.5-4.5 3.7M6 15.8v2.600M14.200 15.8v2.600M7 12.3h6.600'/%3E%3C/svg%3E");
+  --i-mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2a3 3 0 0 0-3 3v5.300a3 3 0 0 0 6 0V6.200a3 3 0 0 0-3-3zM5.800 11.2a6.200 6.2 0 0 0 12.4 0M12 17.4v3.400M8.800 20.8h6.400'/%3E%3C/svg%3E");
+  --i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.500 4C5.900 4 3 6.3 3 9.2c0 1.7 1 3.2 2.5 4.1L5 16l2.900-1.7c.5.100 1 .1 1.6.1 3.6 0 6.5-2.3 6.5-5.2S13.100 4 9.5 4zM18.300 9.9c1.700.9 2.7 2.3 2.7 3.9 0 1.5-.9 2.8-2.3 3.7l.5 2.5-2.7-1.5c-.5.1-1 .1-1.5.1-1.7 0-3.3-.5-4.5-1.3'/%3E%3C/svg%3E");
+  --i-guide:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.6 3.8 5v13c3.200-.4 6.2 0 8.2 1.5 2-1.5 5-1.9 8.2-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13'/%3E%3C/svg%3E");
+  --i-drills:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 10.2a7.600 7.6 0 0 1 13.3-3.7l1.700 2M19.500 4v4.500H15M19.500 13.8a7.600 7.6 0 0 1-13.3 3.7l-1.7-2M4.500 20v-4.5H9'/%3E%3C/svg%3E");
+  --i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M12.500 6.5L18 12l-5.5 5.5'/%3E%3C/svg%3E");
+  --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.600 4.6L19.200 7.4'/%3E%3C/svg%3E");
+  --i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  --i-play:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 5.8v12.400l10-6.2z' fill='%23000'/%3E%3C/svg%3E");
+}
+html{background:#060a24}
+body{font-weight:400}
+b,strong{font-weight:600}
+h1,#st,.prog,.last,.first label{text-shadow:0 0 12px rgba(6,10,34,.85)}
+.i{width:21px;height:21px}
+
+/* ---------- The night ---------- */
+.night{position:absolute;inset:0;transition:transform 1.3s cubic-bezier(.3,0,.2,1)}.night.still{transition:none}
+.sky{position:absolute;left:0;right:0;bottom:100%;height:100%;overflow:hidden;background:linear-gradient(#060a24 20%,#0a1a45 60%,#143a60 90%,#28657a)}
+.stars{position:absolute;left:0;bottom:60px}
+.far{position:absolute;left:0;bottom:100%;margin-bottom:-24px}.far svg{display:block}
+.lake{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#1c4f68,#0f2a52 14%,#0a1740 45%,#070d2c)}
+/* The lights move so slowly that you do not see them move: a few pixels in ten seconds. They go in very small steps,
+   about eight in a second, so the phone has little to do. While someone speaks they get brighter, over two
+   seconds, and the dark comes back even slower, so a short silence changes nothing. */
+.lights{position:absolute;left:-16%;width:132%;bottom:0;height:min(78vh,170vw);opacity:.66;transition:opacity 3.2s ease-in-out .7s}
+.lake .lights{bottom:auto;top:0;opacity:.3}
+.lights canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;animation:drift 95s steps(760) infinite alternate}
+.lake canvas{transform-origin:50% 0}
+.lights :nth-child(1){animation-duration:120s;animation-delay:-50s}.lights :nth-child(2){animation-duration:110s;animation-delay:-20s;animation-direction:alternate-reverse}
+.lights :nth-child(n+3){animation:drift 95s steps(760) infinite alternate,turns 84s steps(330) infinite}.lights :nth-child(4){animation-delay:-60s,-42s}
+@keyframes drift{from{transform:translateX(-3.5%) skewX(-2deg)}to{transform:translateX(3.5%) skewX(2deg)}}
+@keyframes turns{0%,100%{opacity:1}50%{opacity:.12}}
+body:is([data-mic=rec],[data-mic=say],[data-drill=rec],[data-drill=right],[data-voice=target],[data-voice=native]) .lights{opacity:.96;transition:opacity 2s ease-in-out}
+body:is([data-mic=rec],[data-mic=say],[data-drill=rec],[data-drill=right],[data-voice=target],[data-voice=native]) .lake .lights{opacity:.5}
+
+/* ---------- Glass ---------- */
+.mode,.ask,.new .do>.prompt,footer,.empty,.first .lead,header .rd,#tools .pill,#end,.ends .quiet,.ends .pill,.last .quiet{background:var(--glass);-webkit-backdrop-filter:blur(13px) saturate(1.4);backdrop-filter:blur(13px) saturate(1.4);box-shadow:var(--rim),0 14px 28px -14px rgba(2,6,24,.75)}
+/* The large panes have a rim that is brighter where the light comes from. */
+.mode .fx,.ask::before,footer::before,.empty::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.14) 32%,rgba(255,255,255,.07) 66%,rgba(150,255,218,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mode,.ask,footer,.empty{position:relative;box-shadow:0 14px 28px -14px rgba(2,6,24,.75)}
+@supports not (mask-composite:exclude){.mode .fx,.ask::before,footer::before,.empty::before{display:none}.mode,.ask,footer,.empty{box-shadow:var(--rim)}}
+.mode,.rd,.pill,.quiet,.main,.ic,.knob{transition:scale .2s,box-shadow .3s,background-color .3s}
+:is(.mode,.rd,.pill,.quiet,.main,.ic):active{scale:.965}
+:is(.mode,header .rd,#tools .pill,#end,.ends .quiet):active{background:linear-gradient(155deg,rgba(214,255,238,.5),rgba(84,200,178,.44))}
+
+/* ---------- Home ---------- */
+[data-view=home] header{padding:76px calc(var(--side) + 6px) 0}
+[data-view=home] h1{font:300 min(calc((100vw - 2*var(--side))*.2),10vh)/1.1 var(--head);letter-spacing:-.045em;overflow:visible;animation:clear 1s ease-out backwards}
+[data-view=home] h1:lang(he){letter-spacing:-.02em}
+[data-view=home] #st{font-size:16px;color:var(--ink);padding:2px calc(var(--side) + 8px) 0;padding-inline-start:calc(var(--side) + 28px)}
+[data-view=home] #st::before{content:"";position:absolute;inset-inline-start:calc(var(--side) + 10px);top:9px;width:9px;height:9px;border-radius:50%;background:#7cffb8;box-shadow:0 0 12px 2px rgba(96,255,176,.7)}
+@keyframes clear{from{opacity:0;filter:blur(12px)}}
+#home{gap:9px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#home #tools{position:fixed;z-index:4;top:calc(16px + env(safe-area-inset-top));inset-inline:var(--side)}
+.mode{flex:none;min-height:clamp(92px,13.6vh,122px);border-radius:30px;padding:13px 16px 14px;padding-inline-start:85px;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.mode.c{margin-top:auto}.mode.g{animation-delay:.08s}.mode.d{animation-delay:.16s}
+@keyframes rise{from{opacity:0;translate:0 44px}}
+.mode b{font:500 27px/1.12 var(--head);letter-spacing:-.02em}.mode small{font-size:15px;line-height:1.36;margin-top:3px;color:#ddebff}
+.mode::before{content:"";position:absolute;inset-inline-start:15px;top:calc(50% - 28px);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.42),rgba(140,255,214,.15) 46%,rgba(10,20,60,.28));box-shadow:inset 0 0 0 1px rgba(220,255,242,.32),0 0 22px rgba(90,255,190,.16)}
+.mode>.i{position:absolute;inset-inline-start:28px;top:calc(50% - 15px);width:30px;height:30px;color:var(--accent)}
+
+/* ---------- The top of the other screens ---------- */
+body:not([data-view=home]) header{padding:14px var(--side) 6px;gap:8px}
+h1{font-weight:500;font-size:23px;letter-spacing:-.02em}
+body:not([data-view=home]) #tools{gap:8px}
+.pill{font-weight:400}#tools .pill{padding-inline:15px;font-size:15px}#wb b{color:var(--accent)}
+
+/* ---------- Chat and Guide ---------- */
+#end{min-height:36px;padding-inline:14px;font-size:14.5px}
+#chat{padding:20px var(--side) 34px;-webkit-mask:linear-gradient(transparent,#000 20px,#000 calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 20px,#000 calc(100% - 26px),transparent)}
+.empty{border-radius:30px;padding:22px 22px 24px;font-size:20px;font-weight:300;line-height:1.42}
+/* The messages scroll, so their glass has no blur: it is a darker tint. */
+.tutor,.say,.wait{border-radius:var(--r);border-end-start-radius:8px;background:linear-gradient(155deg,rgba(62,90,164,.78),rgba(16,29,80,.9));box-shadow:var(--rim);animation:come .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes come{from{opacity:0;translate:0 24px}}
+.tutor{position:relative;width:min(90%,460px);max-width:none;padding:12px 8px 13px 15px;gap:14px}
+.tutor:lang(he){padding:12px 15px 13px 8px}
+.sent{display:grid;gap:5px}
+.en .t{font-size:18px;line-height:1.36}.he .t{font:400 16.5px/1.45 var(--read);color:#c9f1f1}
+.ic{color:#dff3ff}.ic .i{width:20px;height:20px}.line .ic:active{color:#06122b;background:#c5fbe2}
+.w{border-bottom:1.5px solid rgba(150,255,214,.85)}
+.fix .en .t{color:#ffe2b0}.fix .w{border-color:#ffc36b}
+/* Frost covers a new message, and melts from the first words on. */
+.tutor::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;visibility:hidden;background:var(--frost,none) 100% 100%/cover,linear-gradient(150deg,rgba(206,232,250,.93),rgba(128,176,220,.9));-webkit-mask:radial-gradient(circle at 24% 16%,transparent var(--clear),#000 calc(var(--clear) + 26%));mask:radial-gradient(circle at 24% 16%,transparent var(--clear),#000 calc(var(--clear) + 26%));animation:melt .95s ease-in}
+@keyframes melt{from{--clear:-20%;visibility:visible}99%{visibility:visible}to{--clear:125%;visibility:hidden}}
+.user{border-end-end-radius:8px;background:linear-gradient(120deg,rgba(18,122,94,.93),rgba(20,92,140,.92));color:#fff;font-size:18px;font-weight:500;line-height:1.36;box-shadow:inset 0 0 0 1px rgba(196,255,232,.42),inset 0 1px 0 rgba(255,255,255,.5),0 0 24px rgba(70,240,180,.18);animation:come .5s cubic-bezier(.2,1.2,.4,1)}
+.user.live{background:linear-gradient(120deg,rgba(10,66,66,.84),rgba(12,50,88,.84));box-shadow:inset 0 0 0 1px rgba(196,255,232,.7),0 0 28px rgba(80,255,190,.3);animation:none}
+.say{width:min(90%,460px);max-width:none;padding:13px 16px 15px;gap:7px;background:linear-gradient(150deg,rgba(112,82,220,.86),rgba(46,36,118,.9));box-shadow:inset 0 0 0 1px rgba(226,214,255,.36),inset 0 1px 0 rgba(255,255,255,.5)}
+.say .note{color:#ece6ff}.say .he-live{font-weight:400}.say .en .t{font-size:20px}
+/* The tutor thinks: three small lights in the sky. */
+.wait{gap:9px;padding:13px 22px 12px;align-items:flex-end}
+.wait i{width:9px;height:30px;border-radius:5px;transform-origin:50% 100%;background:linear-gradient(rgba(140,100,255,.1),#58e0d0 55%,#9cffc4);animation:ray 1.9s ease-in-out infinite}
+.wait i:nth-child(2){animation-delay:-.6s}.wait i:nth-child(3){animation-delay:-1.2s}
+@keyframes ray{0%,100%{transform:scaleY(.36);opacity:.6}50%{transform:none;opacity:1}}
+footer{margin:0 max(10px,calc(var(--side) - 4px)) calc(10px + env(safe-area-inset-bottom));padding:9px 8px 12px;border-radius:34px;align-items:center}
+#say{justify-self:center;width:100%;max-width:112px;min-height:64px;border-radius:22px;background:none;font-size:16px;font-weight:500;line-height:1.25;text-align:center}
+#say:active{background:rgba(200,255,232,.3)}#say.rec{background:linear-gradient(140deg,#c3adff,#8a78f5);color:#0b0830;box-shadow:0 0 26px rgba(160,130,255,.7)}
+.spd{justify-self:center;padding:0}.spd small{font-size:14px;color:#ddebff}
+#sp{font-size:17px;font-weight:500;min-height:40px}
+
+/* ---------- The glass ball ---------- */
+.knob{width:94px;height:94px;margin-top:-36px;color:#fff;background:var(--ball,linear-gradient(#0a1740,#1c5a6c 46%,#07102e 50%,#0a1a45)) 50%/cover;box-shadow:0 0 0 1.5px rgba(235,255,250,.55),0 14px 30px -8px rgba(2,8,30,.9),0 0 30px rgba(110,255,205,.24)}
+.do .knob{margin-top:0}
+.knob::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 118%,rgba(214,255,240,.75),transparent 42%),radial-gradient(circle,transparent 52%,rgba(4,10,36,.62) 78%,rgba(200,240,255,.42) 100%)}
+.knob::after{content:"";position:absolute;left:17%;top:8%;width:46%;height:27%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.04));rotate:-24deg}
+.knob .i{position:relative;z-index:2;width:40px;height:40px}
+.mic .lb{font-weight:500;font-size:16px;text-shadow:0 0 12px #060a22,0 0 4px #060a22}
+button.mic:active .knob{scale:.95}
+button.mic:disabled{opacity:1}button.mic:disabled .knob{filter:saturate(.35) brightness(.72)}
+/* While it listens the ball is full of light, and one slow ring goes out from it. */
+.rec .knob{background:radial-gradient(circle at 50% 78%,#f2fff9,#8df5cb 58%,#35b79b);color:#06122b;box-shadow:0 0 0 1.5px #d9fff0,0 0 44px rgba(110,255,205,.6)}
+.rec .knob::before{background:none;border:2px solid rgba(160,255,218,.9);animation:ring 2.8s ease-out infinite}
+@keyframes ring{from{transform:none;opacity:.9}70%,to{transform:scale(1.4);opacity:0}}
+.rec .vu{animation-duration:1.9s;width:42px;height:34px}
+
+/* ---------- Drills ---------- */
+.prog{padding:6px 6px 12px;font-weight:500;font-size:15.5px}
+.pips i,.pips .now{flex:1;height:5px;border-radius:3px;background:rgba(214,232,255,.3);opacity:1}
+.pips .did{background:#7cffc0;box-shadow:0 0 8px rgba(96,255,180,.6)}.pips .now{background:#fff;box-shadow:0 0 10px #fff}
+.ask{flex:none;align-items:center;gap:10px;min-height:clamp(178px,31vh,290px);padding:17px 20px 18px;border-radius:32px;text-align:center;transition:box-shadow .6s}
+.kind{font-size:16px;font-weight:500;color:var(--accent)}
+.ask>.line,.ask>.prompt{margin-block:auto}
+.ask .line .t,.ask>.prompt,.new .do>.prompt{text-align:center}
+.prompt{font-weight:300;letter-spacing:-.035em;line-height:1.14}.prompt[lang=he],[lang=he]>.prompt{letter-spacing:0;line-height:1.3}
+.ask .prompt{font-size:clamp(26px,calc((100vw - 2*var(--side) - 44px)/(var(--w,6)*var(--em))),var(--big))}
+.sentence .ask .prompt{--big:clamp(30px,calc(58px - var(--n)*.5px),44px)}
+.tok{text-decoration:underline dotted 1.5px rgba(200,255,235,.75)}.tok.hinted{color:#ffe2b0}
+.plays{justify-content:center;gap:14px}
+.plays .ic{width:50px;height:50px;background:rgba(170,204,255,.16);box-shadow:var(--rim)}.plays .i{width:24px;height:24px}
+.ask>.note{color:#ddebff}
+.do{flex:1 0 auto;min-height:0;justify-content:flex-start;gap:10px;padding-top:10px}
+.do>button.mic,#dask,:is([data-drill=right],[data-drill=shown]) #dres{margin-top:auto}
+/* A new word and its translation are one pane, in two parts. */
+.new .ask{border-end-start-radius:9px;border-end-end-radius:9px;min-height:clamp(170px,29vh,270px)}.new .do{padding-top:4px}
+.new .do>.prompt{--big:40px;padding:6px 20px 12px;border-radius:9px 9px 32px 32px;color:#d8fff0}
+#dsaid,#dres:not(:empty),#dv:not(:empty){border-radius:22px;background:var(--dark);box-shadow:inset 0 0 0 1px rgba(210,232,255,.2);padding:10px 16px 12px}
+#dsaid .note{font-size:15px}#dheard{font-size:25px;font-weight:400;letter-spacing:-.015em}#dheard[lang=he]{letter-spacing:0}
+#dres:not(:empty){gap:7px;text-align:center;padding-block:13px 14px;animation:come .5s ease-out}
+.verdict{justify-content:center;font-weight:500;font-size:28px;letter-spacing:-.02em}.verdict:lang(he){letter-spacing:0}
+.verdict.maybe{font-size:23px}#dv.maybe{font-weight:400;text-align:center}
+#dv.ok{align-self:center;padding-inline:22px;font-size:25px}
+#dres .verdict.ok{font-size:44px;font-weight:300}.verdict .i{width:.95em;height:.95em}
+.answer{font-weight:400}
+#dres .line{text-align:start;gap:10px}#dres .prompt{font-weight:400;letter-spacing:-.02em;--big:clamp(23px,calc(46px - var(--n)*.5px),36px)}#dres .line .ic{width:46px;height:46px;background:rgba(170,204,255,.18);box-shadow:var(--rim)}
+[data-drill=wrong] .ask{box-shadow:0 0 0 1.5px #ffc68a,0 0 34px rgba(255,150,90,.28)}[data-drill=wrong] #dres{box-shadow:inset 0 0 0 1px rgba(255,198,138,.55)}
+[data-drill=right] .ask{box-shadow:0 0 0 1.5px #a5ffd2,0 0 48px rgba(90,255,176,.45)}[data-drill=right] #dres{box-shadow:inset 0 0 0 1px rgba(165,255,210,.6),0 0 34px rgba(90,255,176,.25)}
+.main{background:var(--shine);color:#06122b;font-weight:600;font-size:20px;box-shadow:0 0 26px rgba(110,255,205,.32),inset 0 1px 0 #fff}
+.main .i{width:23px;height:23px}
+.ends .quiet,.ends .pill,.last .quiet{min-height:48px;padding:6px 18px;border-radius:24px;font-size:15.5px;font-weight:400;text-align:center}
+.ends .quiet{max-width:190px}.ends .pill{color:#ffe2b0}
+.first .lead{border-radius:28px;padding:20px 20px 21px;font-size:19px;font-weight:300;line-height:1.45}
+.first label{display:block;margin-bottom:7px}
+.last{align-items:center;text-align:center;padding-top:22px}.last h2{font-weight:300;font-size:52px;letter-spacing:-.04em}.last h2:lang(he){letter-spacing:0}
+.last .score{font-size:34px;font-weight:400}.last .note{color:var(--ink)}
+
+/* ---------- Windows over the screen ---------- */
+dialog{border-radius:30px;background:linear-gradient(165deg,#2c437f,#121e4e 34%,#0b1338);box-shadow:var(--rim),0 30px 80px rgba(2,6,24,.8)}
+dialog::backdrop{background:rgba(4,8,28,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+dialog h2{font-weight:300;font-size:42px;letter-spacing:-.04em}dialog h2:lang(he){letter-spacing:0}
+dialog h3{font-weight:500}#wd h3{font-weight:300;font-size:46px;letter-spacing:-.035em}#wd h3[lang=he]{letter-spacing:0}
+.mean{font-weight:400;color:#d8fff0}
+dialog .pill{box-shadow:var(--rim)}.pill.yes{background:var(--shine);color:#06122b;font-weight:600}
+select,input{background-color:rgba(5,11,38,.55);border-width:1.5px}
+.row{border-color:rgba(214,234,255,.2)}.row b{font-weight:500}.row .ic{background:rgba(170,204,255,.16);box-shadow:var(--rim)}
+.close{background:var(--shine);color:#06122b;font-weight:600}
+.looks :checked~span{font-weight:600}
+#toast{background:#ffdcb2;color:#2b1500;box-shadow:0 10px 34px rgba(2,6,24,.6);animation:come .4s ease-out}#toast.good{background:#b8fbdc;color:#06122b}
+@media (max-height:720px){
+  [data-view=home] header{padding-top:66px}
+  .mode{min-height:88px;padding-block:9px 10px}.mode small{font-size:14.5px;line-height:1.3}.mode b{font-size:25px}
+  .knob{width:82px;height:82px;margin-top:-30px}.do .knob{width:78px;height:78px}.knob .i{width:36px;height:36px}
+  .ask{gap:7px;padding-block:12px 13px;min-height:150px}.new .ask{min-height:140px}
+  .new .do>.prompt{--big:32px;padding-block:3px 8px}.do{gap:8px;padding-top:8px}
+  .prompt{--big:52px}.sentence .ask .prompt{--big:clamp(26px,calc(50px - var(--n)*.5px),38px)}
+  #dsaid,#dres:not(:empty){padding-block:8px 9px}#dheard{font-size:21px}#dres .verdict.ok{font-size:36px}
+  .last h2{font-size:42px}
+}

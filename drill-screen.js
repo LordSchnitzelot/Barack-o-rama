@@ -247,8 +247,8 @@ function wrong(answer, title, more = '') {
   $('#dres').innerHTML = `<p class="verdict ${title ? 'maybe' : 'bad'}">${esc(title || t('drills.wrong'))}</p>${more ? `<p class="note">${esc(more)}</p>` : ''}`;
   label($('#dmic'), t('drills.tryAgain'));
   $('#dshow').className = 'pill';
-  $('#dlow').scrollIntoView({ block: 'nearest' }); // on a small screen the feedback pushes the buttons down
   stage(title ? 'maybe' : 'wrong');
+  $('#dlow').scrollIntoView({ block: 'nearest' }); // on a small screen the feedback pushes the buttons down
 }
 /* The right answers to show: { text, speak }, the first one to be played. */
 function answers() {

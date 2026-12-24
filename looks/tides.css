@@ -125,7 +125,7 @@ footer .knob{background:#fff;color:var(--blue);box-shadow:0 8px 0 -2px rgba(21,1
 #say{background:var(--sand);color:var(--ink);margin-top:12px;min-height:60px;border-radius:30px}
 #say.rec{background:var(--ink);color:#fff}
 .spd{padding-top:14px}
-#sp{font-size:20px;font-weight:800;border:0;min-height:32px;background-color:transparent;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
+#sp{font-size:20px;font-weight:800;border:0;min-height:38px;background-color:transparent;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
 body[data-mic=say] footer{color:var(--ink)}body[data-mic=say] #sp{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315123A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
 body[data-mic=say] #mic .knob{background:rgba(255,255,255,.6);box-shadow:none}
 
