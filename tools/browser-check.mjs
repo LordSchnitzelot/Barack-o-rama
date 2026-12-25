@@ -67,11 +67,14 @@ const isAboutWords = system => /^You help/.test(system);
 const meansHere = { bat: 'bat (animal)', sandcastle: 'ארמון חול', '"Hello! That sounds nice."': 'שלום! זה נשמע נעים.' };
 const pickMeanings = asked => Object.fromEntries([...asked.matchAll(/^(\d+)\. (.+?)(?:: (a\) .+)| = \?)$/gm)].map(([, n, word, choices]) =>
   [n, !choices ? meansHere[word] : meansHere[word] ? choices.match(/[a-z]\) [^;]+/g).find(c => c.includes(meansHere[word]))[0] : 'a']));
+/* "How do I say it?": what the AI answers to what was said in Hebrew. A teaspoon is not in the dictionary, and "eating" is
+   there as "to eat". */
+const inEnglish = { 'אני רוצה מים': 'I want water', 'ראיתי עטלף': 'I saw a bat', 'אוכלים': 'eating', 'כפית': 'teaspoon' };
 function aiReply(system, messages) {
   const last = messages[messages.length - 1].content;
   if (isAboutWords(system)) return pickMeanings(last);
   if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }, { said: 'I have a big home', better: 'I have a big house' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', m: 'בית' }, { w: 'plan', m: 'תוכנית' }] };
-  if (/"phrase"/.test(system)) return { phrase: 'I want water' };
+  if (/"phrase"/.test(system)) return { phrase: inEnglish[last] };
   /* A mistake: the tutor writes the corrected sentence in "fix", and the app says it. */
   if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', fix_he: 'הלכתי הביתה אתמול.', ...tutorReply };
   return /"fix"/.test(system) ? { fix: '', fix_he: '', ...tutorReply } : tutorReply;
@@ -108,7 +111,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 async function checkOffline(browser) {
   const server = await serve(), missing = [];
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
-  await context.route('https://**', r => r.abort());
+  await context.route(/^https:/, r => r.abort()); // nothing from outside ('https://**' would stop only addresses without a path)
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
@@ -153,7 +156,8 @@ async function main() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: 'block', acceptDownloads: true });
   const aiCalls = [], busy = new Set(); // busy: the models that have reached their free limit
   const lastToTutor = () => aiCalls.filter(c => !isAboutWords(c.system)).pop();
-  let second = ''; // what happens to the question about the words: 'silent', no answer comes, or 'broken'
+  let second = ''; // what happens to the question about the words: 'silent', no answer comes, 'broken', or 'later', when goOn is called
+  let goOn = null;
   let noHebrew = false; // the tutor leaves out the translation of its first sentence
   const seen = []; // what the learner saw and heard at the moment of that question
   await context.route('https://cdn.jsdelivr.net/npm/phonon-tts@0.5.0/+esm', r => r.fulfill({ body: FAKE_PHONON, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
@@ -169,6 +173,7 @@ async function main() {
       seen.push(await page.evaluate(() => ({ messages: document.querySelectorAll('.msg.tutor').length, dots: !!document.querySelector('.msg.wait'), played: window.__audio.filter(x => x === 'play').length })));
       if (second === 'silent') return;
       if (second === 'broken') return r.fulfill({ status: 500, json: { error: { message: 'out of order' } } });
+      if (second === 'later') await new Promise(ok => { goOn = ok; });
     }
     let reply = aiReply(system, messages);
     if (noHebrew && reply.sentences) reply = { ...reply, sentences: reply.sentences.map((x, i) => i ? x : { en: x.en }) };
@@ -288,7 +293,58 @@ async function main() {
     await page.click(button);
     return wrong;
   };
+  /* The last card of "How do I say it?": what was said, the answer, the note, and the meanings to choose from. */
+  const sayCard = () => page.evaluate(() => {
+    const c = [...document.querySelectorAll('.msg.say')].pop(), text = x => (c.querySelector(x) || { textContent: '' }).textContent;
+    return { native: text('.he-live'), big: text('.big'), also: text('.also'), note: text('.note'), picks: [...c.querySelectorAll('.pick')].map(b => [...b.children].map(x => x.textContent).join(' = ')) };
+  });
+  const noteSays = what => page.waitForFunction(([source]) => new RegExp(source).test([...document.querySelectorAll('.msg.say .note')].pop().textContent), [what.source], { timeout: 3000 }).then(() => true, () => false);
+  /* Everything in one of the app's stores on the device. */
+  const saved = store => page.evaluate(name => new Promise(ok => {
+    const r = indexedDB.open('speaking-app');
+    r.onsuccess = () => { const q = r.result.transaction(name).objectStore(name).getAll(); q.onsuccess = () => { r.result.close(); ok(q.result); }; };
+  }), store);
   const speak = async (text, button) => { await page.evaluate(t => { window.__say = t; }, text); await page.click(button); await page.waitForTimeout(80); await page.click(button); };
+
+  /* "How do I say it?" (spec 5.9): one word comes from the dictionary with no AI, and a sentence works like the chat. */
+  async function checkHowToSay() {
+    const ask = async (he, done = '.big, .pick') => { const n = await page.$$eval('.msg.say', x => x.length); await speak(he, '#say'); await page.waitForFunction(([n, done]) => { const all = document.querySelectorAll('.msg.say'); return all.length > n && all[all.length - 1].querySelector(done); }, [n, done]); return sayCard(); };
+    const words = async () => (await saved('words')).filter(w => w.sources.some(s => s.source === 'how-do-I-say-it')).map(w => w.text), played = () => page.evaluate(() => window.__tts.synth[window.__tts.synth.length - 1].text);
+    let calls = aiCalls.length;
+    const table = await ask('שולחן'), tableSaid = await played(), headache = await ask('כאב ראש');
+    check('How do I say it?: one word comes from the dictionary, without the AI, and is saved', table.big === 'table' && tableSaid === 'table' && headache.big === 'headache' && /My words: headache\./.test(headache.note) && ['table', 'headache'].every((w, i, all) => all.includes(w)) && (await words()).includes('table') && (await words()).includes('headache') && aiCalls.length === calls, `${table.note} | ${aiCalls.length - calls} questions`);
+    const boy = await ask('ילד');
+    /* "boyy" is the spelling that the voice reads right (say-as.txt). */
+    const boySaid = await page.waitForFunction(() => window.__tts.synth[window.__tts.synth.length - 1].text === 'boyy', null, { timeout: 3000 }).then(() => true, () => false);
+    check('How do I say it?: the other words for the same meaning are there too, and the voice says only the first', boy.big === 'boy' && boy.also === 'Also: kid (noun), child' && !table.also && boySaid, `${boy.also} | said: ${await played()}`);
+    /* ספר has four meanings, and the microphone writes all of them in the same way. */
+    const before = await words(), playedBefore = await played(), book = await ask('ספר');
+    await shot('04b-meanings');
+    check('How do I say it?: a word with several meanings shows all of them, and saves nothing yet', book.picks.join(' | ') === 'סִפֵּר = told (a story or news) | סֵפֶר = book (noun) | סָפַר = counted (numbers) | סַפָּר = hairdresser' && !book.big && (await words()).length === before.length && (await played()) === playedBefore, book.picks.join(' | '));
+    check('How do I say it?: the microphone does not stand out while a meaning is to be chosen', await page.evaluate(() => document.body.dataset.turn !== 'yes'));
+    await page.click('.pick:nth-child(2)');
+    await page.waitForFunction(() => document.body.dataset.turn === 'yes', null, { timeout: 4000 }).catch(() => {});
+    const chosen = await sayCard(), added = (await words()).filter(w => !before.includes(w));
+    check('How do I say it?: the meaning that is tapped is said and saved, and no other', chosen.big === 'book' && chosen.native === 'סֵפֶר' && (await played()) === 'book' && added.join() === 'book (noun)' && !chosen.picks.length && await page.evaluate(() => document.body.dataset.turn === 'yes'), added.join());
+    /* Not a word of the dictionary as it is: the AI translates it, and the word is saved only if the dictionary links the two. */
+    calls = aiCalls.length;
+    const eating = await ask('אוכלים'), spoon = await ask('כפית');
+    check('How do I say it?: a word in another form is translated by the AI, and its dictionary word is saved', eating.big === 'eating' && /My words: to eat\./.test(eating.note) && (await words()).includes('to eat'), eating.note);
+    check('How do I say it?: a word that is not in the dictionary is translated by the AI, and not saved', spoon.big === 'teaspoon' && /not in the dictionary/.test(spoon.note) && !/Saved/.test(spoon.note) && !(await words()).some(w => /spoon/.test(w)) && aiCalls.length === calls + 2, spoon.note);
+    await shot('04c-not-in-dictionary');
+    /* A sentence: it is there before the AI has said what its words mean, and nobody waits for that. */
+    second = 'later';
+    const early = await ask('ראיתי עטלף'), free = await page.$eval('#mic', b => !b.disabled), picks = aiCalls[aiCalls.length - 1];
+    for (let i = 0; !goOn && i < 40; i++) await page.waitForTimeout(25);
+    second = ''; goOn();
+    const all = await noteSays(/saw, bat \(animal\)\./);
+    check('How do I say it?: a sentence appears at once, and all its words are saved with the meanings that the AI picks', early.big === 'I saw a bat' && !/Saved/.test(early.note) && free && all && isAboutWords(picks.system) && picks.messages[0].content.startsWith('The learner said: "ראיתי עטלף"\n\nI saw a bat\n'), (await sayCard()).note);
+    /* Without the picks, only a word with one meaning is certain. */
+    second = 'broken';
+    await ask('ראיתי עטלף'); const certain = await noteSays(/My words: saw\./);
+    second = '';
+    check('How do I say it?: without an answer about the words, only what is certain is saved', certain, (await sayCard()).note);
+  }
 
   /* First visit: Settings opens because there is no key. */
   await page.goto(base);
@@ -411,7 +467,9 @@ async function main() {
   check('Chat: the Hebrew words of How do I say it? come in the same way', !heardHe.length, heardHe.join(' | '));
   await page.waitForSelector('.msg.say .big', { timeout: 5000 });
   check('Chat: How do I say it? shows the English phrase', (await page.textContent('.msg.say .big')) === 'I want water');
+  await noteSays(/to want, water\./);
   await shot('04-howdoisay');
+  await checkHowToSay();
   await page.click('#end');
   await page.waitForSelector('#sum[open]', { timeout: 5000 });
   check('Chat: End session shows the summary', (await page.textContent('#sum')).includes('Good talk today'));
@@ -442,11 +500,6 @@ async function main() {
   /* Drills */
   const json = async f => JSON.parse(await readFile(join(ROOT, 'packs/en-he/drills', f), 'utf8'));
   const dicts = { en: await json('dictionary-en.json'), he: await json('dictionary-he.json') }, { sentences } = await json('sentences.json');
-  /* Everything in one of the app's stores on the device. */
-  const saved = store => page.evaluate(name => new Promise(ok => {
-    const r = indexedDB.open('speaking-app');
-    r.onsuccess = () => { const q = r.result.transaction(name).objectStore(name).getAll(); q.onsuccess = () => { r.result.close(); ok(q.result); }; };
-  }), store);
   const keep = (store, record) => page.evaluate(([name, value]) => new Promise(ok => {
     const r = indexedDB.open('speaking-app');
     r.onsuccess = () => { const t = r.result.transaction(name, 'readwrite'); t.objectStore(name).put(value); t.oncomplete = () => { r.result.close(); ok(); }; };

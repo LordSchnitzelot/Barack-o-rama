@@ -171,6 +171,6 @@ export default {
 
   /* "How do I say it?" (spec 5.9): the learner says something in Hebrew and gets the English. */
   howDoISay: 'The learner said this in Hebrew because they do not know how to say it in English. ' +
-    'Give one natural, simple spoken English phrase they can say in the conversation. ' +
+    'Give one natural, simple spoken English phrase they can say in the conversation. For a single word, give only that word in English. ' +
     'The Hebrew comes from speech recognition, so it has no nikkud and may contain small errors.',
 };

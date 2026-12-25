@@ -7,14 +7,17 @@
    dictionary, and a sentence that the tutor's reply left without a translation. Then every word has its meaning when
    the message appears, and a tap only shows it.
 
+   "How do I say it?" (spec 5.9) asks the same about the sentence that it shows, so the app knows which entries to save. There
+   the AI only picks (howToSay): nothing is translated, because nothing of it is shown.
+
    A message with nothing to pick needs no question at all. */
 import { extractJSON, str, weSay } from './tutor.js';
 import { wordsToTap } from './dictionary.js';
 
 /* asked: the questions of this message, because the AI is only told about the kinds that are in it. */
-export function meaningsPrompt(pack, asked) {
+export function meaningsPrompt(pack, asked, howToSay) {
   const t = pack.target.name, n = pack.native.name;
-  return [`You help a ${n} speaker who is learning ${t}. Below is what their tutor says, one sentence after another. Under a sentence are words from it, each with a number. Say what each of them means in that sentence.`,
+  return [`You help a ${n} speaker who is learning ${t}. ${howToSay ? `They said something in ${n}, and below it is how to say that in ${t}. Under it` : 'Below is what their tutor says, one sentence after another. Under a sentence'} are words from it, each with a number. Say what each of them means in that sentence.`,
     ...(asked.some(q => q.choices) ? ['- A word with a list of meanings: answer with the letter of the meaning that it has in that sentence.'] : []),
     ...(asked.some(q => !q.choices) ? [`- A word or a sentence with "?": answer with the ${n} translation of only that. ${pack.tutor.translate}`] : []),
     'Reply ONLY with JSON, no other text: each number with its answer, such as {"1":"...","2":"..."}.'].join('\n');
@@ -56,15 +59,15 @@ export function parseMeanings(pack, text, asked) {
 
 /* Finds what the words of these sentences mean. sentences: [ { text, target, native, fix } ], as talk.js makes them.
    Each gets words, the list of wordsToTap (dictionary.js), and its native when it had none. index is the dictionary,
-   ask(system, messages) the AI, and said what the learner said before. The words are there at once, with what the code
+   ask(system, messages) the AI, said what the learner said before, and howToSay is for "How do I say it?". The words are there at once, with what the code
    thinks by itself, and with the picks of the AI as soon as it has answered. Asked again, it asks only about what is
    still missing. */
-export async function findMeanings(pack, index, sentences, ask, said) {
+export async function findMeanings(pack, index, sentences, ask, { said, howToSay } = {}) {
   const read = s => { s.words = wordsToTap(index, s.target, { picks: s.picks }); };
   sentences.forEach(read);
-  const asked = questions(sentences);
+  const asked = questions(sentences).filter(q => q.choices || !howToSay);
   if (!asked.length) return;
-  const answers = parseMeanings(pack, await ask(meaningsPrompt(pack, asked), [{ role: 'user', content: meaningsMessage(sentences, asked, said) }]), asked);
+  const answers = parseMeanings(pack, await ask(meaningsPrompt(pack, asked, howToSay), [{ role: 'user', content: meaningsMessage(sentences, asked, said) }]), asked);
   asked.forEach(({ at, start }, i) => {
     const s = sentences[at], answer = answers[i];
     if (!answer) return;

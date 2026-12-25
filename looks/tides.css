@@ -124,9 +124,14 @@ h1{letter-spacing:-.035em;font-size:28px}
 .say:not(.live) .sent{position:relative;overflow:visible;border-radius:0;background:var(--blue);color:#fff}
 .say:not(.live) .sent::before{background:var(--blue)}
 .say .sent .en{padding:8px 7px 14px 18px}.say .sent .big{font-size:23px;font-weight:600}.say .sent .ic{color:#fff}
+.say .also{padding:0 18px 14px;margin-top:-6px}
 .say:not(.live) .note{background:var(--page);color:var(--soft);padding:9px 6px 0}
 .say:not(.live) .he-live+.note,.say:not(.live) .note:first-child{background:none;color:var(--ink);padding:0 18px 14px}
 .say:not(.live) .note:first-child{padding:14px 18px 0}
+/* The meanings to choose from: shells on the sand. The English has the color of its sea. */
+.picks{padding:0 10px 12px}
+.pick{background:var(--shell);border-radius:22px;--press:.95}.pick [lang=en]{color:var(--blue)}
+.pick:active{background:#fff}
 footer{padding-top:4px;color:#fff;transition:color .4s}
 footer .knob{background:#fff;color:var(--blue);box-shadow:0 8px 0 -2px rgba(21,18,58,.2);transition:background-color .3s,color .3s,transform .3s cubic-bezier(.3,2,.4,1)}
 #mic:disabled{opacity:1}#mic:disabled .knob{background:#aeb9ff}

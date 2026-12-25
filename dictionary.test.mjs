@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildIndex, findEntry, findInText, wordsInPhrase, wordsToTap, meaningOf, spokenWord, notKnown } from './dictionary.js';
+import { buildIndex, findEntry, findInText, nativeEntries, synonyms, isOneWord, linkedWords, wordsToSave, wordsToTap, meaningOf, spokenWord, notKnown } from './dictionary.js';
 import { plainAnswer, stripLabel } from './answers.js';
 import pack from './packs/en-he/pack.js';
 
@@ -65,19 +65,78 @@ test('the starter dictionary loads and links', () => {
   assert.equal(findEntry(ix, 'to know', 'לָדַעַת').text, 'to know (a fact)');
 });
 
-test('How do I say it saves the dictionary words inside the answer', () => {
-  const found = wordsInPhrase(index, 'I want a big coffee', 'אני רוצה קפה גדול');
-  assert.deepEqual(found.map(e => e.text), ['to want', 'big', 'coffee']); // "I" is a pronoun, so it is skipped
-  /* Several entries: the one whose meaning the learner said is kept; otherwise none. */
-  assert.deepEqual(wordsInPhrase(index, 'I run a shop', 'אני מנהל חנות').map(e => e.text), []);
-  assert.deepEqual(wordsInPhrase(index, 'I want to run', 'אני רוצה לנהל').map(e => e.text), ['to want', 'to run (a business)']);
+/* ---------- "How do I say it?" ---------- */
+
+const asked = said => nativeEntries(ix, said).map(e => e.text);
+
+test('How do I say it?: one Hebrew word is found in the dictionary, however it is written', () => {
+  for (const [said, want] of [['עטלף', 'bat (animal)'], ['עֲטַלֵּף', 'bat (animal)'], ['אמא', 'mother'], ['אימא', 'mother'], ['ללכת', 'to go (somewhere)'], ['כאב ראש', 'headache'], ['בית ספר', 'school'], ['מה שלומך?', 'how are you'],
+    ['3', 'three'], ['סופש', 'weekend'], ['אממ עטלף', 'bat (animal)'], ['אני', 'I'], ['יש לי', 'I have']]) assert.deepEqual(asked(said), [want], said);
+  assert.equal(nativeEntries(index, 'גדול')[0].text, 'big'); // "big" and "large" are one meaning, and the first one is the more common
+  assert.deepEqual(nativeEntries(null, 'עטלף'), []); // dictionary not loaded
+});
+
+test('How do I say it?: a word with several meanings gives all of them, the common ones first', () => {
+  assert.deepEqual(asked('ספר'), ['told (a story or news)', 'book (noun)', 'counted (numbers)', 'hairdresser']);
+  assert.deepEqual(asked('לשמור'), ['to keep (not give away)', 'to guard', 'to watch (look after)']);
+  /* A form of another word counts when that word is more common: "good" for טובה, but not "you rode" for רכבת. */
+  assert.deepEqual([asked('טובה'), asked('לבנה'), asked('רכבת'), asked('כבשה')], [['good', 'favor'], ['white', 'brick'], ['train (noun)'], ['sheep']]);
+  assert.deepEqual([asked('גדולה'), asked('הלכתי')], [['big'], ['went (somewhere)']]);
+  /* A past that is written like the present is also the verb itself. A command is not: פתח is only "opened". */
+  assert.deepEqual([asked('בא'), asked('גר'), asked('פתח')], [['to come', 'came'], ['to live (have a home)', 'lived (have a home)'], ['opened (something)']]);
+});
+
+test('How do I say it?: the other words for the same meaning, the common ones first', () => {
+  const also = (said, n = 0) => synonyms(ix, nativeEntries(ix, said)[n]).map(e => e.text);
+  assert.deepEqual([also('הרבה'), also('ללמוד'), also('עטלף'), also('כמה', 1)], [['a lot', 'many', 'plenty', 'lots of'], ['to study'], [], ['how many']]);
+});
+
+test('How do I say it?: every Hebrew entry is found by its own spelling, and the list stays short', () => {
+  const lost = [], lengths = [];
+  for (const g of read('dictionary-he.json').groups) for (const w of g.words) {
+    const found = nativeEntries(ix, w.accepted[0]);
+    if (!found.some(e => e.group === g.id)) lost.push(w.text);
+    lengths.push(found.length);
+  }
+  assert.deepEqual(lost, []);
+  assert.ok(Math.max(...lengths) <= 4 && lengths.filter(n => n === 1).length / lengths.length > .85, Math.max(...lengths) + ' meanings at most');
+});
+
+test('How do I say it?: anything else is for the AI, and one word is not a sentence', () => {
+  for (const said of ['הולכים', 'אוטו', 'כפית', 'הספר', 'אני רעב', 'שטויות במיץ', '']) assert.deepEqual(asked(said), [], said);
+  assert.deepEqual(['עטלף', 'הולכים', '25', 'אממ כפית', 'אני רעב', 'כאב ראש', ''].map(x => isOneWord(ix, x)), [true, true, true, true, false, false, false]);
+  assert.equal(isOneWord(null, 'עטלף'), false);
+});
+
+test('How do I say it?: one word that the AI translated is saved when the dictionary links the two', () => {
+  const saved = (said, text) => linkedWords(ix, text, said).map(e => e.text);
+  for (const [said, text, ...want] of [['הולכים', 'we are going', 'to go (somewhere)'], ['הולכים', 'walking', 'to walk'], ['אוטו', 'a car', 'car'], ['סבבה', 'cool', 'cool (great)'], ['סבבה', 'okay', 'okay'], ['הספר', 'the book', 'book (noun)'],
+    ['עטלפים', 'bats', 'bat (animal)'], ['נעליים', 'shoes', 'shoe'], ['מתגעגע', 'I miss you', 'to miss (feel sad without)']]) assert.deepEqual(saved(said, text), want, said + ' = ' + text);
+  /* Not in the dictionary, also when the English word is there with another meaning. And small words are not saved. */
+  for (const [said, text] of [['כפית', 'teaspoon'], ['משור', 'saw'], ['מברג', 'screwdriver'], ['אליי', 'to me']]) assert.deepEqual(saved(said, text), [], said + ' = ' + text);
+});
+
+test('How do I say it?: all the words of a sentence are saved, except the small ones', () => {
+  const saved = (index, text, picks) => wordsToSave(index, wordsToTap(index, text, { picks })).map(e => e.text);
+  assert.deepEqual(saved(index, 'I want a big coffee'), ['to want', 'big', 'coffee']); // "I" is a pronoun, so it is skipped
+  assert.deepEqual(saved(ix, 'I want the most expensive bag.'), ['to want', 'expensive', 'bag']); // "most" is a small word, like "more"
+  assert.deepEqual(saved(ix, 'I have a headache.'), ['I have', 'headache']);
+  /* A word that may be one of several entries is the one that the AI picked. Without a pick it is not saved. */
+  assert.deepEqual(saved(index, 'I want to run'), ['to want']);
+  assert.deepEqual(saved(index, 'I want to run', { 7: 'en2' }), ['to want', 'to run (a business)']);
 });
 
 /* ---------- The words of the tutor's sentences ---------- */
 
-/* What each word means, as the code sees it before the AI picks: { sounds: 'לְהִשָּׁמַע', ... }. With native, as in "How do I
-   say it?", where the learner said it in Hebrew. Grammar words are left out, unless all is true. */
-const taps = (text, native, all) => Object.fromEntries(wordsToTap(ix, text, { native }).filter(w => all || !w.quiet).map(w => [w.whole || w.text, w.helper ? 'helper' : w.none ? 'none' : w.unknown ? 'AI' : w.meaning]));
+/* The words of a sentence, after a pretend AI has picked. It knows the Hebrew of the sentence, and picks the entry whose Hebrew
+   is in it. Without the Hebrew nobody picks, and these are the words as the code sees them. */
+function wordsOf(text, native) {
+  const picks = {};
+  if (native) for (const w of wordsToTap(ix, text)) { const e = w.choices && findEntry(ix, w.whole || w.text, native); if (e) picks[w.start] = e.id; }
+  return wordsToTap(ix, text, { picks });
+}
+/* What each of them means: { sounds: 'לְהִשָּׁמַע', ... }. Grammar words are left out, unless all is true. */
+const taps = (text, native, all) => Object.fromEntries(wordsOf(text, native).filter(w => all || !w.quiet).map(w => [w.whole || w.text, w.helper ? 'helper' : w.none ? 'none' : w.unknown ? 'AI' : w.meaning]));
 
 test('a word has the translation of the dictionary', () => {
   assert.deepEqual(taps('That sounds nice!'), { sounds: 'לְהִשָּׁמַע', nice: 'נֶחְמָד' });
@@ -144,7 +203,6 @@ test('"heavier" is one word, and "more careful" and "the most expensive" are two
     ['It is less expensive.', { less: 'פָּחוֹת' }, { expensive: 'יָקָר' }], ['It is the least expensive bag.', { least: 'הֲכִי פָּחוֹת' }, { expensive: 'יָקָר' }]])
     for (const [word, meaning] of Object.entries({ ...first, ...second })) assert.equal(all(text)[word], meaning, text);
   assert.equal(all('At least you tried.')['At least'], 'לְפָחוֹת');
-  assert.deepEqual(wordsInPhrase(ix, 'I want the most expensive bag.', 'אני רוצה את התיק הכי יקר').map(e => e.text), ['to want', 'expensive', 'bag']); // "most" is a small word, like "more"
   assert.equal(wordsToTap(ix, 'This one is heavier.').find(w => w.text === 'heavier').entry.text, 'heavy');
 });
 
@@ -170,8 +228,8 @@ test('"do" is a helper in questions and before "not", and a verb elsewhere', () 
     ['Do it again.', 'to do'], ['Who did this?', 'did'], ['What should I do?', 'to do'], ['How can I do the work?', 'to do'], ['I did my homework.', 'did']]) assert.equal(dos(text), want, text);
 });
 
-test('without a pick: the entry that the learner said in Hebrew, and else the one that fits between the words', () => {
-  const entry = (word, text, native) => { const w = wordsToTap(ix, text, { native }).find(x => x.text === word); return w.entry.text; };
+test('without a pick: the entry that fits between the words', () => {
+  const entry = (word, text, native) => wordsOf(text, native).find(x => x.text === word).entry.text;
   assert.equal(entry('right', 'You are right.', 'אתה צודק'), 'right (correct, of a person)');
   assert.equal(entry('light', 'The bag is light.', 'התיק קל'), 'light (not heavy)');
   assert.equal(entry('light', 'I see a light.', 'אני רואה אור'), 'light (noun)');
@@ -186,23 +244,22 @@ test('without a pick: the entry that the learner said in Hebrew, and else the on
     for (const he of [native, '']) assert.equal(entry('most', text, he), 'most (the most)', text);
   /* Every word of the stored sentences is linked to its right entry, so they show how good the code is by itself, and
      that the AI can always pick the right one. */
-  const he = e => stripLabel(meaningOf(ix, e)), n = { words: 0, said: 0, alone: 0, offered: 0 };
+  const he = e => stripLabel(meaningOf(ix, e)), n = { words: 0, alone: 0, offered: 0 };
   for (const s of read('sentences.json').sentences.filter(x => x.language === 'en')) {
-    const said = wordsToTap(ix, s.text, { native: plainAnswer(s.answers.split(' / ')[0]) }), alone = wordsToTap(ix, s.text); let from = 0;
+    const alone = wordsToTap(ix, s.text); let from = 0;
     for (const tag of s.tags) {
       const at = s.text.indexOf(tag.text, from), here = x => x.entry && x.end === at + tag.text.length, w = alone.find(here), want = he(ix.byId.get(tag.word)); from = at + tag.text.length;
       if (!w) continue; // "there" in "there is", and a helping "did"
       n.words++;
-      if (he(said.find(here).entry) === want) n.said++;
       if (he(w.entry) === want) n.alone++;
       if ((w.choices || [w.entry]).some(c => he(ix.byId.get(c.id)) === want)) n.offered++;
     }
   }
-  assert.ok(n.words > 3000 && n.said / n.words > .985 && n.alone / n.words > .95 && n.offered / n.words > .995, JSON.stringify(n));
+  assert.ok(n.words > 3000 && n.alone / n.words > .95 && n.offered / n.words > .995, JSON.stringify(n));
 });
 
 /* tools/meanings-test.txt has everyday sentences for the meanings of words that have several. */
-test('every meaning of a word is one of the choices that the AI gets, and is found by the Hebrew of its sentence', () => {
+test('every meaning of a word is one of the choices that the AI gets, and its Hebrew tells it apart from the others', () => {
   const byText = new Map([...ix.byId.values()].map(e => [e.text, e])), wrong = [], notOffered = [], groups = read('dictionary-en.json').groups;
   const groupOf = new Map(groups.flatMap(g => g.words.map(w => [w.id, g.id]))), tried = new Set(read('sentences.json').sentences.flatMap(s => s.tags.map(t => groupOf.get(t.word))));
   for (const line of readFileSync(new URL('./tools/meanings-test.txt', import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
@@ -211,7 +268,7 @@ test('every meaning of a word is one of the choices that the AI gets, and is fou
     [e.group].concat(e.otherForm ?? []).forEach(g => tried.add(g));
     const same = x => !!x && (x.id === e.id || [].concat(e.otherForm ?? []).includes(x.group));
     if (!wordsToTap(ix, text).some(w => w.choices ? w.choices.some(c => same(ix.byId.get(c.id))) : same(w.entry))) notOffered.push(line);
-    if (!wordsToTap(ix, text, { native }).some(w => same(w.entry))) wrong.push(line);
+    if (![...wordsOf(text, native), ...wordsOf(text)].some(w => same(w.entry))) wrong.push(line); // איטלקית alone is the language first, and "Italian restaurant" needs no Hebrew
   }
   assert.deepEqual([notOffered, wrong], [[], []]);
 
@@ -224,7 +281,7 @@ test('every meaning of a word is one of the choices that the AI gets, and is fou
 });
 
 test('a comparative that is spelled like another word: "stranger" and "cleaner"', () => {
-  const tap = (word, text, native) => { const w = wordsToTap(ix, text, { native }).find(x => x.text === word); return [w.entry.text, w.meaning]; };
+  const tap = (word, text, native) => { const w = wordsOf(text, native).find(x => x.text === word); return [w.entry.text, w.meaning]; };
   assert.deepEqual(tap('stranger', 'Do not talk to a stranger.', 'אל תדבר עם זר'), ['stranger (person)', 'זָר']);
   assert.deepEqual(tap('stranger', 'This one is stranger than the last one.', 'זה מוזר יותר מהקודם'), ['strange', 'מוּזָר יוֹתֵר']);
   assert.deepEqual(tap('cleaner', 'The cleaner comes on Monday.', 'המנקה בא ביום שני'), ['cleaner (person)', 'מְנַקֶּה']);
@@ -350,7 +407,6 @@ test('a tap on "has" is the entry "he has", and in "I have seen" the word is onl
   assert.equal(tap('have', 'I have seen him.'), 'helper');
   assert.equal(tap("She's got", "She's got a dog."), 'he has');
   assert.equal(tap('has to', 'She has to work.'), 'have to');
-  assert.deepEqual(wordsInPhrase(ix, 'I have a headache.', 'יש לי כאב ראש').map(e => e.text), ['I have', 'headache']);
 });
 
 test('"she have a dog" is a grammar mistake, not a word the learner did not know', () => {

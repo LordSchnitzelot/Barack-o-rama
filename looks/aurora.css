@@ -61,8 +61,8 @@ body:is([data-mic=rec],[data-mic=say],[data-drill=rec],[data-drill=right],[data-
 .mode,.ask,footer,.empty{position:relative;box-shadow:0 14px 28px -14px rgba(2,6,24,.75)}
 @supports not (mask-composite:exclude){.mode .fx,.ask::before,footer::before,.empty::before{display:none}.mode,.ask,footer,.empty{box-shadow:var(--rim)}}
 /* A button gives way at once, lights up, and comes back softly. */
-.mode,.rd,.pill,.quiet,.main,.ic,.knob,.close,#say{transition:scale .5s cubic-bezier(.2,1.6,.4,1),filter .7s ease-out,box-shadow .9s,background-color .3s}
-:is(.mode,.rd,.pill,.quiet,.main,.ic,.close,#say):active:not(:disabled){scale:.94;filter:brightness(1.35);transition-duration:.08s}
+.mode,.rd,.pill,.pick,.quiet,.main,.ic,.knob,.close,#say{transition:scale .5s cubic-bezier(.2,1.6,.4,1),filter .7s ease-out,box-shadow .9s,background-color .3s}
+:is(.mode,.rd,.pill,.pick,.quiet,.main,.ic,.close,#say):active:not(:disabled){scale:.94;filter:brightness(1.35);transition-duration:.08s}
 :is(.ic,.rd):active:not(:disabled){scale:.86}
 :is(.mode,header .rd,#tools .pill,#end,.ends .quiet):active{background:linear-gradient(155deg,rgba(214,255,238,.5),rgba(84,200,178,.44))}
 
@@ -108,7 +108,11 @@ body:not([data-view=home]) #tools{gap:8px}
 .user{border-end-end-radius:8px;background:linear-gradient(120deg,rgba(18,122,94,.93),rgba(20,92,140,.92));color:#fff;font-size:18px;font-weight:500;line-height:1.36;box-shadow:inset 0 0 0 1px rgba(196,255,232,.42),inset 0 1px 0 rgba(255,255,255,.5),0 0 24px rgba(70,240,180,.18);animation:come .5s cubic-bezier(.2,1.2,.4,1)}
 .user.live{background:linear-gradient(120deg,rgba(10,66,66,.84),rgba(12,50,88,.84));box-shadow:inset 0 0 0 1px rgba(196,255,232,.7),0 0 28px rgba(80,255,190,.3);animation:none}
 .say{width:min(90%,460px);max-width:none;padding:13px 16px 15px;gap:7px;background:linear-gradient(150deg,rgba(112,82,220,.86),rgba(46,36,118,.9));box-shadow:inset 0 0 0 1px rgba(226,214,255,.36),inset 0 1px 0 rgba(255,255,255,.5)}
-.say .note{color:#ece6ff}.say .he-live{font-weight:400}.say .en .t{font-size:20px}
+.say .note{color:#ece6ff}.say .he-live{font-weight:400}.say .en .t{font-size:20px}.say .also{font-weight:400}
+/* The meanings to choose from: panes of lighter glass. */
+.picks{padding-top:3px}
+.pick{border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.09));box-shadow:inset 0 0 0 1px rgba(226,214,255,.42),inset 0 1px 0 rgba(255,255,255,.4);font-weight:500}
+.pick [lang=he]{font-weight:400}.pick:active{background:linear-gradient(155deg,rgba(214,255,238,.5),rgba(84,200,178,.44))}
 /* A new word is blurred first and becomes clear. The light of the sky stays on it a little longer. */
 .heard{animation:focus .95s ease-out backwards}
 @keyframes focus{0%{opacity:0;filter:blur(5px)}38%{opacity:1;filter:blur(0)}0%,38%{color:#a6ffd8;text-shadow:0 0 14px #6dffc0}}

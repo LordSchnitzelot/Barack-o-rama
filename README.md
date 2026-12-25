@@ -39,7 +39,7 @@ so GitHub Pages serves it as is.
 | `tutor.js` | The tutor's instructions, the summary, and reading the AI's replies; tested by `tutor.test.mjs` |
 | `meanings.js` | What each word of a tutor message means, before the message appears: the AI picks the right entry for a word that has several; tested by `meanings.test.mjs` |
 | `words.js` | My words records and their two scores; tested by `words.test.mjs` |
-| `dictionary.js` | Finds every word of the tutor's sentences in the dictionary, with its translation or, when it has several, the choices; tested by `dictionary.test.mjs` |
+| `dictionary.js` | Finds every word of the tutor's sentences in the dictionary, with its translation or, when it has several, the choices, and a Hebrew word for "How do I say it?"; tested by `dictionary.test.mjs` |
 | `store.js` | Saves My words and weak-spot notes on the device (IndexedDB) |
 | `packs/en-he/pack.js` | The English-for-Hebrew-speakers language pack: languages, voices, tutor and Guide instructions, kinds of grammar mistakes, Drills files |
 | `packs/en-he/hearing.js` | How speech recognition may write an answer ("3", "I'm", "sun" for "son"), so it is not marked wrong for that |

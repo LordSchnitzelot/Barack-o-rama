@@ -5,7 +5,7 @@
    wordsToTap is the main function: every word of a tutor sentence that can be tapped, with its translation from
    the dictionary. When a word has several entries, the AI picks the one that is meant (meanings.js). Only
    dictionary entries are saved to My words, and the AI translates only a word that is not in the dictionary. */
-import { normalize, stripLabel, thirdForms } from './answers.js';
+import { normalize, stripLabel, thirdForms, ear, sentenceReadings } from './answers.js';
 
 const list = s => (s || '').split(' ').filter(Boolean), set = s => new Set(list(s));
 /* The same object, with each of its lists of words as a set. */
@@ -41,7 +41,16 @@ export function buildIndex(target, native, pack = {}) {
       }
     }
   const owner = ['', ...list((pack.chat || {}).owner)];
+  /* The other way round, for "How do I say it?": every spelling of a native entry, with its English entry (the most common
+     word of that meaning, the first one in common). itself: this is the entry as people write it, and not a form of it, as טובה is of טוב. */
+  const byNative = new Map(), common = new Map(target.groups.map(g => [g.id, g.words.map(w => w.id).sort((a, b) => more.get(a).rank - more.get(b).rank)]));
   for (const g of native.groups) {
+    const [id] = common.get(g.id) || [];
+    for (const w of id ? g.words : [])
+      for (const f of new Set([stripLabel(w.text), ...(w.accepted || [])].map(normalize))) {
+        const same = byNative.get(f) || byNative.set(f, new Map()).get(f);
+        same.set(id, same.get(id) || f === plainSpelling(w));
+      }
     const own = new Set(g.words.flatMap(w => [stripLabel(w.text), ...(w.accepted || [])]).map(normalize));
     partners.set(g.id, {
       text: g.words.map(w => w.text).join(', '), plain: g.words.map(plainSpelling), own, forms: new Set(g.words.flatMap(w => w.seenAs || []).map(normalize)),
@@ -67,7 +76,10 @@ export function buildIndex(target, native, pack = {}) {
     m.goesWith = label.some(w => chat.notThis.has(w)) ? [] : label.filter(w => isNoun(w) && !chat.vague.has(w));
     m.toSomeone = label.length === 2 && chat.someone.has(label[1]);
   }
-  return { byForm, byId, partners, more, longest, withPerson, helper, chat };
+  /* How speech recognition may write what was said in the native language: "3" is שלוש or שלושה. */
+  const hears = pack.native && tables[pack.native.code] && ear({ hearing: tables }, pack.native.code);
+  const heard = text => hears ? sentenceReadings(hears, text).map(words => words.join(' ')) : [normalize(text)];
+  return { byForm, byId, partners, more, longest, withPerson, helper, chat, byNative, common, heard };
 }
 /* The same noun, also when one of them is plural: "a hat" and "hats". */
 const sameNoun = (a, b) => [a, a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a);
@@ -280,8 +292,8 @@ export const findInText = (index, text) => index ? scan(index, String(text)).wor
    picks one (meanings.js), and the code never looks for it in the Hebrew sentence: with two meanings in one sentence it
    could not tell them apart. The code only puts them in order, the likely one first, by the words around it ("a sound",
    "it sounds") and by how common each meaning is. The learner sees that when the AI does not answer.
-   In "How do I say it?" the learner said what is meant in Hebrew, so there the code takes the entry whose Hebrew is in
-   it. dictionary.test.mjs measures both on all the stored sentences, where every word is linked to its right entry. */
+   dictionary.test.mjs measures it on all the stored sentences, where every word is linked to its right entry.
+   Only a word that stands alone is found by its Hebrew: inTranslation, for findEntry and linkedWords. */
 
 const nativeWords = text => normalize(text || '').split(' ').filter(Boolean);
 /* Is this word or phrase in the Hebrew? 1 when it is, a little less after attached letters (הספר for ספר), and 0
@@ -361,13 +373,12 @@ function goesWith(index, e, tokens, { at, n }) {
   const from = e.pos === 'verb' && next && inside.objects.has(next.form) ? at : 0;
   return more.goesWith.some(w => tokens.some((t, k) => (k < at || k >= at + n) && k >= from && sameNoun(w, t.form)));
 }
-/* The entries of a word, the one that is meant first: [ { entry, sure } ], with sure as inTranslation gives it. */
-const ranked = (index, hit, tokens, said) => hit.found.map(entry => {
-  const sure = inTranslation(index, entry, said);
+/* The entries of a word, the one that is meant first: [ { entry, fits } ], with fits as fitsHere gives it. */
+const ranked = (index, hit, tokens) => hit.found.map(entry => {
   const fits = fitsHere(index, entry, tokens, hit.at, hit.n);
   const own = index.more.get(entry.id).own.has(formOf(tokens.slice(hit.at, hit.at + hit.n))) ? .4 : 0; // "glasses" are משקפיים before they are several כוסות
   const beside = goesWith(index, entry, tokens, hit) ? 1 : 0;
-  return { entry, sure, fits, score: (sure + fits + own + beside) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
+  return { entry, fits, score: (fits + own + beside) * 2 - Math.log(index.more.get(entry.id).rank) * .35 };
 }).sort((a, b) => b.score - a.score);
 
 /* ---------- What a word means in its sentence ---------- */
@@ -398,22 +409,21 @@ const isQuiet = (index, h, tokens) => h.n === 1 && !h.whole && index.chat.quietF
      unknown          it is not in the dictionary. meaning: what the AI said that it means, or ''
    quiet: a grammar word, which is not underlined.
    picks: what the AI said (meanings.js), by the place where a word starts: { 12: the id of its entry, or the
-   translation of a word that is not in the dictionary }.
-   native: only for "How do I say it?": what the learner said, which tells the entries apart. */
-export function wordsToTap(index, text, { picks = {}, native } = {}) {
+   translation of a word that is not in the dictionary }. */
+export function wordsToTap(index, text, { picks = {} } = {}) {
   if (!index) return [];
-  const { chat } = index, { tokens, words } = scan(index, String(text)), said = nativeWords(native);
+  const { chat } = index, { tokens, words } = scan(index, String(text));
   return words.filter(h => !h.skip && (h.text.length > 1 || h.found || h.small || h.none)).map(h => {
     const word = { text: h.text, start: h.start, end: h.end }, pick = picks[h.from ?? h.start];
     if (h.helper || h.none) return { ...word, [h.helper ? 'helper' : 'none']: true, quiet: true };
     if (h.small) return { ...word, meaning: h.small, quiet: true };
     if (!h.found) return { ...word, unknown: true, meaning: pick || '' };
-    const all = ranked(index, h, tokens, said), picked = all.find(x => x.entry.id === pick), best = picked || all[0], { entry } = best;
+    const all = ranked(index, h, tokens), picked = all.find(x => x.entry.id === pick), best = picked || all[0], { entry } = best;
     const says = e => inForm(index, e, h, stripLabel(meaningOf(index, e))), quiet = chat.quiet.has(entry.pos) || isQuiet(index, h, tokens) || chat.quietForms.has(entry.text);
     const also = chat.also[entry.text] || '', meaning = also.includes('X') ? also.replace('X', says(entry)) : says(entry) + (also && ', ' + also), shown = new Set(meaning.split(', '));
     const rest = picked ? [] : all.filter(x => says(x.entry).split(', ').some(m => !shown.has(m)));
     /* The other meanings that are possible. But "can" is hardly ever פחית: only where a noun fits. */
-    const grammar = e => chat.quiet.has(e.pos) || e.pos === 'modal', may = x => x.sure >= best.sure && x.fits >= (grammar(entry) && !grammar(x.entry) ? 1 : 0);
+    const grammar = e => chat.quiet.has(e.pos) || e.pos === 'modal', may = x => x.fits >= (grammar(entry) && !grammar(x.entry) ? 1 : 0);
     const others = [...new Set(rest.filter(may).map(x => says(x.entry)))];
     return { ...word, entry, meaning, ...(h.whole ? { whole: h.whole } : {}), ...(rest.length && h.from === undefined ? { choices: all.map(x => choice(index, x.entry, h)) } : {}), ...(others.length ? { others } : {}), ...(quiet ? { quiet } : {}) };
   });
@@ -421,16 +431,45 @@ export function wordsToTap(index, text, { picks = {}, native } = {}) {
 /* An entry as the AI gets it: with its brackets, and its Hebrew as people write it, without nikkud. */
 const choice = (index, e, h) => ({ id: e.id, text: e.text, native: inForm(index, e, h, partner(index, e.group).plain.join(', ')).replace(/[\u0591-\u05c7]/g, '') });
 
-/* ---------- Saving words ---------- */
+/* ---------- "How do I say it?" (spec 5.9) and saving words ---------- */
 
-/* DEFAULT: small grammar words are not saved from "How do I say it?" answers; "I would like a
-   coffee" saves "coffee" and the verb, not "I" or "a". "The most expensive" saves "expensive". */
+/* The dictionary entries that the learner said in Hebrew, the most common first, or none. It is one word, or an entry of
+   more words (כאב ראש is "headache"). The microphone writes no nikkud, so ספר is "book", "told", "counted" and
+   "hairdresser", and only the learner knows which one is meant.
+   A form of another word is one of them only when that word is more common than the ones that are written like this:
+   טובה is "favor" and also "good", but רכבת is "train" and not "rode". A past that is written like the present, such as
+   בא, is also the verb itself: "came" and "to come". */
+export function nativeEntries(index, said) {
+  if (!index) return [];
+  const { byNative, byId, more, common, chat } = index, all = new Map(), rank = id => more.get(id).rank;
+  for (const f of index.heard(said)) for (const [id, itself] of byNative.get(f) || []) all.set(id, all.get(id) || itself);
+  const best = Math.min(...[...all].filter(([, itself]) => itself).map(([id]) => rank(id))), ids = [...all].filter(([id, itself]) => itself || rank(id) < best).map(([id]) => id);
+  const entries = ids.map(id => byId.get(id)), verbs = entries.filter(e => chat.past && meaningOf(index, e).includes('(' + chat.past)).flatMap(e => [].concat(e.otherForm ?? []));
+  return unique(entries.concat(verbs.map(g => byId.get((common.get(g) || [])[0])).filter(Boolean))).sort((a, b) => rank(a.id) - rank(b.id));
+}
+/* The other words for the same meaning, the most common first: "boy" is also "kid (noun)" and "child". */
+export const synonyms = (index, entry) => index.common.get(entry.group).filter(id => id !== entry.id).map(id => index.byId.get(id));
+
+/* Did the learner say one word, and not a sentence? */
+export const isOneWord = (index, said) => !!index && index.heard(said).some(f => f && !f.includes(' '));
+
+/* DEFAULT: small grammar words are not saved from the English of the AI; "I would like a coffee" saves "coffee" and the
+   verb, not "I" or "a". "The most expensive" saves "expensive". */
 const SMALL = ['pronoun', 'determiner', 'preposition', 'conjunction'];
+const isSmall = (index, e) => SMALL.includes(e.pos) || index.chat.quietForms.has(stripLabel(e.text));
 
-/* The dictionary words inside a "How do I say it?" answer (spec 5.9), to save as "can't say yet". native is what
-   the learner said. A word that may be one of several entries is saved only when the code is sure. */
-export const wordsInPhrase = (index, text, native) =>
-  [...new Set(wordsToTap(index, text, { native }).filter(w => w.entry && !w.others && !SMALL.includes(w.entry.pos) && !index.chat.quietForms.has(stripLabel(w.entry.text))).map(w => w.entry))];
+/* The words of a sentence to save, all but the small ones. words: the list of wordsToTap with the picks of the AI. When it
+   did not answer, a word that may be one of several entries is left out. */
+export const wordsToSave = (index, words) => [...new Set(words.filter(w => w.entry && !w.others && !isSmall(index, w.entry)).map(w => w.entry))];
+
+/* The words to save when the learner said one word that is no entry, and the AI translated it: those that the dictionary
+   links with it. הולכים is "going", and לָלֶכֶת is "to go"; אוטו is another word for "car". None: the word is not in the
+   dictionary, also when its English is ("saw" for משור is not רָאָה). */
+export function linkedWords(index, text, said) {
+  const word = nativeWords(said), rank = e => index.more.get(e.id).rank;
+  const best = found => found.map(e => ({ e, sure: inTranslation(index, e, word) })).filter(x => x.sure && !isSmall(index, x.e)).sort((a, b) => b.sure - a.sure || rank(a.e) - rank(b.e))[0];
+  return unique(findInText(index, text).map(h => best(h.found)).filter(Boolean).map(x => x.e));
+}
 
 /* Is there a reason to think the learner did not know this word? The AI lists words too easily, so
    its word is saved only when the learner asked about it, or said another word in its place ("I need

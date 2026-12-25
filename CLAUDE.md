@@ -127,6 +127,12 @@
   so "nice" may be נעים there while a tap shows נחמד. The picking step does not get the Hebrew sentence either: a small AI
   then followed its own mistakes in it. The instruction for the sentence (`translate`, `pack.js`) asks for exactly what
   the sentence says, because "what an Israeli would say" could bring slang.
+- "How do I say it?" is the owner's design too (spec 5.9): one word that is an entry comes from the dictionary, with no AI
+  (`nativeEntries`, `dictionary.js`), and when it has several meanings the learner taps one. The other English words of the
+  same meaning are shown below it (`synonyms`): "much" alone is a poor answer for הרבה. The AI translates the rest. A single
+  word is then saved only when the dictionary links the two (`linkedWords`): הולכים and "to go", but nothing for כפית. Do not
+  answer a word from the `alsoRight` lists alone: they are for checking answers, and כפית is there as "forced". A sentence
+  appears at once, and its words are saved when the AI has picked their entries (`howToSay`, `meanings.js`).
 - The Hebrew translation is hidden until it is tapped (the owner's decision). Settings from before that change once
   (`v`, `shell.js`). In Drills a Hebrew question is always shown: it is the question, not a translation.
 - In Chat and Guide with live corrections, the AI writes the learner's sentence without its mistakes in

@@ -14,7 +14,7 @@ const message = (...rows) => rows.map(([text, native = '']) => ({ text, target: 
 /* A pretend AI: it answers with the next of these replies, and keeps what it was asked. */
 const ai = (...replies) => {
   const asked = [], ask = async (system, [{ content }]) => { asked.push({ system, content }); const r = replies.shift(); if (r instanceof Error) throw r; return typeof r === 'string' ? r : JSON.stringify(r); };
-  return { asked, find: (sentences, { index = ix, said } = {}) => findMeanings(pack, index, sentences, ask, said).then(() => sentences) };
+  return { asked, find: (sentences, { index = ix, ...about } = {}) => findMeanings(pack, index, sentences, ask, about).then(() => sentences) };
 };
 /* What a tap on this word shows. */
 const tap = (s, word, place = 0) => s.words.filter(w => w.text === word)[place];
@@ -34,6 +34,19 @@ test('the learner\'s own words come with it, because they may tell what is meant
   const { asked, find } = ai({ 1: 'a' });
   await find(message(['Is it a big bat?', 'זה מחבט גדול?']), { said: 'I play baseball' });
   assert.match(asked[0].content, /^The learner said: "I play baseball"\n\nIs it a big bat\?\n1\. bat: /);
+});
+
+test('"How do I say it?" asks the same about its sentence, and nothing is translated', async () => {
+  const { asked, find } = ai({ 1: 'b' });
+  const [s] = await find(message(['He saw a bat in the sandcastle.', 'הוא ראה עטלף בארמון החול']), { said: 'הוא ראה עטלף בארמון החול', howToSay: true });
+  assert.equal(asked[0].content, 'The learner said: "הוא ראה עטלף בארמון החול"\n\nHe saw a bat in the sandcastle.\n1. bat: a) bat (sports) = מחבט; b) bat (animal) = עטלף');
+  assert.match(asked[0].system, /They said something in Hebrew, and below it is how to say that in English/);
+  assert.doesNotMatch(asked[0].system, /tutor/);
+  assert.equal(tap(s, 'bat').entry.text, 'bat (animal)');
+  /* Nothing to pick: no question, also when a word is not in the dictionary. */
+  const none = ai();
+  await none.find(message(['A sandcastle!', 'ארמון חול!']), { said: 'ארמון חול!', howToSay: true });
+  assert.equal(none.asked.length, 0);
 });
 
 test('two meanings of one word in the same sentence', async () => {

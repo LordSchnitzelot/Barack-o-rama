@@ -25,6 +25,7 @@
                right" is זה נכון. things: words for something, not somebody. between: what may stand between "are" and "right"
      owner     what "my" and "your" put at the end of a Hebrew noun: אחותי, אחותך, and ילדיו for "his children"
      verbAttached   the letters that may be written together with a verb. The others stand only before other words
+     past      how the label of a Hebrew past begins that is written like the present: בָּא (עבר)
      itself    labels of verbs that a thing does by itself, with no word after them: "the bank opens at nine" is נפתח, and
                "I open the door" is פותח
      travel    the start of the label of "go" when it is לנסוע: it is, before the name of a place ("we go to Eilat")
@@ -77,7 +78,7 @@ export default {
   language: 'english',
   vague: 'noun verb past tense person people thing things way kind part', notThis: 'not', someone: 'me you him her us them someone somebody everyone everybody',
   person: 'of a person', things: 'it this that these those what something anything nothing everything', between: 'not so very really too also probably completely totally absolutely quite pretty always never still just',
-  verbAttached: 'ו ש וש כש',
+  verbAttached: 'ו ש וש כש', past: 'עבר',
   itself: 'become open, become closed, become broken, come to an end, be on fire, feel pain',
   travel: 'by car',
   owner: 'י ך ו ה נו כם כן ם ן יך יו יה ינו יכם יהם',

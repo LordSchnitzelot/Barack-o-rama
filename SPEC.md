@@ -154,10 +154,22 @@ Names, such as "Sarah", cannot be tapped. The code knows a name by its capital l
 ### 5.9 "How do I say it?"
 
 1. The user taps the button. The conversation pauses.
-2. The user speaks in Hebrew what they want to say. **Their Hebrew words appear live on screen while they speak.**
-3. The app then shows the English phrase with a play button.
-4. The dictionary words inside the phrase are found in code and flagged automatically as "can't say yet" (small grammar words such as "I" or "a" are skipped). The phrase itself is not saved.
-5. The user returns to the conversation.
+2. The user says it in Hebrew: one word, or a whole sentence. **Their Hebrew words appear live on screen while they speak.**
+3. The app shows the English with a play button, says it, and flags its words automatically as "can't say yet":
+
+| The user said | Where the English comes from | Flagged as "can't say yet" |
+| --- | --- | --- |
+| A word in the dictionary (עטלף), or a phrase that is an entry (כאב ראש) | The dictionary, with no AI | The word |
+| A Hebrew word with several meanings (ספר) | The dictionary. The app shows every meaning with its English, and the user taps the one they mean | Only the meaning that was tapped |
+| A word that the dictionary has only in another form (הולכים), or as another word for an entry (אוטו) | The AI ("going", "car") | The word of the dictionary ("to go (somewhere)", "car") |
+| A word that is not in the dictionary (כפית) | The AI, and the app says so | Nothing |
+| A sentence | The AI | All its words, except small grammar words such as "I" and "the" |
+
+4. When the dictionary has several English words for the same meaning, the most common one is said and flagged, and the others are shown below it: הרבה is "much", and also "a lot", "many", "plenty" and "lots of".
+5. A sentence works like the chat (section 3.2). The code finds its words in the English sentence, and when a word has several entries, the AI picks the one that is meant. It gets what the user said in Hebrew, too. The sentence does not wait for this: it appears and is spoken at once, and the list of saved words comes a moment later. When the AI does not answer, only the words that are certain are flagged. The sentence itself is not saved.
+6. The user returns to the conversation.
+
+Speech recognition writes Hebrew without nikkud, so ספר can be "told", "book", "counted" or "hairdresser". A form of another word is one of the meanings only when that word is the more common one: טובה shows "good" and "favor", but רכבת shows only "train" and not "rode".
 
 ### 5.10 Corrections (setting)
 
@@ -239,7 +251,9 @@ After its intro (section 6.4), a new word is first tested alone. Once the user g
 | Chat and Guide: translating the tutor's sentences | Yes, in the same reply (section 3.2) |
 | Chat and Guide: which entry is meant, when a word has several | Yes, before the message appears (section 3.2) |
 | Chat and Guide: tapping a word | No (the translation is there already). A word that is not in the dictionary was translated by the AI before the message appeared |
-| "How do I say it?": finding the English phrase | Yes |
+| "How do I say it?": a word that is in the dictionary | No (dictionary lookup in code) |
+| "How do I say it?": a sentence, or a word that is not in the dictionary | Yes |
+| "How do I say it?": which entry is meant, when a word of the sentence has several | Yes, after the sentence is shown (section 5.9) |
 | Session summary and weak-spot notes | Yes, once at the end of a session |
 | Drills: playing words and sentences | No (Phonon and the browser voice) |
 | Drills: checking word answers | No (dictionary lookup in code) |
@@ -375,6 +389,7 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 - Words spelled alike but pronounced differently get an optional "say as" field, only where needed; recording them is only a fallback. Groups are objects holding one or more words. The algorithm picks a group, then one word from it, and an answer matching any word in the target group is correct. Progress is tracked per word inside its group.
 - In Chat and Guide, words are translated by our dictionary. When a word has several meanings, the AI picks the entry before the message appears. Nothing is asked at the tap, and the code does not look for words in the Hebrew sentence. The AI translates a single word only when the dictionary does not have it.
 - The AI translates each sentence freely, together with the English: exactly what the sentence says, and not with the dictionary's words.
+- "How do I say it?": one word comes from our dictionary, with no AI. When it has several meanings, all of them are shown, and only the one that is tapped is flagged. A sentence works like the chat: the AI translates it and picks the meanings, and all its words are flagged, except small grammar words. A word that is not in the dictionary is translated by the AI and not flagged.
 - English subtitles are shown by default, and the Hebrew translation is hidden until it is tapped.
 - Every common meaning of a word is an entry of its own.
 - In the chat, "heavier" is one word to tap, and "more careful" is two. "Most (of)" and "most (the most)" are two entries, and "least" is one of its own.
@@ -411,7 +426,7 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 - **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,858 groups in each language, and the sentences to 1,811.
 - **v3.13:** "I have", "he has" and "I had" are entries (section 3.3, Verbs).
-- **v3.14:** how translation works now: the tutor's AI writes each sentence in English and in Hebrew, in the same reply; a tapped word is translated by the dictionary; when a word has several entries, the AI picks one before the message appears, and no longer at the tap (sections 3.2, 5.6, 5.8 and 7). The Hebrew translation is hidden until it is tapped, which closes the open question about it (section 5.6). A Hebrew prompt in Drills is always shown. Every common meaning of a word is an entry, and section 3.3 says how "heavier", "more careful" and "most" are handled. The dictionary grew to 4,037 groups in each language.
+- **v3.14:** how translation works now: the tutor's AI writes each sentence in English and in Hebrew, in the same reply; a tapped word is translated by the dictionary; when a word has several entries, the AI picks one before the message appears, and no longer at the tap (sections 3.2, 5.6, 5.8 and 7). "How do I say it?" takes one word from the dictionary, with no AI, and flags all the words of a sentence (section 5.9). The Hebrew translation is hidden until it is tapped, which closes the open question about it (section 5.6). A Hebrew prompt in Drills is always shown. Every common meaning of a word is an entry, and section 3.3 says how "heavier", "more careful" and "most" are handled. The dictionary grew to 4,037 groups in each language.
 
 ## 16. Suggestions (not decided)
 

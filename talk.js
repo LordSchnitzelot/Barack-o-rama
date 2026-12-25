@@ -4,7 +4,7 @@
 import { tutorPrompt, howDoISayPrompt, parseReply, parsePhrase, replyToHistory, recentMessages, withReminder, checkFix, weSay, summaryPrompt, parseSummary, transcriptText, learnerSaid, askedAndFixed } from './tutor.js';
 import { findMeanings } from './meanings.js';
 import { listen, canListen } from './services.js';
-import { findEntry, wordsInPhrase, spokenWord, notKnown } from './dictionary.js';
+import { findEntry, nativeEntries, synonyms, isOneWord, linkedWords, wordsToSave, spokenWord, notKnown } from './dictionary.js';
 import { hasText, stripLabel } from './answers.js';
 import { t } from './strings.js';
 import * as store from './store.js';
@@ -47,6 +47,7 @@ export function relabelTalk() {
 
 /* ---------- Rendering ---------- */
 const toEnd = () => { $('#chat').scrollTop = 1e9; };
+const isAtEnd = () => { const c = $('#chat'); return c.scrollHeight - c.scrollTop - c.clientHeight < 40; };
 function add(el) { const e = $('#empty'); if (e) e.remove(); $('#chat').appendChild(el); toEnd(); return el; }
 function addUser(text, live) { const d = document.createElement('div'); d.className = 'msg user' + (live ? ' live' : ''); d.dir = 'auto'; d.lang = T.code; d.textContent = text; return add(d); }
 /* Every word of a sentence that has a translation can be tapped. words is the list of wordsToTap (dictionary.js), and the
@@ -77,7 +78,7 @@ function addTutor(sentences) {
 /* The line under a sentence: its translation, or that it did not arrive. A hidden line without a translation gets
    letters of the same length, so it looks like the others. */
 function showNative(s) {
-  const line = s.box.querySelector('.he'), text = line.querySelector('.t'), chat = $('#chat'), atEnd = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+  const line = s.box.querySelector('.he'), text = line.querySelector('.t'), atEnd = isAtEnd();
   const hidden = line.classList.contains('hide') && !line.classList.contains('shown');
   text.textContent = s.native || (hidden ? s.target.replace(/[^\s]+/g, w => 'ם'.repeat(Math.ceil(w.length * .8))) : s.asking ? '…' : t('talk.noTranslation'));
   text.setAttribute('aria-hidden', hidden);
@@ -108,10 +109,10 @@ async function askAgain(s) {
   showNative(s);
 }
 /* What every word of these sentences means: the AI picks the right entry of the dictionary for a word that has several
-   (meanings.js). Without an answer the words keep what the code thinks by itself. */
-async function understand(sentences, said) {
+   (meanings.js, also for about: { said, howToSay }). Without an answer the words keep what the code thinks by itself. */
+async function understand(sentences, about) {
   await dictReady;
-  await findMeanings(pack, getDict(), sentences, (system, messages) => ai.complete(system, messages, { steady: true }), said).catch(e => console.warn('The meanings of the words did not arrive', e));
+  await findMeanings(pack, getDict(), sentences, (system, messages) => ai.complete(system, messages, { steady: true }), about).catch(e => console.warn('The meanings of the words did not arrive', e));
 }
 /* DEFAULT: how long a message waits for the meanings of its words, in milliseconds. */
 const PATIENCE = 6000;
@@ -131,8 +132,9 @@ function ui() {
   $('#say').disabled = busy || m === 'talk';
   $('#end').disabled = busy || !!m;
   const go = $('#go'); if (go) go.disabled = busy || !!m;
-  /* On the first card the learner chooses who begins, so it is nobody's turn yet. */
-  yourTurn(!!session && isOpen() && !busy && !m && !$('#empty'), spoken);
+  /* On the first card the learner chooses who begins, so it is nobody's turn yet, and neither while "How do I say it?"
+     waits for the learner to choose a meaning. */
+  yourTurn(!!session && isOpen() && !busy && !m && !$('#empty') && !$('#chat > :last-child .pick'), spoken);
 }
 /* Runs a piece of work for the current session, so its buttons wait for it. A problem is shown
    only if the session is still open. */
@@ -165,7 +167,7 @@ async function askTutor(id) {
     sentences = reply.sentences.map(s => ({ ...s, text: s.target }));
     if (fix) sentences.unshift({ text: fix.target, target: weSay(pack, T, fix.target), native: fix.native && weSay(pack, N, fix.native), fix: true });
     speech.prepare(sentences.map(s => s.target), T); // the voice is made meanwhile, so it can start at once
-    await Promise.race([understand(sentences, said), new Promise(r => setTimeout(r, PATIENCE))]);
+    await Promise.race([understand(sentences, { said }), new Promise(r => setTimeout(r, PATIENCE))]);
   } finally { done(); }
   if (id !== talkId || !isOpen()) return;
   setStatus(t('talk.replied', { ai: ai.label(), s: ((Date.now() - t0) / 1000).toFixed(1) }));
@@ -211,23 +213,59 @@ async function talkFlow(text, id) {
   try { await askTutor(id); }
   catch (e) { if (id === talkId) { msgs.pop(); session.turns--; } throw e; } // so the next try does not send the same words twice
 }
+
+/* ---------- "How do I say it?" (spec 5.9) ----------
+   One word, or another entry of the dictionary (כאב ראש), comes from the dictionary, with no AI. When it has several
+   meanings, the learner taps the one they mean. The AI translates everything else: a sentence, and a word that is no
+   entry of the dictionary. The words of the answer are saved as "can't say yet". */
 async function sayFlow(he, id) {
-  const c = liveEl;
+  const c = liveEl, open = session;
   if (!he) return c.remove();
   c.classList.remove('live');
   c.querySelector('.note').textContent = t('talk.finding');
+  await dictReady;
+  if (id !== talkId) return;
+  const dict = getDict(), entries = nativeEntries(dict, he);
+  /* Saves these words, and says so. */
+  const keep = (found, example = '') => {
+    found.forEach(e => { flag(e, { meaning: meaning(e), example, source: 'how-do-I-say-it' }); open.flagged.set(e.id, e); });
+    return found.length ? t('talk.savedList', { list: found.map(e => e.text).join(', ') }) : t('talk.nothingSaved');
+  };
+  const answer = (e, said) => showPhrase(c, said, stripLabel(e.text), stripLabel(spokenWord(e.text, e)), keep([e]), synonyms(dict, e).map(x => x.text));
+  if (entries.length === 1) return answer(entries[0], he);
+  if (entries.length) return showMeanings(c, he, entries, e => { stopAudio(); answer(e, meaning(e)); ui(); });
   let en;
   try { en = parsePhrase(await ai.complete(howDoISayPrompt(pack), [{ role: 'user', content: he }])); }
   catch (e) { c.remove(); throw e; }
   if (id !== talkId) return;
-  /* The dictionary words inside the answer are saved as "can't say yet" (spec 5.9). */
-  const found = wordsInPhrase(getDict(), en, he);
-  found.forEach(e => { flag(e, { meaning: meaning(e), example: en, source: 'how-do-I-say-it' }); session.flagged.set(e.id, e); });
   /* An answer that is one word on its own may need a respelling for the voice. */
   const say = spokenWord(en, link(en, he));
-  const note = found.length ? t('talk.savedList', { list: found.map(e => e.text).join(', ') }) : t('talk.nothingSaved');
-  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">${icon('play')}</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button></div></div><p class="note">${esc(note + ' ' + t('talk.nowSay'))}</p>`;
-  toEnd(); spoken = play(say, 'target');
+  if (isOneWord(dict, he)) {
+    const found = linkedWords(dict, en, he);
+    return showPhrase(c, he, en, say, found.length ? keep(found, en) : t('word.notInDict'));
+  }
+  /* A sentence is shown at once, and its words are saved as soon as the AI has said what each of them means. */
+  showPhrase(c, he, en, say);
+  const s = { text: en, target: en, native: he };
+  understand([s], { said: he, howToSay: true }).then(() => showNote(c, keep(wordsToSave(dict, s.words), en)));
+}
+/* The answer: what was said, how to say it, a note under it, and the other words of the dictionary for the same meaning. */
+function showPhrase(c, he, en, say, note, also = []) {
+  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><div class="sent" data-say="${esc(say)}"><div class="line en" ${attrs(T)}><span class="t big">${esc(en)}</span><button class="ic" data-a="target" aria-label="${esc(t('talk.playPhrase'))}">${icon('play')}</button><button class="ic" data-a="slow" aria-label="${esc(t('talk.slower'))}">${icon('slow')}</button></div>${also.length ? `<p class="also">${esc(t('talk.also'))} <span ${attrs(T)}>${esc(also.join(', '))}</span></p>` : ''}</div><p class="note"></p>`;
+  showNote(c, note); toEnd(); spoken = play(say, 'target');
+}
+function showNote(c, note) {
+  const atEnd = isAtEnd();
+  c.querySelector('.note').textContent = (note ? note + ' ' : '') + t('talk.nowSay');
+  if (atEnd) toEnd();
+}
+/* The meanings of a word, each with its English: ספר is "book", "told", "counted" and "hairdresser". Only the one that
+   is tapped is said and saved. */
+function showMeanings(c, he, entries, pick) {
+  c.innerHTML = `<p class="he-live" ${attrs(N)}>${esc(he)}</p><p class="note">${esc(t('talk.whichOne'))}</p><div class="picks">` +
+    entries.map(e => `<button class="pick"><span ${attrs(N)}>${esc(meaning(e))}</span><span ${attrs(T)}>${esc(e.text)}</span></button>`).join('') + '</div>';
+  c.querySelectorAll('.pick').forEach((b, i) => { b.onclick = () => pick(entries[i]); });
+  toEnd();
 }
 /* Starting a session (spec 5.3): the tutor opens, using the learner profile. */
 function start() {

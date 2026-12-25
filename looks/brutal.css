@@ -35,7 +35,7 @@ body[data-view=home]{background:var(--lil)}body[data-view=drills]{background:var
 :is(.mode,#home #tools .pill,.do>button.mic,#dask>button.mic,.main,.do .quiet,.do .pill,.last .quiet,dialog .pill):active{transform:translate(var(--s,6px),var(--s,6px));box-shadow:0 0 0 var(--k)}
 
 /* The buttons in a strip have no shadow to go into, so they turn black. */
-:is(#say,footer button.mic):active:not(:disabled){background:var(--k);color:var(--lime)}
+:is(#say,.pick,footer button.mic):active:not(:disabled){background:var(--k);color:var(--lime)}
 
 /* ---------- Your turn: the button jumps off the page, twice, and its name is a black block ---------- */
 [data-turn=yes] button.mic .lb{background:var(--k);color:var(--lime);padding:3px 9px 4px}
@@ -127,6 +127,10 @@ body:not([data-view=home]) #st{padding-top:6px;color:var(--k)}body[data-view=tal
 .say{color:#fff}.say .note{color:#fff;padding:9px 12px 10px;font-size:15px}
 .say .he-live{background:#fff;color:var(--k);font-weight:900;font-size:28px;line-height:1.2;padding:9px 12px 11px;min-height:54px}
 .say .en .t{background:var(--lime);color:var(--k);font-weight:700;font-size:20px}
+.say .also{margin-top:3px;padding:8px 12px 9px;background:#fff;color:var(--k);font-weight:500}
+/* The meanings to choose from: more rows of the table. */
+.picks{gap:3px}
+.pick{border-radius:0;padding:9px 12px 10px;background:var(--lil);color:var(--k);font-weight:700}
 footer{margin:0 calc(var(--side) + 5px) calc(16px + env(safe-area-inset-bottom)) var(--side);padding:0;grid-template-columns:minmax(0,92px) 1fr minmax(0,92px);gap:3px;align-items:stretch;min-height:108px;border:var(--edge);background:var(--k);box-shadow:5px 5px 0 var(--k)}
 #say{width:100%;border-radius:0;padding:6px;background:var(--lil);font-size:16px}
 #say.rec{background:var(--k);color:var(--lime)}
