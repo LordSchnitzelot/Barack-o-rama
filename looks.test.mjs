@@ -57,6 +57,26 @@ test('in every look, a new word that the learner says comes in with an effect', 
   }
 });
 
+/* That the microphone also stands out when nothing may move is checked with a picture, in tools/browser-check.mjs. */
+test('in every look, the microphone stands out on the learner\'s turn, and the screens move', () => {
+  for (const name of names) {
+    assert.match(css(name), /\[data-turn=yes\] [^{}]*mic[^{}]*\{[^}]*animation:/, name);
+    assert.match(css(name), /::view-transition-(old|new)\(root\)[^{}]*\{[^}]*animation:/, name);
+  }
+});
+
+test('every movement in the style files is described there, and none is left over', () => {
+  const words = /^(none|both|forwards|backwards|infinite|normal|reverse|alternate|alternate-reverse|linear|ease|ease-in|ease-out|ease-in-out)$/, base = css('base');
+  const described = text => [...text.matchAll(/@keyframes ([\w-]+)\{/g)].map(m => m[1]);
+  const used = text => [...text.matchAll(/[{;]animation(?:-name)?:([^;}]+)/g)].flatMap(m => m[1].replace(/[\w-]+\([^()]*(\([^()]*\)[^()]*)*\)/g, '').split(/[\s,]+/)).filter(x => /^[a-z][\w-]*$/.test(x) && !words.test(x));
+  for (const name of ['base', ...names]) {
+    const own = css(name), known = new Set(described(own + base));
+    for (const x of used(own)) assert.ok(known.has(x), `${name}.css: no @keyframes ${x}`);
+    const all = new Set(name === 'base' ? names.flatMap(n => used(css(n))).concat(used(own)) : used(own));
+    for (const x of described(own)) assert.ok(all.has(x), `${name}.css: @keyframes ${x} is not used`);
+  }
+});
+
 test('the license of every font is in the project', () => {
   const text = readFileSync('fonts/LICENSES.txt', 'utf8');
   for (const name of names) for (const m of css(name).matchAll(/@font-face\s*{[^}]*font-family:\s*["']?([^;"'}]+)/g)) assert.ok(text.includes(m[1].trim() + ': '), m[1]);

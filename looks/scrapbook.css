@@ -39,6 +39,8 @@
   --clip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='60' fill='none'%3E%3Cpath d='M6 16V44a6 6 0 0 0 12 0V10a5 5 0 0 0-10 0V40a2.5 2.5 0 0 0 5 0V16' stroke='%233B220C' stroke-width='3' opacity='.25' transform='translate(2 3)'/%3E%3Cpath d='M6 16V44a6 6 0 0 0 12 0V10a5 5 0 0 0-10 0V40a2.5 2.5 0 0 0 5 0V16' stroke='%238A93A6' stroke-width='3'/%3E%3Cpath d='M6 16V44a6 6 0 0 0 12 0V10a5 5 0 0 0-10 0V40a2.5 2.5 0 0 0 5 0V16' stroke='%23E8ECF4'/%3E%3C/svg%3E");
   --plane:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='92'%3E%3Cpath d='M9 53L115 15 67 89 53 65z' fill='%233B220C' opacity='.25'/%3E%3Cpath d='M2 40L108 2 46 52z' fill='%23FFFDF6'/%3E%3Cpath d='M108 2L46 52 60 76z' fill='%23E9E2CC'/%3E%3Cpath d='M46 52l-2 20 11-9 5 13L108 2z' fill='%23D6CDB2'/%3E%3Cpath d='M108 2L46 52l12 21z' fill='%23F7F2E2'/%3E%3Cpath d='M14 37L92 9M26 43l58-24M37 47l37-19' stroke='%23A9C8DE' stroke-width='1.3'/%3E%3C/svg%3E");
   --ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140' fill='none' stroke='%23D3342B' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M127.6 70.7l1.6 12.7-2.5 12-5.6 11.1-8.2 9.2-12 7.3-12.9 4-12.2-1-13.1-3.5-13.4-3.5-10.7-5.1-9.5-7.8-9.6-10.3-6.9-9.9-5-10.7-.8-13 3.4-12.9 5.9-12 8.3-9.4 10.6-6.5 10.9-3.9 13.9-1.5 13.3 .1 13.8 1.6 12.2 2.7 11.7 4.5 10.4 7.5 8.9 9.7 4 10.8-2.7 12.6-1.7 12.6-5.3 13.1-7 12.1-8.9 6.9-12.7 4.7-11.9 5.1-11.8 3.7-12.1 1.6-12.8-1.7-11.5-4.1-11.4-7.2-9-9.9-5.9-12.6 0-12.4 1.9-12.1 4.7-11.2 7-10.6 8.5-10.9 9.1-9.5 8.1-5.8 12.1-4.3 12.4-4.2 14.5-.6 13.8 4.2 10.7 7.2 9.2 9.3 4.7 11.2 2.4 12.3-3.7 12.6-1.9 13.2-2.7 13-6.5 11.3-8.4 10.8-9.2 8.5-11.7 5.9-10.7 4.4-12.3 .5-11.9-3.2-11.6-5.8-9.9-10.8-7.1-11.6-4.2-12.5-.9-13.7 1-11.4 1.1-12.4 2.8-12.3 5.3-10.9 10.2-10.1 12.2-8 11.3-3.4 10.7-.1 14.3 2.1 11.5 6.8 9.1 7.8 7.6 9.3 7.2 12 4.9 12.8-.3 13.6' stroke-width='2.8'/%3E%3Cpath d='M128.4 71.5l-.4 10.3-3.3 12.3-4.5 10.4-9.4 9.8-10.8 7.2-12 4.2-13.7 .8-14-1.5-12.3-6.1-10.9-7.2-9.2-6.7-7.9-9.2-7.2-9.3-5.9-11.2-2.2-13.2 4.5-13.1 7-11.3 8.7-8 10.4-7.5 10.7-5.8 12-1 13.1 .1 12.4 .9 13.3 1.1 13.7 5.3 11 7.6 8.4 12.2 6.2 13.8-.9 10.5-2.4 11-6 13.9-7.2 11.7-9.9 6.7-11.6 3.9-13 5.1-14.6 4.7-12.7 .9-10.7-.4-11.7-3.4-11-7.1-7.1-10.6-6.2-12.7-4.2-12.2 1.5-12.7 4.9-11 6.5-10.1 8.3-12.3 10.2-10.6 11.8-5.3 12.9-4.4 13.3-2 13 .9 11.8 3.1 10.7 5.4 8.7 10 4.2 12.9 4.3 11-1.3 10.5-3 13.6-4.3 11.8-5 13.3-8 11.1-11.1 8-11.5 4-11.6 3.9-13.9-.3-13.6-2.1-10.5-7.2-6.3-9.5-6.9-10.2-5.2-11.8-.1-12.6 .1-12-1.2-13 3-11.9 7-11.2 8.6-10.8 12.4-8 12.8-2.4 12.9 .9 11.5 3.8 10.1 6.5 10.2 6.2 8.6 8.6 8.4 12.5 4.3 13.2 .1 11.7' stroke-width='1.5'/%3E%3C/svg%3E");
+  --circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 164' fill='none' stroke='%232340B0' stroke-linecap='round'%3E%3Cpath d='M106.0 34.7C109.4 37.6 121.7 45.2 126.3 52.6C131.0 59.9 133.7 69.8 134.0 78.6C134.3 87.4 132.2 97.3 128.1 105.1C124.0 112.9 117.1 120.6 109.6 125.2C102.2 129.8 92.2 132.5 83.4 132.8C74.5 133.0 64.4 131.0 56.6 126.9C48.8 122.8 41.1 115.6 36.4 108.1C31.6 100.5 28.3 90.3 28.2 81.4C28.1 72.5 31.1 62.4 35.5 54.5C39.9 46.7 46.9 38.9 54.6 34.3C62.2 29.6 72.4 27.0 81.4 26.8C90.5 26.5 101.0 28.5 109.0 32.8C117.0 37.1 126.0 49.4 129.3 52.7M268.3 33.2C271.7 36.1 284.2 43.5 289.1 50.7C294.1 57.8 297.4 67.6 298.1 76.4C298.8 85.1 297.0 95.3 293.2 103.1C289.4 111.0 282.5 118.7 275.2 123.5C268.0 128.4 258.4 131.7 249.6 132.4C240.8 133.2 230.5 131.8 222.6 128.0C214.7 124.2 207.1 117.0 202.2 109.6C197.2 102.2 193.7 92.5 193.0 83.7C192.4 74.8 194.3 64.5 198.3 56.5C202.3 48.5 209.3 40.8 216.8 35.8C224.3 30.8 234.1 27.0 243.1 26.4C252.1 25.8 262.5 28.0 270.7 32.1C278.9 36.1 288.7 47.5 292.3 50.6' stroke-width='4'/%3E%3Cpath d='M109.7 36.2C112.7 39.4 123.7 47.9 127.8 55.4C132.0 62.8 134.6 72.4 134.6 80.9C134.6 89.5 131.9 99.1 127.7 106.6C123.4 114.0 116.5 121.0 109.1 125.6C101.8 130.2 92.3 133.6 83.6 134.0C75.0 134.5 64.9 132.2 57.1 128.2C49.3 124.2 41.7 117.3 36.9 110.0C32.0 102.7 28.7 93.0 28.1 84.2C27.5 75.5 29.5 65.4 33.2 57.5C37.0 49.5 43.4 41.6 50.6 36.4C57.7 31.3 67.2 27.4 76.0 26.4C84.8 25.4 94.9 27.0 103.1 30.3C111.4 33.7 121.9 43.8 125.6 46.5M273.3 35.7C276.3 38.9 287.1 47.4 291.4 54.8C295.7 62.3 298.8 71.7 298.9 80.3C299.1 88.8 296.6 98.7 292.3 106.2C288.1 113.6 280.9 120.5 273.5 125.0C266.2 129.5 256.9 132.6 248.3 133.2C239.6 133.8 229.5 132.2 221.8 128.4C214.0 124.6 206.5 117.6 201.6 110.4C196.6 103.1 192.6 93.6 191.9 84.9C191.1 76.2 193.2 66.0 196.9 58.0C200.6 50.0 207.0 42.3 214.1 37.0C221.2 31.7 230.5 27.4 239.3 26.1C248.1 24.9 258.5 26.1 266.8 29.4C275.0 32.8 285.1 43.4 288.8 46.2' stroke-width='2.2'/%3E%3C/svg%3E");
+  --rays:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 164' fill='none' stroke='%232340B0' stroke-linecap='round'%3E%3Cpath d='M25.4 105.1Q17.9 108.3 10.3 111.3M21.8 87.4Q17.9 86.9 14.1 88.1M24.2 67.8Q16.6 67.2 9.5 64.2M31.1 47.6Q27.7 44.7 23.7 42.5M44.8 34.7Q39.4 29.8 35.9 23.4M60.6 25.8Q58.7 21.1 56.9 16.3M80.1 21.5Q80.5 13.3 79.6 5.1M101.7 24.4Q103.7 20.8 104.4 16.8M121.3 34.2Q126.7 29.3 130.4 23M131.2 47.2Q134.9 44 139.2 41.5M140.5 65.3Q148.4 63 156.3 60.8M142 84.3Q146.8 85.8 151.7 84.7M140.6 103.3Q147.1 106.3 154 108.2M191 106.4Q183.6 108.6 177.1 112.5M186.4 85.7Q182.5 86.3 178.4 86.2M187.2 64.9Q180.1 64.2 173.8 61.1M194.8 47.6Q192.1 44.1 187.8 42.9M209.4 31.7Q205.5 25.5 200.8 19.9M227.1 24.4Q226 19.9 224.3 15.6M247.1 20.8Q248.2 13.4 247.4 5.9M266.4 24.5Q269.1 20.5 269.5 15.7M284.8 34.3Q290.3 29.2 294.1 22.8M297.3 49.6Q300.9 46.7 305.1 44.6M303.6 65.1Q310.5 62.5 317.8 61M306.6 87.8Q310.6 86.8 314.3 88.5M302.3 102.4Q309.8 103.7 316.3 107.4' stroke-width='4'/%3E%3Cpath d='M25.4 105.3Q17.3 108.3 10.5 111.8M22.2 86.6Q18.8 87.7 14.4 88.3M23.6 67.3Q15.7 67.1 9.4 64.8M31.1 47.2Q28.6 45.6 24.3 42.9M45.3 34.5Q40.1 29.6 36.8 24M61.4 25.6Q57.9 21.3 57.4 15.8M79.4 21.1Q79.8 12.5 80.1 4.6M101.1 24.7Q103 20.7 103.8 16.4M120.8 34Q127.3 29.5 129.7 23.9M130.8 46.4Q134.2 44.1 138.8 41.7M140.7 66Q147.8 62.4 157 61.4M141.5 85.1Q147.5 85.9 151.6 84M140.2 103.9Q147.3 105.9 153.4 108.6M191.2 106Q184.4 108 176.2 112.1M186.6 85.1Q182.2 87 179.3 86.5M186.3 65.7Q180.5 65.1 172.9 61.3M194 47.7Q192.5 44.8 188.2 43.2M210.1 32.3Q205.4 26 201.5 20M226.4 24.6Q226.9 20.6 224.7 15.4M246.4 21.2Q247.3 13.6 247.3 5.5M266 23.6Q268.7 20.8 269 15.1M284.5 34.6Q289.8 29.1 294.7 23.5M296.6 49.6Q301.5 47.3 305.4 45.4M303.1 65Q310.8 62.4 317.5 61.6M307.3 87Q310.9 87 313.9 89M302.9 101.9Q309.1 102.8 316.5 107.3' stroke-width='2.2'/%3E%3C/svg%3E");
   --scribble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='40' fill='none'%3E%3Cpath d='M6 26C12 6 20 8 18 24S30 34 34 18S46 8 44 24S58 34 62 18S74 8 72 24S88 32 94 18' stroke='%232340B0' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E");
   --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23C92C24' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 4L27 16L40 17L30 25L33 39L22 31L11 39L14 25L4 17L17 16Z' fill='%23F6C445' stroke='none'/%3E%3Cpath d='M21.8 4.4l2.5 5.2 2.2 5 5.1 1.5 6.2 .4 0 2.5-4.7 4-2.4 3.7 1 5.1 .6 6.1-3.3-1.6-4.2-3.7-4.8-.6-4.6 3.7-4.1 2.7 1.3-5.7 1.6-5.9-2.9-4.7-4.9-3.7 .3-2 5.2-.2 5.5-1.4 2.5-5.2 2.7-5.2' stroke-width='3.2'/%3E%3Cpath d='M22.2 4.7l1.5 4.1 1.8 5.2 5.7 1.1 5.5 .7 .7 2.5-4.3 4.1-3.1 4.6 .5 6.1 1.2 4.7-3.5-2.6-4-3.1-4-.1-4.7 4.1-4.5 2.4 .6-5.9 2.1-6-2.3-4.3-4.7-3 .2-2.5 5.1-1.2 4.6-1.1 2.3-5.2 2-5.6' stroke-width='1.8'/%3E%3C/svg%3E");
   --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22' fill='none' stroke='%2324160A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.8 6.4l4.5 4.1 3.9 4.1 3.8-.2 4.4-4.5 3.8-3.8' stroke-width='2.6'/%3E%3Cpath d='M4.2 6.7l3.5 3 3.5 4.2 4.4-.5 3.7-4.2 4.4-3.8' stroke-width='1.4'/%3E%3C/svg%3E");
@@ -47,13 +49,24 @@ html{background:#b9814a}
 body{font-weight:400}
 
 /* ---------- Papers ---------- */
-.mode,.pill,.main,.close,.lead,.ask,.tutor,.user,.say,#dsaid,#say,.spd{position:relative;isolation:isolate;background:none;border-radius:0;box-shadow:3px 5px 0 -1px rgba(59,34,12,.3)}
-:where(.mode,.pill,.main,.close,.lead,.ask,.tutor,.user,.say,#dsaid,#say,.spd,#toast,#dshow)::before{content:"";position:absolute;inset:-4px;z-index:-1;background:var(--grain) var(--paper);clip-path:var(--shape)}
-:where(.mode,.pill,.main,.close,.lead,.say,#dsaid,#say,.spd,#toast,#dshow)::after{content:"";position:absolute;inset:-5.2px;z-index:-2;background:linear-gradient(rgba(255,255,255,.55) 0 0) var(--paper);clip-path:var(--shape)}
+.mode,.pill,.pick,.main,.close,.lead,.ask,.tutor,.user,.say,#dsaid,#say,.spd{position:relative;isolation:isolate;background:none;border-radius:0;box-shadow:3px 5px 0 -1px rgba(59,34,12,.3)}
+:where(.mode,.pill,.pick,.main,.close,.lead,.ask,.tutor,.user,.say,#dsaid,#say,.spd,#toast,#dshow)::before{content:"";position:absolute;inset:-4px;z-index:-1;background:var(--grain) var(--paper);clip-path:var(--shape)}
+:where(.mode,.pill,.pick,.main,.close,.lead,.say,#dsaid,#say,.spd,#toast,#dshow)::after{content:"";position:absolute;inset:-5.2px;z-index:-2;background:linear-gradient(rgba(255,255,255,.55) 0 0) var(--paper);clip-path:var(--shape)}
 .pill{--paper:var(--kraft);--shape:var(--small);font-weight:400;font-size:15px;padding:5px 13px 2px}
 .main,.close{--paper:var(--pen);--shape:var(--torn);color:#fff;font:400 22px/1.1 var(--font);padding-top:14px}
-button{transition:scale .12s steps(2),rotate .12s steps(2)}
-button:active:not(:disabled){scale:1.05;rotate:-2.5deg}
+/* A button is pushed onto the page, and comes loose again. */
+button{transition:scale .24s steps(4),translate .24s steps(4)}
+button:active:not(:disabled){scale:.9;translate:1px 4px;transition-duration:0s}
+.mode:active:not(:disabled){scale:.95}
+
+/* ---------- From one screen to another ---------- */
+/* The page is turned: the old one goes over the edge of the desk, and back home it is laid down again. */
+[data-move=in]::view-transition-old(root),[data-move=out]::view-transition-new(root){z-index:1;transform-origin:0 100%;box-shadow:0 0 0 5px var(--white),12px 14px 0 rgba(48,26,8,.4);animation:page .42s steps(8) both}
+[data-move=out]::view-transition-old(root){z-index:0}
+[data-move=out]::view-transition-new(root){animation-direction:reverse}
+[dir=rtl][data-move=in]::view-transition-old(root),[dir=rtl][data-move=out]::view-transition-new(root){transform-origin:100% 100%;animation-name:page-rtl}
+@keyframes page{0%{transform:none}20%{transform:translate(-5%,-1%) rotate(-3deg)}100%{transform:translate(-118%,-6%) rotate(-16deg)}}
+@keyframes page-rtl{0%{transform:none}20%{transform:translate(5%,-1%) rotate(3deg)}100%{transform:translate(118%,-6%) rotate(16deg)}}
 
 /* ---------- The desk and the page ---------- */
 #scene>*{position:absolute}
@@ -147,7 +160,12 @@ body:not([data-view=home]) #st{padding-inline-start:calc(var(--side) + var(--in)
 .heard{animation:write .2s steps(4) backwards}[lang=he]>.heard{animation-name:write-rtl}
 @keyframes write{0%{clip-path:inset(-30% 105% -30% -5%)}100%{clip-path:inset(-30% -8% -30% -5%)}}
 @keyframes write-rtl{0%{clip-path:inset(-30% -5% -30% 105%)}100%{clip-path:inset(-30% -5% -30% -8%)}}
-.say .sent .big{font-size:21px}
+.say .sent .big{font-size:21px}.say .also{font-size:15.5px;padding-bottom:4px}
+/* The meanings to choose from: strips of paper on the note. */
+.picks{gap:13px;padding:5px 4px 4px}
+.pick{--paper:var(--yellow);--shape:var(--small);min-height:44px;padding:4px 12px 3px;font-weight:400;font-size:16.5px}
+.pick:nth-child(odd){rotate:.6deg}.pick:nth-child(even){rotate:-.5deg}
+.pick [lang=he]{font-size:28px;line-height:1.25;color:var(--pen)}
 .plane{position:absolute;width:112px;height:92px;background:var(--plane) no-repeat;animation:fly .46s steps(8) both}
 @keyframes fly{0%{translate:330px -230px;rotate:-200deg;scale:.7}50%{translate:120px -20px;rotate:-168deg;scale:1}100%{translate:0 0;rotate:-192deg;scale:1.1}}
 footer{height:var(--foot);padding:0 var(--side);margin:0}
@@ -169,6 +187,16 @@ footer{height:var(--foot);padding:0 var(--side);margin:0}
 .mic .lb{font-weight:400}
 button.mic{gap:11px}
 #mic{margin-top:-2px;gap:7px}
+/* Your turn: the microphone gets a circle in blue pen, with short lines around it, and it shakes a little, like a telephone. */
+[data-turn=yes] .mic .vu{display:block;position:absolute;inset:-33px;width:auto;height:auto;background:var(--circle) 0 0/200% 100% no-repeat;animation:boil2 .7s steps(1) infinite}
+[data-turn=yes] .mic .vu::before{content:"";position:absolute;inset:-6px;background:var(--rays) 0 0/200% 100% no-repeat;animation:boil2 .7s steps(1) infinite}
+@keyframes boil2{50%{background-position:100% 0}}
+/* No line over the words: in Chat and Guide only the lines above it, because other papers lie beside it, and in Drills only
+   those beside it, because the answer is above. The cut goes from the middle outwards, so it falls between two lines. */
+[data-turn=yes] footer .mic .vu::before{clip-path:polygon(50% 50%,0 28%,0 0,100% 0,100% 28%)}
+[data-turn=yes] .do .mic .vu::before{clip-path:polygon(50% 50%,100% 3%,100% 100%,0 100%,0 3%)}
+[data-turn=yes] .mic .knob{animation:shake 2.6s steps(1) infinite}
+@keyframes shake{0%{rotate:-8deg;scale:1.05}6%{rotate:7deg;scale:1.05}12%{rotate:-6deg;scale:1.03}18%{rotate:4deg}24%,100%{rotate:0deg;scale:1}}
 #mic:disabled{opacity:1}#mic:disabled .knob{opacity:.6}
 
 /* ---------- Drills ---------- */
@@ -190,7 +218,7 @@ button.mic{gap:11px}
 .prompt{--big:82px;font-weight:700;line-height:1.02}
 .prompt[lang=he],[lang=he]>.prompt{font-weight:400;color:var(--pen)}
 .ask>.prompt,.ask>.line{margin-block:auto}
-.ask .prompt,.ask .line .t{padding-top:14px;text-align:center}
+.ask .prompt,.ask .line .t{padding-top:14px;text-align:center;justify-content:center}
 .sentence .ask .prompt{--big:clamp(32px,calc(64px - var(--n)*.5px),54px);line-height:1.22}
 .new .do .prompt{--big:58px}
 .tok{text-decoration-style:dotted}.tok.hinted{background:linear-gradient(transparent 55%,var(--lemon) 0 92%,transparent 0)}
@@ -198,7 +226,7 @@ button.mic{gap:11px}
 .plays .ic{width:50px;height:44px}.plays .i{width:33px;height:33px}.plays .i.slow{width:38px}
 .ask .note{align-self:center;color:var(--ink)}
 .do{padding-top:22px;gap:12px}
-.new .do .prompt{text-align:center}
+.new .do .prompt{text-align:center;justify-content:center}
 #dsaid{--paper:var(--lemon);--shape:var(--torn);padding:10px 16px 9px;margin:0 2px;rotate:.8deg}
 #dsaid .note{font-size:14px;color:var(--ink)}
 #dheard{font:700 30px/1.08 var(--head);color:var(--pen)}
@@ -239,6 +267,7 @@ button.mic{gap:11px}
 /* ---------- Windows over the screen: a sheet of the same notebook ---------- */
 dialog{border-radius:0;padding:26px 22px 22px;background:repeating-linear-gradient(transparent 0 25.6px,#d3e2ec 0 27px) 0 34px local,var(--grain) local,var(--page);clip-path:var(--torn)}
 dialog::backdrop{background:rgba(48,26,8,.62)}
+dialog[open]{animation:slap .3s steps(5)}
 dialog h2{font:700 46px/1 var(--head);color:var(--pen);rotate:-1.5deg}
 dialog h3{font:700 31px/1.05 var(--head);color:var(--red);margin-top:28px}
 #wd h3{font-size:52px;color:var(--pen);line-height:1}
@@ -276,7 +305,7 @@ select,input{border:2px solid #8d7650;background-color:var(--white);font-size:16
   .ask{padding:6px 14px 8px;gap:4px}.ask .prompt,.ask .line .t{padding-top:10px}
   .plays .ic{height:40px}
   .do{padding-top:16px;gap:8px}
-  :root{--foot:calc(118px + env(safe-area-inset-bottom))}.rec .vu{inset:-10px}.do button.mic{gap:10px}#say,.spd{margin-top:20px}
+  :root{--foot:calc(118px + env(safe-area-inset-bottom))}.rec .vu{inset:-10px}[data-turn=yes] .mic .vu{inset:-26px}.do button.mic{gap:10px}#say,.spd{margin-top:20px}
   .knob,.do .knob{width:78px;height:78px}.knob .i.mic,.do .knob .i.mic{width:46px;height:56px}
   #dheard{font-size:25px}.verdict{font-size:32px}
   [data-drill=right] #dres .verdict.ok{font-size:54px}[data-drill=right] #dres .verdict .i{width:70px;height:58px}

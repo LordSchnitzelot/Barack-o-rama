@@ -9,7 +9,7 @@ Fix a line in `packs/en-he/drills/source/words.txt` and run the build again.
 These lines are not in the dictionary yet. Fill in the nikkud by hand (spec: Dicta's nikkud model, checked by a person) or choose another Hebrew word.
 
 
-## Translation not confirmed by Wiktionary (641)
+## Translation not confirmed by Wiktionary (722)
 
 Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); check the meaning.
 
@@ -654,8 +654,89 @@ Wiktionary does not list this pair. Most are fine (Wiktionary is incomplete); ch
 - line 3914: wash = כִּבֵּס
 - line 3921: class = שִׁעוּר
 - line 3927: pretty = דַּי
+- line 3933: least = הֲכִי פָּחוֹת
+- line 3935: bat = מַחְבֵּט
+- line 3941: get = נִהְיָה
+- line 3942: get = הֵבִין
+- line 3943: get = הֵבִיא
+- line 3945: make = הֵכִין
+- line 3946: start = הִתְנִיעַ
+- line 3948: watch = שָׁמַר
+- line 3950: wear = הִרְכִּיב
+- line 3951: wear = חָבַשׁ
+- line 3952: wear = עָנַד
+- line 3955: open = נִפְתַּח
+- line 3956: close = נִסְגַּר
+- line 3958: finish = הִסְתַּיֵּם
+- line 3959: end = סִיֵּם
+- line 3960: burn = בָּעַר
+- line 3962: increase = גָּדַל
+- line 3966: drive = נָסַע
+- line 3970: stand = סָבַל
+- line 3973: beat = הִרְבִּיץ
+- line 3980: shoot = צִלֵּם
+- line 3982: count = נֶחְשַׁב
+- line 3987: paint = צִיֵּר
+- line 3989: suck = בֵּאֵס
+- line 3990: commit = הִתְחַיֵּב
+- line 3992: work out = הִסְתַּדֵּר
+- line 3993: make up = הִשְׁלִים
+- line 3995: quit = הִפְסִיק
+- line 3998: own = הָיָה הַבְּעָלִים שֶׁל
+- line 3999: mind = הָיָה אִכְפַּת
+- line 4000: clear = פִּנָּה
+- line 4001: match = הִתְאִים
+- line 4003: struggle = הִתְקַשָּׁה
+- line 4004: tap = הִקִּישׁ
+- line 4005: kid = צָחַק
+- line 4007: march = צָעַד
+- line 4009: shake hands = לָחַץ יָדַיִם
+- line 4016: case = נַרְתִּיק
+- line 4026: paper = עִתּוֹן
+- line 4035: spot = מָקוֹם
+- line 4038: issue = בְּעָיָה
+- line 4040: woods = יַעַר
+- line 4043: tape = נְיַר דֶּבֶק
+- line 4047: shame = חֲבָל
+- line 4049: charge = אִשּׁוּם
+- line 4051: lift = טְרֶמְפּ
+- line 4054: signal = קְלִיטָה
+- line 4057: bill = הַצָּעַת חֹק
+- line 4061: pool = בִּילְיַארְד
+- line 4069: flat = דִּירָה
+- line 4070: shape = כֹּשֶׁר
+- line 4076: goal = גּוֹל
+- line 4094: reception = קְלִיטָה
+- line 4096: sentence = גְּזַר דִּין
+- line 4104: stay = שְׁהִיָּה
+- line 4105: raise = הַעֲלָאָה
+- line 4116: a while = זְמַן מָה
+- line 4129: wrong = לֹא בְּסֵדֶר
+- line 4130: wrong = טוֹעֶה
+- line 4133: funny = מוּזָר
+- line 4134: hot = חָרִיף
+- line 4136: bright = מַבְרִיק
+- line 4144: positive = בָּטוּחַ
+- line 4145: rough = קָשֶׁה
+- line 4147: top = עֶלְיוֹן
+- line 4151: nuts = מְשֻׁגָּע
+- line 4152: on = דּוֹלֵק
+- line 4154: must = בֶּטַח
+- line 4155: yet = כְּבָר
+- line 4156: either = גַּם
+- line 4158: neither = גַּם לֹא
+- line 4161: once = בָּרֶגַע שֶׁ
+- line 4162: first = קֹדֶם
+- line 4163: next = אַחַר כָּךְ
+- line 4164: just = פָּשׁוּט
+- line 4168: past = אַחֲרֵי
+- line 4169: half past = וָחֵצִי
+- line 4170: I mean = כְּלוֹמַר
+- line 4171: I guess = אֲנִי מַנִּיחַ
+- line 4173: a couple of = כַּמָּה
+- line 4174: ticket = דּוּחַ
 
-## Nikkud put together word by word (43)
+## Nikkud put together word by word (46)
 
 Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example construct forms like בֵּית).
 
@@ -702,18 +783,21 @@ Phrases not in Wiktionary as a whole. Check the nikkud of each word (for example
 - line 3888: I'll be right back = אני כבר חוזר — nikkud put together word by word: אֲנִי כְּבָר חוֹזֵר
 - line 3890: what's wrong = מה לא בסדר — nikkud put together word by word: מָה לֹא בְּסֵדֶר
 - line 3893: it's okay = זה בסדר — nikkud put together word by word: זֶה בְּסֵדֶר
+- line 3933: least = הכי פחות — nikkud put together word by word: הֲכִי פָּחוֹת
+- line 4116: a while = זמן מה — nikkud put together word by word: זְמַן מָה
+- line 4158: neither = גם לא — nikkud put together word by word: גַּם לֹא
 
 ## Adjectives without feminine and plural forms in Wiktionary (0)
 
 Left out until their forms are added. Add them after the Hebrew in words.txt, separated by commas: "lazy | adj | עצלן, עצלנית, עצלנים, עצלניות".
 
 
-## Adjective forms written by hand (37)
+## Adjective forms written by hand (46)
 
 Check these extra forms and spellings.
 
 - line 80: own = של עצמו — other forms or spellings written by hand in words.txt: של עצמי, של עצמך, של עצמה, של עצמנו, של עצמכם, של עצמם, של עצמן
-- line 1279: wrong = לא נכון — other forms or spellings written by hand in words.txt: שגוי
+- line 1279: wrong = לא נכון — other forms or spellings written by hand in words.txt: לא נכונה, לא נכונים, לא נכונות
 - line 1294: same = אותו — other forms or spellings written by hand in words.txt: אותה, אותם, אותן
 - line 1296: normal = נורמלי — other forms or spellings written by hand in words.txt: רגיל
 - line 1356: lucky = בר מזל — other forms or spellings written by hand in words.txt: בת מזל, בני מזל, בנות מזל
@@ -722,6 +806,7 @@ Check these extra forms and spellings.
 - line 1368: pregnant = בהריון — other forms or spellings written by hand in words.txt: בהיריון, הרה
 - line 1371: innocent = חף מפשע — other forms or spellings written by hand in words.txt: חפה מפשע, חפים מפשע, חפות מפשע
 - line 1540: asleep = יָשֵׁן — other forms or spellings written by hand in words.txt: ישנה, ישנים, ישנות
+- line 1775: unbelievable = לא ייאמן — other forms or spellings written by hand in words.txt: לא יאומן, לא תיאמן
 - line 1872: over = נִגְמַר — other forms or spellings written by hand in words.txt: נגמר, נגמרה, נגמרו
 - line 1873: off = כבוי — other forms or spellings written by hand in words.txt: כבויה, כבויים, כבויות
 - line 1925: able = מסוגל — other forms or spellings written by hand in words.txt: מסוגלת, מסוגלים, מסוגלות
@@ -749,8 +834,16 @@ Check these extra forms and spellings.
 - line 3628: impatient = חסר סבלנות — other forms or spellings written by hand in words.txt: חסרת סבלנות, חסרי סבלנות, חסרות סבלנות
 - line 3638: allowed = מֻתָּר — other forms or spellings written by hand in words.txt: מותר, מותרת, מותרים, מותרות
 - line 3645: American = אמריקאי — other forms or spellings written by hand in words.txt: אמריקני
+- line 3647: French = צרפתי — other forms or spellings written by hand in words.txt: צרפתייה, צרפתיה
+- line 3648: Russian = רוסי — other forms or spellings written by hand in words.txt: רוסייה
+- line 3649: Spanish = ספרדי — other forms or spellings written by hand in words.txt: ספרדייה, ספרדיה
+- line 3650: German = גרמני — other forms or spellings written by hand in words.txt: גרמנייה
+- line 3651: Italian = איטלקי — other forms or spellings written by hand in words.txt: איטלקייה, איטלקיה
+- line 3653: Arab = ערבי — other forms or spellings written by hand in words.txt: ערבייה, ערביה
+- line 4125: English = אנגלי — other forms or spellings written by hand in words.txt: אנגלייה
+- line 4129: wrong = לֹא בְּסֵדֶר — other forms or spellings written by hand in words.txt: לא תקין, לא תקינה, לא תקינים
 
-## Adjective forms from forms.txt (167)
+## Adjective forms from forms.txt (172)
 
 Feminine and plural forms given by the owner; the masculine plurals there were added by Claude.
 
@@ -921,8 +1014,13 @@ Feminine and plural forms given by the owner; the masculine plurals there were a
 - line 3817: convinced = מְשֻׁכְנָע — forms from forms.txt
 - line 3875: in a hurry = מְמַהֵר — forms from forms.txt
 - line 3918: free = פָּנוּי — forms from forms.txt
+- line 4130: wrong = טוֹעֶה — forms from forms.txt
+- line 4131: poor = מִסְכֵּן — forms from forms.txt
+- line 4136: bright = מַבְרִיק — forms from forms.txt
+- line 4150: present = נוֹכֵחַ — forms from forms.txt
+- line 4152: on = דּוֹלֵק — forms from forms.txt
 
-## Nikkud written by hand (nikkud.txt) (1146)
+## Nikkud written by hand (nikkud.txt) (1246)
 
 Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 
@@ -2072,8 +2170,108 @@ Wiktionary had no nikkud for these, so Claude wrote it. Check each one.
 - line 3915: last = נִמְשַׁךְ / לְהִמָּשֵׁךְ (verbs.txt)
 - line 3916: hide = הֶחְבִּיא / לְהַחְבִּיא (verbs.txt)
 - line 3917: return = לְהַחְזִיר
+- line 3939: go = נָסַע / לִנְסֹעַ (verbs.txt)
+- line 3940: go on = לִקְרוֹת
+- line 3941: get = לִהְיוֹת
+- line 3942: get = לְהָבִין
+- line 3943: get = לְהָבִיא
+- line 3944: make = לִגְרֹם
+- line 3945: make = לְהָכִין
+- line 3946: start = הִתְנִיעַ / לְהַתְנִיעַ (verbs.txt)
+- line 3947: turn = הָפַךְ / לַהֲפֹךְ (verbs.txt)
+- line 3949: wear = לִנְעֹל
+- line 3950: wear = הִרְכִּיב / לְהַרְכִּיב (verbs.txt)
+- line 3951: wear = חָבַשׁ / לַחֲבֹשׁ (verbs.txt)
+- line 3952: wear = עָנַד / לַעֲנֹד (verbs.txt)
+- line 3953: put on = לִנְעֹל
+- line 3955: open = נִפְתַּח / לְהִפָּתַח (verbs.txt)
+- line 3956: close = נִסְגַּר / לְהִסָּגֵר (verbs.txt)
+- line 3957: break = נִשְׁבַּר / לְהִשָּׁבֵר (verbs.txt)
+- line 3958: finish = הִסְתַּיֵּם / לְהִסְתַּיֵּם (verbs.txt)
+- line 3959: end = לְסַיֵּם
+- line 3960: burn = בָּעַר / לִבְעֹר (verbs.txt)
+- line 3961: improve = לְהִשְׁתַּפֵּר
+- line 3962: increase = לִגְדֹּל
+- line 3963: worry = הִדְאִיג / לְהַדְאִיג (verbs.txt)
+- line 3964: move = הֵזִיז / לְהָזִיז (verbs.txt)
+- line 3965: change = לְהַחְלִיף
+- line 3966: drive = נָסַע / לִנְסֹעַ (verbs.txt)
+- line 3967: drive = הִסִּיעַ / לְהַסִּיעַ (verbs.txt)
+- line 3968: fly = הֵטִיס / לְהָטִיס (verbs.txt)
+- line 3969: grow = גִּדֵּל / לְגַדֵּל (verbs.txt)
+- line 3970: stand = לִסְבֹּל
+- line 3971: hit = לִפְגֹּעַ
+- line 3972: hurt = כָּאַב / לִכְאֹב (verbs.txt)
+- line 3973: beat = הִרְבִּיץ / לְהַרְבִּיץ (verbs.txt)
+- line 3974: fight = רָב / לָרִיב (verbs.txt)
+- line 3976: act = לְהִתְנַהֵג
+- line 3977: act = לְשַׂחֵק
+- line 3979: pick = קָטַף / לִקְטֹף (verbs.txt)
+- line 3980: shoot = לְצַלֵּם
+- line 3982: count = נֶחְשַׁב / לְהֵחָשֵׁב (verbs.txt)
+- line 3983: order = פָּקַד / לִפְקֹד (verbs.txt)
+- line 3985: manage = לְהִסְתַּדֵּר
+- line 3986: travel = נָסַע / לִנְסֹעַ (verbs.txt)
+- line 3987: paint = לְצַיֵּר
+- line 3988: appear = נִרְאָה / לְהֵרָאוֹת (verbs.txt)
+- line 3989: suck = בֵּאֵס / לְבָאֵס (verbs.txt)
+- line 3990: commit = הִתְחַיֵּב / לְהִתְחַיֵּב (verbs.txt)
+- line 3991: operate = נִתֵּחַ / לְנַתֵּחַ (verbs.txt)
+- line 3992: work out = לְהִסְתַּדֵּר
+- line 3993: make up = הִשְׁלִים / לְהַשְׁלִים (verbs.txt)
+- line 3994: swear = קִלֵּל / לְקַלֵּל (verbs.txt)
+- line 3995: quit = הִפְסִיק / לְהַפְסִיק (verbs.txt)
+- line 3996: set = עָרַךְ / לַעֲרֹךְ (verbs.txt)
+- line 3997: set = לִשְׁקֹעַ
+- line 3998: own = הַבְּעָלִים שֶׁל
+- line 4000: clear = פִּנָּה / לְפַנּוֹת (verbs.txt)
+- line 4001: match = לְהַתְאִים
+- line 4002: track = לַעֲקֹב
+- line 4003: struggle = הִתְקַשָּׁה / לְהִתְקַשּׁוֹת (verbs.txt)
+- line 4004: tap = הִקִּישׁ / לְהַקִּישׁ (verbs.txt)
+- line 4005: kid = לִצְחֹק
+- line 4006: fast = צָם / לָצוּם (verbs.txt)
+- line 4007: march = צָעַד / לִצְעֹד (verbs.txt)
+- line 4008: count on = לִסְמֹךְ
+- line 4009: shake hands = לִלְחֹץ
+- line 4018: sign = סִימָן (written with nikkud in words.txt)
+- line 4043: tape = נְיַר דֶּבֶק (written with nikkud in words.txt)
+- line 4047: shame = חֲבָל (written with nikkud in words.txt)
+- line 4051: lift = טְרֶמְפּ
+- line 4052: model = דֻּגְמָנִית
+- line 4054: signal = קְלִיטָה
+- line 4057: bill = הַצָּעַת חֹק
+- line 4061: pool = בִּילְיַארְד
+- line 4076: goal = גּוֹל
+- line 4079: intelligence = מוֹדִיעִין
+- line 4083: course = מָנָה (written with nikkud in words.txt)
+- line 4085: trunk = חֶדֶק
+- line 4086: spring = מַעְיָן (written with nikkud in words.txt)
+- line 4094: reception = קְלִיטָה
+- line 4095: tissue = רִקְמָה
+- line 4096: sentence = גְּזַר דִּין (written with nikkud in words.txt)
+- line 4099: toast = הֲרָמַת כּוֹסִית
+- line 4104: stay = שְׁהִיָּה
+- line 4105: raise = הַעֲלָאָה
+- line 4106: can = פַּחִית
+- line 4114: fair = יָרִיד
+- line 4118: Turkey = טוּרְקִיָּה
+- line 4119: French = צָרְפָתִית (written with nikkud in words.txt)
+- line 4120: Spanish = סְפָרַדִּית
+- line 4121: Russian = רוּסִית
+- line 4123: Italian = אִיטַלְקִית
+- line 4129: wrong = לֹא בְּסֵדֶר (written with nikkud in words.txt)
+- line 4130: wrong = טוֹעֶה
+- line 4131: poor = מִסְכֵּן (written with nikkud in words.txt)
+- line 4134: hot = חָרִיף (written with nikkud in words.txt)
+- line 4150: present = נוֹכֵחַ (written with nikkud in words.txt)
+- line 4152: on = דּוֹלֵק
+- line 4154: must = בֶּטַח (written with nikkud in words.txt)
+- line 4161: once = בָּרֶגַע שֶׁ
+- line 4169: half past = וָחֵצִי
+- line 4171: I guess = אֲנִי מַנִּיחַ
 
-## Several Hebrew spellings to choose from (49)
+## Several Hebrew spellings to choose from (55)
 
 The build picked one; check it is the right word.
 
@@ -2126,8 +2324,14 @@ The build picked one; check it is the right word.
 - line 3927: pretty = די — chose דַּי from several spellings (דֵּי)
 - line 3928: room = מקום — chose מָקוֹם from several spellings (מִקּוּם)
 - line 3931: gas = דלק — chose דֶּלֶק from several spellings (דָּלָק)
+- line 3948: watch = שמר — chose שָׁמַר from several spellings (שֻׁמַּר, שִׁמֵּר)
+- line 3962: increase = גדל — chose גָּדַל from several spellings (גִּדֵּל)
+- line 4035: spot = מקום — chose מָקוֹם from several spellings (מִקּוּם)
+- line 4102: country = כפר — chose כְּפָר from several spellings (כֹּפֶר)
+- line 4163: next = אחר כך — chose אַחַר ־כָּךְ from several spellings (אַחַר כָּךְ)
+- line 4168: past = אחרי — chose אַחֲרֵי from several spellings (אַחֲרַי)
 
-## Another word with the same letters (12)
+## Another word with the same letters (14)
 
 Written with nikkud in words.txt because Wiktionary's word with the same letters is a different word, so none of its forms are used. Check the nikkud, and that the forms written in words.txt are complete.
 
@@ -2143,8 +2347,10 @@ Written with nikkud in words.txt because Wiktionary's word with the same letters
 - line 2593: gene = גֵּן — Wiktionary's גֶּן is another word: "a gene"
 - line 3385: mile = מַיְל — Wiktionary's מִיל is another word: "a mile: any of various units of distance, mostly between 1.5"
 - line 3863: at night = בַּלַּיְלָה — Wiktionary's בְּלִילָה is another word: "mixture, mash mixing"
+- line 4086: spring = מַעְיָן — Wiktionary's מַעֲיָן is another word: "spring (water source), fountain a well"
+- line 4150: present = נוֹכֵחַ — Wiktionary's נוֹכַח is another word: "realize, find out"
 
-## Nikkud from another part of speech (37)
+## Nikkud from another part of speech (40)
 
 Wiktionary has these letters only as another part of speech, so the nikkud comes from there. Usually the same word (שֶׁלִּי is filed as a preposition); check it is not a different word with the same letters. To fix one, write the Hebrew with nikkud in words.txt.
 
@@ -2185,6 +2391,9 @@ Wiktionary has these letters only as another part of speech, so the nikkud comes
 - line 3765: snow = שֶׁלֶג — Wiktionary has it as a noun: "snow"
 - line 3781: punch = אֶגְרוֹף — Wiktionary has it as a noun: "fist punch"
 - line 3878: take a look = מַבָּט — Wiktionary has it as a noun: "glance, look (the act of looking) gaze, look (the way someone looks at"
+- line 4009: shake hands = יָדַיִם — Wiktionary has it as a noun: "dual indefinite form of יָד (yád)"
+- line 4160: once = פַּעַם — Wiktionary has it as a noun: "a time: an instance, an occurrence. a step, a footstep, a pace: an ins"
+- line 4172: I wish = הַלְוַאי — Wiktionary has it as a particle: "i wish, hope"
 
 ## Extra answers with no past form (0)
 

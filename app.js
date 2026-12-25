@@ -1,7 +1,7 @@
 /* The app's entry: the home screen with its three modes (spec 4), Settings (spec 9) and My words.
    The screens live in talk.js (Chat and Guide) and drill-screen.js (Drills); what they share
    lives in shell.js. */
-import { $, esc, attrs, icon, S, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
+import { $, esc, attrs, icon, S, isOld, saveSettings, speech, stopAudio, playWord, ai, wordsReady, byNewest, W, pack, toast, hideToast, applyUiLang, countWords, setStatus, weakSpots } from './shell.js';
 import { t } from './strings.js';
 import { LOOKS, isLook, showLook, picture } from './looks.js';
 import * as Words from './words.js';
@@ -9,11 +9,44 @@ import * as Backup from './backup.js';
 import { MODES } from './drills.js';
 import * as store from './store.js';
 import { openTalk, endTalk, relabelTalk, MAX_NOTES } from './talk.js';
-import { openDrills, closeDrills, relabelDrills } from './drill-screen.js';
+import { openDrills, closeDrills, clearDrills, relabelDrills } from './drill-screen.js';
 
 speech.load();
 
 /* ---------- Moving between screens ---------- */
+/* Where the browser can (View Transitions), the old screen and the new one move together, each look in its own way:
+   ::view-transition in looks/<look>.css. <html data-move> says which way: in, or out, back to the home screen.
+   Without it, and behind an open window, the new screen is just there. */
+const html = document.documentElement;
+let moves = null, leaving = false; // leaving: the old screen is still there, until the browser has its picture
+function move(way, change) {
+  if (!document.startViewTransition || document.querySelector('dialog[open]') || matchMedia('(prefers-reduced-motion:reduce)').matches) return change();
+  html.dataset.move = way; leaving = true;
+  const moving = document.startViewTransition(() => { leaving = false; change(); }), end = () => { if (moves === moving) { moves = null; delete html.dataset.move; } };
+  moves = moving;
+  moving.ready.catch(() => {}); // the browser may skip the movement, for example when the app is not in sight
+  moving.finished.then(end, end);
+}
+/* A moving screen is only a picture, so the page itself gets the tap. It ends the movement and goes to what is there. */
+html.addEventListener('click', e => {
+  if (!moves || e.target !== html) return;
+  moves.skipTransition();
+  const at = document.elementFromPoint(e.clientX, e.clientY), button = at && at.closest('button');
+  if (button) button.click();
+});
+/* A button moves when it is pressed (looks/<look>.css), so a finger at its edge may not be on it any more when it is
+   lifted. The tap still belongs to the button that was pressed. DEFAULT: this far from it, in pixels. */
+const EDGE = 16;
+let pressed = null;
+addEventListener('pointerdown', e => { pressed = e.target.closest('button'); }, true);
+addEventListener('click', e => {
+  const stop = () => { e.stopPropagation(); e.preventDefault(); };
+  if (leaving) return stop();
+  if (!pressed || !e.detail || pressed.contains(e.target)) return; // no detail: not from a finger
+  const box = pressed.getBoundingClientRect();
+  if (!box.width || e.clientX < box.left - EDGE || e.clientX > box.right + EDGE || e.clientY < box.top - EDGE || e.clientY > box.bottom + EDGE) return;
+  stop(); pressed.click();
+}, true);
 const TITLES = { home: 'app.title', drills: 'drills.title' }; // the conversation screen names itself Chat or Guide
 function show(view) {
   document.body.dataset.view = view;
@@ -21,12 +54,12 @@ function show(view) {
   /* My words and Settings: at the end of the home screen, and at the top of the others. */
   $(view === 'home' ? '#home' : 'header').append($('#tools'));
 }
-function goHome() { stopAudio(); closeDrills(); show('home'); }
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+function goHome() { closeDrills(); move('out', () => { clearDrills(); show('home'); }); }
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => move('in', () => {
   const m = b.dataset.go;
   if (m === 'drills') { show('drills'); openDrills(); }
   else { show('talk'); openTalk(m); }
-});
+}));
 $('#back').onclick = () => document.body.dataset.view === 'talk' ? endTalk(goHome) : goHome();
 $('#end').onclick = () => endTalk(goHome);
 show('home');
@@ -130,6 +163,7 @@ function validSettings(incoming) {
   for (const [id, k] of Object.entries(FIELDS)) {
     const v = incoming[k], el = $('#' + id);
     if (!(k in incoming) || typeof v !== 'string') continue; // readBackup already left out the API keys
+    if (k === 'he' && isOld(incoming)) continue; // from before the translation was hidden (shell.js)
     if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) continue;
     out[k] = v;
   }

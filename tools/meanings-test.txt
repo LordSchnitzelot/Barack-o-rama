@@ -1,0 +1,477 @@
+# Everyday sentences for the meanings of words that have several, for dictionary.test.mjs: a tap on the word must show that
+# meaning when the sentence has its translation. Every such meaning has a sentence here or in the source file sentences.txt.
+# A new meaning gets a line here, and when a label changes in words.txt, the entry changes here with it.
+# entry | sentence | its translation
+stranger (person) | Do not talk to a stranger. | אל תדבר עם זר.
+cleaner (person) | The cleaner comes on Monday. | המנקה מגיע ביום שני.
+strange | This one is stranger than the last one. | זה מוזר יותר מהקודם.
+clean (adjective) | The kitchen is cleaner now. | המטבח נקי יותר עכשיו.
+more (than) | She works more than me. | היא עובדת יותר ממני.
+more (one more) | Do you want more coffee? | אתה רוצה עוד קפה?
+bat (sports) | He hit the ball with a bat. | הוא היכה את הכדור במחבט.
+bat (animal) | A bat flew out of the cave. | עטלף עף מהמערה.
+a couple of | I have a couple of questions. | יש לי כמה שאלות.
+a while | It has been a while. | עבר זמן מה.
+to act (behave) | Why do you act like that? | למה אתה מתנהג ככה?
+to act (in a film) | She wants to act in films. | היא רוצה לשחק בסרטים.
+act (noun) | That was a kind act. | זה היה מעשה אדיב.
+alarm (to wake you up) | I set the alarm for seven. | כיוונתי את השעון המעורר לשבע.
+alarm (a loud warning) | The fire alarm is very loud. | האזעקה מאוד חזקה.
+to appear (seem) | They appear to be happy. | הם נראים שמחים.
+to appear (be seen) | The sun will appear soon. | השמש תופיע בקרוב.
+application (a request) | I sent my job application. | שלחתי את הבקשה שלי לעבודה.
+argument (angry talk) | We had an argument last night. | היה לנו ויכוח אתמול בלילה.
+argument (a reason) | That is a strong argument. | זה טיעון חזק.
+baby (a person you love) | Come here, baby. | בוא הנה, מותק.
+baby (a small child) | The baby is sleeping. | התינוק ישן.
+ball (a dance) | Cinderella went to the ball. | סינדרלה הלכה לנשף.
+ball (to play with) | Throw me the ball. | תזרוק לי את הכדור.
+bank (of a river) | We sat on the bank of the river. | ישבנו על גדת הנהר.
+beat (win against, past tense) | We beat them last week. | ניצחנו אותם בשבוע שעבר.
+to beat (hit hard) | Do not beat the dog. | אל תרביץ לכלב.
+bill (to pay) | Can we have the bill? | אפשר לקבל את החשבון?
+bill (paper money) | He gave me a ten dollar bill. | הוא נתן לי שטר של עשרה דולר.
+bill (a plan for a law) | The new bill is about taxes. | הצעת החוק החדשה היא על מיסים.
+blew (of the wind) | The wind blew all night. | הרוח נשבה כל הלילה.
+to block | Do not block the door. | אל תחסום את הדלת.
+block (between two streets) | The store is one block from here. | החנות נמצאת במרחק בלוק מכאן.
+body (of a dead person) | The police found a body. | המשטרה מצאה גופה.
+body (of a living person) | Sleep is good for your body. | שינה טובה לגוף שלך.
+branch (of a bank or a shop) | Our bank has a branch in this city. | לבנק שלנו יש סניף בעיר הזאת.
+branch (of a tree) | A bird is on the branch. | ציפור נמצאת על הענף.
+to break (something) | Do not break the glass. | אל תשבור את הכוס.
+to break (become broken) | Glass can break easily. | זכוכית יכולה להישבר בקלות.
+broken (not working) | The elevator is broken. | המעלית מקולקלת.
+broken (in pieces) | Be careful, the glass is broken. | תיזהר, הכוס שבורה.
+bright (clever) | She is a bright student. | היא תלמידה מבריקה.
+bright (full of light) | Your room is very bright. | החדר שלך מאוד בהיר.
+bug (in a program) | There is a bug in the program. | יש באג בתוכנה.
+to burn (be on fire) | The candles still burn. | הנרות עדיין בוערים.
+can (of food or drink) | He drank a can of soda. | הוא שתה פחית סודה.
+can (be able to) | Can you swim? | אתה יכול לשחות?
+care (noun) | He needs medical care. | הוא צריך טיפול רפואי.
+to care | I care about you. | אכפת לי ממך.
+case (for the police or a court) | The police closed the case. | המשטרה סגרה את התיק.
+case (to put something in) | Where is the case for my glasses? | איפה הנרתיק של המשקפיים שלי?
+case (a situation) | In this case, you are right. | במקרה הזה אתה צודק.
+certain (some) | Certain foods make me sick. | מאכלים מסוימים עושים לי רע.
+certain (sure) | Are you certain about this? | אתה בטוח בזה?
+chance (how likely it is) | There is a chance of rain today. | יש סיכוי לגשם היום.
+to change (take another one) | We need to change the light bulb. | אנחנו צריכים להחליף את הנורה.
+to change (make different) | I want to change my plan. | אני רוצה לשנות את התוכנית שלי.
+charge (of a crime) | The charge is murder. | האישום הוא רצח.
+check (in a restaurant) | Waiter, the check, please. | מלצר, חשבון בבקשה.
+Chinese (the language) | She is learning Chinese. | היא לומדת סינית.
+Chinese (from China) | I love Chinese food. | אני אוהב אוכל סיני.
+clear (water, glass or the sky) | The water is so clear. | המים כל כך צלולים.
+clear (easy to understand) | Is that clear? | זה ברור?
+to clear | Please clear the table. | בבקשה תפנה את השולחן.
+to close (become closed) | What time does the store close? | באיזו שעה נסגרת החנות?
+to close (something) | Please close the door. | בבקשה תסגור את הדלת.
+to commit (promise) | I cannot commit to that. | אני לא יכול להתחייב לזה.
+common (shared) | We have a common friend. | יש לנו חבר משותף.
+common (that you see often) | This is a common mistake. | זאת טעות נפוצה.
+condition (what must be true) | I will help you on one condition. | אני אעזור לך בתנאי אחד.
+condition (how something is) | The car is in good condition. | המכונית במצב טוב.
+to count (be important) | Every vote counts. | כל קול נחשב.
+to count (numbers) | Can you count to ten? | אתה יכול לספור עד עשר?
+to count on | You can count on me. | אתה יכול לסמוך עליי.
+country (not the city) | They live in the country. | הם גרים בכפר.
+country (like France or Israel) | Which country are you from? | מאיזו ארץ אתה?
+course (of a meal) | What is the main course? | מה המנה העיקרית?
+court (for tennis or basketball) | The tennis court is wet. | מגרש הטניס רטוב.
+court (of law) | He has to go to court. | הוא צריך ללכת לבית משפט.
+cream (for the skin) | I put cream on my face. | שמתי קרם על הפנים.
+cup (a prize) | Our team won the cup. | הקבוצה שלנו זכתה בגביע.
+dark (of a color) | She has dark eyes. | יש לה עיניים כהות.
+dark (with little light) | It is dark in here. | חשוך כאן.
+direct (adjective) | Is there a direct flight? | יש טיסה ישירה?
+director (of a company) | She is the director of the company. | היא המנהלת של החברה.
+to drive (go by car) | We drive to work every day. | אנחנו נוסעים לעבודה כל יום.
+to drive (take someone) | Can you drive me home? | אתה יכול להסיע אותי הביתה?
+to drive (a car) | I do not know how to drive. | אני לא יודע לנהוג.
+drug (medicine) | This drug helps with pain. | התרופה הזאת עוזרת נגד כאב.
+either (in a sentence with not) | I do not like it either. | גם אני לא אוהב את זה.
+either (with or) | You can either stay or go. | אתה יכול להישאר או ללכת.
+to end (something) | We need to end this conversation. | אנחנו צריכים לסיים את השיחה הזאת.
+to end (come to an end) | When does the class end? | מתי השיעור מסתיים?
+English (from England) | He is English. | הוא אנגלי.
+English (the language) | Your English is good. | האנגלית שלך טובה.
+experience (what happened to you) | It was an amazing experience. | זאת הייתה חוויה מדהימה.
+experience (from years of work) | Do you have experience? | יש לך ניסיון?
+fair (with games and rides) | We went to the fair with the kids. | הלכנו ליריד עם הילדים.
+to fast | We fast on Yom Kippur. | אנחנו צמים ביום כיפור.
+field (for sports) | The players are on the field. | השחקנים על המגרש.
+field (of work or study) | She is an expert in her field. | היא מומחית בתחום שלה.
+fight (a battle) | It was a long fight. | זה היה קרב ארוך.
+to fight (argue) | My parents always fight. | ההורים שלי תמיד רבים.
+file (papers) | Put the papers in the file. | תשים את הניירות בתיק.
+file (on a computer) | I sent you the file. | שלחתי לך את הקובץ.
+to finish (come to an end) | The movie finishes at ten. | הסרט מסתיים בעשר.
+to finish (something) | I have to finish my work. | אני חייב לסיים את העבודה שלי.
+to fire (a gun) | Do not fire the gun! | אל תירה באקדח!
+first (before the rest) | First, wash your hands. | קודם תשטוף ידיים.
+first (number one) | It is my first day. | זה היום הראשון שלי.
+flat (a home) | We are looking for a flat in London. | אנחנו מחפשים דירה בלונדון.
+to fly (be the pilot) | He can fly a plane. | הוא יכול להטיס מטוס.
+form (a shape or a kind) | Yoga is a form of exercise. | יוגה היא צורה של אימון.
+form (to fill in) | Please fill in this form. | בבקשה תמלא את הטופס הזה.
+French (the language) | Do you speak French? | אתה מדבר צרפתית?
+French (from France) | My wife is French. | אשתי צרפתייה.
+fries (potatoes) | I would like a burger with fries. | אני רוצה המבורגר עם צ'יפס.
+funny (strange) | There is a funny smell here. | יש פה ריח מוזר.
+German (the language) | He speaks German. | הוא מדבר גרמנית.
+to get (become) | It is getting cold. | נהיה קר.
+to get (understand) | I do not get it. | אני לא מבין את זה.
+to get (bring) | Can you get me some water? | אתה יכול להביא לי מים?
+to get (receive) | Did you get my message? | קיבלת את ההודעה שלי?
+to get (arrive) | When did you get home? | מתי הגעת הביתה?
+girl (young woman) | I met a girl at the party. | פגשתי בחורה במסיבה.
+girl (child) | The little girl is five. | הילדה הקטנה בת חמש.
+to go (by car, bus or train) | We go to Eilat every summer. | אנחנו נוסעים לאילת כל קיץ.
+to go on (happen) | What is going on? | מה קורה?
+goal (in soccer) | He scored a goal. | הוא הבקיע גול.
+goal (what you want to reach) | My goal is to speak well. | המטרה שלי היא לדבר טוב.
+grade (a year at school) | My son is in third grade. | הבן שלי בכיתה ג.
+grade (a mark) | I got a good grade in math. | קיבלתי ציון טוב במתמטיקה.
+great (big or important) | He was a great man. | הוא היה אדם גדול.
+to grow (plants) | We grow tomatoes in the garden. | אנחנו מגדלים עגבניות בגינה.
+to grow (get bigger) | Children grow fast. | ילדים גדלים מהר.
+half past | It is half past two. | השעה שתיים וחצי.
+hall (in a house) | The bathroom is down the hall. | השירותים בהמשך המסדרון.
+hard (with force) | He hit the table hard. | הוא היכה בשולחן חזק.
+to hit (crash into) | The car hit a tree. | המכונית פגעה בעץ.
+to hit (a person) | Do not hit your brother. | אל תכה את אחיך.
+holiday (time off) | We are going on holiday to Greece. | אנחנו נוסעים לחופשה ביוון.
+honey (a person you love) | Honey, I am home! | מותק, אני בבית!
+honey (from bees) | I like tea with honey. | אני אוהב תה עם דבש.
+horn (in a car) | I heard a car horn. | שמעתי צופר של מכונית.
+hot (spicy) | Mexican food is very hot. | אוכל מקסיקני חריף מאוד.
+to hurt (feel pain) | Does your leg hurt? | הרגל שלך כואבת?
+to hurt (cause pain) | He did not want to hurt her. | הוא לא רצה לפגוע בה.
+I guess | I guess you are right. | אני מניח שאתה צודק.
+I mean | I mean, it is not easy. | כלומר, זה לא קל.
+I wish | I wish I had more time. | הלוואי שהיה לי יותר זמן.
+to improve (get better) | Your English will improve quickly. | האנגלית שלך תשתפר מהר.
+to increase (get bigger) | Prices increase every year. | המחירים גדלים כל שנה.
+intelligence (secret information) | He worked in military intelligence. | הוא עבד במודיעין הצבאי.
+interest (on a loan) | The bank takes interest. | הבנק לוקח ריבית.
+issue (a problem) | Is there an issue? | יש בעיה?
+Italian (from Italy) | We ate at an Italian restaurant. | אכלנו במסעדה איטלקית.
+just (simply) | Just tell me. | פשוט תגיד לי.
+just (a moment ago) | I just got home. | הרגע הגעתי הביתה.
+just (only) | It is just a game. | זה רק משחק.
+to kid | I am just kidding. | אני רק צוחק.
+kid (noun) | He is just a kid. | הוא רק ילד.
+left (still there) | How much time is left? | כמה זמן נשאר?
+left (the left side) | Turn left at the corner. | תפנה שמאלה בפינה.
+left (the left hand or foot) | My left hand hurts. | היד השמאלית שלי כואבת.
+lesson (that life teaches you) | It taught me an important lesson. | זה לימד אותי לקח חשוב.
+lift (a ride) | Can you give me a lift? | אתה יכול לתת לי טרמפ?
+lift (in a building) | Take the lift to the third floor. | קח את המעלית לקומה השלישית.
+light (of a color) | I want a light blue shirt. | אני רוצה חולצה בצבע כחול בהיר.
+light (not heavy) | My bag is light. | התיק שלי קל.
+live (not recorded) | It is a live show. | זאת הופעה חיה.
+mad (crazy) | Are you mad? | אתה משוגע?
+mad (angry) | Why are you mad at me? | למה אתה כועס עליי?
+to make (cause) | It makes me sad. | זה גורם לי להיות עצוב.
+to make (food) | I want to make dinner. | אני רוצה להכין ארוחת ערב.
+to make up (be friends again) | They had a fight, but they made up. | הם רבו, אבל הם השלימו.
+to manage (do it without help) | Do not worry, I can manage. | אל תדאג, אני יכול להסתדר.
+to march | The soldiers march every morning. | החיילים צועדים כל בוקר.
+March (the month) | My birthday is in March. | יום ההולדת שלי במרץ.
+mark (at school) | I got a high mark on the test. | קיבלתי ציון גבוה במבחן.
+to match | These shoes match your dress. | הנעליים האלה מתאימות לשמלה שלך.
+match (sports game) | Did you watch the match? | ראית את המשחק?
+to mean (have a meaning) | What does this word mean? | מה המילה הזאת אומרת?
+to mean (want to say) | What do you mean? | למה אתה מתכוון?
+medicine (what doctors study) | He studies medicine. | הוא לומד רפואה.
+medicine (to get well) | Take your medicine. | קח את התרופה שלך.
+to mind | Do you mind if I sit here? | אכפת לך אם אשב כאן?
+mind (noun) | What is on your mind? | מה יש לך בשכל?
+mine (for gold or coal) | He works in a gold mine. | הוא עובד במכרה זהב.
+mine (possessive) | This book is mine. | הספר הזה שלי.
+model (in fashion) | She works as a model. | היא עובדת כדוגמנית.
+to move (something) | Can you help me move the table? | אתה יכול לעזור לי להזיז את השולחן?
+to move (change position) | Please do not move. | בבקשה אל תזוז.
+must (I'm almost sure) | You must be tired. | אתה בטח עייף.
+must (have to) | You must be careful. | אתה חייב להיזהר.
+neither (also not) | Me neither. | גם אני לא.
+next (after that) | What happened next? | מה קרה אחר כך?
+next (the one after this) | The next bus is at five. | האוטובוס הבא בחמש.
+nuts (crazy) | You are nuts! | אתה משוגע!
+officer (of the police) | The officer gave me a ticket. | השוטר נתן לי דוח.
+officer (in the army) | He is an officer in the army. | הוא קצין בצבא.
+oil (from the ground) | They found oil in the sea. | הם מצאו נפט בים.
+on (not off) | Is the light on? | האור דולק?
+on (on top of) | Your keys are on the table. | המפתחות שלך על השולחן.
+once (in the past) | I lived there once. | גרתי שם פעם.
+once (as soon as) | Once you start, it is easy. | ברגע שאתה מתחיל, זה קל.
+to open (become open) | When does the bank open? | מתי נפתח הבנק?
+to operate (on a patient) | The doctors have to operate. | הרופאים חייבים לנתח.
+operation (by the army or police) | It was a secret operation. | זה היה מבצע סודי.
+operation (by a doctor) | She needs an operation. | היא צריכה ניתוח.
+order (from a commander) | That is an order! | זאת פקודה!
+to order (give a command) | He ordered them to stop. | הוא פקד עליהם לעצור.
+to own | They own three restaurants. | הם הבעלים של שלוש מסעדות.
+to paint (a picture) | She likes to paint flowers. | היא אוהבת לצייר פרחים.
+paper (a newspaper) | I read it in the paper. | קראתי את זה בעיתון.
+part (in a film or a play) | She got the main part in the film. | היא קיבלה את התפקיד הראשי בסרט.
+past (later than) | It is ten past nine. | עשר דקות אחרי תשע.
+past (the time before now) | Forget about the past. | תשכח מהעבר.
+period (at the end of a sentence) | Put a period at the end of the sentence. | תשים נקודה בסוף המשפט.
+to pick (flowers or fruit) | We picked apples. | קטפנו תפוחים.
+plant (a factory) | He works at a car plant. | הוא עובד במפעל מכוניות.
+point (a reason to do something) | There is no point in waiting. | אין טעם לחכות.
+pole (north or south) | It is cold at the North Pole. | קר בקוטב הצפוני.
+pool (a game) | Do you want to play pool? | אתה רוצה לשחק ביליארד?
+poor (that you feel sorry for) | Poor thing, she is sick. | מסכנה, היא חולה.
+positive (sure) | Are you positive? | אתה בטוח?
+power (electricity) | The power is out. | אין חשמל.
+present (here) | All the students are present. | כל התלמידים נוכחים.
+present (noun) | Thank you for the present. | תודה על המתנה.
+program (on a computer) | I installed the program. | התקנתי את התוכנה.
+pupil (of the eye) | The pupil of the eye is black. | האישון בעין שחור.
+to put on (glasses or a hat) | Put on your glasses. | תשים את המשקפיים שלך.
+to put on (shoes) | Put on your shoes. | תנעל את הנעליים שלך.
+to quit (stop doing) | I want to quit smoking. | אני רוצה להפסיק לעשן.
+raise (more pay) | I asked my boss for a raise. | ביקשתי מהבוס העלאה.
+reception (for a phone) | There is no reception here. | אין פה קליטה.
+reception (in a hotel) | Leave the key at reception. | תשאיר את המפתח בקבלה.
+record (written information) | We have no record of that. | אין לנו רישום של זה.
+right (the right side) | Turn right after the bank. | תפנה ימינה אחרי הבנק.
+rock (music) | I listen to rock. | אני מקשיב לרוק.
+rough (difficult) | I had a rough day. | היה לי יום קשה.
+ruler (a king or a leader) | He was a cruel ruler. | הוא היה שליט אכזרי.
+Russian (the language) | My grandmother speaks Russian. | סבתא שלי מדברת רוסית.
+safe (a box for money) | The money is in the safe. | הכסף בכספת.
+sale (lower prices) | These shoes are on sale. | הנעליים האלה במבצע.
+to save (keep for later) | Do not forget to save the file. | אל תשכח לשמור את הקובץ.
+scene (of a crime) | The police are at the scene. | המשטרה נמצאת בזירה.
+sense (seeing, hearing or humor) | She has a good sense of humor. | יש לה חוש הומור טוב.
+sentence (for a crime) | He got a long sentence. | הוא קיבל גזר דין ארוך.
+to set (the table) | Please set the table. | בבקשה תערוך את השולחן.
+to set (of the sun) | The sun sets early in winter. | השמש שוקעת מוקדם בחורף.
+to shake hands | They shook hands. | הם לחצו ידיים.
+shame (something sad) | What a shame! | חבל!
+shape (how fit you are) | He is in good shape. | הוא בכושר טוב.
+sheet (of paper) | Take a sheet of paper. | קח דף נייר.
+shock (noun) | It was a big shock. | זה היה הלם גדול.
+to shoot (a film) | They want to shoot the film here. | הם רוצים לצלם את הסרט כאן.
+short (not tall) | My father is short. | אבא שלי נמוך.
+short (not long) | It is a short word. | זאת מילה קצרה.
+shot (medicine from a doctor) | The nurse gave me a shot. | האחות נתנה לי זריקה.
+show (on TV) | What is your favorite TV show? | מה תוכנית הטלוויזיה האהובה עליך?
+sign (that something is true) | It is a good sign. | זה סימן טוב.
+signal (for a phone) | There is no signal here. | אין כאן קליטה.
+since (because) | Since you are here, let's eat. | כי אתה כאן, בוא נאכל.
+single (only one) | I did not see a single person. | לא ראיתי אפילו אדם יחיד.
+single (not married) | Are you single? | אתה רווק?
+Spanish (the language) | I want to learn Spanish. | אני רוצה ללמוד ספרדית.
+spot (a place) | This is a nice spot. | זה מקום נחמד.
+spring (of water) | We swam in the spring. | שחינו במעיין.
+square (a shape) | Draw a square. | תצייר ריבוע.
+stage (a step) | This is the final stage. | זה השלב האחרון.
+to stand (accept something bad) | I cannot stand him. | אני לא יכול לסבול אותו.
+to start (a car) | The car won't start. | המכונית לא מתניעה.
+stay (noun) | Enjoy your stay! | תהנה מהשהייה שלך!
+stock (in a company) | He bought stock in Apple. | הוא קנה מניה של אפל.
+to struggle | I struggle with English. | אני מתקשה באנגלית.
+subject (at school) | What is your favorite subject at school? | מה המקצוע האהוב עליך בבית הספר?
+to suck (be very bad) | This movie sucks. | הסרט הזה מבאס.
+to swear (use bad words) | Please do not swear. | בבקשה אל תקלל.
+tank (for water, gas or fish) | The water tank is full. | מיכל המים מלא.
+to tap | Tap on the word. | תקיש על המילה.
+tape (sticky) | I need some tape. | אני צריך נייר דבק.
+to tell (say to someone) | Tell him I am here. | תגיד לו שאני כאן.
+to tell (a story or news) | Tell me a story. | ספר לי סיפור.
+thin (not thick) | The book is thin. | הספר דק.
+thin (of a person) | She is thin. | היא רזה.
+time (on the clock) | What time is it? | מה השעה?
+time (duration) | I do not have much time. | אין לי הרבה זמן.
+time (occasion) | I was there three times. | הייתי שם שלוש פעמים.
+tip (the end) | The tip of my finger hurts. | הקצה של האצבע שלי כואב.
+tissue (of the body) | The body has different kinds of tissue. | בגוף יש סוגים שונים של רקמה.
+title (of a champion) | She won the title. | היא זכתה בתואר.
+toast (to drink to someone) | I want to make a toast. | אני רוצה לעשות הרמת כוסית.
+top (the highest) | She lives on the top floor. | היא גרה בקומה העליונה.
+to track | They track the bird. | הם עוקבים אחרי הציפור.
+to travel (from place to place) | I travel to work by train. | אני נוסע לעבודה ברכבת.
+to travel (for fun) | I love to travel. | אני אוהב לטייל.
+trunk (of a tree) | The trunk of this tree is thick. | הגזע של העץ הזה עבה.
+trunk (of an elephant) | The elephant drinks with its trunk. | הפיל שותה עם החדק שלו.
+Turkey (the country) | We went to Turkey in the summer. | נסענו לטורקיה בקיץ.
+turkey (the bird) | I ate turkey for lunch. | אכלתי הודו לארוחת צהריים.
+to turn (become) | The leaves turn red. | העלים הופכים לאדומים.
+view (an opinion) | What is your view on this? | מה הדעה שלך על זה?
+view (what you see) | The view from here is beautiful. | הנוף מכאן יפה.
+to watch (look after) | Can you watch my bag? | אתה יכול לשמור על התיק שלי?
+to watch (look at) | I watch TV every evening. | אני צופה בטלוויזיה כל ערב.
+to wear (a ring or a watch) | She wears a gold ring. | היא עונדת טבעת זהב.
+to wear (glasses) | I wear glasses. | אני מרכיב משקפיים.
+to wear (clothes) | What will you wear to the wedding? | מה תלבש לחתונה?
+well (to begin a sentence) | Well, that is a good question. | ובכן, זאת שאלה טובה.
+well (in a good way) | You speak very well. | אתה מדבר טוב מאוד.
+well (for water) | There is water in the well. | יש מים בבאר.
+wheel (for driving) | Keep both hands on the wheel. | תשאיר את שתי הידיים על ההגה.
+woods (a forest) | We walked in the woods. | הלכנו ביער.
+to work out (end well) | Everything will work out. | הכול יסתדר.
+to work out (exercise) | I work out three times a week. | אני מתאמן שלוש פעמים בשבוע.
+to worry (trouble someone) | It worries me. | זה מדאיג אותי.
+wrong (not okay) | Is something wrong? | משהו לא בסדר?
+wrong (of a person) | I think you are wrong. | אני חושב שאתה טועה.
+wrong (not correct) | That is the wrong answer. | זאת התשובה הלא נכונה.
+yet (in a question) | Did you eat yet? | אכלת כבר?
+yet (until now) | He is not here yet. | הוא עדיין לא כאן.
+either (one of two) | You can take either one. | אתה יכול לקחת אחד מהשניים.
+way (noun) | Do you know the way home? | אתה מכיר את הדרך הביתה?
+way (manner) | I like the way you talk. | אני אוהב את האופן שבו אתה מדבר.
+to call (name or shout) | They call me Danny. | הם קוראים לי דני.
+positive (good) | Try to stay positive. | נסה להישאר חיובי.
+to stop (not move) | The bus stops here. | האוטובוס עוצר כאן.
+last (most recent) | I saw her last Monday. | ראיתי אותה ביום שני שעבר.
+to act (do something) | We must act fast. | אנחנו חייבים לפעול מהר.
+kind (noun) | What kind of music do you like? | איזה סוג של מוזיקה אתה אוהב?
+same (adjective) | The two houses are the same. | שני הבתים זהים.
+issue (something to discuss) | This is an important issue. | זאת סוגיה חשובה.
+to fight (in a battle) | The soldiers fight for their country. | החיילים נלחמים למען המדינה שלהם.
+rough (not smooth) | The wall is rough. | הקיר מחוספס.
+period (of time) | It was a good period in my life. | זאת הייתה תקופה טובה בחיים שלי.
+period (every month) | She got her period today. | היא קיבלה מחזור היום.
+match (for fire) | I need a match to light the candle. | אני צריך גפרור כדי להדליק את הנר.
+inside (the inner part) | The inside of the car is very clean. | פנים הרכב נקי מאוד.
+most (the most) | This is the most expensive car. | זאת המכונית הכי יקרה.
+to wear (a hat) | He always wears a hat. | הוא תמיד חובש כובע.
+free (not held) | The bird is free now. | הציפור חופשייה עכשיו.
+to win (get a prize) | I want to win a prize. | אני רוצה לזכות בפרס.
+to hide (so nobody finds you) | The cat hides under the bed. | החתול מסתתר מתחת למיטה.
+to hide (put out of sight) | Where do you hide the chocolate? | איפה אתה מחביא את השוקולד?
+cool (great) | Your new phone is cool! | הטלפון החדש שלך מגניב!
+firm (noun) | My brother works for a big firm. | אח שלי עובד בחברה גדולה.
+firm (adjective) | The ground is firm here. | הקרקע מוצקה כאן.
+state (country) | The state gives them money. | המדינה נותנת להם כסף.
+sign (on a road or a door) | Can you read the sign? | אתה יכול לקרוא את השלט?
+top (the upper part) | The top of the page is empty. | החלק העליון של הדף ריק.
+poor (with little money) | He was a poor man. | הוא היה איש עני.
+to fly (by plane) | We fly to London tomorrow. | אנחנו טסים ללונדון מחר.
+to pass (go past) | Cars pass here every minute. | מכוניות עוברות כאן כל דקה.
+sense (good reasons) | There is no sense in that. | אין בזה היגיון.
+to blow (with your mouth) | Blow on the soup, it is hot. | תנשוף על המרק, הוא חם.
+to increase (make bigger) | We want to increase the number of students. | אנחנו רוצים להגדיל את מספר התלמידים.
+fast (adjective) | He has a fast car. | יש לו מכונית מהירה.
+date (romantic meeting) | I have a date tonight. | יש לי דייט הערב.
+letter (of the alphabet) | Write the first letter of your name. | כתוב את האות הראשונה של השם שלך.
+to spend (time) | We spend every summer at the beach. | אנחנו מבלים כל קיץ בים.
+to spend (money) | I spend too much money on clothes. | אני מוציא יותר מדי כסף על בגדים.
+card (to pay with) | Can I pay with a card? | אני יכול לשלם בכרטיס?
+early (adjective) | We had an early dinner. | אכלנו ארוחת ערב מוקדמת.
+drug (illegal) | Drugs are dangerous. | סמים הם דבר מסוכן.
+worried (adjective) | My mother is worried. | אמא שלי מודאגת.
+to burn (something) | They burn the old papers. | הם שורפים את הניירות הישנים.
+to swear (promise) | I swear that I did not do it. | אני נשבע שלא עשיתי את זה.
+floor (ground of a room) | The floor is wet. | הרצפה רטובה.
+space (outer space) | He wants to fly to space. | הוא רוצה לטוס לחלל.
+patient (noun) | The doctor talks to the patient. | הרופא מדבר עם המטופל.
+patient (not in a hurry) | You need to be patient. | אתה צריך להיות סבלני.
+scene (in a film) | I love the last scene of the movie. | אני אוהב את הסצנה האחרונה של הסרט.
+field (of grass) | The children play in the field. | הילדים משחקים בשדה.
+hit (a big success) | The song was a big hit. | השיר היה להיט גדול.
+student (at school) | The students listen to the teacher. | התלמידים מקשיבים למורה.
+pupil (at school) | There are thirty pupils in the class. | יש שלושים תלמידים בכיתה.
+present (now) | Live in the present. | תחיה בהווה.
+human (noun) | Every human needs water. | כל בן אדם צריך מים.
+flat (like a table) | The roof is flat. | הגג שטוח.
+general (noun) | The general talked to the soldiers. | הגנרל דיבר עם החיילים.
+to paint (a wall) | We want to paint the kitchen. | אנחנו רוצים לצבוע את המטבח.
+involved (adjective) | Was he involved in the accident? | הוא היה מעורב בתאונה?
+mixed (adjective) | I have mixed feelings. | יש לי רגשות מעורבים.
+neither (not one of the two) | Neither of them came. | אף אחד מהשניים לא בא.
+cost (noun) | The cost is too high. | העלות גבוהה מדי.
+giant (adjective) | They have a giant house. | יש להם בית ענק.
+giant (noun) | The giant in the story is very kind. | הענק בסיפור טוב לב מאוד.
+interest (wanting to know more) | He showed interest in my work. | הוא הראה עניין בעבודה שלי.
+set (things that belong together) | I bought a set of knives. | קניתי סט של סכינים.
+determined (adjective) | She is very determined. | היא מאוד נחושה.
+race (contest) | He won the race. | הוא ניצח במרוץ.
+chicken (food) | We had chicken for dinner. | אכלנו עוף לארוחת ערב.
+chicken (animal) | The chicken laid an egg. | התרנגולת הטילה ביצה.
+to serve (food or drinks) | They serve breakfast until ten. | הם מגישים ארוחת בוקר עד עשר.
+director (of a film) | The director of the film is French. | הבמאי של הסרט צרפתי.
+fat (adjective) | Our cat is fat. | החתול שלנו שמן.
+fat (noun) | This cheese has a lot of fat. | יש הרבה שומן בגבינה הזאת.
+stage (in a theater) | The singer is on the stage. | הזמרת על הבמה.
+allowed (adjective) | Is it allowed here? | זה מותר כאן?
+gas (like air) | Oxygen is a gas. | חמצן הוא גז.
+surprised (adjective) | She looked surprised. | היא נראתה מופתעת.
+rock (a big stone) | He sat on a rock. | הוא ישב על סלע.
+character (in a story) | Who is your favorite character in the book? | מי הדמות האהובה עליך בספר?
+tape (to play or record) | I still have his old tapes. | עדיין יש לי את הקלטות הישנות שלו.
+fan (person) | I am a big fan of this band. | אני מעריץ גדול של הלהקה הזאת.
+fan (for air) | It is hot, turn on the fan. | חם, תדליק את המאוורר.
+hall (a big room) | The hall was full of people. | האולם היה מלא אנשים.
+shame (a bad feeling) | He felt shame after the fight. | הוא הרגיש בושה אחרי הריב.
+order (arrangement) | Put the numbers in order. | תשים את המספרים לפי הסדר.
+German (from Germany) | He bought a German car. | הוא קנה מכונית גרמנית.
+final (adjective) | This is my final answer. | זאת התשובה הסופית שלי.
+to charge (a phone or battery) | I need to charge my phone. | אני צריך להטעין את הטלפון שלי.
+plant (that grows) | I water the plants every morning. | אני משקה את הצמחים כל בוקר.
+model (a small copy or a type) | This is the new model of the phone. | זה הדגם החדש של הטלפון.
+signal (a sign to someone) | The pilot sent a signal. | הטייס שלח איתות.
+oil (for cooking) | Put some oil in the pan. | תשים קצת שמן במחבת.
+subject (what you talk about) | Let's change the subject. | בוא נחליף נושא.
+cream (from milk) | I put cream in the soup. | אני שם שמנת במרק.
+pool (to swim in) | The pool is open in the summer. | הבריכה פתוחה בקיץ.
+horn (of an animal) | The goat has two horns. | לעז יש שתי קרניים.
+sale (selling) | The sale of the house took a year. | המכירה של הבית לקחה שנה.
+wheel (of a car) | A bicycle has two wheels. | לאופניים יש שני גלגלים.
+holiday (a special day) | Passover is my favorite holiday. | פסח הוא החג האהוב עליי.
+to suck (with your mouth) | The baby sucks his thumb. | התינוק מוצץ אצבע.
+Spanish (from Spain) | I love Spanish food. | אני אוהב אוכל ספרדי.
+title (of a book) | What is the title of the article? | מה הכותרת של המאמר?
+covered (adjective) | The car is covered with snow. | המכונית מכוסה בשלג.
+application (a program) | This application is free. | היישום הזה חינם.
+Russian (from Russia) | My neighbor is Russian. | השכן שלי רוסי.
+square (in a city) | We met in the city square. | נפגשנו בכיכר העיר.
+tank (in the army) | I saw a tank on the road. | ראיתי טנק בכביש.
+tip (advice or extra money) | Can you give me a tip? | אתה יכול לתת לי טיפ?
+committed (adjective) | She is committed to her work. | היא מחויבת לעבודה שלה.
+Italian (the language) | I am learning Italian. | אני לומד איטלקית.
+to commit (a crime) | Why do people commit crimes? | למה אנשים מבצעים פשעים?
+bug (an insect) | There is a bug in my soup. | יש חרק במרק שלי.
+nail (of a finger) | She bites her nails. | היא כוססת ציפורניים.
+nail (metal) | I need a hammer and a nail. | אני צריך פטיש ומסמר.
+stock (in a shop) | We have no more stock. | אין לנו יותר מלאי.
+toast (bread) | I eat toast every morning. | אני אוכל טוסט כל בוקר.
+intelligence (being clever) | Her intelligence helps her at work. | האינטליגנציה שלה עוזרת לה בעבודה.
+standard (noun) | The school has high standards. | לבית הספר יש סטנדרטים גבוהים.
+standard (adjective) | This is the standard size. | זה הגודל הסטנדרטי.
+current (adjective) | What is your current job? | מה העבודה הנוכחית שלך?
+to improve (make better) | I want to improve my English. | אני רוצה לשפר את האנגלית שלי.
+to operate (a machine) | Do you know how to operate this machine? | אתה יודע איך להפעיל את המכונה הזאת?
+connected (adjective) | The computer is connected to the internet. | המחשב מחובר לאינטרנט.
+sheet (for a bed) | The sheets are clean. | הסדינים נקיים.
+orange (fruit) | I ate an orange. | אכלתי תפוז.
+orange (color) | She has an orange dress. | יש לה שמלה כתומה.
+pet (noun) | Do you have a pet? | יש לך חיית מחמד?
+abandoned (adjective) | We found an abandoned house. | מצאנו בית נטוש.
+commercial (noun) | I saw a funny commercial on TV. | ראיתי פרסומת מצחיקה בטלוויזיה.
+commercial (adjective) | This is a commercial area. | זה אזור מסחרי.
+trunk (of a car) | Put the bags in the trunk. | תשים את התיקים בתא המטען.
+wounded (adjective) | The wounded soldier is in the hospital. | החייל הפצוע בבית החולים.
+spring (the season) | Flowers grow in spring. | פרחים צומחים באביב.
+spring (of metal) | The spring in the bed is broken. | הקפיץ במיטה שבור.
+pole (a long stick) | The flag is on a pole. | הדגל על עמוד.
+divorced (adjective) | My parents are divorced. | ההורים שלי גרושים.
+experienced (adjective) | She is an experienced teacher. | היא מורה מנוסה.
+cooked (adjective) | Is the rice cooked? | האורז מבושל?
+reception (a party) | There was a reception after the wedding. | הייתה קבלת פנים אחרי החתונה.
+tissue (paper) | Do you have a tissue? | יש לך טישו?
+advanced (adjective) | This is an advanced course. | זה קורס מתקדם.
+limited (adjective) | Our time is limited. | הזמן שלנו מוגבל.
+fried (adjective) | I love fried eggs. | אני אוהב ביצים מטוגנות.
+organized (adjective) | Your desk is very organized. | השולחן שלך מאוד מאורגן.
+spoiled (adjective) | He is a spoiled child. | הוא ילד מפונק.
+opposite (adjective) | They went in opposite directions. | הם הלכו בכיוונים הפוכים.
+sentence (words) | Write a short sentence. | כתוב משפט קצר.
+ruler (for drawing lines) | I need a ruler and a pencil. | אני צריך סרגל ועיפרון.
+ticket (from the police) | I got a ticket because I parked here. | קיבלתי דוח כי חניתי כאן.

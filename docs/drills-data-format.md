@@ -51,9 +51,9 @@ same number**. That is how a group "points at" its partner: group 274 in the Eng
 | `id` | A permanent name for the entry, such as `en169` or `he165`. Progress is saved against this, so it never changes, even if the spelling is corrected. |
 | `text` | The word as shown on screen and spoken. English: plain, such as `big`. Hebrew: with nikkud, such as `גָּדוֹל`. A label, if needed, goes at the end in brackets: `bat (sports)`. |
 | `rank` | The frequency rank: 1 is the most common. New words are taught from rank 1 down. |
-| `accepted` | The spellings of this word that are right answers, already **normalized** (lowercase, no punctuation, no nikkud), because that is how spoken answers are compared. |
+| `accepted` | The spellings of this word that are right answers, already **normalized** (lowercase, no punctuation, no nikkud), because that is how spoken answers are compared. In Hebrew the first one is the word itself as people usually write it (בעיה, not בעייה): the app gives that spelling to the AI for the translation of a sentence. |
 | `alsoRight` | Optional. When this word is the question: more right answers, in the other language, that are not entries of the partner group. "to say" also takes להגיד. They are never shown. Stored normalized. |
-| `seenAs` | Optional. Other forms of this word, which are **not** right answers: "books", "going", "heavier", הולך, אלך, ילדים. They link a word in a sentence or in the chat to this entry, and in Drills they get the hint "Right word, wrong form". A form that is an entry of its own ("better") is not listed. Stored normalized. |
+| `seenAs` | Optional. Other forms of this word, which are **not** right answers: "books", "going", "heavier", הולך, אלך, ילדים. They link a word in a sentence or in the chat to this entry, and in Drills they get the hint "Right word, wrong form". A form that is an entry of its own ("better") is not listed. "More careful" and "most careful" are listed for that hint only: in the chat they are two words, "more" and "careful". Stored normalized. |
 | `otherKind` | Optional. When this word is the question: the right word as another part of speech, such as אהבה ("love") for "to love". Not a right answer; in Drills it gets the hint "Right word, wrong form". Stored normalized. |
 | `sayAs` | Optional. The app sends this spelling to the voice instead of `text`, because the voice misreads the word when it stands alone. Example: "few" has `"sayAs": "phew"`. |
 
@@ -116,7 +116,10 @@ A Hebrew past that is spelled like the present gets the same label, so the learn
 asked: `גָּר (עבר)` = "lived", not "lives".
 
 In English, a label is also needed when a word is spelled like an answer of another group:
-`put (past tense)` needs a label because "put" is also an accepted answer for "to put".
+`put (past tense)` needs a label because "put" is also an accepted answer for "to put". The same goes for a
+word that is spelled like the comparative of another one: `stranger (person)`, because "stranger" is also
+"more strange". A verb with two meanings and a past that is spelled like the verb has both in its label:
+`hurt (feel pain, past tense)`.
 
 A label picks one meaning, so the entry accepts only answers for that meaning: `to lose (no longer have)`
 is לאבד, and להפסיד belongs to `to lose (not win)`. When the learner gives the answer of another entry with
@@ -204,8 +207,9 @@ The checker (`tools/validate-drills.js`) tests every rule:
   Hebrew letters only, and every Hebrew word has nikkud.
 - Every entry has a frequency rank (a whole number, 1 or more).
 - Every entry has accepted forms, stored normalized, with no repeats. English entries accept the
-  word itself. English infinitives start with "to" and also accept the word without "to". Hebrew
-  infinitives start with ל. Hebrew past verbs list every person and gender (at least 7 different
+  word itself, and Hebrew entries have it first (its vowel letters ו and י may differ). English infinitives
+  start with "to" and also accept the word without "to". Hebrew infinitives start with ל. Hebrew past
+  verbs list every person and gender (at least 7 different
   spellings). Hebrew adjectives list every gender and number (at least 3 different spellings, since
   some forms share a spelling, such as שונה).
 - Verb groups have a form (past or infinitive) and point at their other form, which points back. A
@@ -245,7 +249,7 @@ need a person's judgment live in plain text files that anyone can read and corre
 | --- | --- |
 | `packs/en-he/drills/source/words.txt` | One meaning per line: the English word, its part of speech, the Hebrew word, and a label when needed. Verbs give the Hebrew past and infinitive ("הלך / ללכת"). |
 | `packs/en-he/drills/source/forms.txt` | Feminine and plural forms of adjectives that Wiktionary has none for. A spelling without nikkud in brackets follows a form when it differs: `מְזֻיֶּפֶת (מזויפת)`. A line with `+` adds forms that are not answers but belong to the word (they become `seenAs`): `אִשָּׁה \| + אשתי`. |
-| `packs/en-he/drills/source/verbs.txt` | Hebrew verbs that Wiktionary has no forms for: the past, the infinitive, and the present, future and command forms (written by Claude; each needs a person's check). |
+| `packs/en-he/drills/source/verbs.txt` | Hebrew verbs that Wiktionary has no forms for: the past, the infinitive, and the present, future and command forms (written by Claude; each needs a person's check). When the past has more spellings after a comma, the verb is found by those only: `פִּנָּה, פינה` ("cleared") is not פנה ("turned"). |
 | `packs/en-he/drills/source/nikkud.txt` | Nikkud for the few words Wiktionary has none for (written by Claude; each needs a person's check). |
 | `packs/en-he/drills/source/answers.txt` | More right answers for the entries of `words.txt`, in both directions: they become `alsoRight`. |
 | `packs/en-he/drills/source/phrase-counts.txt` | How often each English phrase is said in one million subtitle lines. Written by `tools/count-phrases.py`, not by hand. |
@@ -277,6 +281,10 @@ python3 tools/build-sentences.py
 ```bash
 node tools/validate-drills.js
 ```
+
+A new meaning of a word that has an entry: add a line at the end of `words.txt` with a label, give the older entry a
+label too, and write its part of the use in `rarer-meanings.txt` and one everyday sentence in `tools/meanings-test.txt`
+(`dictionary.test.mjs` checks that a tap on the word finds that meaning).
 
 After adding phrases, count them with `tools/count-phrases.py` (its first lines say how) and build again; until then
 the build says which phrases have no count and guesses. The first command downloads the sources once (it reads about

@@ -10,6 +10,10 @@
    data-drill   in Drills: new, good, ask, rec, wrong, maybe, right, shown, or empty
    data-ask     in Drills: the side of the language on the card, target or native
    data-voice   whose sentence is being played, target or native, or empty
+   data-turn    yes while the app waits for the learner to speak: the microphone button stands out then, also
+                on phones that ask for less movement, so not only by moving
+   On <html>, while the app goes from one screen to another (move, in app.js):
+   data-move    in (from the home screen) or out (back to it), for the ::view-transition of the look
    And through a class in what the learner is saying (showHeard, in shell.js):
    .heard       a word that was just heard: it comes in with the effect of the look, and is then like the others
 

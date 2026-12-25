@@ -6,14 +6,15 @@
    "target" is the language being learned, "native" is the learner's own (spec section 2). */
 
 import hearing from './hearing.js';
+import chat from './chat.js';
 
 export default {
   id: 'en-he',
   target: {
     code: 'en', name: 'English', speech: 'en-US', dir: 'ltr',
     voice: 'phonon', // the high-quality on-device voice (spec 3.1)
-    /* The small words that finish a phrasal verb ("give up", "find out"). Used to join a phrase
-       the AI split in two by mistake (see joinSplitPhrases in tutor.js). */
+    /* The small words that finish a phrasal verb ("give up", "find out"), to find one with other words
+       inside it ("give it up"; dictionary.js, splitPhrase). */
     particles: ['up', 'down', 'out', 'off', 'on', 'in', 'away', 'back', 'over', 'through', 'along', 'around', 'about', 'by', 'for', 'with', 'into', 'after', 'across', 'apart', 'ahead', 'forward', 'together'],
     /* The tutor voices to choose from in Settings (spec 9): Phonon's US and UK English voices,
        from its voice catalog (Apache 2.0), pinned to one version of the catalog (spec 12, risk 3).
@@ -65,6 +66,9 @@ export default {
     /* An example of each verb form, for the hint "right verb, wrong form", in both languages. */
     forms: { infinitive: { en: 'to eat', he: 'לֶאֱכֹל' }, past: { en: 'ate', he: 'אָכַל' } },
   },
+
+  /* Finding and translating the words of the tutor's sentences in code (dictionary.js). */
+  chat,
 
   /* The kinds of grammar mistakes the app finds in a Drills sentence (mistakes.js) and remembers as
      weak spots (spec 8; weak-spots.js).
@@ -127,7 +131,10 @@ export default {
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
-    /* How the app starts a correction (tutor.js, fixSentence). */
+    /* How to translate the tutor's sentences (tutor.js, replyFormat). Exactly what the sentence says is the owner's
+       wish: a request for "what an Israeli would say" could bring slang. */
+    translate: 'Translate exactly what is written, with the same meaning and the same tense, into correct Hebrew. Translate a sentence as a whole: the order of the words may be different in Hebrew. Write without nikkud, and call the learner אתה. For example, "That sounds great!" is "זה נשמע נהדר!".',
+    /* How the app starts a correction (tutor.js, weSay). */
     weSay: { en: 'We say:', he: 'אומרים:' },
     /* How it sounds when the learner asks about a word. about: the word is in the question ("what
        means borrow?"); wanted: it is in the tutor's answer ("how do you say..."). Compared without
@@ -138,26 +145,6 @@ export default {
     },
     /* Helper verbs: leaving one out ("I ready") is a grammar mistake, not a word to practice. */
     helpers: /^(to )?(be|am|is|are|was|were|do|does|did|have|has|had|will|would|can|could|should|may|might|must)$/,
-    /* How words are written in the "d" field of a reply, so the app can find them in the
-       dictionary (spec 3.3: Dictionary forms, Phrases, Verbs). */
-    dictionaryForm: 'nouns singular ("cigarette"); adjectives and adverbs plain ("last"), also when the sentence compares ("heavier", "heaviest" and "more expensive" become "heavy" and "expensive"; never add "to be" to an adjective); a verb in the simple past stays in the simple past ("gave", "gave up"); every other verb form becomes "to" + the base form ("runs", "running" and "run" all become "to run"; "giving up" becomes "to give up"). ' +
-      'The Hebrew meaning follows the same rule: a noun in the singular without ה or other attached letters, a past verb in the masculine singular past (וִיתֵּר), any other verb as an infinitive (לְוַתֵּר).',
-    /* A worked example of one sentence in a reply. Models follow an example more reliably than a
-       rule: phrases stay one item, even when split by another word ("give it up"). */
-    example: {
-      en: 'My friend gave up smoking last year, but now she wants to give it up again.',
-      he: 'חברה שלי הפסיקה לעשן בשנה שעברה, אבל עכשיו היא רוצה לוותר על זה שוב.',
-      words: [
-        { w: 'friend', t: 'חברה', d: 'friend', m: 'חָבֵר' },
-        { w: 'gave up', t: 'הפסיקה', d: 'gave up', m: 'וִיתֵּר' },
-        { w: 'smoking', t: 'לעשן', d: 'to smoke', m: 'לְעַשֵּׁן' },
-        { w: 'last', t: 'שעברה', d: 'last', m: 'שֶׁעָבַר' },
-        { w: 'year', t: 'שנה', d: 'year', m: 'שָׁנָה' },
-        { w: 'wants', t: 'רוצה', d: 'to want', m: 'לִרְצוֹת' },
-        { w: 'give it up', t: 'לוותר על זה', d: 'to give up', m: 'לְוַתֵּר' },
-        { w: 'again', t: 'שוב', d: 'again', m: 'שׁוּב' },
-      ],
-    },
     /* The opening line when the learner starts a session without saying anything yet. */
     opener: 'Start the conversation: greet the learner briefly and ask one easy, open question, picked to suit their level and weak spots.',
   },
@@ -184,6 +171,6 @@ export default {
 
   /* "How do I say it?" (spec 5.9): the learner says something in Hebrew and gets the English. */
   howDoISay: 'The learner said this in Hebrew because they do not know how to say it in English. ' +
-    'Give one natural, simple spoken English phrase they can say in the conversation. ' +
+    'Give one natural, simple spoken English phrase they can say in the conversation. For a single word, give only that word in English. ' +
     'The Hebrew comes from speech recognition, so it has no nikkud and may contain small errors.',
 };

@@ -214,6 +214,12 @@
             if (lang !== 'he' && !seen.has(normalize(bare))) {
               err(W, 'accepted forms must include the word itself, "' + normalize(bare) + '"');
             }
+            // The first Hebrew form is the word itself, as people write it: the app tells the AI this one.
+            // It may have more or fewer of the vowel letters than the word with nikkud.
+            const noVowels = t => normalize(t).replace(/[וי]/g, '');
+            if (lang === 'he' && typeof w.accepted[0] === 'string' && noVowels(w.accepted[0]) !== noVowels(bare)) {
+              err(W, 'the first accepted form must be the word itself, not "' + w.accepted[0] + '"');
+            }
             if (g.pos === 'verb' && lang === 'en' && g.verbForm === 'infinitive') {
               if (!/^to /.test(bare)) err(W, 'an English infinitive starts with "to", like "to go"');
               else if (!seen.has(normalize(bare).slice(3))) err(W, 'an English infinitive also accepts the word without "to" ("' + normalize(bare).slice(3) + '")');

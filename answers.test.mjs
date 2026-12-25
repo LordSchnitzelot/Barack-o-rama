@@ -286,8 +286,27 @@ test('words: the answer for another meaning of a word is not right, and says so'
   assert.equal(c(ask('en', 'lost (not win)'), 'איבדנו'), 'meaning');
   assert.equal(c(ask('en', 'to play (music)'), 'לשחק'), 'meaning');
   assert.equal(c(ask('en', 'free (not busy)'), 'חופשי'), 'right'); // both words say it
-  assert.equal(c(ask('he', 'well'), 'good'), 'meaning'); // טוֹב (תואר הפועל)
+  assert.equal(c(ask('he', 'well (in a good way)'), 'good'), 'meaning'); // טוֹב (תואר הפועל)
+  /* The brackets say which "bat", "more" or "turkey" is asked for. The noun "stranger" is a person, and never "more strange". */
+  for (const [text, right, other] of [['bat (animal)', 'עטלף', 'מחבט'], ['bat (sports)', 'מחבט', 'עטלף'], ['more (than)', 'יותר', 'עוד'], ['more (one more)', 'עוד', 'יותר'], ['turkey (the bird)', 'תרנגול הודו', 'טורקיה'],
+    ['Turkey (the country)', 'טורקיה', 'הודו'], ['change (money back)', 'עודף', 'שינוי'], ['trunk (of a car)', 'תא מטען', 'גזע']]) {
+    assert.equal(c(ask('en', text), right), 'right', text);
+    assert.equal(c(ask('en', text), other), 'meaning', text);
+  }
+  for (const [text, right, other] of [['stranger (person)', 'זר', 'מוזר יותר'], ['cleaner (person)', 'מנקה', 'נקי יותר']]) {
+    assert.equal(c(ask('en', text), right), 'right', text);
+    assert.equal(c(ask('en', text), other), 'wrong', text);
+  }
   assert.equal(c(ask('en', 'to lose (no longer have)'), 'לשתות'), 'wrong');
+});
+
+test('words: "most (of)" and "the most" are two words, and "least" is הכי פחות', () => {
+  const c = checker(real);
+  for (const [lang, text, answer, result] of [
+    ['en', 'most (of)', 'רוב', 'right'], ['en', 'most (of)', 'הכי', 'meaning'], ['en', 'most (the most)', 'הכי', 'right'], ['en', 'most (the most)', 'רוב', 'meaning'],
+    ['he', 'most (of)', 'most of', 'right'], ['he', 'most (the most)', 'the most', 'right'], ['he', 'most (the most)', 'more', 'wrong'],
+    ['en', 'least', 'הכי פחות', 'right'], ['en', 'least', 'פחות', 'wrong'], ['en', 'least', 'לפחות', 'wrong'], ['he', 'least', 'the least', 'right'], ['he', 'least', 'less', 'wrong'],
+  ]) assert.equal(c(question(lang, text), answer), result, `${text}: ${answer}`);
 });
 
 test('words: a verb or an adjective may be said with the small word that follows it', () => {
@@ -299,7 +318,7 @@ test('words: a verb or an adjective may be said with the small word that follows
   ]);
   /* ...but not when the two are another word, or when nothing else was right */
   all('wrong', [
-    ['he', 'to look (at something)', 'to look for', 'to look on'], ['he', 'looked (at something)', 'looked for'], ['he', 'to put', 'to put on'], ['he', 'to try', 'to try on'],
+    ['he', 'to look (at something)', 'to look for', 'to look on'], ['he', 'looked (at something)', 'looked for'], ['he', 'to give', 'to give up'], ['he', 'to try', 'to try on'],
     ['en', 'to go out', 'לצאת עם'], ['en', 'to return (come back)', 'לחזור על'], ['he', 'nice', 'kind of'], ['he', 'piece', 'piece for', 'of'], ['en', 'to help', 'לשתות ל'],
   ]);
   all('form:infinitive', [['en', 'to help', 'עוזר ל']]);
@@ -310,7 +329,7 @@ test('words: "invited" said as מוזמן is the right verb in another form', ()
   for (const [text, ...answers] of [['invited', 'מוזמן', 'הוזמנתי'], ['arrested', 'נעצר', 'עצור'], ['bought', 'קנוי', 'נקנה'], ['glued', 'מודבק'], ['fixed', 'מתוקן', 'תוקנו']])
     for (const a of answers) assert.equal(c(question('en', text), a), 'form:past', `${text}: ${a}`);
   /* another verb with the same root letters, and words that only look like such a form */
-  for (const [text, a] of [['ate', 'האכיל'], ['was', 'מוות'], ['told', 'מונית']]) assert.equal(c(question('en', text), a), 'wrong', `${text}: ${a}`);
+  for (const [text, a] of [['ate', 'האכיל'], ['was', 'מוות'], ['told (say to someone)', 'מונית']]) assert.equal(c(question('en', text), a), 'wrong', `${text}: ${a}`);
 });
 
 test('words: "I have", "he has" and "I had" are three entries, and each asks for its own person', () => {

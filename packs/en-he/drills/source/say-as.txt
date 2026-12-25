@@ -42,7 +42,8 @@ blessed | blest
 bowl | bole
 boy | boyy
 breathed | breethed
-broke | broke,
+broke (become broken) | broke, (become broken)
+broke (something) | broke, (something)
 brought | brawt
 budget | budget!
 bully | bull-ee
@@ -50,7 +51,8 @@ buried | berry'd
 bush | bush,
 busy | bizzy
 butcher | butch-er
-can | can!
+can (be able to) | can! (be able to)
+can (of food or drink) | can! (of food or drink)
 carpenter | carpen-ter
 caused | kawzd
 changed (become different) | chainged (become different)
@@ -87,7 +89,8 @@ doll | doll!
 dough | doe
 drawer | draur
 dress | drehss
-drug | drug!
+drug (illegal) | drug! (illegal)
+drug (medicine) | drug! (medicine)
 dry | dry!
 dull | dull,
 earned | urned
@@ -116,7 +119,8 @@ for | forr
 forbade | ferbaid
 foreigner | forriner
 forgave | fergayv
-fought | fought,
+fought (argue) | fought, (argue)
+fought (in a battle) | fought, (in a battle)
 fuel | fuel,
 garage | guhrazh
 gesture | jestcher
@@ -129,7 +133,8 @@ grandson | grandsun
 guaranteed | gerenteed
 guest | gest
 guitar | guitar,
-hall | haull
+hall (a big room) | haull (a big room)
+hall (in a house) | haull (in a house)
 have to | hav to
 headache | head-ake
 heard | herd
@@ -140,7 +145,8 @@ hid (put out of sight) | he hid (put out of sight)
 hid (so nobody finds you) | hidd (so nobody finds you)
 hook | whook
 hoped | hoapt
-hot | hott
+hot (not cold) | hott (not cold)
+hot (spicy) | hott (spicy)
 how old | how oald
 humid | hugh-mid
 hundred | hundrid
@@ -168,11 +174,13 @@ lousy | lowzie
 map | mapp
 me | me!
 meal | miel
-meant | ment
+meant (have a meaning) | ment (have a meaning)
+meant (want to say) | ment (want to say)
 meeting (noun) | meeting. noun
 meter | meeter
 mind | mined
-mine | myne
+mine (for gold or coal) | myne (for gold or coal)
+mine (possessive) | myne (possessive)
 missile | missile,
 modest | modest!
 monk | monk,
@@ -198,7 +206,8 @@ often | awften
 OK | OK,
 okay | okay,
 onion | unnion
-opened | oapened
+opened (become open) | oapened (become open)
+opened (something) | oapened (something)
 opera | oppra
 oven | uvven
 owed | oed
@@ -212,7 +221,8 @@ pizza | peetsuh
 pleased | pleezd
 plug | plug!
 poem | poem!
-pole | poal
+pole (a long stick) | poal (a long stick)
+pole (north or south) | poal (north or south)
 potato | putaytoh
 prayer | prair
 profile | pro-file
@@ -259,7 +269,9 @@ to dig | to dig!
 to erase | to e-race
 to gather | to gather!
 to lean | to lean,
-to mean | to meen
+to mind | to mined
+to mean (have a meaning) | to meen (have a meaning)
+to mean (want to say) | to meen (want to say)
 to point out | to poynt out
 to pull | to pulle
 to spill | to spill,
@@ -289,4 +301,6 @@ wind | winnd
 wiped | wighpt
 wolf | woollf
 wool | wull
-wrong | rawng
+wrong (not correct) | rawng (not correct)
+wrong (not okay) | rawng (not okay)
+wrong (of a person) | rawng (of a person)

@@ -34,6 +34,26 @@ body[data-view=home]{background:var(--lil)}body[data-view=drills]{background:var
 .mode,#home #tools .pill,.do>button.mic,#dask>button.mic,.main,.do .quiet,.do .pill,.last .quiet,dialog .pill,.close{border:var(--edge);box-shadow:var(--s,6px) var(--s,6px) 0 var(--sh,var(--k))}
 :is(.mode,#home #tools .pill,.do>button.mic,#dask>button.mic,.main,.do .quiet,.do .pill,.last .quiet,dialog .pill):active{transform:translate(var(--s,6px),var(--s,6px));box-shadow:0 0 0 var(--k)}
 
+/* The buttons in a strip have no shadow to go into, so they turn black. */
+:is(#say,.pick,footer button.mic):active:not(:disabled){background:var(--k);color:var(--lime)}
+
+/* ---------- Your turn: the button jumps off the page, twice, and its name is a black block ---------- */
+[data-turn=yes] button.mic .lb{background:var(--k);color:var(--lime);padding:3px 9px 4px}
+[data-turn=yes] .do button.mic .lb{max-width:none}
+[data-turn=yes] :is(.do>button.mic,#dask>button.mic){animation:jump 2.2s steps(1) infinite}
+[data-turn=yes] footer button.mic{z-index:1;margin:-12px 0 0;box-shadow:0 0 0 3px var(--k);animation:hop-up 2.2s steps(1) infinite}
+@keyframes jump{0%,16%{transform:translate(-5px,-5px);box-shadow:11px 11px 0 var(--k)}8%,24%,100%{transform:none;box-shadow:6px 6px 0 var(--k)}}
+@keyframes hop-up{0%,16%{transform:translateY(-9px);box-shadow:0 0 0 3px var(--k),0 9px 0 3px var(--k)}8%,24%,100%{transform:none;box-shadow:0 0 0 3px var(--k)}}
+
+/* ---------- From one screen to another: the new one pushes the old one out ---------- */
+::view-transition-new(root){box-shadow:-16px 0 0 var(--k),16px 0 0 var(--k);animation:push .3s steps(5) both}
+::view-transition-old(root){animation:pushed .3s steps(5) both}
+[data-move=out]::view-transition-new(root),[dir=rtl][data-move=in]::view-transition-new(root){--way:-1}
+[data-move=out]::view-transition-old(root),[dir=rtl][data-move=in]::view-transition-old(root){--way:-1}
+[dir=rtl][data-move=out]::view-transition-new(root),[dir=rtl][data-move=out]::view-transition-old(root){--way:1}
+@keyframes push{from{transform:translateX(calc(var(--way,1)*(100% + 16px)))}}
+@keyframes pushed{to{transform:translateX(calc(var(--way,1)*(-100% - 16px)))}}
+
 /* ---------- Home ---------- */
 /* The title is stretched, and its box with it, so it must not catch the taps on what is under it. */
 [data-view=home] header{padding:20px var(--side) 0;pointer-events:none}
@@ -84,6 +104,8 @@ body:not([data-view=home]) #st{padding-top:6px;color:var(--k)}body[data-view=tal
 .en .t{font-size:17.5px;line-height:1.28}.tutor .en .t{background:var(--lil)}
 .he .t{font:500 16.5px/1.38 var(--read);padding:8px 12px 9px 8px}
 .tutor .ic,.say .ic{width:44px;height:auto;min-height:42px;background:#fff;color:var(--k)}.tutor .he .ic{width:91px}
+/* The translation is still on its way: only the picture is pale, because the lines of the table lie behind the button. */
+.tutor .ic:disabled{opacity:1;color:#b9b4c6}
 .ic:active{background:var(--lime)!important}
 .w{border-bottom:3px solid var(--k)}
 .tutor .fix .en .t{background:var(--hot);font-weight:600}
@@ -105,6 +127,10 @@ body:not([data-view=home]) #st{padding-top:6px;color:var(--k)}body[data-view=tal
 .say{color:#fff}.say .note{color:#fff;padding:9px 12px 10px;font-size:15px}
 .say .he-live{background:#fff;color:var(--k);font-weight:900;font-size:28px;line-height:1.2;padding:9px 12px 11px;min-height:54px}
 .say .en .t{background:var(--lime);color:var(--k);font-weight:700;font-size:20px}
+.say .also{margin-top:3px;padding:8px 12px 9px;background:#fff;color:var(--k);font-weight:500}
+/* The meanings to choose from: more rows of the table. */
+.picks{gap:3px}
+.pick{border-radius:0;padding:9px 12px 10px;background:var(--lil);color:var(--k);font-weight:700}
 footer{margin:0 calc(var(--side) + 5px) calc(16px + env(safe-area-inset-bottom)) var(--side);padding:0;grid-template-columns:minmax(0,92px) 1fr minmax(0,92px);gap:3px;align-items:stretch;min-height:108px;border:var(--edge);background:var(--k);box-shadow:5px 5px 0 var(--k)}
 #say{width:100%;border-radius:0;padding:6px;background:var(--lil);font-size:16px}
 #say.rec{background:var(--k);color:var(--lime)}
@@ -187,6 +213,8 @@ footer button.mic .lb{font-stretch:100%;font-weight:700;letter-spacing:0}
 
 /* ---------- Windows over the screen ---------- */
 dialog{border:var(--edge);border-radius:0;box-shadow:8px 8px 0 var(--k)}
+dialog[open]{animation:drop .24s steps(4)}
+@keyframes drop{from{translate:0 -110vh}75%{translate:0 10px}}
 dialog::backdrop{background:rgba(120,96,210,.72)}
 dialog h2{font:900 72px/.85 var(--font);font-stretch:62%;text-transform:uppercase;letter-spacing:-.02em;margin:4px 0 16px}dialog h2:lang(he){font-size:46px;line-height:1.05}
 dialog h3{font-size:21px}

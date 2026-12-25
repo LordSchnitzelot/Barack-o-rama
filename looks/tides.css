@@ -16,10 +16,13 @@
   --sea-pale:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='680' height='64'%3E%3Cdefs%3E%3Cpath id='w' d='M-34 4.6C-22.7 2.4 -11.3 -0.7 0 -2.6S22.7 -5.1 34 -4.6S56.7 -2.7 68 -2.2S90.7 -2.1 102 -3.1S124.7 -5.5 136 -5.5S158.7 -4 170 -1.6S192.7 3.8 204 5.5S226.7 7.4 238 6.4S260.7 3.3 272 2.2S294.7 0.8 306 1.3S328.7 2.7 340 2.6S362.7 0.9 374 -1.3S396.7 -6.1 408 -7.3S430.7 -8 442 -6.4S464.7 -2.1 476 -0.4S498.7 1.9 510 1.6S532.7 0.4 544 0.4S566.7 1.4 578 3.1S600.7 6.7 612 7.3S634.7 6.7 646 4.6S668.7 -0.7 680 -2.6S702.7 -5.1 714 -4.6V99H-34Z'/%3E%3C/defs%3E%3Cuse href='%23w' y='15' fill='%23C6D0FF'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='2.6'%3E%3Cuse href='%23w' transform='translate(-7 27) scale(1 0.84)' opacity='0.85'/%3E%3Cuse href='%23w' transform='translate(-13 39) scale(1 0.68)' opacity='0.6'/%3E%3Cuse href='%23w' transform='translate(-18 51) scale(1 0.5)' opacity='0.36'/%3E%3C/g%3E%3C/svg%3E");
   --sea-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='680' height='64'%3E%3Cdefs%3E%3Cpath id='w' d='M-34 4.6C-22.7 2.4 -11.3 -0.7 0 -2.6S22.7 -5.1 34 -4.6S56.7 -2.7 68 -2.2S90.7 -2.1 102 -3.1S124.7 -5.5 136 -5.5S158.7 -4 170 -1.6S192.7 3.8 204 5.5S226.7 7.4 238 6.4S260.7 3.3 272 2.2S294.7 0.8 306 1.3S328.7 2.7 340 2.6S362.7 0.9 374 -1.3S396.7 -6.1 408 -7.3S430.7 -8 442 -6.4S464.7 -2.1 476 -0.4S498.7 1.9 510 1.6S532.7 0.4 544 0.4S566.7 1.4 578 3.1S600.7 6.7 612 7.3S634.7 6.7 646 4.6S668.7 -0.7 680 -2.6S702.7 -5.1 714 -4.6V99H-34Z'/%3E%3C/defs%3E%3Cuse href='%23w' y='15' fill='%2315123A'/%3E%3C/svg%3E");
   --edge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='10'%3E%3Cpath d='M0 5Q19 -5 38 5T76 5V10H0Z'/%3E%3C/svg%3E");
+  --edge-page:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='10'%3E%3Cpath d='M0 5Q19 -5 38 5T76 5V10H0Z' fill='%23FFF'/%3E%3C/svg%3E");
 }
 :lang(he){--track:-.01em}:lang(en){--track:-.045em}
-button{transition:scale .3s cubic-bezier(.3,2,.4,1),background-color .3s,color .3s}
-button:active:not(.mode,:disabled){scale:.93}
+/* A button goes down at once and floats up slowly, so a short tap is seen, too. */
+button{transition:scale .45s cubic-bezier(.3,2.4,.4,1),background-color .3s,color .3s}
+button:active:not(.mode,:disabled){scale:var(--press,.93);transition-duration:.07s}
+:is(.ic,.rd,.mic){--press:.84}
 
 /* ---------- A sea ---------- */
 .sea{position:absolute;inset:0 0 auto;height:calc(100% + 90px);transform:translateY(120vh);transition:transform .8s cubic-bezier(.3,1.22,.42,1)}
@@ -41,16 +44,16 @@ body[data-mic=rec] #shore .blue>i,body[data-mic=say] #shore .sand>i,body[data-dr
 [dir=rtl] [data-view=home] #st{background-position:right calc(var(--side) + 3px) top 5px}
 #home{gap:0}
 .mode{padding:32px 10px 14px;min-height:122px}
-.mode .fx{inset:0 calc(-1*var(--side)) -60px;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
-.mode:active .fx,.mode:active .tx,.mode:active>.i,.mode:active::after{transform:translateY(-10px)}
-.mode .tx,.mode>.i{position:relative;z-index:1;transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
+.mode .fx{inset:0 calc(-1*var(--side)) -60px;overflow:hidden;transition:transform .5s cubic-bezier(.3,2,.4,1)}
+.mode:active .fx,.mode:active .tx,.mode:active>.i,.mode:active::after{transform:translateY(-14px);transition-duration:.1s}
+.mode .tx,.mode>.i{position:relative;z-index:1;transition:transform .5s cubic-bezier(.3,2,.4,1)}
 .mode .fx>i{position:absolute;inset:0}
 .mode .fx>i:first-child{--c:var(--blue);--tile:var(--sea-blue)}
 .mode .fx>i:last-child{display:none}
 .mode b{font-size:clamp(42px,13vw,50px);letter-spacing:var(--track)}
 .mode small{font-size:16.5px}
 .mode:not(.d) .tx{padding-inline-end:16px}
-.mode::after{content:"";position:absolute;inset-inline-end:4px;top:calc(50% - 22px);width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
+.mode::after{content:"";position:absolute;inset-inline-end:4px;top:calc(50% - 22px);width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .5s cubic-bezier(.3,2,.4,1)}
 .mode>.i{width:32px;height:32px;margin-inline:0 9px;color:var(--blue)}
 .mode.c{color:#fff}
 .mode.g .fx>i:first-child{--c:var(--pale);--tile:var(--sea-pale)}
@@ -121,9 +124,14 @@ h1{letter-spacing:-.035em;font-size:28px}
 .say:not(.live) .sent{position:relative;overflow:visible;border-radius:0;background:var(--blue);color:#fff}
 .say:not(.live) .sent::before{background:var(--blue)}
 .say .sent .en{padding:8px 7px 14px 18px}.say .sent .big{font-size:23px;font-weight:600}.say .sent .ic{color:#fff}
+.say .also{padding:0 18px 14px;margin-top:-6px}
 .say:not(.live) .note{background:var(--page);color:var(--soft);padding:9px 6px 0}
 .say:not(.live) .he-live+.note,.say:not(.live) .note:first-child{background:none;color:var(--ink);padding:0 18px 14px}
 .say:not(.live) .note:first-child{padding:14px 18px 0}
+/* The meanings to choose from: shells on the sand. The English has the color of its sea. */
+.picks{padding:0 10px 12px}
+.pick{background:var(--shell);border-radius:22px;--press:.95}.pick [lang=en]{color:var(--blue)}
+.pick:active{background:#fff}
 footer{padding-top:4px;color:#fff;transition:color .4s}
 footer .knob{background:#fff;color:var(--blue);box-shadow:0 8px 0 -2px rgba(21,18,58,.2);transition:background-color .3s,color .3s,transform .3s cubic-bezier(.3,2,.4,1)}
 #mic:disabled{opacity:1}#mic:disabled .knob{background:#aeb9ff}
@@ -134,6 +142,23 @@ footer .knob{background:#fff;color:var(--blue);box-shadow:0 8px 0 -2px rgba(21,1
 #sp{font-size:20px;font-weight:800;border:0;min-height:38px;background-color:transparent;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
 body[data-mic=say] footer{color:var(--ink)}body[data-mic=say] #sp{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315123A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
 body[data-mic=say] #mic .knob{background:rgba(255,255,255,.6);box-shadow:none}
+
+/* ---------- Your turn ---------- */
+/* The microphone floats on its sea like a buoy, and rings go out from it over the water. */
+[data-turn=yes] .mic .knob{animation:float 2.8s ease-in-out infinite}
+@keyframes float{0%,100%{translate:0 1px;rotate:-4deg}50%{translate:0 -7px;rotate:4deg}}
+[data-turn=yes] .mic .knob::before,[data-turn=yes] .mic .knob::after{content:"";position:absolute;inset:-9px;border:4px solid var(--ring,#fff);border-radius:50%;animation:rings 2.8s cubic-bezier(.2,.6,.5,1) infinite}
+[data-turn=yes] .mic .knob::after{animation-delay:-1.4s}
+@keyframes rings{0%{scale:.86;opacity:0}14%{opacity:1}100%{scale:1.45;opacity:0}}
+/* The rings go under the words. */
+.mic .lb,#dsaid,#dres,#dv,#dlow{position:relative;z-index:1}
+
+/* ---------- From one screen to another ---------- */
+/* A wave brings the new screen in from below, and takes it out again. --crest is the wave above the picture. */
+[data-move=in]::view-transition-new(root),[data-move=out]::view-transition-old(root){--crest:150px;padding-top:var(--crest);margin-top:calc(-1*var(--crest));background:var(--edge-page) 0 calc(var(--crest) - 9px)/76px 10px repeat-x,linear-gradient(var(--blue) 0 0) 0 62px/100% calc(var(--crest) - 62px) no-repeat,var(--sea-blue) 0 0/680px 64px repeat-x;animation:tide .55s cubic-bezier(.3,.75,.35,1) both}
+[data-move=out]::view-transition-old(root){animation:ebb .5s cubic-bezier(.35,.2,.5,1) both}
+@keyframes tide{from{transform:translateY(calc(100% + 10px))}}
+@keyframes ebb{to{transform:translateY(calc(100% + 10px))}}
 
 /* ---------- Drills: the ground is the language on the card, and the sea is the language to answer in ---------- */
 body:not([data-view=drills]) #scene{display:none}
@@ -161,15 +186,18 @@ body:not([data-view=drills]) #scene{display:none}
 [data-ask=native][data-drill=right] .plays .ic{background:rgba(255,255,255,.18);color:#fff}
 [data-ask=target][data-drill=right] .plays .ic{background:var(--ink);color:var(--sand)}
 .tok{text-decoration-thickness:2.5px}
-.do{color:var(--in);padding-top:36px}
+/* The sea begins near the middle of the screen (the names above the question belong to the upper half, too), and the
+   microphone has it to itself. A long question may push the sea down, but never what is in it. */
+.do{color:var(--in);padding-top:36px;flex:0 1 57%;min-height:auto}
+#dask,.new .do>.mic{margin-block:auto}
 .do .note,.do .ic{color:inherit}
 .do .prompt{letter-spacing:var(--track)}
 .new .do .prompt{font-weight:600;--big:58px;line-height:1.2}
 #dheard{font:800 32px/1.12 var(--head);letter-spacing:var(--track)}
 #dheard[lang=he]{font-family:var(--read);font-weight:600}
-.do .knob{width:104px;height:104px;background:#fff;color:var(--blue);box-shadow:0 10px 0 -2px rgba(21,18,58,.18);transition:background-color .3s,color .3s,transform .3s cubic-bezier(.3,2,.4,1)}
+.do .knob{width:clamp(76px,13vh,116px);height:clamp(76px,13vh,116px);background:#fff;color:var(--blue);box-shadow:0 10px 0 -2px rgba(21,18,58,.18);transition:background-color .3s,color .3s,transform .3s cubic-bezier(.3,2,.4,1)}
 .do .mic .lb{font-size:17px;padding-top:6px}
-[data-ask=target] .do .knob{background:var(--blue);color:#fff}
+[data-ask=target] .do .knob{--ring:var(--blue);background:var(--blue);color:#fff}
 .do .rec .knob,[data-ask=target] .do .rec .knob{background:var(--ink);color:#fff}
 .do .verdict{color:inherit;letter-spacing:var(--track)}
 .do .verdict.bad,.do .verdict.maybe{color:#ffc79c}
@@ -198,6 +226,8 @@ body:not([data-view=drills]) #scene{display:none}
 .last .quiet{color:#fff;font-size:18px}
 
 /* ---------- Windows over the screen ---------- */
+dialog[open]{animation:surface .42s cubic-bezier(.2,1.35,.4,1)}
+@keyframes surface{from{translate:0 70px;opacity:0}}
 dialog h2,dialog h3{letter-spacing:-.03em}dialog h2{font-size:40px}dialog h3{font-size:24px}
 #wd:has(.mean){padding-top:0}
 #wd:has(.mean) h3{margin:0 -22px;padding:26px 22px 20px;background:var(--blue);color:#fff;font-size:46px;letter-spacing:var(--track)}
@@ -211,8 +241,8 @@ select,input{border-color:#b9c3fb}
 @media (max-height:720px){
   .mode{min-height:96px;padding:26px 10px 8px}.mode b{font-size:40px}.mode small{font-size:15.5px;line-height:1.25;margin-top:4px}
   [data-view=home] header{padding-top:12px}[data-view=home] h1{font-size:64px}[data-view=home] #st{min-height:30px}
-  .do{padding-top:32px}.do .knob{width:76px;height:76px}.do .mic .lb{padding-top:3px}
-  .new .do .prompt{--big:clamp(36px,7.6vh,50px)}
+  .do{padding-top:32px}.do .mic .lb{padding-top:3px}
+  .new .ask{gap:8px}.new .do{gap:4px;padding-top:28px}.new .do .prompt{--big:clamp(36px,7.6vh,50px)}
   #dheard{font-size:25px}.do .verdict{font-size:26px}
   [data-drill=right] #dres .verdict.ok{font-size:64px}
   .do .main{min-height:54px;font-size:22px}[data-drill=right] .do .main{min-height:58px}
