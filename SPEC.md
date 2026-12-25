@@ -11,7 +11,7 @@ A voice-first web app for training spoken language skills (speaking and listenin
 - **A tutor, not a generic chatbot.** The tutor knows the learner, steers toward their weak spots, and uses educational techniques.
 - **On-screen tools.** How do I say it, replay, translate, tap-to-flag.
 - **Three modes, few choices.** The home screen has three modes: Chat, Guide and Drills. Inside a mode, the tutor (or the drill algorithm) decides what comes next, and the controls live inside the session.
-- **AI only where it is needed.** The conversation modes use the AI model. Drills use no AI at all: they run in plain code on stored data (see section 7). Words are translated by our own dictionary, not by the AI. In Chat and Guide the AI translates only whole sentences, and the few words that the dictionary does not have (section 3.2).
+- **AI only where it is needed.** The conversation modes use the AI model. Drills use no AI at all: they run in plain code on stored data (see section 7). Words are translated by our own dictionary, not by the AI. In Chat and Guide the AI translates whole sentences, picks the right entry of the dictionary for a word that has several meanings, and translates the few words that the dictionary does not have (section 3.2).
 
 ## 2. Languages and users
 
@@ -35,7 +35,7 @@ The app talks to generic services, and the provider behind each is a setting, so
 | **Speak (English)** | text, voice, speed in; audio out | **Phonon** (by Gradium). It runs on the user's device in the browser, with no server, no API key and no per-use cost. The model is Phonon 31m under the Apache 2.0 license. It downloads once (about 65 MB) and is then cached. |
 | **Speak (Hebrew)** | text in; audio out | **Browser text-to-speech.** Hebrew voice quality matters little: it only reads translations to native Hebrew speakers. |
 | **Listen** | audio in; text out, streaming | **Browser speech recognition** in the demo. Final choice open (see Open questions). |
-| **AI model** | conversation, translating whole sentences, analysis, content generation | Groq or Gemini in the demo. |
+| **AI model** | conversation, translating whole sentences, picking the meaning of a word, analysis, content generation | Groq or Gemini in the demo. |
 
 **Voice of the target language:** the most important one. For Hebrew speakers learning English, the English parts are read by a high-quality model, so the English voice is Phonon. Phonon's voice catalog (Apache 2.0) offers about 25 US and UK English voices to choose from.
 
@@ -50,9 +50,14 @@ The app talks to generic services, and the provider behind each is a setting, so
 - **Web app (PWA),** mobile-first. Installable to the home screen, which also helps iPhone keep stored data.
 - **Small backend (serverless functions)** for anything that needs secret API keys (the AI model, and any paid speech service later). The demo keeps keys in the browser for testing; see Open questions for the real app.
 - **Language packs.** Each language is a config bundle: language and dialect codes, voices, the word and sentence content for Drills, tutor prompts, Guide exercise types, and optional course content (for example the Arabic course PDF). Adding a language means adding a pack, not changing app code.
-- **Structured model replies.** Every tutor reply comes back as data: the tutor's sentences, in English only; the learner's sentence without its mistakes, when corrections are "as we go"; and the words the learner did not know. The AI does not translate its sentences here and says nothing about their words. The next two points say where the translations come from.
-- **Linking chat words to the dictionary.** A word in the chat is translated by our own dictionary (section 3.3), in code, with no AI. The code looks up every word of a sentence, and finds its entry also when the word has another form there ("sounds" is "to sound"). Phrases found in the dictionary ("give up", "take care") are shown as one tappable unit, also when they are split ("turn the light on" is "to turn on"). When several entries have the same spelling, such as "bat (animal)" and "bat (sports)", the code takes the one whose Hebrew is in the translation of the sentence. While there is no translation, it takes the one that fits best: by the words around it, by the words in the brackets ("I wear glasses" is "to wear (glasses)") and by how common it is, and the other possible meanings are shown as well. The AI translates a single word only when the dictionary does not have it. Only dictionary entries are saved to My words, so such a word is shown in the chat and is not saved.
-- **Translating a sentence.** A whole sentence needs the AI, because Hebrew words change with the sentence (גדול, גדולה, גדולים). The app asks for the translation in a second, small request, as soon as the tutor's reply arrives, and the tutor starts to speak without waiting for it. With each sentence the app sends only the words of that sentence, each with its Hebrew from the dictionary, and never the whole dictionary. A word with several entries is sent with the Hebrew of all of them, the likely one first, and the AI picks the one that is right there: "He bought a bat" is sent with "bought = קנה" and "bat = מחבט / עטלף". The AI is told to use exactly these words, in the form that the sentence needs, and another word only when none of them would be right there. This way the learner meets the same Hebrew word every time: "nice" is נחמד, and not נעים the next time. The code checks that the dictionary's words are there. When one is missing, it asks once more and keeps the better translation. A word that is not in the dictionary is sent without Hebrew, and the AI tells which Hebrew word it used for it.
+- **Structured model replies.** Every tutor reply comes back as data: the tutor's sentences, each in English and in Hebrew; the learner's sentence without its mistakes, also in both languages, when corrections are "as we go"; and the words the learner did not know. It says nothing about the words of its sentences. "Linking chat words to the dictionary", below, says where their translations come from.
+- **Translating a sentence.** The AI that writes a sentence also translates it, in the same reply. It translates the sentence as a whole and not word by word, because Hebrew words change with the sentence (גדול, גדולה, גדולים). It is told to translate the sentence exactly as it is written, with the same meaning and the same tense, into correct Hebrew. The Hebrew sentence and the translations of the single words are not connected: "nice" may be נעים in the sentence, and a tap on it still shows the נחמד of our dictionary.
+- **Linking chat words to the dictionary.** A word in the chat is translated by our own dictionary (section 3.3). The code looks up every word of a sentence, and finds its entry also when the word has another form there ("sounds" is "to sound"). Phrases found in the dictionary ("give up", "take care") are shown as one tappable unit, also when they are split ("turn the light on" is "to turn on"). When a word has several entries, such as "bat (animal)" and "bat (sports)", the AI picks the right one before the learner sees the message:
+    1. The tutor's reply arrives, in English and in Hebrew.
+    2. The code sends the AI the words that have several meanings, each with all its entries, together with the English message and what the learner said before it. The AI picks one entry for each word. It never gets the whole dictionary, and a word with one meaning is not asked about. A word that is not in the dictionary is sent too, and the AI translates it.
+    3. Only then the message appears and the tutor speaks. Every word already points at its entry, and a tap only shows it. The AI is not asked at the tap, and the code never looks for a word in the Hebrew sentence, because two meanings of a word may be in the same sentence.
+
+  A message with nothing to pick is shown at once. When the AI does not answer within 6 seconds, the message is shown all the same. A word with several meanings then shows the entry that fits best, and the other possible meanings below it. The code decides what fits best by the words around it, by the words in the brackets ("I wear glasses" is "to wear (glasses)") and by how common each meaning is. Only dictionary entries are saved to My words, so a word that the AI translated is shown in the chat and is not saved.
 - **Streaming by sentence.** Phonon streams audio as it generates, sentence by sentence, so the first sentence plays while the rest is prepared.
 - **Localized UI.** All interface text lives in a string table per UI language, with right-to-left layout support for Hebrew.
 
@@ -124,7 +129,7 @@ Each sentence shows:
 
 **Subtitles are a setting, per language.** One setting is for the target language (English) and one for the native language (Hebrew). Each is Show or Hide. A hidden line can be revealed by tapping it, and the replay and play buttons stay available either way. By default, English is shown, and the Hebrew translation is hidden until it is tapped.
 
-The translation arrives a moment after the English (section 3.2). If it does not arrive, the app says so, and a tap on that line asks for it again.
+The English and its translation appear together, once every word has its meaning (section 3.2). Until then three dots show that the tutor is thinking. If a translation is missing, the app says so, and a tap on that line asks for it.
 
 ### 5.7 Speed control
 
@@ -139,9 +144,10 @@ Tapping a word in the English subtitles:
 
 | The word | Where its translation comes from | Flagged for practice |
 | --- | --- | --- |
-| In the dictionary ("dog", "gave up", "heavier") | The dictionary, in code | Yes |
-| A small grammar word ("the", "in") | A short list written by hand, in code | No |
-| Not in the dictionary | The AI, and the app says so | No |
+| In the dictionary ("dog", "gave up", "heavier") | The dictionary | Yes |
+| In the dictionary with several meanings ("bat") | The dictionary: the entry that the AI picked before the message appeared | Yes |
+| A small grammar word ("the", "in") | A short list written by hand | No |
+| Not in the dictionary | The AI, before the message appeared, and the app says so | No |
 
 Names, such as "Sarah", cannot be tapped. The code knows a name by its capital letter. At the start of a sentence every word has one, so there a name it does not know can be tapped, like any word that is not in the dictionary.
 
@@ -230,8 +236,9 @@ After its intro (section 6.4), a new word is first tested alone. Once the user g
 | Where | AI model? |
 | --- | --- |
 | Chat and Guide conversation | Yes |
-| Chat and Guide: translating the tutor's sentences | Yes, with the dictionary's words, which the code checks (section 3.2) |
-| Chat and Guide: translating a tapped word | No (dictionary lookup in code), except for a word that is not in the dictionary |
+| Chat and Guide: translating the tutor's sentences | Yes, in the same reply (section 3.2) |
+| Chat and Guide: which entry is meant, when a word has several | Yes, before the message appears (section 3.2) |
+| Chat and Guide: tapping a word | No (the translation is there already). A word that is not in the dictionary was translated by the AI before the message appeared |
 | "How do I say it?": finding the English phrase | Yes |
 | Session summary and weak-spot notes | Yes, once at the end of a session |
 | Drills: playing words and sentences | No (Phonon and the browser voice) |
@@ -313,7 +320,7 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 9. **Arabic word flagging.** The code finds the words of a sentence in the dictionary by itself (section 3.2). In Arabic, prefixes and suffixes attach to words, so the code must know how to take them off.
 10. **iPhone storage.** Safari can clear site data after about a week of non-use unless the app is installed as a PWA.
 11. **Browser speech support.** Browser recognition works well in Chrome and Edge but not everywhere, which matters for iPhone users. Also test whether the browser's Hebrew voice reads text with nikkud more accurately, and whether Phonon reads respellings such as "red" naturally (context inside sentences already works).
-12. **Sentence translations by the AI.** The code sees when a dictionary word is missing from a translation, but not when the AI picked the wrong meaning of a word. Tested with one of the smaller AI models that the app can use: in 48 of 54 everyday sentences the meaning was right. Still to check: the bigger models, which the app prefers.
+12. **What the AI may get wrong in the chat.** The code cannot check the Hebrew sentence, or whether the AI picked the right meaning of a word. Tested with one of the smaller AI models that the app can use, on 36 sentences chosen because they are hard: it picked the right meaning in 33, and without the AI the code is right in 18. The Hebrew sentences of this small model had mistakes, such as "קשת חול" for "sandcastle". Still to check: the bigger models, which the app prefers.
 
 ## 13. Open questions
 
@@ -366,7 +373,8 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 - Labels are in brackets, in the entry's own language: "bat (sports)", קֶרֶן (אוֹר), מֵת (עבר); the same text is shown on screen and sent to the voice.
 - Nikkud is shown to the learner.
 - Words spelled alike but pronounced differently get an optional "say as" field, only where needed; recording them is only a fallback. Groups are objects holding one or more words. The algorithm picks a group, then one word from it, and an answer matching any word in the target group is correct. Progress is tracked per word inside its group.
-- In Chat and Guide, words are translated by our dictionary, in code. The AI translates only whole sentences, with the dictionary's words, and a single word only when the dictionary does not have it.
+- In Chat and Guide, words are translated by our dictionary. When a word has several meanings, the AI picks the entry before the message appears. Nothing is asked at the tap, and the code does not look for words in the Hebrew sentence. The AI translates a single word only when the dictionary does not have it.
+- The AI translates each sentence freely, together with the English: exactly what the sentence says, and not with the dictionary's words.
 - English subtitles are shown by default, and the Hebrew translation is hidden until it is tapped.
 - Every common meaning of a word is an entry of its own.
 - In the chat, "heavier" is one word to tap, and "more careful" is two. "Most (of)" and "most (the most)" are two entries, and "least" is one of its own.
@@ -403,7 +411,7 @@ Demo v2 is a single-page prototype of the conversation (Chat) screen. It proved 
 
 - **v3.12:** Drills use no AI at all: the code compares a sentence answer with the stored right answers and names the kind of grammar mistake itself; an answer in other words is not called wrong ("That is not the answer I have"), and the learner can count it as right. Removed the open question about it. The dictionary grew to 3,858 groups in each language, and the sentences to 1,811.
 - **v3.13:** "I have", "he has" and "I had" are entries (section 3.3, Verbs).
-- **v3.14:** how translation works now: the tutor's AI answers in English only; a tapped word is translated by the dictionary in code, and the AI is no longer asked which entry is meant; a sentence is translated in a second request, with the dictionary's words, and the code checks it (sections 3.2, 5.8 and 7). The Hebrew translation is hidden until it is tapped, which closes the open question about it (section 5.6). A Hebrew prompt in Drills is always shown. Every common meaning of a word is an entry, and section 3.3 says how "heavier", "more careful" and "most" are handled. The dictionary grew to 4,037 groups in each language.
+- **v3.14:** how translation works now: the tutor's AI writes each sentence in English and in Hebrew, in the same reply; a tapped word is translated by the dictionary; when a word has several entries, the AI picks one before the message appears, and no longer at the tap (sections 3.2, 5.6, 5.8 and 7). The Hebrew translation is hidden until it is tapped, which closes the open question about it (section 5.6). A Hebrew prompt in Drills is always shown. Every common meaning of a word is an entry, and section 3.3 says how "heavier", "more careful" and "most" are handled. The dictionary grew to 4,037 groups in each language.
 
 ## 16. Suggestions (not decided)
 

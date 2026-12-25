@@ -3,8 +3,8 @@
    pack adds for a chat sentence (packs/.../chat.js). Plain code with no screen, tested by dictionary.test.mjs.
 
    wordsToTap is the main function: every word of a tutor sentence that can be tapped, with its translation from
-   the dictionary. Only dictionary entries are saved to My words, and the AI translates only a word that is not
-   in the dictionary. */
+   the dictionary. When a word has several entries, the AI picks the one that is meant (meanings.js). Only
+   dictionary entries are saved to My words, and the AI translates only a word that is not in the dictionary. */
 import { normalize, stripLabel, thirdForms } from './answers.js';
 
 const list = s => (s || '').split(' ').filter(Boolean), set = s => new Set(list(s));
@@ -54,7 +54,7 @@ export function buildIndex(target, native, pack = {}) {
   for (const k of ['between', 'asks', 'articles', 'subjects']) helper[k] = set(hearing[k]);
   const C = pack.chat || {};
   const chat = {
-    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', vague: '', notThis: '', someone: '', things: '', between: '', trips: '', loose: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language vague notThis someone things between trips loose closes then goesOn of') }),
+    small: {}, also: {}, forms: {}, ...C, ...sets({ none: '', quiet: '', quietForms: '', names: '', nameWords: '', nameThen: '', language: '', vague: '', notThis: '', someone: '', things: '', between: '', trips: '', closes: '', then: '', goesOn: '', of: '', ...pick(C, 'none quiet quietForms names nameWords nameThen language vague notThis someone things between trips closes then goesOn of') }),
     do: sets({ forms: '', ...C.do }), inside: sets({ objects: '', starts: '', words: 0, ...C.inside }), notPhrase: sets(C.notPhrase), before: sets(C.before),
     after: sets(C.after), alone: phrases(C.alone), noObject: phrases(C.noObject), itself: phrases(C.itself), travel: phrases(C.travel), particles: new Set((pack.target && pack.target.particles) || []),
     write: hearing.write || {}, endings: Object.entries(hearing.endings || {}), infinitive: hearing.infinitive, fillers: set(hearing.fillers),
@@ -235,7 +235,7 @@ const isCapital = (h, tokens) => h.n === 1 && !tokens[h.at].first && CAPITAL.tes
      { text, start, end, at, n }   as written, where it is, and its place among the words
    with one of:
      found    the dictionary entries spelled this way. not: with a "not" ("couldn't"); will: "I'll"; whole: the
-              phrase it belongs to, "turn … on"
+              phrase it belongs to, "turn … on"; from: at its last word, where the phrase starts
      small    one of the pack's small words: its meaning
      helper   it only helps another verb
      none     Hebrew does not say it
@@ -247,7 +247,7 @@ function scan(index, text) {
   for (let i = 0; i < tokens.length;) {
     const until = open ? open.last : tokens.length, start = tokens[i].start;
     let hit = null;
-    if (open && open.last === i) { hit = { found: open.found, whole: open.whole }; open = null; }
+    if (open && open.last === i) { hit = { found: open.found, whole: open.whole, from: open.from }; open = null; }
     for (let n = Math.min(index.longest, until - i); n > 1 && !hit; n--) {
       const found = phraseOf(index, tokens, i, n);
       if (found.length) hit = { n, found };
@@ -257,7 +257,7 @@ function scan(index, text) {
       if (split && split.object) hit = split;
       else if (split) { // "turn" and "on" are the phrase, and "the light" between them has its own words
         const last = i + split.n - 1, whole = `${tokens[i].raw} … ${tokens[last].raw}`;
-        open = { last, whole, found: split.found }; hit = { found: split.found, whole };
+        open = { last, whole, found: split.found, from: start }; hit = { found: split.found, whole };
       }
     }
     hit = { n: 1, ...(hit || oneWord(index, tokens, i, text)) };
@@ -276,13 +276,15 @@ function scan(index, text) {
 export const findInText = (index, text) => index ? scan(index, String(text)).words.filter(h => h.found && h.found.length) : [];
 
 /* ---------- Which entry is meant ----------
-   Several entries may be spelled the same: "right" is צוֹדֵק, נָכוֹן, יָמִינָה and זְכוּת. The code picks the one whose
-   Hebrew is in the translation of the sentence. When that does not decide, the words around it do ("a sound", "it
-   sounds"), and how common each meaning is. dictionary.test.mjs measures this on all the stored sentences, where
-   every word is linked to its right entry. */
+   Several entries may be spelled the same: "right" is צוֹדֵק, נָכוֹן, יָמִינָה and זְכוּת. In a sentence of the tutor the AI
+   picks one (meanings.js), and the code never looks for it in the Hebrew sentence: with two meanings in one sentence it
+   could not tell them apart. The code only puts them in order, the likely one first, by the words around it ("a sound",
+   "it sounds") and by how common each meaning is. The learner sees that when the AI does not answer.
+   In "How do I say it?" the learner said what is meant in Hebrew, so there the code takes the entry whose Hebrew is in
+   it. dictionary.test.mjs measures both on all the stored sentences, where every word is linked to its right entry. */
 
 const nativeWords = text => normalize(text || '').split(' ').filter(Boolean);
-/* Is this word or phrase in the translation? 1 when it is, a little less after attached letters (הספר for ספר), and 0
+/* Is this word or phrase in the Hebrew? 1 when it is, a little less after attached letters (הספר for ספר), and 0
    when it is not. Few letters stand before a verb: מגדלים is "we grow tomatoes", not מ and גדלים. */
 function isThere({ chat }, said, form, verb) {
   const attached = verb ? chat.verbAttached : chat.attached;
@@ -382,77 +384,42 @@ function inForm(index, entry, { text, not, will }, base) {
   }
   return base;
 }
-/* The same meanings, those that are in the translation first: "זֶה, הוּא, הִיא" for "it". */
-function inOrder(index, meanings, said) {
-  const all = meanings.split(', '), here = all.filter(m => isThere(index, said, normalize(m)));
-  return [...here, ...all.filter(m => !here.includes(m))].join(', ');
-}
-
 /* Is this one word, and is it "be" or another of the pack's words that are not underlined? "Friend's" is "friend". */
 const isQuiet = (index, h, tokens) => h.n === 1 && !h.whole && index.chat.quietForms.has(tokens[h.at].full[0]);
 
-/* Every word of a tutor sentence that can be tapped, in order, found in code. native: its translation, or
-   nothing while it is not there yet. Each is { text, start, end } with one of:
-     entry, meaning   its dictionary entry and what it means here. others: the other meanings it may have here, when
-                      the code is not sure. whole: the phrase it belongs to, "turn … on"
+/* Every word of a tutor sentence that can be tapped, in order, found in code. Each is { text, start, end } with one of:
+     entry, meaning   its dictionary entry and what it means here. whole: the phrase it belongs to, "turn … on". When
+                      it may be one of several entries, and nobody picked:
+                        choices   these entries, the likely one first: [ { id, text: 'bat (animal)', native: 'עטלף' } ]
+                        others    the other meanings that it may well have here
      meaning          alone: a small grammar word that is no entry
      helper           it only helps another word
      none             Hebrew does not say it
-     unknown          it is not in the dictionary, so the AI translates it
-   quiet: a grammar word, which is not underlined. */
-export function wordsToTap(index, text, native) {
+     unknown          it is not in the dictionary. meaning: what the AI said that it means, or ''
+   quiet: a grammar word, which is not underlined.
+   picks: what the AI said (meanings.js), by the place where a word starts: { 12: the id of its entry, or the
+   translation of a word that is not in the dictionary }.
+   native: only for "How do I say it?": what the learner said, which tells the entries apart. */
+export function wordsToTap(index, text, { picks = {}, native } = {}) {
   if (!index) return [];
   const { chat } = index, { tokens, words } = scan(index, String(text)), said = nativeWords(native);
   return words.filter(h => !h.skip && (h.text.length > 1 || h.found || h.small || h.none)).map(h => {
-    const word = { text: h.text, start: h.start, end: h.end };
+    const word = { text: h.text, start: h.start, end: h.end }, pick = picks[h.from ?? h.start];
     if (h.helper || h.none) return { ...word, [h.helper ? 'helper' : 'none']: true, quiet: true };
-    if (h.small) return { ...word, meaning: inOrder(index, h.small, said), quiet: true };
-    if (!h.found) return { ...word, unknown: true };
-    const [best, ...rest] = ranked(index, h, tokens, said), { entry } = best, plain = e => stripLabel(meaningOf(index, e));
-    let meaning = inForm(index, entry, h, plain(entry));
-    if (chat.also[entry.text]) meaning = inOrder(index, meaning + ', ' + chat.also[entry.text], said);
-    /* The other meanings, when the code is not sure. But "can" is hardly ever פחית: only where a noun fits. */
+    if (h.small) return { ...word, meaning: h.small, quiet: true };
+    if (!h.found) return { ...word, unknown: true, meaning: pick || '' };
+    const all = ranked(index, h, tokens, said), picked = all.find(x => x.entry.id === pick), best = picked || all[0], { entry } = best;
+    const says = e => inForm(index, e, h, stripLabel(meaningOf(index, e))), quiet = chat.quiet.has(entry.pos) || isQuiet(index, h, tokens) || chat.quietForms.has(entry.text);
+    const also = chat.also[entry.text] || '', meaning = also.includes('X') ? also.replace('X', says(entry)) : says(entry) + (also && ', ' + also), shown = new Set(meaning.split(', '));
+    const rest = picked ? [] : all.filter(x => says(x.entry).split(', ').some(m => !shown.has(m)));
+    /* The other meanings that are possible. But "can" is hardly ever פחית: only where a noun fits. */
     const grammar = e => chat.quiet.has(e.pos) || e.pos === 'modal', may = x => x.sure >= best.sure && x.fits >= (grammar(entry) && !grammar(x.entry) ? 1 : 0);
-    const others = [...new Set(rest.filter(may).map(x => plain(x.entry)))].filter(m => !meaning.includes(m));
-    const quiet = chat.quiet.has(entry.pos) || isQuiet(index, h, tokens) || chat.quietForms.has(entry.text);
-    return { ...word, entry, meaning, ...(h.whole ? { whole: h.whole } : {}), ...(others.length ? { others } : {}), ...(quiet ? { quiet } : {}) };
+    const others = [...new Set(rest.filter(may).map(x => says(x.entry)))];
+    return { ...word, entry, meaning, ...(h.whole ? { whole: h.whole } : {}), ...(rest.length && h.from === undefined ? { choices: all.map(x => choice(index, x.entry, h)) } : {}), ...(others.length ? { others } : {}), ...(quiet ? { quiet } : {}) };
   });
 }
-
-/* ---------- The translation of a whole sentence ----------
-   The AI writes it (translate.js), because the words change with the sentence: גדול, גדולה, גדולים. But it gets the
-   dictionary's words for it, and the code checks that it used them. */
-
-/* The words that must be in a translation. A grammar word is said in many ways, or not at all. */
-const mustBe = (index, h, tokens) => h.found && h.found.length && !h.not && !h.found[0].person && !isCapital(h, tokens) &&
-  !(h.n === 1 && CAPITAL.test(h.text) && [index.chat.names, index.chat.nameWords].some(x => x.has(tokens[h.at].full[0]))) && /^(noun|verb|adjective|number)$/.test(h.found[0].pos) &&
-  !isQuiet(index, h, tokens) && !(h.n === 1 && index.chat.loose.has(tokens[h.at].form));
-/* The dictionary's words for a sentence: [ { word: 'sounds', native: ['להישמע'] } ], with the Hebrew of every entry it
-   may be. native is empty for a word that is not in the dictionary. */
-export function dictionaryWords(index, text) {
-  if (!index) return [];
-  const { tokens, words } = scan(index, String(text)), out = new Map();
-  for (const h of words) {
-    const word = h.whole || h.text;
-    if (!h.found && !h.skip && !h.small && !h.helper && !h.none && h.text.length > 1) out.set(word, []);
-    else if (mustBe(index, h, tokens))
-      out.set(word, [...new Set(ranked(index, h, tokens, []).map(x => inForm(index, x.entry, h, partner(index, x.entry.group).plain.join(', '))).map(m => m.replace(/[\u0591-\u05c7]/g, '')))]);
-  }
-  return [...out].map(([word, native]) => ({ word, native }));
-}
-/* Is the dictionary's word for this entry in a translation? Any form of it is fine (חברה for "friend", חבר, and אחותי for
-   "my sister", אחות), but another word is not, even a right one: נעים for "nice" is not what a tap on the word shows. */
-function isUsed(index, e, said) {
-  const own = [...partner(index, e.group).own];
-  return inTranslation(index, e, said) > 1 || [...index.more.get(e.id).also].some(a => own.some(o => a.includes(o)) && isThere(index, said, a));
-}
-/* The dictionary's words that a translation left out, as dictionaryWords gives them. */
-export function leftOut(index, text, native) {
-  if (!index) return [];
-  const said = nativeWords(native), { tokens, words } = scan(index, String(text));
-  const missing = new Set(words.filter(h => mustBe(index, h, tokens) && !h.found.some(e => isUsed(index, e, said))).map(h => h.whole || h.text));
-  return dictionaryWords(index, text).filter(x => x.native.length && missing.has(x.word));
-}
+/* An entry as the AI gets it: with its brackets, and its Hebrew as people write it, without nikkud. */
+const choice = (index, e, h) => ({ id: e.id, text: e.text, native: inForm(index, e, h, partner(index, e.group).plain.join(', ')).replace(/[\u0591-\u05c7]/g, '') });
 
 /* ---------- Saving words ---------- */
 
@@ -463,7 +430,7 @@ const SMALL = ['pronoun', 'determiner', 'preposition', 'conjunction'];
 /* The dictionary words inside a "How do I say it?" answer (spec 5.9), to save as "can't say yet". native is what
    the learner said. A word that may be one of several entries is saved only when the code is sure. */
 export const wordsInPhrase = (index, text, native) =>
-  [...new Set(wordsToTap(index, text, native).filter(w => w.entry && !w.others && !SMALL.includes(w.entry.pos) && !index.chat.quietForms.has(stripLabel(w.entry.text))).map(w => w.entry))];
+  [...new Set(wordsToTap(index, text, { native }).filter(w => w.entry && !w.others && !SMALL.includes(w.entry.pos) && !index.chat.quietForms.has(stripLabel(w.entry.text))).map(w => w.entry))];
 
 /* Is there a reason to think the learner did not know this word? The AI lists words too easily, so
    its word is saved only when the learner asked about it, or said another word in its place ("I need

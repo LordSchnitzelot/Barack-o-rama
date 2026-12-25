@@ -29,9 +29,9 @@
   `app.js` (home, Settings with backup and install, My words), `shell.js` (what all screens share), `talk.js` (the Chat and
   Guide screen, with the session summary), `drill-screen.js` (the Drills screen), `services.js`
   (AI model, speaking and listening behind swappable providers), `tutor.js` (tutor instructions and
-  reply checking, tested by `tutor.test.mjs`), `translate.js` (the translation under the tutor's sentences),
-  `words.js` (My words records and scores), `dictionary.js` (finds and translates the words of the tutor's
-  sentences, in code), `store.js` (IndexedDB) and `packs/en-he/pack.js` (the language pack).
+  reply checking, tested by `tutor.test.mjs`), `meanings.js` (the AI picks the meaning of each word before a message
+  appears), `words.js` (My words records and scores), `dictionary.js` (finds the words of the tutor's
+  sentences in the dictionary, in code), `store.js` (IndexedDB) and `packs/en-he/pack.js` (the language pack).
   These are ES modules, so the page must be opened over http(s), not as a local file.
 - Every interface text lives in `strings.js`, in English and in Hebrew (the Hebrew uses the plural,
   "הקישו", to address everyone). Add new text to both; `strings.test.mjs` fails if one is missing.
@@ -112,17 +112,21 @@
 - Groq's free plan allows about 8,000 tokens (word pieces) per minute for each model. `recentMessages`
   (`tutor.js`) keeps a long conversation small, and when one model has reached its limit the next one
   answers (`services.js`).
-- In Chat and Guide a tapped word shows the dictionary's translation, found in code (`wordsToTap`, `dictionary.js`).
-  The owner wants no AI there, except for a word that is not in the dictionary. So the tutor's AI answers in English
-  only and says nothing about words. What a chat sentence needs and the dictionary does not have (small grammar words,
-  how "heavier" is said, words that are also names, like "Mark") is written by hand in `packs/en-he/chat.js`.
-  When a word has several entries, the code takes the one whose Hebrew is in the translation of the sentence, and
-  without a translation the one that fits between the words around it. `dictionary.test.mjs` counts how often that is
-  right, on all the stored sentences and on `tools/meanings-test.txt`.
-- A whole sentence needs the AI, because Hebrew words change with it. `translate.js` asks for it in a second, small
-  request, tells the AI the dictionary's word for every word (all of them, "מחבט / עטלף", when it has several entries:
-  the AI picks), and asks once more when one is missing (`leftOut`).
-  Another word is not accepted, even a right one: נעים for "nice" is not the נחמד that a tap on it shows.
+- In Chat and Guide a tapped word shows the dictionary's translation (`wordsToTap`, `dictionary.js`), never one by the
+  AI, except for a word that is not in the dictionary. What a chat sentence needs and the dictionary does not have (small
+  grammar words, how "heavier" is said, words that are also names, like "Mark") is written by hand in
+  `packs/en-he/chat.js`.
+- The order of steps in Chat and Guide is the owner's design (spec 3.2), so keep it: the tutor's AI writes the message in
+  English and in Hebrew; then the code sends the AI the words with several entries, and the AI picks one for each
+  (`meanings.js`); only then the message appears, and a tap shows what is already there. No AI at the tap, and the
+  code never looks for a word in the Hebrew sentence: two meanings of one word can be in the same sentence.
+  Without an answer (or after `PATIENCE`, `talk.js`) a word shows the entry that fits best between the words around it, and
+  "It can also mean: ...". `dictionary.test.mjs` checks, on all the stored sentences and on `tools/meanings-test.txt`,
+  that the right entry is among the choices that the AI gets.
+- The Hebrew sentence and the single words are not connected (the owner's decision). The sentence is translated freely,
+  so "nice" may be נעים there while a tap shows נחמד. The picking step does not get the Hebrew sentence either: a small AI
+  then followed its own mistakes in it. The instruction for the sentence (`translate`, `pack.js`) asks for exactly what
+  the sentence says, because "what an Israeli would say" could bring slang.
 - The Hebrew translation is hidden until it is tapped (the owner's decision). Settings from before that change once
   (`v`, `shell.js`). In Drills a Hebrew question is always shown: it is the question, not a translation.
 - In Chat and Guide with live corrections, the AI writes the learner's sentence without its mistakes in

@@ -6,15 +6,15 @@
    What the small words mean:
      small     grammar words that are no dictionary entries, because Hebrew writes them together with the next
                word, or shows them in the verb. With ^ before it, only at the start of a sentence. Several
-               meanings are separated by a comma: the one that is in the sentence's translation is shown first
+               meanings are separated by a comma, and all of them are shown
      none      words that Hebrew does not say at all
-     also      grammar words with more uses than the one in the dictionary. These are shown after it
+     also      grammar words with more uses than the one in the dictionary. These are shown after it, or around it
+               when it is not the most common one (X)
      forms     forms of a word that the dictionary does not list, and the form that it does
      more, most, not, will   how to say "heavier", "heaviest", "couldn't" and "I'll" with the dictionary's word (X)
      quiet     kinds of words that are not underlined in a sentence. They can be tapped, too
      quietForms   more words that are not underlined
      foreign   letters of the learner's own language: such a word needs no translation
-     loose     words that a whole translation may leave out: "the old one" is הישן, "half past two" is שתיים וחצי, "poor thing" is מסכנה
      names     dictionary words that are also somebody's name: "my friend Mark" is not סימן. nameWords: such words that
                may begin a sentence as themselves, too ("Hope is important"). nameThen: what follows a name there
      language  a language that is nearly always meant, also before a noun: "an English lesson"
@@ -45,7 +45,7 @@
                on vacation" and "I went on Monday" are not "go on", להמשיך
      of        words that are "of somebody" before a noun, and otherwise the person: "her heart", "with her"
      before    what may stand before a word, by its kind. It decides between two entries with the same spelling
-               ("sound") when the translation of the sentence does not
+               ("sound") as long as nobody else has
                  base       a plain verb follows, so "I want to thank you" is not the phrase "thank you"
                  verb       more words that may stand before a verb
                  third      words before a verb with -s
@@ -64,7 +64,7 @@ export default {
   none: 'a an',
   also: {
     'you (one person)': 'אַתְּ, אַתֶּם, אוֹתְךָ, לְךָ', 'you (several people)': 'אַתָּה, אַתְּ, אֶתְכֶם, לָכֶם', 'your (one person)': 'שֶׁלָּכֶם', 'your (several people)': 'שֶׁלְּךָ',
-    me: 'לִי', him: 'לוֹ', 'her (object)': 'לָהּ, שֶׁלָּהּ', 'her (possessive)': 'אוֹתָהּ, לָהּ', us: 'לָנוּ', them: 'לָהֶם', that: 'זֶה, שֶׁ־', no: 'אֵין, שׁוּם', some: 'קְצָת',
+    me: 'לִי', him: 'לוֹ', 'her (object)': 'לָהּ, שֶׁלָּהּ', 'her (possessive)': 'אוֹתָהּ, לָהּ', us: 'לָנוּ', them: 'לָהֶם', that: 'זֶה, X, שֶׁ־', no: 'אֵין, שׁוּם', some: 'קְצָת',
     'few': 'כַּמָּה', here: 'הִנֵּה', out: 'בַּחוּץ', might: 'אוּלַי', 'may (possibly)': 'אוּלַי, מֻתָּר, אֶפְשָׁר',
     as: 'כְּמוֹ, כְּשֶׁ־', 'on (on top of)': 'בְּ־', by: 'לְיַד, בְּ־', for: 'לְ־', from: 'מִ־', than: 'מִ־',
   },
@@ -73,7 +73,6 @@ export default {
   quiet: 'pronoun determiner preposition conjunction question',
   quietForms: 'am is are was were be been being not most least',
   foreign: /[א-ת]/,
-  loose: 'one ones own past thing things',
   names: 'mark bill rose sue pearl ray rob drew grant hunter chase angel penny cliff rich gene melody miss', nameWords: 'hope joy faith dawn', nameThen: 'is was has had and',
   language: 'english',
   vague: 'noun verb past tense person people thing things way kind part', notThis: 'not', someone: 'me you him her us them someone somebody everyone everybody',

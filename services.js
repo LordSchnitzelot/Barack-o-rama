@@ -2,7 +2,7 @@
    setting, so any of them can be replaced later without touching the rest of the app.
 
    - AI model:  ai.complete(system, messages, { steady }) -> the model's text reply. steady: the same question
-                should get the same answer (a translation), and not a new idea every time
+                should get the same answer (what a word means), and not a new idea every time
    - Speak:     speech.speak(text, lang, { slow, voice }), speech.prepare(texts, lang) and
                 speech.stop(), with lang a pack language (pack.target or pack.native); the pack
                 says which voice each language uses

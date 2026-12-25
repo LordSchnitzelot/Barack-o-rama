@@ -52,28 +52,29 @@ function serve() {
 }
 
 /* ---------- The pretend AI ---------- */
+/* The Hebrew is free, as from a real model: it says נעים for "nice", and a tap must show the dictionary's נחמד all the same.
+   "Sandcastle" is not in the dictionary. */
 const tutorReply = {
-  sentences: ['Hello! That sounds nice.', 'Did you give up coffee?', 'Your bag is heavier now, and I have seen that my friend has a sandcastle.'],
+  sentences: [
+    { en: 'Hello! That sounds nice.', he: 'שלום! זה נשמע נעים.' }, { en: 'Did you give up coffee?', he: 'ויתרת על קפה?' },
+    { en: 'Your bag is heavier now, and I have seen that my friend has a bat and a sandcastle.', he: 'התיק שלך כבד יותר עכשיו, וראיתי שלחברה שלי יש עטלף וארמון חול.' },
+  ],
   /* "goed" is a grammar mistake: the app must not save "to go" as a word the learner did not know. */
   struggled: [{ w: 'water', m: 'מים' }, { w: 'goed', m: 'ללכת' }],
 };
-/* The translations under them. Like a real model, it says נעים for "nice", though the app gave it נחמד: a tapped word
-   must show the dictionary's word all the same. "Sandcastle" is not in the dictionary. */
-const TRANSLATIONS = {
-  'Hello! That sounds nice.': 'שלום! זה נשמע נעים.', 'Did you give up coffee?': 'ויתרת על קפה?',
-  'Your bag is heavier now, and I have seen that my friend has a sandcastle.': 'התיק שלך כבד יותר עכשיו, וראיתי שלחברה שלי יש ארמון חול.', 'I went home yesterday.': 'הלכתי הביתה אתמול.',
-};
+/* The second question: what do the words mean? The bat is the animal, though the app thinks first of the one for sports. */
+const isAboutWords = system => /^You help/.test(system);
+const meansHere = { bat: 'bat (animal)', sandcastle: 'ארמון חול', '"Hello! That sounds nice."': 'שלום! זה נשמע נעים.' };
+const pickMeanings = asked => Object.fromEntries([...asked.matchAll(/^(\d+)\. (.+?)(?:: (a\) .+)| = \?)$/gm)].map(([, n, word, choices]) =>
+  [n, !choices ? meansHere[word] : meansHere[word] ? choices.match(/[a-z]\) [^;]+/g).find(c => c.includes(meansHere[word]))[0] : 'a']));
 function aiReply(system, messages) {
   const last = messages[messages.length - 1].content;
-  if (/^You translate/.test(system)) {
-    const he = Object.fromEntries([...last.matchAll(/^(\d+)\. (.*)$/gm)].map(([, n, text]) => [n, TRANSLATIONS[text]]));
-    return /"words"/.test(last) ? { ...he, words: { sandcastle: 'ארמון חול' } } : he;
-  }
+  if (isAboutWords(system)) return pickMeanings(last);
   if (/end-of-session summary/.test(system)) return { summary: 'Good talk today.', corrections: [{ said: 'I goed home', better: 'I went home' }, { said: 'I have a big home', better: 'I have a big house' }], weakSpots: [{ note: 'past tense of go', kind: 'speaking' }], words: [{ w: 'house', m: 'בית' }, { w: 'plan', m: 'תוכנית' }] };
   if (/"phrase"/.test(system)) return { phrase: 'I want water' };
   /* A mistake: the tutor writes the corrected sentence in "fix", and the app says it. */
-  if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', ...tutorReply };
-  return /"fix"/.test(system) ? { fix: '', ...tutorReply } : tutorReply;
+  if (/^I goed home yesterday\n/.test(last)) return { fix: 'I went home yesterday.', fix_he: 'הלכתי הביתה אתמול.', ...tutorReply };
+  return /"fix"/.test(system) ? { fix: '', fix_he: '', ...tutorReply } : tutorReply;
 }
 
 /* ---------- The stand-in Phonon ----------
@@ -151,8 +152,10 @@ async function main() {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: 'block', acceptDownloads: true });
   const aiCalls = [], busy = new Set(); // busy: the models that have reached their free limit
-  const lastToTutor = () => aiCalls.filter(c => !/^You translate/.test(c.system)).pop();
-  let noTranslations = false; // the translations do not arrive
+  const lastToTutor = () => aiCalls.filter(c => !isAboutWords(c.system)).pop();
+  let second = ''; // what happens to the question about the words: 'silent', no answer comes, or 'broken'
+  let noHebrew = false; // the tutor leaves out the translation of its first sentence
+  const seen = []; // what the learner saw and heard at the moment of that question
   await context.route('https://cdn.jsdelivr.net/npm/phonon-tts@0.5.0/+esm', r => r.fulfill({ body: FAKE_PHONON, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
   await context.route('https://huggingface.co/**', r => r.abort());
   await context.route('https://api.groq.com/**', async r => {
@@ -162,8 +165,14 @@ async function main() {
     if (busy.has(body.model)) return r.fulfill({ status: 429, json: { error: { message: 'Rate limit reached for model ' + body.model + ' on tokens per minute (TPM): Limit 8000. Please try again in 1m7.5s.' } } });
     const system = body.messages[0].content, messages = body.messages.slice(1);
     aiCalls.push({ system, messages, model: body.model, temperature: body.temperature });
-    if (noTranslations && /^You translate/.test(system)) return r.fulfill({ status: 500, json: { error: { message: 'out of order' } } });
-    return r.fulfill({ json: { choices: [{ message: { content: JSON.stringify(aiReply(system, messages)) } }] } });
+    if (isAboutWords(system)) {
+      seen.push(await page.evaluate(() => ({ messages: document.querySelectorAll('.msg.tutor').length, dots: !!document.querySelector('.msg.wait'), played: window.__audio.filter(x => x === 'play').length })));
+      if (second === 'silent') return;
+      if (second === 'broken') return r.fulfill({ status: 500, json: { error: { message: 'out of order' } } });
+    }
+    let reply = aiReply(system, messages);
+    if (noHebrew && reply.sentences) reply = { ...reply, sentences: reply.sentences.map((x, i) => i ? x : { en: x.en }) };
+    return r.fulfill({ json: { choices: [{ message: { content: JSON.stringify(reply) } }] } });
   });
   /* The pretend microphone and voice, installed before the app's own code runs. */
   await context.addInitScript(() => {
@@ -322,14 +331,14 @@ async function main() {
   await page.waitForSelector('.msg.tutor', { timeout: 5000 });
   check('Chat: the tutor starts the conversation', (await page.$$('.msg.tutor .sent')).length === 3);
   check('Chat: a phrase of the dictionary is one word to tap ("give up")', await page.$$eval('.w', ws => ws.some(w => w.textContent === 'give up')));
-  await page.waitForFunction(() => document.querySelectorAll('.line.he .ic:not(:disabled)').length === 3);
   const line = () => page.$eval('.line.he', l => ({ hidden: l.classList.contains('hide') && !l.classList.contains('shown'), blurred: getComputedStyle(l.querySelector('.t')).filter !== 'none' || getComputedStyle(l.querySelector('.t')).color === 'rgba(0, 0, 0, 0)', text: l.querySelector('.t').textContent }));
   const covered = await line();
   await page.click('.line.he .t');
   const opened = await line();
-  check('Chat: the Hebrew translation is hidden until it is tapped', covered.hidden && covered.blurred && !opened.hidden && !opened.blurred && opened.text === TRANSLATIONS[tutorReply.sentences[0]], opened.text);
-  const request = aiCalls.filter(c => /^You translate/.test(c.system));
-  check('Chat: the AI translates with the words of the dictionary, and once more when it left one out', request.length === 2 && request.every(c => c.temperature === 0) && /sounds = להישמע/.test(request[0].messages[0].content) && /Write it again with this: nice = נחמד\./.test(request[1].messages[0].content), request.length + ' requests');
+  check('Chat: the Hebrew translation is hidden until it is tapped', covered.hidden && covered.blurred && !opened.hidden && !opened.blurred && opened.text === tutorReply.sentences[0].he, opened.text);
+  const request = aiCalls.filter(c => isAboutWords(c.system));
+  check('Chat: the AI picks the meaning of a word from the entries of the dictionary', request.length === 1 && request[0].temperature === 0 && /^\d+\. bat: a\) bat \(sports\) = מחבט; b\) bat \(animal\) = עטלף$/m.test(request[0].messages[0].content) && !/nice:/.test(request[0].messages[0].content), request.length + ' question');
+  check('Chat: only then the message appears, and until then the dots are there', seen.length === 1 && seen[0].messages === 0 && seen[0].dots && seen[0].played === 0, JSON.stringify(seen[0]));
   /* The tutor's sentences play in full, one after the other, and the later ones are made while
      the first plays (spec 3.2, Streaming by sentence). */
   await page.waitForFunction(() => window.__audio.slice(window.__audio.indexOf('play')).filter(x => x === 'end').length >= 3, null, { timeout: 5000 }).catch(() => {});
@@ -338,7 +347,7 @@ async function main() {
   /* An "end" before the first "play" belongs to the moment of silence played by the first tap. */
   audio.played = audio.played.slice(audio.played.indexOf('play')).filter(x => x !== 'late end');
   check('Chat: every sentence plays to the end, in order', audio.played.join() === 'play,end,play,end,play,end', audio.played.join(', '));
-  check('Chat: the later sentences are prepared while the first plays', audio.synth.map(x => x.text).join('|') === tutorReply.sentences.join('|') && audio.synth[2].at - audio.synth[0].at < 600);
+  check('Chat: the later sentences are prepared while the first plays', audio.synth.map(x => x.text).join('|') === tutorReply.sentences.map(x => x.en).join('|') && audio.synth[2].at - audio.synth[0].at < 600);
   const turns = await page.evaluate(() => window.__turns);
   check('Chat: the learner\'s turn begins when the tutor has finished speaking', turns.length > 0 && turns.every(done => done.filter(x => x === 'play').length === 3 && done[done.length - 1] !== 'play'), turns.map(done => done.join(', ')).join(' | '));
   /* Two pictures of the microphone, with its turn and without. Nothing moves in them, as on a phone that asks for that. */
@@ -386,12 +395,14 @@ async function main() {
   check('Chat: "heavier" is כבד יותר, and "heavy" in the dictionary', heavier.mean === 'כָּבֵד יוֹתֵר' && /heavy = כָּבֵד/.test(heavier.all), heavier.all.slice(0, 90));
   check('Chat: "has" saves "he has", and "have" in "I have seen" is only a helper', /he has/.test(has.all) && has.mean === 'יֵשׁ לוֹ' && /Saved to My words/.test(has.all) && /only helps another verb/.test(have.all) && !/Saved/.test(have.all), have.all.slice(0, 90));
   check('Chat: small words can be tapped, too', /no word for this/.test(a.all) && /^שֶׁלְּךָ/.test(your.mean), your.mean);
+  const bat = await tapped('bat');
+  check('Chat: a word with several meanings shows the one that the AI picked for this sentence', bat.mean === 'עֲטַלֵּף' && /bat \(animal\)|Saved to My words/.test(bat.all) && !/It can also mean/.test(bat.all), bat.all.slice(0, 90));
   const castle = await tapped('sandcastle');
-  check('Chat: only a word that is not in the dictionary is translated by the AI, and it is not saved', castle.mean === 'ארמון חול' && /not in the dictionary/.test(castle.all) && !/Saved/.test(castle.all) && aiCalls.length === calls, castle.all.slice(0, 90));
+  check('Chat: only a word that is not in the dictionary is translated by the AI, and it is not saved', castle.mean === 'ארמון חול' && /not in the dictionary/.test(castle.all) && !/Saved/.test(castle.all), castle.all.slice(0, 90));
+  check('Chat: no tap asks the AI anything', aiCalls.length === calls, `${aiCalls.length - calls} questions`);
   const heard = await hear('#mic', '.user.live', [['I', 'I'], ['I go', 'go'], ['I goed to my', 'to my'], ['I goed', ''], ['I goed home yesterday', 'home yesterday']]);
   check('Chat: each new word comes in with the effect of the look, and the others stay still', !heard.length, heard.join(' | '));
   await page.waitForFunction(() => document.querySelectorAll('.msg.tutor').length === 2, null, { timeout: 5000 });
-  await page.waitForFunction(() => document.querySelector('.sent.fix .he .ic:not(:disabled)')).catch(() => {});
   const fixes = await page.$$eval('.sent.fix', els => els.map(e => [e.querySelector('.en .t').textContent, e.querySelector('.he .t').textContent, e.previousElementSibling === null, [...e.querySelectorAll('.w')].map(w => w.textContent).join(' ')].join(' | ')));
   check('Chat: a mistake is said right first, with words to tap', fixes.length === 1 && fixes[0] === 'We say: I went home yesterday. | אומרים: הלכתי הביתה אתמול. | true | We say I went home yesterday', fixes.join(' // '));
   await shot('03c-correction');
@@ -764,20 +775,25 @@ async function main() {
   check('Hebrew interface: the home screen is in Hebrew', (await page.textContent('#home')).includes('שיחה חופשית'));
   check('Hebrew interface: the voice choice is saved', await page.evaluate(() => JSON.parse(localStorage.getItem('sp2_s')).voice === 'Harper'));
   await shot('13-home-he');
-  noTranslations = true;
+  second = 'silent'; noHebrew = true;
   await page.click('[data-go="chat"]');
   await page.click('#go');
-  await page.waitForSelector('.msg.tutor', { timeout: 5000 });
+  const asked = Date.now(), came = await page.waitForSelector('.msg.tutor', { timeout: 9000 }).then(() => (Date.now() - asked) / 1000, () => 0);
+  check('Chat: when the AI does not answer about the words, the message comes all the same, a few seconds later', came > 4 && came < 8, came.toFixed(1) + ' seconds');
   check('Hebrew interface: English sentences stay left-to-right', await page.$eval('.line.en', l => l.dir === 'ltr' && getComputedStyle(l).direction === 'ltr'));
   check('Hebrew interface: the buttons are in Hebrew', (await page.textContent('#say')) === 'איך אומרים?');
-  /* The translations do not arrive. The line says so when it is opened, and a tap asks for them again. */
+  /* Without the picks of the AI a word shows what the code thinks, and says what else it may be. */
+  const guess = await tapped('bat'), none = await tapped('sandcastle');
+  check('Chat: without the AI, a word with several meanings says what else it can mean', guess.mean === 'מַחְבֵּט' && guess.all.includes(STRINGS.he['word.others'] + ' עֲטַלֵּף') && !none.mean && none.all.includes(STRINGS.he['word.failed']), guess.all.slice(0, 90));
+  /* A translation that did not arrive. The line says so when it is opened, and a tap asks for it again. */
   const says = said => page.waitForFunction(said => document.querySelector('.line.he .t').textContent === said, said).then(() => true, () => false);
+  second = 'broken'; noHebrew = false;
   await page.click('.line.he .t');
   const toldSo = await says(STRINGS.he['talk.noTranslation']);
   await shot('14-chat-he');
-  noTranslations = false;
+  second = '';
   await page.click('.line.he .t');
-  check('Chat: a translation that did not arrive comes after a tap', toldSo && await says(TRANSLATIONS[tutorReply.sentences[0]]), await text('.line.he .t'));
+  check('Chat: a translation that did not arrive comes after a tap', toldSo && await says(tutorReply.sentences[0].he), await text('.line.he .t'));
   await page.click('#back');
   await page.waitForTimeout(300);
   if (await page.$eval('#sum', d => d.open)) await page.click('#sum .close');

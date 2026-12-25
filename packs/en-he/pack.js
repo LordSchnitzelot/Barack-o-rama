@@ -131,8 +131,9 @@ export default {
       end: 'Do not point out mistakes during the conversation; just use the correct form naturally in your reply. Mistakes are reviewed at the end of the session.',
       off: 'Do not point out mistakes. Only use the correct form naturally in your reply.',
     },
-    /* How to translate the tutor's sentences (translate.js, translatePrompt). */
-    translate: 'Write what an Israeli would say: everyday Hebrew, correct and natural, not word for word, and without nikkud. The tutor talks to one person: write אתה. "That" and "it" are usually זה: "That sounds great!" is "זה נשמע נהדר!", and "It sounds like you had fun." is "נשמע שנהנית.".',
+    /* How to translate the tutor's sentences (tutor.js, replyFormat). Exactly what the sentence says is the owner's
+       wish: a request for "what an Israeli would say" could bring slang. */
+    translate: 'Translate exactly what is written, with the same meaning and the same tense, into correct Hebrew. Translate a sentence as a whole: the order of the words may be different in Hebrew. Write without nikkud, and call the learner אתה. For example, "That sounds great!" is "זה נשמע נהדר!".',
     /* How the app starts a correction (tutor.js, weSay). */
     weSay: { en: 'We say:', he: 'אומרים:' },
     /* How it sounds when the learner asks about a word. about: the word is in the question ("what

@@ -9,15 +9,18 @@
    }
    settings = { corrections: 'live' | 'end' | 'off' }
 
-   A tutor reply comes back as data (spec 3.2, Structured model replies), in the target language only:
-     { "fix": "I went home.", "sentences": [ "Was it late?" ], "struggled": [ { "w": "borrow", "m": "..." } ] }
+   A tutor reply comes back as data (spec 3.2, Structured model replies), each sentence with its translation. The
+   keys are the pack's language codes:
+     { "fix": "I went home.", "fix_he": "...", "sentences": [ { "en": "Was it late?", "he": "..." } ],
+       "struggled": [ { "w": "borrow", "m": "..." } ] }
    fix is what the learner just said without its mistakes, or empty when it had none. The model
    writes it first, so that it looks for mistakes before it answers, and the app says it ("We say:
    ..."), so a correction is never forgotten (checkFix, weSay). It is asked for, and in the
    reply, only when mistakes are corrected live.
 
-   The model says nothing about single words: the app finds them in the dictionary by itself, in code
-   (dictionary.js, wordsToTap), and it asks for the translation of a sentence afterwards (translate.js). */
+   The model translates the whole sentence freely, and says nothing about its single words: the app finds them in the
+   dictionary by itself (dictionary.js), and a second question picks the right entry for a word that has several
+   (meanings.js). */
 import { t as uiText } from './strings.js';
 import { normalize } from './answers.js';
 
@@ -48,9 +51,10 @@ export function tutorPrompt(pack, profile = {}, settings = {}, mode = 'chat') {
 function replyFormat(pack, live) {
   const t = pack.target, n = pack.native;
   return `Reply ONLY with JSON, no other text:
-{${live ? `"fix":"the learner's sentence without its mistakes, or empty",` : ''}"sentences":["one sentence in ${t.name}","the next sentence"],"struggled":[{"w":"${t.name} word or phrase","m":"its ${n.name} meaning"}]}
+{${live ? `"fix":"the learner's sentence without its mistakes, or empty","fix_${n.code}":"its ${n.name} translation, or empty",` : ''}"sentences":[{"${t.code}":"one sentence in ${t.name}","${n.code}":"its ${n.name} translation"}],"struggled":[{"w":"${t.name} word or phrase","m":"its ${n.name} meaning"}]}
 ${live ? `- Write "fix" first: check every word the learner just said for a wrong form, a missing word or a wrong word. If there is a mistake, "fix" is the whole sentence, corrected. If they said several sentences, it is only the one with the mistake. If all is right, "fix" is "". Punctuation, capital letters and short answers ("yes", "at home") are not mistakes.
 ` : ''}- One item in "sentences" per sentence you say: a short answer to what the learner said or asked; and always, last, a question or a task that lets the learner speak again.${live ? ' Do not repeat "fix" there: the app says it before your sentences.' : ''}
+- The ${n.name} translation is for the learner to read under your sentence. ${pack.tutor.translate}
 - In "struggled", list only ${t.name} words or phrases the learner did not know: they asked about it, or used a wrong word instead of it. Never list a word because of a grammar mistake or a wrong ending, or when speech recognition may have misheard it. Usually empty.`;
 }
 
@@ -69,14 +73,18 @@ export function extractJSON(text) {
 export const str = v => typeof v === 'string' ? v.trim() : '';
 const wordList = a => (Array.isArray(a) ? a : []).map(x => ({ w: str(x && x.w), m: str(x && x.m) })).filter(x => x.w);
 
-/* Checks a tutor reply: { fix, sentences: [ text ], struggled: [ { w, m } ] }, with fix null when there was no
-   mistake. Throws if there is nothing to say. */
+/* Checks a tutor reply: { fix, sentences, struggled: [ { w, m } ] }. A sentence, and fix, is { target, native }, with
+   native empty when the model left the translation out. fix is null when there was no mistake. Throws if there is
+   nothing to say. */
 export function parseReply(pack, text) {
-  const d = typeof text === 'string' ? extractJSON(text) : text, t = pack.target.code;
-  const sentences = (Array.isArray(d && d.sentences) ? d.sentences : []).map(s => str(s) || str(s && s[t])).filter(Boolean); // some models name the language: { "en": "..." }
+  const d = typeof text === 'string' ? extractJSON(text) : text, t = pack.target.code, n = pack.native.code;
+  const sentences = (Array.isArray(d && d.sentences) ? d.sentences : []).map(s => ({ target: str(s) || str(s && s[t]), native: str(s && s[n]) })).filter(s => s.target);
   const reply = { sentences, struggled: wordList(d.struggled) };
-  /* Some models write the app's "We say:" themselves, or leave out the full stop. */
-  if (typeof d.fix === 'string') reply.fix = str(str(d.fix).replace(pack.tutor.weSay[t], '')).replace(/[^.?!]$/, '$&.') || null;
+  if (typeof d.fix === 'string') {
+    /* Some models write the app's "We say:" themselves, or leave out the full stop. */
+    const tidy = (s, lang) => str(str(s).replace(pack.tutor.weSay[lang], '')).replace(/[^.?!]$/, '$&.');
+    reply.fix = tidy(d.fix, t) ? { target: tidy(d.fix, t), native: tidy(d['fix_' + n], n) } : null;
+  }
   if (!sentences.length && !reply.fix) throw new Error(uiText('ai.empty'));
   return reply;
 }
@@ -88,7 +96,10 @@ export function parsePhrase(text) {
 }
 
 /* Turns a parsed reply back into the model's own JSON, to keep in the conversation history. */
-export const replyToHistory = ({ fix, sentences, struggled }) => JSON.stringify({ ...(fix === undefined ? {} : { fix: fix || '' }), sentences, struggled });
+export function replyToHistory(pack, { fix, sentences, struggled }) {
+  const t = pack.target.code, n = pack.native.code, { target, native } = fix || { target: '', native: '' };
+  return JSON.stringify({ ...(fix === undefined ? {} : { fix: target, ['fix_' + n]: native }), sentences: sentences.map(s => ({ [t]: s.target, [n]: s.native })), struggled });
+}
 
 /* The correction as a sentence of the tutor, "We say: I always forget his name.", or its translation (lang is the
    pack's target or native). */
@@ -100,8 +111,8 @@ export const weSay = (pack, lang, text) => pack.tutor.weSay[lang.code] + ' ' + t
 export function checkFix(reply, said, has) {
   const { fix } = reply;
   if (!fix) return reply;
-  if (!said || has(said, fix)) return { ...reply, fix: null };
-  const repeats = s => { const x = s.split(':').pop(); return has(x, fix) && has(fix, x); };
+  if (!said || has(said, fix.target)) return { ...reply, fix: null };
+  const repeats = s => { const x = s.target.split(':').pop(); return has(x, fix.target) && has(fix.target, x); };
   return { ...reply, sentences: reply.sentences.filter(s => !repeats(s)) };
 }
 
@@ -121,7 +132,7 @@ export function askedAndFixed(pack, msgs) {
     try { d = JSON.parse(msgs[i + 1].content); } catch (e) { /* no answer yet */ }
     const text = normalize(m.content);
     if (about.test(text)) asked.push(m.content);
-    if (wanted.test(text)) asked.push((d.sentences || []).join(' '));
+    if (wanted.test(text)) asked.push((d.sentences || []).map(s => s[pack.target.code]).join(' '));
     if (d.fix) fixed.push({ said: m.content, better: d.fix });
   });
   return { asked, fixed };
@@ -131,7 +142,7 @@ export function askedAndFixed(pack, msgs) {
 export function transcriptText(pack, msgs) {
   return msgs.map(m => {
     if (m.role === 'user') return isOpener(m) ? null : 'Learner: ' + m.content;
-    try { const d = JSON.parse(m.content); return 'Tutor: ' + (d.fix ? weSay(pack, pack.target, d.fix) + ' ' : '') + d.sentences.join(' '); }
+    try { const d = JSON.parse(m.content); return 'Tutor: ' + (d.fix ? weSay(pack, pack.target, d.fix) + ' ' : '') + d.sentences.map(s => s[pack.target.code]).join(' '); }
     catch (e) { return 'Tutor: ' + m.content; }
   }).filter(Boolean).join('\n');
 }

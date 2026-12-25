@@ -18,7 +18,7 @@ const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'app.js', 'shell.js', 'strings.js', 'talk.js', 'drill-screen.js', 'drills.js', 'drill-data.js',
   'answers.js', 'mistakes.js', 'weak-spots.js',
-  'services.js', 'tutor.js', 'translate.js', 'words.js', 'dictionary.js', 'store.js', 'backup.js',
+  'services.js', 'tutor.js', 'meanings.js', 'words.js', 'dictionary.js', 'store.js', 'backup.js',
   'looks.js', 'looks/base.css', 'looks/tides.css', 'looks/scrapbook.css', 'looks/aurora.css', 'looks/brutal.css',
   'looks/tides.js', 'looks/scrapbook.js', 'looks/aurora.js',
   'fonts/gabarito-latin.woff2', 'fonts/rubik-hebrew.woff2', 'fonts/caveat-latin.woff2', 'fonts/gveret-levin-hebrew.woff2',

@@ -192,45 +192,36 @@ function keepData() {
 }
 
 /* Tapping a word (spec 5.8, 6.6): asks "Show its translation?" first. On yes, it shows the translation from the
-   dictionary, found in code, and saves the word for practice. The AI is asked only about a word that is not in
-   the dictionary: then the window says so, and nothing is saved.
-   info = { word: an item of wordsToTap (dictionary.js), look(): the same item, once the translation of the sentence
-   is there to tell its meanings apart, ask(): the AI's translation of the word, example: the sentence }.
-   onFlag(entry) is called once saved. */
+   dictionary and saves the word for practice. Everything is known since before the message appeared (meanings.js), so
+   nothing is asked or looked for here. Only a word that is not in the dictionary has the AI's translation: then the
+   window says so, and nothing is saved.
+   info = { word: an item of wordsToTap (dictionary.js), example: the sentence }. onFlag(entry) is called once saved. */
 export function openWord(info, onFlag) {
   const box = $('#wd'), { word } = info;
   box.innerHTML = `<h3 ${attrs(pack.target)}>${esc(word.whole || word.text)}</h3><p class="note">${esc(t(word.entry ? 'word.ask' : 'word.askOnly'))}</p><div class="btns"><button class="pill yes" id="wy">${esc(t('word.show'))}</button><button class="pill" id="wnx">${esc(t('word.notNow'))}</button></div>`;
   $('#wnx').onclick = () => box.close();
-  $('#wy').onclick = () => reveal(info, onFlag).catch(e => { if (box.open) toast(e.message); });
+  $('#wy').onclick = () => reveal(info, onFlag);
   box.showModal();
 }
-async function reveal(info, onFlag) {
-  const box = $('#wd'), mine = box.firstChild, open = () => box.open && box.contains(mine);
+function reveal({ word, example }, onFlag) {
+  const box = $('#wd'), mine = box.firstChild, { entry } = word;
   /* The word as written, its translation in big letters, and what there is to say about it. */
-  const show = (word, big, lines) => {
-    const { entry, whole } = word, name = whole || word.text;
+  const show = (big, lines) => {
+    const { whole } = word, name = whole || word.text;
     box.replaceChildren(mine);
     mine.insertAdjacentHTML('afterend', (big ? `<p ${attrs(pack.native)} class="mean">${esc(big)}</p>` : '') + lines.map(x => `<p class="note">${x}</p>`).join('') +
       `<button class="pill" id="wp">${icon('play')}${esc(t('common.hear'))}</button><button class="close" onclick="this.closest('dialog').close()">${esc(t('common.close'))}</button>`);
     $('#wp').onclick = () => { stopAudio(); play(whole ? spokenWord(stripLabel(entry.text).replace(/^to /, ''), entry) : spokenWord(name, entry), 'target'); };
   };
-  $('#wy').disabled = true;
-  const word = await info.look(), { entry } = word;
-  if (!open()) return;
   if (entry) {
     const own = stripLabel(meaningOf(dict, entry)), lines = [], native = m => `<span ${attrs(pack.native)}>${esc(m)}</span>`;
     /* "sounds" is "to sound" in the dictionary, and "heavier" is "heavy" = כָּבֵד. */
     if (normalize(stripLabel(entry.text)) !== normalize(word.text)) lines.push(`${esc(t('word.inDict'))} <b ${attrs(pack.target)}>${esc(entry.text)}</b>` + (word.meaning.includes(own) && word.meaning !== own ? ` = ${native(own)}` : ''));
     if (word.others) lines.push(`${esc(t('word.others'))} ${native(word.others.join(', '))}`);
-    show(word, word.meaning, [...lines, esc(t('word.saved'))]);
-    flag(entry, { meaning: meaningOf(dict, entry), example: info.example, source: 'tapped' });
+    show(word.meaning, [...lines, esc(t('word.saved'))]);
+    flag(entry, { meaning: meaningOf(dict, entry), example, source: 'tapped' });
     if (onFlag) onFlag(entry);
-  } else if (!word.unknown) show(word, word.meaning, [esc(t(word.helper ? 'word.helper' : word.none ? 'word.none' : 'word.small'))]);
-  else {
-    show(word, '…', [esc(t('word.notInDict'))]);
-    const meaning = await info.ask().catch(e => { if (open()) toast(e.message); return ''; });
-    if (open()) $('#wd .mean').textContent = meaning || t('word.failed');
-  }
+  } else show(word.meaning, [esc(t(!word.unknown ? word.helper ? 'word.helper' : word.none ? 'word.none' : 'word.small' : word.meaning ? 'word.notInDict' : 'word.failed'))]);
 }
 
 /* ---------- Weak spots (spec 8), oldest first ----------
